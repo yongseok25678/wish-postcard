@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HOPE POSTCARD — Ewha Galaxy Wish & Cosmic Map</title>
+    <title>HOPE POSTCARD — Interplanetary & Ewha Galaxy Wish Voyage</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,7 +204,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-xl font-bold tracking-wider text-amber-50 font-display">HOPE POSTCARD</h1>
-                <p id="headerSubtitle" class="text-xs text-amber-200/75 hidden sm:block">Every light-year adds depth, height, and hope to your wish</p>
+                <p id="headerSubtitle" class="text-xs text-amber-200/75 hidden sm:block">Choose any planet or galaxy rim — extend your voyage anytime</p>
             </div>
         </div>
 
@@ -240,7 +240,7 @@
             </div>
             <div id="step-4-badge" class="flex flex-col items-center gap-1 opacity-50">
                 <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">4</div>
-                <span id="step4Label">Voyage</span>
+                <span id="step4Label">Planets & Voyage</span>
             </div>
         </div>
     </div>
@@ -256,9 +256,9 @@
         <!-- STEP 1: Envelope -->
         <section id="stage-1" class="w-full max-w-xl flex flex-col items-center text-center">
             <div class="mb-6">
-                <span id="stage1Tag" class="inline-block px-3 py-1 rounded-full bg-amber-200/15 text-amber-200 text-xs mb-2 border border-amber-200/20">Ewha Galaxy Post</span>
+                <span id="stage1Tag" class="inline-block px-3 py-1 rounded-full bg-amber-200/15 text-amber-200 text-xs mb-2 border border-amber-200/20">Interplanetary & Ewha Galaxy Post</span>
                 <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-2">Open Your Cosmic Wish Envelope</h2>
-                <p id="stage1Sub" class="text-sm text-amber-100/80">Send a wish across months of starlight all the way to the galaxy rim.</p>
+                <p id="stage1Sub" class="text-sm text-amber-100/80">Choose a planet destination, launch your wish, and extend your journey further after arrival.</p>
             </div>
 
             <div class="perspective-container my-3">
@@ -267,7 +267,7 @@
                     <div class="envelope-inner-card paper-texture">
                         <i class="fa-solid fa-feather-pointed text-amber-800/60 text-2xl mb-2"></i>
                         <p class="font-display text-stone-700 text-sm font-bold">HOPE POSTCARD</p>
-                        <p class="text-[11px] text-stone-500 mt-1">Depth · Altitude · Hope</p>
+                        <p class="text-[11px] text-stone-500 mt-1">10 Planets & Deep Galaxy Sectors</p>
                     </div>
                     <div class="envelope-front"></div>
                     <div class="envelope-flap"></div>
@@ -281,7 +281,7 @@
             </div>
         </section>
 
-        <!-- STEP 2: Write Wish (Public/Private + Edit + Cancel) -->
+        <!-- STEP 2: Write Wish -->
         <section id="stage-2" class="hidden w-full max-w-3xl flex flex-col items-center">
             <div class="w-full max-w-[620px] bg-stone-900/80 border border-amber-200/20 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -310,8 +310,8 @@
                     <div id="postcardBackFace" class="postcard-face postcard-back paper-texture bg-[#fdf8ef] text-stone-800 p-5 sm:p-6 flex flex-col justify-between border-2 border-amber-900/15">
                         <div class="border-b border-current/15 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-1">
-                                <label for="recipientInput" id="toLabel" class="text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap">To / Sector :</label>
-                                <input id="recipientInput" type="text" maxlength="30" placeholder="e.g., Ewha Galaxy Rim, Future Self" class="w-full bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm font-serif-editorial">
+                                <label for="recipientInput" id="toLabel" class="text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap">Recipient / Note :</label>
+                                <input id="recipientInput" type="text" maxlength="30" placeholder="e.g., Future Me, Family, Dream" class="w-full bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm font-serif-editorial">
                             </div>
                             <span id="postcardDateDisplay" class="text-xs opacity-65 font-mono">2026-12-15</span>
                         </div>
@@ -321,7 +321,7 @@
                                 <span id="wishPromptLabel">Write your wish with depth, height, and hope</span>
                                 <span id="charCount">0 / 250</span>
                             </div>
-                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="Even across months of quiet starlight, may this wish reach the edge of the galaxy and return with strength..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
+                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="May this postcard reach distant planets and carry my hope across the stars..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
                         </div>
 
                         <div class="flex items-center justify-between pt-2 border-t border-current/15">
@@ -334,10 +334,10 @@
                     </div>
 
                     <div id="postcardFrontFace" class="postcard-face postcard-front p-4 bg-white">
-                        <div id="frontIllustrationCanvas" class="w-full h-full rounded-xl flex flex-col items-center justify-center text-center p-6 bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-900 text-amber-50">
+                        <div class="w-full h-full rounded-xl flex flex-col items-center justify-center text-center p-6 bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-900 text-amber-50">
                             <i class="fa-solid fa-sparkles text-3xl text-amber-200 mb-3 animate-pulse"></i>
-                            <p class="font-display text-xl font-bold">Ewha Galaxy Edition</p>
-                            <p class="text-xs sm:text-sm text-amber-100/80 mt-2">Rising higher in altitude and deeper in meaning with every light-year.</p>
+                            <p class="font-display text-xl font-bold">Interplanetary & Ewha Galaxy Post</p>
+                            <p class="text-xs sm:text-sm text-amber-100/80 mt-2">Start at one planet and extend your wish deeper into the cosmos whenever you choose.</p>
                         </div>
                     </div>
                 </div>
@@ -374,7 +374,7 @@
                 <div id="sealingEnvelope" onclick="stampWaxSeal()" class="envelope-wrapper open cursor-pointer">
                     <div class="envelope-back"></div>
                     <div class="envelope-inner-card paper-texture">
-                        <p id="miniCardTo" class="text-xs text-stone-500 mb-1">To. Ewha Galaxy</p>
+                        <p id="miniCardTo" class="text-xs text-stone-500 mb-1">To. Recipient</p>
                         <p id="miniCardPreview" class="font-serif-editorial text-stone-800 text-xs sm:text-sm line-clamp-3 italic px-2">"..."</p>
                         <p id="miniCardFrom" class="text-[11px] text-stone-500 mt-2 self-end">From. Traveler</p>
                     </div>
@@ -394,143 +394,136 @@
                     <i class="fa-solid fa-pen mr-1"></i><span id="editWishBtnText">Edit Wish</span>
                 </button>
                 <button id="goToVoyageBtn" onclick="proceedToVoyageSetup()" disabled class="px-6 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm transition cursor-not-allowed">
-                    <i class="fa-solid fa-compass mr-1.5"></i><span id="nextVoyageBtnText">Set Distance & Launch</span>
+                    <i class="fa-solid fa-planet-ringed mr-1.5"></i><span id="nextVoyageBtnText">Choose Destination Planet</span>
                 </button>
             </div>
         </section>
 
-        <!-- STEP 4: Distance Selector (+3% Cumulative per Tier, +5% Network Fee) & Galaxy Map with My + Others' Positions -->
-        <section id="stage-4" class="hidden w-full max-w-4xl flex flex-col items-center">
+        <!-- STEP 4: Destination Planet List, Tapered Pricing (+3% -> +2% -> +1%), Voyage & Post-Arrival Extension -->
+        <section id="stage-4" class="hidden w-full max-w-5xl flex flex-col items-center">
             <div class="text-center mb-4">
-                <h2 id="voyageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Ewha Galaxy Distance, Pricing & Cosmic Map</h2>
-                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">Base fee rises +3% cumulatively per distance tier, plus a +5% network fee. See your position alongside others heading across the galaxy.</p>
+                <h2 id="voyageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Destination Planets, Tapered Pricing & Extension</h2>
+                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">Base rises +3%/step up to +50%, +2%/step up to +100%, and +1%/step beyond +100% (plus 5% network fee). After arrival, pay only the difference to travel further.</p>
             </div>
 
-            <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <!-- Left: Distance Tier & Pricing -->
-                <div class="bg-stone-900/85 border border-amber-200/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
+            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Left (5 cols): Planet List & Tapered Pricing / Extension -->
+                <div class="lg:col-span-5 bg-stone-900/85 border border-amber-200/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
                     <div>
-                        <label for="distanceTierSelect" id="distanceSelectLabel" class="block text-xs font-semibold text-amber-200 mb-2">
-                            Select Galaxy Reach (Cumulative +3% per Tier)
-                        </label>
-                        <select id="distanceTierSelect" onchange="updateDistancePricingUI()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs sm:text-sm focus:outline-none">
-                            <option value="0">Tier 1 · Lunar Orbit (1 Month · +0% · $5.25 USDT)</option>
-                            <option value="1">Tier 2 · Ewha Nebula Outer Rim (3 Months · +3% · $5.41 USDT)</option>
-                            <option value="2">Tier 3 · White Blossom Corridor (6 Months · +6.09% · $5.57 USDT)</option>
-                            <option value="3">Tier 4 · Ewha Central Cluster (9 Months · +9.27% · $5.74 USDT)</option>
-                            <option value="4" selected>Tier 5 · Ewha Galaxy Edge / Rim (12 Months · +12.55% · $5.91 USDT)</option>
-                        </select>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="planetSelect" id="planetSelectLabel" class="text-xs font-semibold text-amber-200">
+                                Select Destination Planet / Galaxy
+                            </label>
+                            <span id="voyageModeBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">INITIAL LAUNCH</span>
+                        </div>
 
+                        <select id="planetSelect" onchange="updatePlanetPricingUI()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
+
+                        <!-- Planet & Distance Metrics -->
                         <div class="grid grid-cols-3 gap-2 mt-3 text-center">
-                            <div class="p-2.5 rounded-xl bg-stone-800/80 border border-amber-100/10">
-                                <div class="text-[10px] text-amber-200/70">VOYAGE TIME</div>
-                                <div id="metricMonths" class="text-sm font-bold text-amber-300 font-mono mt-0.5">12 Months</div>
+                            <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
+                                <div class="text-[10px] text-amber-200/70">DURATION</div>
+                                <div id="metricMonths" class="text-xs sm:text-sm font-bold text-amber-300 font-mono mt-0.5">1 Mo</div>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-stone-800/80 border border-amber-100/10">
-                                <div class="text-[10px] text-amber-200/70">COSMIC DEPTH</div>
-                                <div id="metricDepth" class="text-sm font-bold text-indigo-300 font-mono mt-0.5">4,800 LY</div>
+                            <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
+                                <div class="text-[10px] text-amber-200/70">DISTANCE</div>
+                                <div id="metricDepth" class="text-xs sm:text-sm font-bold text-indigo-300 font-mono mt-0.5">0.002 LY</div>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-stone-800/80 border border-amber-100/10">
-                                <div class="text-[10px] text-amber-200/70">PEAK ALTITUDE</div>
-                                <div id="metricAltitude" class="text-sm font-bold text-emerald-300 font-mono mt-0.5">+9,600 AU</div>
+                            <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
+                                <div class="text-[10px] text-amber-200/70">RATE TIER</div>
+                                <div id="metricRateBracket" class="text-xs sm:text-sm font-bold text-emerald-300 font-mono mt-0.5">+3% / step</div>
                             </div>
                         </div>
 
-                        <div class="mt-3 p-3 rounded-xl bg-black/30 border border-amber-100/10 space-y-1 text-xs">
+                        <!-- Tapered Pricing & Extension Difference Breakdown -->
+                        <div class="mt-3 p-3 rounded-xl bg-black/35 border border-amber-100/10 space-y-1 text-xs">
                             <div class="flex justify-between text-amber-100/80">
-                                <span>Base ($5.00) + Cumulative +3% Tier Adjustment</span>
-                                <span id="adjustedBaseDisplay" class="font-mono">$5.63 USD</span>
+                                <span>Cumulative Growth (<span id="growthPctDisplay">+0.0%</span>)</span>
+                                <span id="adjustedBaseDisplay" class="font-mono">$5.00 USD</span>
                             </div>
                             <div class="flex justify-between text-amber-100/80">
-                                <span>Network & Processing Fee (+5%)</span>
-                                <span id="networkFeeDisplay" class="font-mono">$0.28 USD</span>
+                                <span>Full Route Total (+5% Network Fee)</span>
+                                <span id="fullRouteTotalDisplay" class="font-mono">$5.25 USDT</span>
+                            </div>
+                            <div id="alreadyPaidRow" class="hidden flex justify-between text-emerald-300/90">
+                                <span>Already Paid (At Current Planet)</span>
+                                <span id="alreadyPaidDisplay" class="font-mono">-$0.00 USDT</span>
                             </div>
                             <div class="flex justify-between text-sm font-bold text-amber-300 pt-1.5 border-t border-amber-100/15">
-                                <span>Total Payment (USDT)</span>
-                                <span id="totalUsdtDisplay" class="font-mono">$5.91 USDT</span>
+                                <span id="payableLabel">Amount Due Now</span>
+                                <span id="payableNowDisplay" class="font-mono">$5.25 USDT</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <button onclick="backToSealStep()" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20">
-                            <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back to Seal</span>
+                        <button onclick="backToSealStep()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20">
+                            <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back</span>
                         </button>
-                        <button onclick="cancelAndResetAll()" class="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20">
+                        <button onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20">
                             <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
                         </button>
-                        <button id="startVoyageBtn" onclick="startGalaxyVoyageSimulation()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
-                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Pay & Launch Voyage</span>
+                        <button id="launchVoyageBtn" onclick="startOrExtendVoyage()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
+                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Pay & Launch</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Right: Ewha Galaxy Map (My Position + Others' Planet/Galaxy Positions) -->
-                <div class="bg-slate-950/90 border border-indigo-400/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
+                <!-- Right (7 cols): Interactive Planet & Galaxy Map + Planet Catalog -->
+                <div class="lg:col-span-7 bg-slate-950/90 border border-indigo-400/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between text-xs text-indigo-200 mb-2">
-                            <span class="font-semibold"><i class="fa-solid fa-earth-americas text-amber-300 mr-1.5"></i>Ewha Galaxy & Planet Positions</span>
-                            <span id="liveMonthClock" class="font-mono text-amber-300">Month 0.0 / 12.0</span>
+                            <span class="font-semibold"><i class="fa-solid fa-earth-americas text-amber-300 mr-1.5"></i>Planet & Ewha Galaxy Map (Click any planet)</span>
+                            <span id="liveMonthClock" class="font-mono text-amber-300">Month 0.0 / 1.0</span>
                         </div>
 
-                        <!-- Legend -->
                         <div class="flex flex-wrap items-center gap-3 text-[10px] text-indigo-200/80 mb-2">
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span><span id="legendMine">My Wish</span></span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span id="legendOthers">Other Travelers</span></span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span><span id="legendPlanets">Planets / Sectors</span></span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span><span id="legendPlanets">Selectable Planets</span></span>
                         </div>
 
-                        <!-- SVG Galaxy & Planet Map -->
-                        <svg viewBox="0 0 420 160" class="w-full h-40 rounded-xl bg-gradient-to-b from-slate-950 via-indigo-950/75 to-slate-950 border border-indigo-500/20">
-                            <circle cx="55" cy="24" r="1.2" fill="#fde68a" opacity="0.7"/>
-                            <circle cx="155" cy="132" r="1.5" fill="#c7d2fe" opacity="0.6"/>
-                            <circle cx="275" cy="20" r="1.3" fill="#fde68a" opacity="0.8"/>
-                            <circle cx="370" cy="135" r="1.4" fill="#fca5a5" opacity="0.7"/>
+                        <!-- SVG 10-Planet & Galaxy Route Map -->
+                        <svg id="galaxySvgMap" viewBox="0 0 520 185" class="w-full h-44 rounded-xl bg-gradient-to-b from-slate-950 via-indigo-950/75 to-slate-950 border border-indigo-500/20">
+                            <!-- Orbit Path -->
+                            <path id="fullGalaxyPath" d="M 28 152 Q 115 110, 185 122 T 345 78 T 492 26" fill="none" stroke="rgba(165, 180, 252, 0.35)" stroke-width="2.2" stroke-dasharray="4 4"/>
 
-                            <!-- Main Voyage Trajectory -->
-                            <path d="M 30 128 Q 122 68, 210 86 T 390 26" fill="none" stroke="rgba(165, 180, 252, 0.35)" stroke-width="2.5" stroke-dasharray="5 4"/>
+                            <!-- Clickable Planet Nodes injected by JS -->
+                            <g id="planetNodesLayer"></g>
 
-                            <!-- Planets & Galaxy Nodes -->
-                            <circle cx="30" cy="128" r="5" fill="#fb7185"/>
-                            <text x="18" y="145" fill="#fecdd3" font-size="8.5">Lunar</text>
-
-                            <circle cx="122" cy="68" r="5" fill="#fb7185"/>
-                            <text x="102" y="56" fill="#fecdd3" font-size="8.5">Ewha Rim</text>
-
-                            <circle cx="210" cy="86" r="5" fill="#fb7185"/>
-                            <text x="188" y="104" fill="#fecdd3" font-size="8.5">Blossom</text>
-
-                            <circle cx="300" cy="56" r="5" fill="#fb7185"/>
-                            <text x="282" y="44" fill="#fecdd3" font-size="8.5">Core</text>
-
-                            <circle cx="390" cy="26" r="6" fill="#fb7185"/>
-                            <text x="352" y="15" fill="#fecdd3" font-size="8.5">Galaxy Edge</text>
-
-                            <!-- Other Travelers' Positions -->
+                            <!-- Other Travelers -->
                             <g id="otherTravelersLayer">
-                                <circle cx="138" cy="74" r="4" fill="#22d3ee" opacity="0.9"/>
-                                <text x="144" y="77" fill="#a5f3fc" font-size="7.5">Mira</text>
-
-                                <circle cx="226" cy="82" r="4" fill="#22d3ee" opacity="0.9"/>
-                                <text x="232" y="85" fill="#a5f3fc" font-size="7.5">Jin</text>
-
-                                <circle cx="318" cy="48" r="4" fill="#22d3ee" opacity="0.9"/>
-                                <text x="324" y="51" fill="#a5f3fc" font-size="7.5">Sora</text>
+                                <circle cx="145" cy="118" r="3.8" fill="#22d3ee"/>
+                                <text x="150" y="114" fill="#a5f3fc" font-size="7.5">Mira (Jupiter)</text>
+                                <circle cx="305" cy="84" r="3.8" fill="#22d3ee"/>
+                                <text x="310" y="80" fill="#a5f3fc" font-size="7.5">Jin (Sirius)</text>
+                                <circle cx="435" cy="44" r="3.8" fill="#22d3ee"/>
+                                <text x="410" y="36" fill="#a5f3fc" font-size="7.5">Sora (Ewha)</text>
                             </g>
 
-                            <!-- My Wish Position Beacon -->
-                            <circle id="wishBeaconDot" cx="30" cy="128" r="6.5" fill="#fef08a" stroke="#f97316" stroke-width="2.2"/>
-                            <text id="myBeaconTag" x="38" y="124" fill="#fef08a" font-size="8.5" font-weight="bold">ME</text>
+                            <!-- My Wish Beacon -->
+                            <circle id="wishBeaconDot" cx="28" cy="152" r="6.5" fill="#fef08a" stroke="#f97316" stroke-width="2.2"/>
+                            <text id="myBeaconTag" x="36" y="148" fill="#fef08a" font-size="8.5" font-weight="bold">ME</text>
                         </svg>
 
-                        <div class="mt-2.5 space-y-1 text-xs">
-                            <div id="liveSectorLabel" class="font-bold text-amber-300">My Position: Lunar Orbit (0%)</div>
-                            <div id="liveStatusLabel" class="text-indigo-200/85">Others active in Ewha Rim, Blossom Corridor & Core Cluster.</div>
-                            <div id="live3DStats" class="font-mono text-[11px] text-emerald-300/90">Depth: 0 LY · Altitude: +0 AU</div>
+                        <!-- Arrival & Post-Arrival Continuation Banner -->
+                        <div id="arrivalExtensionBox" class="hidden mt-2.5 p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-400/35 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-emerald-200">
+                                <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>
+                                <span id="arrivalMessageText">Arrived! Want to send your wish to an even farther planet?</span>
+                            </div>
+                            <button onclick="prepareNextLegExtension()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-[11px] whitespace-nowrap">
+                                <i class="fa-solid fa-forward mr-1"></i><span id="extendBtnText">Extend to Further Planet</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-2 space-y-1 text-xs">
+                            <div id="liveSectorLabel" class="font-bold text-amber-300">Ready at Launchpad (Earth Orbit)</div>
+                            <div id="liveStatusLabel" class="text-indigo-200/85">Select any planet above or click a node on the map to inspect distance & fee.</div>
                         </div>
                     </div>
 
-                    <div class="mt-3">
+                    <div class="mt-2.5">
                         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
                             <div id="voyageProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-indigo-400 transition-all duration-150" style="width: 0%;"></div>
                         </div>
@@ -540,7 +533,7 @@
         </section>
     </main>
 
-    <!-- Archive Modal (Public vs Private visibility) -->
+    <!-- Archive Modal -->
     <div id="archiveModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-xl bg-stone-900 border border-amber-200/25 rounded-2xl p-5 shadow-2xl max-h-[82vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-amber-100/10 pb-3 mb-3">
@@ -552,427 +545,15 @@
     </div>
 
     <footer class="w-full py-3 px-4 text-center text-xs text-amber-200/50 border-t border-amber-100/10 bg-black/20">
-        HOPE POSTCARD · Ewha Galaxy Positions & Privacy Controls
+        HOPE POSTCARD · Interplanetary & Ewha Galaxy Multi-Leg Wish System
     </footer>
 
     <script>
-        const STORAGE_KEY = 'hope_postcard_ewha_v3';
+        const STORAGE_KEY = 'hope_postcard_planets_v4';
         const BASE_FEE_USD = 5.00;
-        const TIER_COMPOUND_RATE = 0.03;
         const NETWORK_FEE_RATE = 0.05;
         const NOWPAYMENTS_CHECKOUT_URL = 'https://nowpayments.io/payment/';
 
-        const DISTANCE_TIERS = [
-            { months: 1,  depthLY: 400,   altitudeAU: 800,   routeName: 'Lunar Orbit',            sectorKo: '달 궤도 관문' },
-            { months: 3,  depthLY: 1200,  altitudeAU: 2400,  routeName: 'Ewha Nebula Outer Rim',  sectorKo: '이화 성운 외곽' },
-            { months: 6,  depthLY: 2400,  altitudeAU: 4800,  routeName: 'White Blossom Corridor', sectorKo: '백화 회랑' },
-            { months: 9,  depthLY: 3600,  altitudeAU: 7200,  routeName: 'Ewha Central Cluster',   sectorKo: '이화 중심 성단' },
-            { months: 12, depthLY: 4800,  altitudeAU: 9600,  routeName: 'Ewha Galaxy Edge',       sectorKo: '이화우주 끝부분 경계' }
-        ];
-
-        const WAYPOINT_COORDS = [
-            { x: 30,  y: 128 },
-            { x: 122, y: 68  },
-            { x: 210, y: 86  },
-            { x: 300, y: 56  },
-            { x: 390, y: 26  }
-        ];
-
-        let currentLang = 'en';
-        let selectedWaxColor = 'burgundy';
-        let isSealed = false;
-        let isVoyaging = false;
-        let voyageTimer = null;
-
-        const waxStyles = {
-            burgundy: 'radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d)',
-            gold: 'radial-gradient(circle at 30% 30%, #fbbf24, #b45309)',
-            forest: 'radial-gradient(circle at 30% 30%, #10b981, #064e3b)'
-        };
-
-        const i18n = {
-            en: {
-                headerSubtitle: 'Every light-year adds depth, height, and hope to your wish',
-                archiveBtnText: 'Archive',
-                step1: 'Open', step2: 'Write', step3: 'Seal', step4: 'Voyage',
-                stage1Tag: 'Ewha Galaxy Post',
-                stage1Title: 'Open Your Cosmic Wish Envelope',
-                stage1Sub: 'Send a wish across months of starlight all the way to the galaxy rim.',
-                openHintText: 'Click Envelope to Open',
-                toLabel: 'To / Sector :',
-                wishPromptLabel: 'Write your wish with depth, height, and hope',
-                fromLabel: 'From :',
-                cancelBtnText: 'Cancel',
-                clearDraftBtnText: 'Clear Text',
-                goSealBtnText: 'Seal Envelope',
-                sealStageTitle: 'Seal Your Wish in Wax',
-                sealStageSubtitle: 'Click the center of the envelope to stamp your seal, or go back to edit.',
-                editWishBtnText: 'Edit Wish',
-                nextVoyageBtnText: 'Set Distance & Launch',
-                voyageTitle: 'Ewha Galaxy Distance, Pricing & Cosmic Map',
-                voyageSub: 'Base fee rises +3% cumulatively per distance tier, plus a +5% network fee.',
-                backSealBtnText: 'Back to Seal',
-                launchVoyageBtnText: 'Pay & Launch Voyage',
-                legendMine: 'My Wish',
-                legendOthers: 'Other Travelers',
-                legendPlanets: 'Planets / Sectors'
-            },
-            ko: {
-                headerSubtitle: '멀리 떠날수록 깊이와 높이가 더해져 당신의 소원에 희망을 실어줍니다',
-                archiveBtnText: '소원 보관함',
-                step1: '열기', step2: '작성', step3: '봉인', step4: '항행',
-                stage1Tag: '이화우주 우체통',
-                stage1Title: '소원 편지 봉투를 열어보세요',
-                stage1Sub: '수개월의 별빛 항로를 따라 이화우주 끝부분까지 소원을 띄워 보냅니다.',
-                openHintText: '봉투를 눌러 열기',
-                toLabel: '목적지 / 받는 이 :',
-                wishPromptLabel: '깊이와 높이와 희망을 담아 소원을 적어주세요',
-                fromLabel: '보내는 이 :',
-                cancelBtnText: '취소',
-                clearDraftBtnText: '내용 지우기',
-                goSealBtnText: '밀랍 봉인하기',
-                sealStageTitle: '밀랍 인장으로 소원 봉인',
-                sealStageSubtitle: '봉투 중앙을 눌러 도장을 찍거나, 수정 버튼으로 내용을 고칠 수 있습니다.',
-                editWishBtnText: '내용 수정',
-                nextVoyageBtnText: '거리 선택 및 발송',
-                voyageTitle: '이화우주 거리별 요금(+3%) 및 은하 위치 지도',
-                voyageSub: '거리 단계가 멀어질수록 기본 요금이 3%씩 누적 상향되며, 내 위치와 다른 사람들의 위치를 함께 볼 수 있습니다.',
-                backSealBtnText: '봉인으로 돌아가기',
-                launchVoyageBtnText: '결제 및 은하 항행 시작',
-                legendMine: '내 소원 위치',
-                legendOthers: '다른 여행자 위치',
-                legendPlanets: '행성·은하 지점'
-            }
-        };
-
-        function toggleLanguage() {
-            currentLang = currentLang === 'en' ? 'ko' : 'en';
-            const t = i18n[currentLang];
-            Object.keys(t).forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerText = t[id];
-            });
-            updateDistancePricingUI();
-            showToast(currentLang === 'en' ? 'English mode active' : '한국어 모드로 전환되었습니다');
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toastMessage');
-            document.getElementById('toastText').innerText = msg;
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-            clearTimeout(window._toastT);
-            window._toastT = setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2400);
-        }
-
-        function showStage(stepNum) {
-            [1, 2, 3, 4].forEach(n => {
-                document.getElementById(`stage-${n}`).classList.toggle('hidden', n !== stepNum);
-                const badge = document.getElementById(`step-${n}-badge`);
-                badge.classList.toggle('opacity-50', n > stepNum);
-            });
-        }
-
-        function handleOpenEnvelope() {
-            const env = document.getElementById('openingEnvelope');
-            if (env.classList.contains('open')) return;
-            env.classList.add('open');
-            document.getElementById('openEnvelopeHint').classList.add('opacity-0');
-            setTimeout(() => showStage(2), 650);
-        }
-
-        function setPaperTheme(themeKey) {
-            const themeMap = {
-                hanji:     { bg: '#fdf8ef', color: '#292524' },
-                starlight: { bg: '#0f172a', color: '#e2e8f0' },
-                blossom:   { bg: '#fff1f2', color: '#4c0519' }
-            };
-            const face = document.getElementById('postcardBackFace');
-            face.style.backgroundColor = themeMap[themeKey].bg;
-            face.style.color = themeMap[themeKey].color;
-            document.querySelectorAll('.theme-btn').forEach(btn => {
-                const active = btn.dataset.theme === themeKey;
-                btn.classList.toggle('ring-2', active);
-                btn.classList.toggle('ring-amber-400', active);
-            });
-        }
-
-        function changePostcardFont(fontClass) {
-            ['wishTextarea', 'recipientInput', 'senderInput'].forEach(id => {
-                const el = document.getElementById(id);
-                el.classList.remove('font-serif-editorial', 'font-script');
-                el.classList.add(fontClass);
-            });
-        }
-
-        function updateCharCount() {
-            const len = document.getElementById('wishTextarea').value.length;
-            document.getElementById('charCount').innerText = `${len} / 250`;
-        }
-
-        function flipPostcard() {
-            document.getElementById('postcardCard').classList.toggle('is-flipped');
-        }
-
-        function clearDraftFields() {
-            document.getElementById('recipientInput').value = '';
-            document.getElementById('wishTextarea').value = '';
-            document.getElementById('senderInput').value = '';
-            updateCharCount();
-            showToast(currentLang === 'en' ? 'Draft cleared.' : '작성 내용이 지워졌습니다.');
-        }
-
-        function cancelAndResetAll() {
-            if (voyageTimer) clearInterval(voyageTimer);
-            isVoyaging = false;
-            isSealed = false;
-            clearDraftFields();
-            document.getElementById('waxSealStamp').classList.remove('stamped');
-            document.getElementById('openingEnvelope').classList.remove('open');
-            document.getElementById('openEnvelopeHint').classList.remove('opacity-0');
-            showStage(1);
-            showToast(currentLang === 'en' ? 'Cancelled and returned to start.' : '취소하고 처음 화면으로 돌아갔습니다.');
-        }
-
-        function proceedToSeal() {
-            const wish = document.getElementById('wishTextarea').value.trim();
-            if (!wish) {
-                showToast(currentLang === 'en' ? 'Please write a wish first.' : '소원 내용을 먼저 적어주세요.');
-                document.getElementById('wishTextarea').focus();
-                return;
-            }
-            const toVal = document.getElementById('recipientInput').value.trim() || 'Ewha Galaxy Edge';
-            const fromVal = document.getElementById('senderInput').value.trim() || 'Hope Traveler';
-
-            document.getElementById('miniCardTo').innerText = `To. ${toVal}`;
-            document.getElementById('miniCardPreview').innerText = `"${wish}"`;
-            document.getElementById('miniCardFrom').innerText = `From. ${fromVal}`;
-
-            isSealed = false;
-            document.getElementById('waxSealStamp').classList.remove('stamped');
-            document.getElementById('sealingEnvelope').classList.add('open');
-
-            const btn = document.getElementById('goToVoyageBtn');
-            btn.disabled = true;
-            btn.className = 'px-6 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm transition cursor-not-allowed';
-
-            showStage(3);
-        }
-
-        function selectWaxColor(colorKey) {
-            selectedWaxColor = colorKey;
-            document.getElementById('waxSealStamp').style.background = waxStyles[colorKey];
-        }
-
-        function stampWaxSeal() {
-            document.getElementById('sealingEnvelope').classList.remove('open');
-            const seal = document.getElementById('waxSealStamp');
-            seal.style.background = waxStyles[selectedWaxColor];
-            setTimeout(() => {
-                seal.classList.add('stamped');
-                isSealed = true;
-                const btn = document.getElementById('goToVoyageBtn');
-                btn.disabled = false;
-                btn.className = 'px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm transition shadow-lg cursor-pointer';
-            }, 350);
-        }
-
-        function backToEditWish() { showStage(2); }
-
-        function backToSealStep() {
-            if (voyageTimer) clearInterval(voyageTimer);
-            isVoyaging = false;
-            showStage(3);
-        }
-
-        function computeTierPricing(tierIndex) {
-            const adjustedBase = BASE_FEE_USD * Math.pow(1 + TIER_COMPOUND_RATE, tierIndex);
-            const networkFee = adjustedBase * NETWORK_FEE_RATE;
-            const total = adjustedBase + networkFee;
-            return {
-                adjustedBase: adjustedBase.toFixed(2),
-                networkFee: networkFee.toFixed(2),
-                total: total.toFixed(2)
-            };
-        }
-
-        function updateDistancePricingUI() {
-            const idx = Number(document.getElementById('distanceTierSelect').value);
-            const tier = DISTANCE_TIERS[idx];
-            const price = computeTierPricing(idx);
-
-            document.getElementById('metricMonths').innerText =
-                currentLang === 'en' ? `${tier.months} Months` : `${tier.months}개월`;
-            document.getElementById('metricDepth').innerText = `${tier.depthLY.toLocaleString()} LY`;
-            document.getElementById('metricAltitude').innerText = `+${tier.altitudeAU.toLocaleString()} AU`;
-
-            document.getElementById('adjustedBaseDisplay').innerText = `$${price.adjustedBase} USD`;
-            document.getElementById('networkFeeDisplay').innerText = `$${price.networkFee} USD`;
-            document.getElementById('totalUsdtDisplay').innerText = `$${price.total} USDT`;
-            document.getElementById('liveMonthClock').innerText = `Month 0.0 / ${tier.months}.0`;
-        }
-
-        function proceedToVoyageSetup() {
-            if (!isSealed) return;
-            if (voyageTimer) clearInterval(voyageTimer);
-            isVoyaging = false;
-            document.getElementById('voyageProgressBar').style.width = '0%';
-            const dot = document.getElementById('wishBeaconDot');
-            const tag = document.getElementById('myBeaconTag');
-            dot.setAttribute('cx', WAYPOINT_COORDS[0].x);
-            dot.setAttribute('cy', WAYPOINT_COORDS[0].y);
-            tag.setAttribute('x', WAYPOINT_COORDS[0].x + 8);
-            tag.setAttribute('y', WAYPOINT_COORDS[0].y - 4);
-            updateDistancePricingUI();
-            showStage(4);
-        }
-
-        function startGalaxyVoyageSimulation() {
-            if (isVoyaging) return;
-            isVoyaging = true;
-
-            const idx = Number(document.getElementById('distanceTierSelect').value);
-            const tier = DISTANCE_TIERS[idx];
-            const price = computeTierPricing(idx);
-            const visibility = document.getElementById('visibilitySelect').value;
-
-            if (NOWPAYMENTS_CHECKOUT_URL && NOWPAYMENTS_CHECKOUT_URL !== 'https://nowpayments.io/payment/') {
-                window.open(NOWPAYMENTS_CHECKOUT_URL, '_blank', 'noopener,noreferrer');
-            }
-
-            let pct = 0;
-            if (voyageTimer) clearInterval(voyageTimer);
-
-            voyageTimer = setInterval(() => {
-                pct += 2;
-                if (pct > 100) pct = 100;
-
-                const ratio = pct / 100;
-                const elapsedMonths = (tier.months * ratio).toFixed(1);
-                const currentDepth = Math.round(tier.depthLY * ratio);
-                const currentAltitude = Math.round(tier.altitudeAU * ratio);
-
-                const segmentFloat = ratio * (WAYPOINT_COORDS.length - 1);
-                const segIdx = Math.min(Math.floor(segmentFloat), WAYPOINT_COORDS.length - 2);
-                const segT = segmentFloat - segIdx;
-                const pA = WAYPOINT_COORDS[segIdx];
-                const pB = WAYPOINT_COORDS[segIdx + 1];
-                const bx = pA.x + (pB.x - pA.x) * segT;
-                const by = pA.y + (pB.y - pA.y) * segT;
-
-                document.getElementById('wishBeaconDot').setAttribute('cx', bx.toFixed(1));
-                document.getElementById('wishBeaconDot').setAttribute('cy', by.toFixed(1));
-                document.getElementById('myBeaconTag').setAttribute('x', (bx + 8).toFixed(1));
-                document.getElementById('myBeaconTag').setAttribute('y', (by - 4).toFixed(1));
-
-                document.getElementById('voyageProgressBar').style.width = `${pct}%`;
-                document.getElementById('liveMonthClock').innerText =
-                    currentLang === 'en'
-                        ? `Month ${elapsedMonths} / ${tier.months}.0`
-                        : `${elapsedMonths}개월 / ${tier.months}개월 항행`;
-
-                const sectorTitle = currentLang === 'en' ? tier.routeName : tier.sectorKo;
-                document.getElementById('liveSectorLabel').innerText =
-                    currentLang === 'en'
-                        ? `My Position: ${sectorTitle} (${pct}%)`
-                        : `내 위치: ${sectorTitle} (${pct}%)`;
-                document.getElementById('liveStatusLabel').innerText =
-                    currentLang === 'en'
-                        ? `Mode: ${visibility.toUpperCase()} · Others active along Ewha Rim, Blossom & Core.`
-                        : `공개 설정: ${visibility === 'private' ? '비공개(나만 보기)' : '공개'} · 다른 여행자들도 은하 항로 이동 중`;
-                document.getElementById('live3DStats').innerText =
-                    `Depth: ${currentDepth.toLocaleString()} LY · Altitude: +${currentAltitude.toLocaleString()} AU`;
-
-                if (pct >= 100) {
-                    clearInterval(voyageTimer);
-                    isVoyaging = false;
-                    saveWishToArchive(tier, price.total, visibility);
-                    showToast(
-                        currentLang === 'en'
-                            ? `Arrived at ${tier.routeName}! Saved (${visibility}).`
-                            : `${tier.sectorKo}에 도착했습니다! (${visibility === 'private' ? '비공개' : '공개'} 저장)`
-                    );
-                }
-            }, 90);
-        }
-
-        function getArchiveList() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-            catch (_) { return []; }
-        }
-
-        function saveWishToArchive(tier, totalUsdt, visibility) {
-            const list = getArchiveList();
-            list.unshift({
-                id: Date.now(),
-                to: document.getElementById('recipientInput').value.trim() || tier.routeName,
-                from: document.getElementById('senderInput').value.trim() || 'Hope Traveler',
-                wish: document.getElementById('wishTextarea').value.trim(),
-                visibility: visibility || 'public',
-                route: `${tier.routeName} (${tier.months}M)`,
-                depth: `${tier.depthLY.toLocaleString()} LY / +${tier.altitudeAU.toLocaleString()} AU`,
-                fee: `$${totalUsdt} USDT`,
-                date: new Date().toISOString().slice(0, 16).replace('T', ' ')
-            });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-            updateArchiveBadge();
-        }
-
-        function updateArchiveBadge() {
-            document.getElementById('archiveCountBadge').innerText = getArchiveList().length;
-        }
-
-        function openArchiveModal() {
-            const list = getArchiveList();
-            const container = document.getElementById('archiveListContainer');
-            if (!list.length) {
-                container.innerHTML = '<p class="text-center text-sm text-amber-100/60 py-8">No cosmic wishes archived yet.</p>';
-            } else {
-                container.innerHTML = list.map(item => {
-                    const isPriv = item.visibility === 'private';
-                    const badgeLabel = isPriv
-                        ? (currentLang === 'en' ? 'Private (Only Me)' : '비공개 (나만 보기)')
-                        : (currentLang === 'en' ? 'Public' : '공개');
-                    const wishContent = isPriv
-                        ? (currentLang === 'en' ? '[Private Wish — Hidden from others]' : '[비공개 소원 — 작성자만 확인 가능]')
-                        : escapeHtml(item.wish);
-
-                    return `
-                        <div class="p-4 rounded-xl bg-stone-800/80 border border-amber-200/15">
-                            <div class="flex justify-between items-center text-xs text-amber-200/75 mb-1">
-                                <span><strong>To.</strong> ${escapeHtml(item.to)} · <strong>From.</strong> ${escapeHtml(item.from)}</span>
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isPriv ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${badgeLabel}</span>
-                            </div>
-                            <p class="font-serif-editorial text-sm text-amber-50 my-1.5 whitespace-pre-line">${wishContent}</p>
-                            <div class="flex justify-between text-[11px] text-indigo-300 font-mono">
-                                <span>${escapeHtml(item.route)} · ${escapeHtml(item.depth)}</span>
-                                <span class="text-amber-300">${escapeHtml(item.fee)}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            document.getElementById('archiveModal').classList.remove('hidden');
-        }
-
-        function closeArchiveModal() {
-            document.getElementById('archiveModal').classList.add('hidden');
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
-        }
-
-        (function init() {
-            document.getElementById('postcardDateDisplay').innerText = new Date().toISOString().slice(0, 10);
-            updateArchiveBadge();
-            updateDistancePricingUI();
-        })();
-    </script>
-</body>
-</html>
+        // 10 Planets & Deep Galaxy Destinations with step counts for tapered +3% -> +2% -> +1% pricing
+        const PLANET_DESTINATIONS = [
+            { id: 0,  steps: 0,  nameEn: 'Moon · Tranquility Base',     nameKo: '달 ·
