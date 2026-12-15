@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소원 우체통 - 마음을 담아 보내는 우편엽서</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 나눔명조, 나눔펜스크립트, 고운바탕, Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --wood-dark: #3e2723;
+            --wood-mid: #5d4037;
+            --wood-light: #795548;
+            --postbox-red: #c62828;
+            --postbox-red-dark: #8e0000;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            user-select: none;
+            background-color: #4a3525;
+            /* 따뜻한 원목 책상 질감 배경 */
+            background-image: 
+                radial-gradient(circle at 50% 35%, rgba(255, 236, 210, 0.22) 0%, rgba(38, 22, 12, 0.75) 100%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 12px),
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 28px),
+                linear-gradient(135deg, #6d4c3d 0%, #4e342e 50%, #3e2723 100%);
+            min-height: 100vh;
+            color: #f5ebe0;
+        }
+
+        /* 폰트 클래스 */
+        .font-batang { font-family: 'Gowun Batang', serif; }
+        .font-myeongjo { font-family: 'Nanum Myeongjo', serif; }
+        .font-pen { font-family: 'Nanum Pen Script', cursive; font-size: 1.35rem; line-height: 1.6; }
+
+        /* 종이 질감 오버레이 */
+        .paper-texture {
+            background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 0);
+            background-size: 16px 16px;
+        }
+
+        /* 3D 원근감 컨테이너 */
+        .perspective-container {
+            perspective: 1400px;
+        }
+
+        /* 봉투 스타일 및 3D 애니메이션 */
+        .envelope-wrapper {
+            position: relative;
+            width: 340px;
+            height: 230px;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+            transform-style: preserve-3d;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-wrapper {
+                width: 440px;
+                height: 290px;
+            }
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #d7bfa5, #c3a688);
+            border-radius: 12px;
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55), inset 0 0 20px rgba(101, 67, 33, 0.25);
+            z-index: 1;
+        }
+
+        /* 봉투 안쪽 엽서 미니 프리뷰 (열고 닫힐 때 슬라이드 효과용) */
+        .envelope-inner-card {
+            position: absolute;
+            left: 7%;
+            right: 7%;
+            bottom: 8%;
+            height: 82%;
+            background: #fdfbf7;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2;
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid #e6dccf;
+        }
+
+        .envelope-wrapper.open .envelope-inner-card {
+            transform: translateY(-65%) scale(1.03);
+        }
+
+        /* 봉투 앞면 좌우/하단 접힘 부분 */
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #e5cfb8 0%, #d2b496 50%, #c19f7d 100%);
+            clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .envelope-front::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #caa988 0%, #dfc6ab 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            filter: drop-shadow(0 -3px 6px rgba(0,0,0,0.12));
+        }
+
+        /* 봉투 덮개 (Flap) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(180deg, #e8d3bc 0%, #cfa985 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+            z-index: 4;
+            filter: drop-shadow(0 5px 8px rgba(0,0,0,0.22));
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* 밀랍 인장 (Wax Seal) */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 68px;
+            height: 68px;
+            transform: translate(-50%, -45%) scale(0);
+            border-radius: 50%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 6px 14px rgba(0,0,0,0.45),
+                inset 0 3px 6px rgba(255,255,255,0.35),
+                inset 0 -4px 8px rgba(0,0,0,0.45);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+            cursor: pointer;
+        }
+
+        .wax-seal.stamped {
+            transform: translate(-50%, -45%) scale(1);
+        }
+
+        .wax-seal-inner {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.25rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* 엽서 3D 카드 플립 스타일 */
+        .postcard-scene {
+            width: 100%;
+            max-width: 620px;
+            height: 430px;
+            perspective: 1600px;
+        }
+
+        @media (max-width: 640px) {
+            .postcard-scene {
+                height: 510px;
+            }
+        }
+
+        .postcard-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-style: preserve-3d;
+        }
+
+        .postcard-card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .postcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .postcard-front {
+            transform: rotateY(180deg);
+        }
+
+        /* 우표 톱니 테두리 효과 */
+        .postage-stamp {
+            position: relative;
+            background: #fff;
+            padding: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+            border: 2px dotted rgba(120, 90, 70, 0.45);
+        }
+
+        /* 빨간 우체통 스타일 */
+        .postbox-container {
+            position: relative;
+            width: 240px;
+            height: 360px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .postbox-cap {
+            width: 220px;
+            height: 68px;
+            background: radial-gradient(circle at 35% 30%, #ef5350, #c62828 65%, #8e0000 100%);
+            border-radius: 110px 110px 12px 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4), inset 0 4px 10px rgba(255,255,255,0.25);
+            z-index: 3;
+            position: relative;
+        }
+
+        .postbox-body {
+            width: 196px;
+            height: 230px;
+            background: linear-gradient(90deg, #9a1b1b 0%, #d32f2f 30%, #e53935 50%, #c62828 75%, #8e0000 100%);
+            margin-top: -4px;
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 22px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 우편물 투입구 (Mail Slot) */
+        .mail-slot-hood {
+            width: 146px;
+            height: 34px;
+            background: linear-gradient(180deg, #b71c1c, #7f0000);
+            border-radius: 8px;
+            padding: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .mail-slot-hood.highlight {
+            box-shadow: 0 0 22px rgba(255, 224, 130, 0.9), inset 0 2px 4px rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+
+        .mail-slot-opening {
+            width: 126px;
+            height: 14px;
+            background: #1a0505;
+            border-radius: 4px;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.9);
+        }
+
+        .postbox-pillar {
+            width: 64px;
+            height: 62px;
+            background: linear-gradient(90deg, #7f0000, #b71c1c 45%, #6d0000);
+            margin-top: -2px;
+            z-index: 1;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.6);
+        }
+
+        /* 우체통으로 들어가는 애니메이션 */
+        @keyframes insertIntoSlot {
+            0% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            45% {
+                transform: translate(var(--tx, 0px), var(--ty, -120px)) scale(0.55) rotate(-4deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx, 0px), calc(var(--ty, -120px) + 25px)) scale(0.32) rotate(0deg);
+                opacity: 0;
+            }
+        }
+
+        .animate-post-mail {
+            animation: insertIntoSlot 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+        }
+
+        /* 은은한 부유 애니메이션 */
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatGentle 3.5s ease-in-out infinite;
+        }
+
+        /* 반짝임 파티클 */
+        @keyframes sparkleUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
+        }
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            animation: sparkleUp 2.2s ease-out forwards;
+            z-index: 60;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(215, 191, 165, 0.4);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- 상단 헤더 -->
+    <header class="w-full px-4 sm:px-8 py-4 flex items-center justify-between border-b border-amber-100/10 bg-black/20 backdrop-blur-sm z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-red-700/90 border border-amber-200/40 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-envelope-open-text text-amber-100 text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-amber-50 font-batang">소원 우체통</h1>
+                <p class="text-xs text-amber-200/75 hidden sm:block">당신의 간절한 마음을 엽서에 적어 별빛 너머로 띄워 보내세요</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- 효과음 토글 버튼 -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-full bg-amber-950/60 hover:bg-amber-900/70 border border-amber-200/20 text-amber-100 transition text-sm flex items-center gap-1.5" title="효과음 켜기/끄기">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span class="hidden md:inline text-xs">효과음</span>
+            </button>
+
+            <!-- 보낸 소원 보관함 버튼 -->
+            <button onclick="openArchiveModal()" class="px-3.5 py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 transition text-xs sm:text-sm font-medium flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-box-archive text-amber-300"></i>
+                <span>소원 보관함</span>
+                <span id="archiveCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-600 text-white font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 단계 표시기 (Step Indicator) -->
+    <div class="w-full max-w-2xl mx-auto px-4 pt-5 pb-2 z-20">
+        <div class="flex items-center justify-between relative">
+            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-amber-200/15 -z-10"></div>
+            <div id="step-1-badge" class="step-badge flex flex-col items-center gap-1 transition-all">
+                <div class="w-8 h-8 rounded-full bg-amber-500 text-stone-950 font-bold flex items-center justify-center text-xs shadow-md ring-4 ring-amber-500/25">1</div>
+                <span class="text-[11px] sm:text-xs font-medium text-amber-100">봉투 열기</span>
+            </div>
+            <div id="step-2-badge" class="step-badge flex flex-col items-center gap-1 opacity-50 transition-all">
+                <div class="w-8 h-8 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center text-xs">2</div>
+                <span class="text-[11px] sm:text-xs font-medium text-amber-100">소원 적기</span>
+            </div>
+            <div id="step-3-badge" class="step-badge flex flex-col items-center gap-1 opacity-50 transition-all">
+                <div class="w-8 h-8 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center text-xs">3</div>
+                <span class="text-[11px] sm:text-xs font-medium text-amber-100">밀랍 봉인</span>
+            </div>
+            <div id="step-4-badge" class="step-badge flex flex-col items-center gap-1 opacity-50 transition-all">
+                <div class="w-8 h-8 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center text-xs">4</div>
+                <span class="text-[11px] sm:text-xs font-medium text-amber-100">우체통 발송</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 인터랙티브 스테이지 -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-6 relative z-10">
+
+        <!-- 알림 토스트 메시지 (alert 대체) -->
+        <div id="toastMessage" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-stone-900/95 border border-amber-300/40 text-amber-50 text-sm shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-2">
+            <i class="fa-solid fa-sparkles text-amber-300"></i>
+            <span id="toastText">안내 메시지</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- STEP 1: 봉투 열기 (Envelope Opening)                      -->
+        <!-- ========================================================= -->
+        <section id="stage-1" class="w-full max-w-xl flex flex-col items-center text-center transition-all duration-500">
+            <div class="mb-8">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-200/15 text-amber-200 text-xs mb-2 border border-amber-200/20">따뜻한 나무 책상 위</span>
+                <h2 class="text-2xl sm:text-3xl font-batang font-bold text-amber-50 mb-2">소원을 담을 편지 봉투가 도착했습니다</h2>
+                <p class="text-sm text-amber-100/80">봉투를 클릭하여 안에 담긴 우편엽서를 꺼내어 보세요.</p>
+            </div>
+
+            <!-- 3D 봉투 -->
+            <div class="perspective-container my-4">
+                <div id="openingEnvelope" onclick="handleOpenEnvelope()" class="envelope-wrapper animate-float cursor-pointer group" title="클릭하여 봉투 열기">
+                    <div class="envelope-back"></div>
+                    <div class="envelope-inner-card paper-texture">
+                        <div class="w-full h-full border border-amber-800/20 rounded flex flex-col items-center justify-center p-3">
+                            <i class="fa-solid fa-feather-pointed text-amber-800/60 text-2xl mb-2"></i>
+                            <p class="font-batang text-stone-700 text-sm font-bold">소원 우편엽서</p>
+                            <p class="text-[11px] text-stone-500 mt-1">마음을 담아 쓰는 이야기</p>
+                        </div>
+                    </div>
+                    <div class="envelope-front"></div>
+                    <div class="envelope-flap"></div>
+
+                    <!-- 중앙 안내 뱃지 -->
+                    <div id="openEnvelopeHint" class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                        <div class="px-4 py-2 rounded-full bg-stone-900/80 text-amber-100 text-xs sm:text-sm font-medium border border-amber-200/40 shadow-xl group-hover:scale-105 transition flex items-center gap-2 backdrop-blur-sm">
+                            <i class="fa-solid fa-hand-pointer text-amber-300 animate-bounce"></i>
+                            <span>봉투를 눌러 엽서 꺼내기</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 2: 우편엽서 작성 (Writing a Wish)                    -->
+        <!-- ========================================================= -->
+        <section id="stage-2" class="hidden w-full max-w-3xl flex flex-col items-center transition-all duration-500">
+            <!-- 상단 커스터마이징 툴바 -->
+            <div class="w-full max-w-[620px] bg-stone-900/75 backdrop-blur-md border border-amber-200/20 rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+                <!-- 엽서지 테마 선택 -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-amber-200/80 mr-1"><i class="fa-solid fa-palette mr-1"></i>엽서지:</span>
+                    <button onclick="setPaperTheme('hanji')" data-theme="hanji" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-100 text-stone-900 ring-2 ring-amber-400 transition">따뜻한 한지</button>
+                    <button onclick="setPaperTheme('starlight')" data-theme="starlight" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-indigo-100 hover:bg-slate-700 transition">밤하늘 별빛</button>
+                    <button onclick="setPaperTheme('blossom')" data-theme="blossom" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-100 text-rose-900 hover:bg-rose-200 transition">벚꽃 봄날</button>
+                    <button onclick="setPaperTheme('kraft')" data-theme="kraft" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-800 text-amber-50 hover:bg-amber-700 transition">빈티지 크라프트</button>
+                </div>
+
+                <!-- 글씨체 & 앞뒷면 뒤집기 -->
+                <div class="flex items-center gap-2">
+                    <select id="fontSelector" onchange="changePostcardFont(this.value)" class="bg-stone-800 text-amber-100 text-xs rounded-lg px-2.5 py-1.5 border border-amber-200/25 focus:outline-none">
+                        <option value="font-batang">고운바탕체</option>
+                        <option value="font-myeongjo">나눔명조체</option>
+                        <option value="font-pen">감성 손글씨</option>
+                    </select>
+
+                    <button onclick="flipPostcard()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-amber-100 text-xs font-medium flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-repeat"></i>
+                        <span id="flipBtnText">앞면 그림 보기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D 플립 우편엽서 -->
+            <div class="postcard-scene">
+                <div id="postcardCard" class="postcard-card">
+
+                    <!-- [엽서 뒷면: 소원 작성 영역] -->
+                    <div id="postcardBackFace" class="postcard-face postcard-back paper-texture bg-[#fdf8ef] text-stone-800 p-5 sm:p-7 flex flex-col justify-between border-2 border-amber-900/15">
+                        <!-- 상단 타이틀 & 우표 -->
+                        <div class="flex items-start justify-between border-b border-current/15 pb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs tracking-[0.25em] font-bold opacity-60 uppercase">POST CARD</span>
+                                    <span class="text-xs px-2 py-0.5 rounded bg-current/10 font-medium" id="postcardDateDisplay">2026년 12월 5일</span>
+                                </div>
+                                <div class="mt-2 flex items-center gap-2">
+                                    <label for="recipientInput" class="text-sm font-bold opacity-80 whitespace-nowrap">받는 이 :</label>
+                                    <input id="recipientInput" type="text" maxlength="25" placeholder="예: 미래의 나에게, 밤하늘의 별에게" class="w-full sm:w-64 bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm sm:text-base py-0.5 font-batang placeholder:opacity-45">
+                                </div>
+                            </div>
+
+                            <!-- 우표 선택 영역 (클릭 시 우표 변경) -->
+                            <div onclick="cycleStamp()" class="postage-stamp cursor-pointer group flex flex-col items-center justify-center w-16 h-20 sm:w-20 sm:h-24 rounded-sm transition hover:scale-105 shrink-0" title="클릭하여 우표 디자인 변경">
+                                <div id="stampArt" class="w-full h-full bg-gradient-to-br from-rose-500 to-amber-500 flex flex-col items-center justify-center text-white p-1 relative overflow-hidden">
+                                    <i id="stampIcon" class="fa-solid fa-moon text-xl sm:text-2xl mb-1 drop-shadow"></i>
+                                    <span id="stampLabel" class="text-[9px] sm:text-[10px] font-bold tracking-tighter">초승달 소원</span>
+                                    <span class="text-[8px] opacity-80 mt-0.5">2026 KOREA</span>
+                                </div>
+                                <span class="text-[9px] text-stone-500 mt-0.5 group-hover:text-amber-700">우표 변경</span>
+                            </div>
+                        </div>
+
+                        <!-- 중앙 소원 내용 입력 -->
+                        <div class="flex-1 my-3 flex flex-col">
+                            <label for="wishTextarea" class="text-xs opacity-65 mb-1 flex justify-between">
+                                <span>간절히 바라는 소원을 자유롭게 적어주세요</span>
+                                <span id="charCount">0 / 250자</span>
+                            </label>
+                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="올 한 해 수고한 나와 소중한 사람들이 언제나 건강하고 행복하기를 바랍니다. 마음속 깊이 간직해 온 작은 소망들이 따뜻한 봄날의 꽃처럼 피어나길..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-batang text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20 focus:border-current/50 placeholder:opacity-40"></textarea>
+                        </div>
+
+                        <!-- 하단 보내는 사람 & 우편번호 칸 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-current/15">
+                            <div class="flex items-center gap-2">
+                                <label for="senderInput" class="text-sm font-bold opacity-80 whitespace-nowrap">보내는 이 :</label>
+                                <input id="senderInput" type="text" maxlength="20" placeholder="당신의 이름 또는 별명" class="w-44 bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm sm:text-base py-0.5 font-batang placeholder:opacity-45">
+                            </div>
+
+                            <!-- 감성 우편번호 박스 -->
+                            <div class="flex items-center gap-1 self-end sm:self-auto" title="소원 우편번호">
+                                <span class="text-[10px] opacity-60 mr-1">소원코드</span>
+                                <span class="w-5 h-6 border border-current/40 flex items-center justify-center text-xs font-mono font-bold">2</span>
+                                <span class="w-5 h-6 border border-current/40 flex items-center justify-center text-xs font-mono font-bold">0</span>
+                                <span class="w-5 h-6 border border-current/40 flex items-center justify-center text-xs font-mono font-bold">2</span>
+                                <span class="w-5 h-6 border border-current/40 flex items-center justify-center text-xs font-mono font-bold">6</span>
+                                <span class="w-5 h-6 border border-current/40 flex items-center justify-center text-xs font-mono font-bold text-red-600">★</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- [엽서 앞면: 계절/감성 일러스트 면] -->
+                    <div id="postcardFrontFace" class="postcard-face postcard-front p-4 bg-white flex flex-col justify-between">
+                        <div id="frontIllustrationCanvas" class="w-full h-full rounded-xl relative overflow-hidden flex flex-col items-center justify-center text-center p-6 bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-900 text-amber-50">
+                            <!-- SVG 일러스트가 테마에 맞게 동적 렌더링됨 -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 하단 액션 버튼 -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="flipPostcard()" class="px-5 py-3 rounded-full bg-stone-800/80 hover:bg-stone-700 text-amber-100 border border-amber-200/25 text-sm font-medium transition flex items-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-image"></i>
+                    <span>앞/뒷면 전환</span>
+                </button>
+                <button onclick="proceedToSeal()" class="px-7 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm sm:text-base transition flex items-center gap-2 shadow-xl shadow-orange-950/50 transform hover:scale-105">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>엽서를 봉투에 넣기</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 3: 봉투에 넣고 밀랍 인장 봉인 (Sealing)               -->
+        <!-- ========================================================= -->
+        <section id="stage-3" class="hidden w-full max-w-xl flex flex-col items-center text-center transition-all duration-500">
+            <div class="mb-5">
+                <h2 class="text-2xl sm:text-3xl font-batang font-bold text-amber-50 mb-2" id="sealStageTitle">엽서를 봉투에 담고 있습니다...</h2>
+                <p class="text-sm text-amber-100/80" id="sealStageSubtitle">원하는 밀랍 색상을 고른 뒤 봉투 중앙을 눌러 봉인해주세요.</p>
+            </div>
+
+            <!-- 밀랍 인장 색상 선택기 -->
+            <div id="waxColorPicker" class="flex items-center gap-3 bg-stone-900/75 px-4 py-2.5 rounded-full border border-amber-200/20 mb-6 shadow-lg">
+                <span class="text-xs text-amber-200/80">밀랍 색상:</span>
+                <button onclick="selectWaxColor('burgundy')" class="wax-color-btn w-7 h-7 rounded-full bg-gradient-to-br from-red-600 to-red-950 ring-2 ring-amber-300 scale-110 transition" title="버건디 레드"></button>
+                <button onclick="selectWaxColor('gold')" class="wax-color-btn w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 hover:scale-110 transition" title="앤틱 골드"></button>
+                <button onclick="selectWaxColor('forest')" class="wax-color-btn w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-950 hover:scale-110 transition" title="포레스트 그린"></button>
+                <button onclick="selectWaxColor('rose')" class="wax-color-btn w-7 h-7 rounded-full bg-gradient-to-br from-pink-400 to-rose-700 hover:scale-110 transition" title="로즈 핑크"></button>
+            </div>
+
+            <!-- 봉인용 3D 봉투 -->
+            <div class="perspective-container my-2">
+                <div id="sealingEnvelope" onclick="stampWaxSeal()" class="envelope-wrapper open cursor-pointer group">
+                    <div class="envelope-back"></div>
+                    <!-- 작성한 엽서 요약이 보이는 미니 카드 -->
+                    <div class="envelope-inner-card paper-texture">
+                        <p class="text-xs text-stone-500 mb-1" id="miniCardTo">To. 소중한 사람에게</p>
+                        <p class="font-batang text-stone-800 text-xs sm:text-sm line-clamp-3 italic px-2" id="miniCardPreview">"소원 내용이 여기에 담깁니다..."</p>
+                        <p class="text-[11px] text-stone-500 mt-2 self-end" id="miniCardFrom">From. 나</p>
+                    </div>
+                    <div class="envelope-front"></div>
+                    <div class="envelope-flap"></div>
+
+                    <!-- 밀랍 인장 (클릭 시 찍힘) -->
+                    <div id="waxSealStamp" class="wax-seal" style="background: radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d);">
+                        <div class="wax-seal-inner">
+                            <i class="fa-solid fa-star-and-crescent"></i>
+                        </div>
+                    </div>
+
+                    <!-- 도장 찍기 유도 가이드 -->
+                    <div id="stampPromptOverlay" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                        <div class="mt-24 px-4 py-1.5 rounded-full bg-stone-900/85 text-amber-100 text-xs border border-amber-300/40 shadow-lg animate-pulse">
+                            <i class="fa-solid fa-stamp text-amber-300 mr-1.5"></i>여기를 눌러 밀랍 인장 찍기
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 봉인 후 다음 단계 버튼 -->
+            <div class="mt-7 flex items-center gap-3">
+                <button onclick="backToEdit()" class="px-4 py-2.5 rounded-full bg-stone-800/80 hover:bg-stone-700 text-amber-200/90 border border-amber-200/20 text-xs sm:text-sm transition">
+                    <i class="fa-solid fa-pen mr-1"></i>내용 수정하기
+                </button>
+                <button id="goToMailboxBtn" onclick="proceedToMailbox()" disabled class="px-7 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm sm:text-base transition flex items-center gap-2 cursor-not-allowed">
+                    <i class="fa-solid fa-mailbox"></i>
+                    <span>우체통으로 이동하기</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 4: 빨간 우체통에 넣기 (Posting into the Mailbox)     -->
+        <!-- ========================================================= -->
+        <section id="stage-4" class="hidden w-full max-w-4xl flex flex-col items-center transition-all duration-500">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl sm:text-3xl font-batang font-bold text-amber-50 mb-2">소원 우체통이 기다리고 있습니다</h2>
+                <p class="text-sm text-amber-100/80">봉인된 편지를 우체통 투입구로 드래그하거나, 아래 버튼을 눌러 넣어주세요.</p>
+            </div>
+
+            <div class="w-full flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 my-2">
+                <!-- 왼쪽: 봉인된 편지 봉투 (드래그 가능) -->
+                <div class="flex flex-col items-center">
+                    <div id="draggableEnvelope" draggable="true" class="relative w-64 h-44 sm:w-72 sm:h-48 rounded-xl bg-gradient-to-br from-[#e5cfb8] to-[#c19f7d] shadow-2xl border border-amber-900/30 cursor-grab active:cursor-grabbing flex flex-col justify-between p-4 transition-transform hover:scale-105 select-none">
+                        <!-- 봉투 접힘선 데코 -->
+                        <div class="absolute inset-0 pointer-events-none opacity-35" style="background: linear-gradient(135deg, transparent 49%, #8d6e63 50%, transparent 51%), linear-gradient(225deg, transparent 49%, #8d6e63 50%, transparent 51%);"></div>
+
+                        <div class="flex justify-between items-start z-10">
+                            <span class="text-[10px] font-bold tracking-widest text-stone-700 bg-white/50 px-2 py-0.5 rounded">소원 우편물</span>
+                            <span class="text-[11px] font-batang text-stone-800 font-bold" id="finalEnvDate">2026. 12. 05</span>
+                        </div>
+
+                        <!-- 중앙 밀랍 인장 -->
+                        <div id="finalWaxBadge" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center shadow-lg z-10 border-2 border-dashed border-white/40 text-white" style="background: radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d);">
+                            <i class="fa-solid fa-star-and-crescent text-sm"></i>
+                        </div>
+
+                        <div class="z-10 text-right">
+                            <p class="text-xs font-batang text-stone-800 font-bold truncate" id="finalEnvRecipient">받는 이: 미래의 나</p>
+                            <p class="text-[11px] font-batang text-stone-700 truncate" id="finalEnvSender">보내는 이: 나</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-amber-200/75 mt-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrows-up-down-left-right"></i>
+                        <span>편지를 끌어서 우체통에 넣을 수 있어요</span>
+                    </span>
+                </div>
+
+                <!-- 오른쪽: 클래식 빨간 우체통 -->
+                <div id="redPostboxDropzone" class="postbox-container transition-transform duration-300">
+                    <div class="postbox-cap"></div>
+                    <div class="postbox-body">
+                        <!-- 우편물 투입구 -->
+                        <div id="mailSlotHood" class="mail-slot-hood">
+                            <div class="mail-slot-opening"></div>
+                        </div>
+                        <span class="text-[10px] tracking-widest text-amber-100/80 mt-1.5 font-bold">우 편 · POST</span>
+
+                        <!-- 우체통 중앙 원형 엠블럼 -->
+                        <div class="mt-6 w-20 h-20 rounded-full border-2 border-amber-200/40 bg-red-900/40 flex flex-col items-center justify-center text-amber-100 shadow-inner">
+                            <i class="fa-solid fa-dove text-xl mb-1 text-amber-200"></i>
+                            <span class="text-[10px] font-batang font-bold">소원우체국</span>
+                        </div>
+
+                        <!-- 수거 시간 안내판 -->
+            <!-- 우체통에 넣기 및 취소/수정 버튼 영역 -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button id="cancelAndEditBtn" onclick="cancelPostingToEdit()" class="px-5 py-3.5 rounded-full bg-stone-800/85 hover:bg-stone-700 text-amber-100 border border-amber-200/25 text-sm font-medium transition flex items-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>봉인 뜯고 수정하기</span>
+                </button>
+                <button id="cancelAllBtn" onclick="cancelPostingCompletely()" class="px-5 py-3.5 rounded-full bg-stone-900/85 hover:bg-red-950/80 text-rose-200 border border-rose-300/25 text-sm font-medium transition flex items-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>발송 취소 (처음으로)</span>
+                </button>
+                <button id="postMailBtn" onclick="triggerPostAnimation()" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white font-bold text-base shadow-2xl shadow-red-950/60 border border-amber-200/30 flex items-center gap-2.5 transform hover:scale-105 transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>우체통에 넣기</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STEP 5: 발송 완료 및 접수증 (Completion & Receipt)         -->
+        <!-- ========================================================= -->
+        <section id="stage-5" class="hidden w-full max-w-lg flex flex-col items-center text-center transition-all duration-500">
+            <div class="w-full bg-[#fdf9f2] text-stone-800 rounded-2xl p-6 sm:p-8 shadow-2xl border-2 border-amber-300/60 paper-texture relative overflow-hidden">
+                <!-- 상단 소인 도장 데코 -->
+                <div class="w-16 h-16 rounded-full bg-red-600/10 border-2 border-red-600/40 text-red-700 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-check text-2xl"></i>
+                </div>
+
+                <h2 class="text-2xl font-batang font-bold text-stone-900 mb-2">소원이 우체통에 안전하게 접수되었습니다</h2>
+                <p class="text-sm text-stone-600 mb-6">당신의 따뜻한 진심이 담긴 엽서가 별빛 우편 열차에 실렸습니다.</p>
+
+                <!-- 접수 영수증 카드 -->
+                <div class="bg-amber-900/5 border border-dashed border-stone-400/50 rounded-xl p-4 text-left space-y-2.5 mb-6">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-stone-500">소원 접수번호</span>
+                        <span id="receiptTrackingNo" class="font-mono font-bold text-red-700">WISH-20261205-001</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-stone-500">접수 일시</span>
+                        <span id="receiptDate" class="font-medium text-stone-800">2026년 12월 5일</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-stone-500">받는 이</span>
+                        <span id="receiptRecipient" class="font-bold text-stone-800">-</span>
+                    </div>
+                    <div class="pt-2 border-t border-stone-300/60">
+                        <p class="text-xs text-stone-500 mb-1">담긴 소원 요약</p>
+                        <p id="receiptWishPreview" class="font-batang text-sm text-stone-800 italic bg-white/70 p-2.5 rounded-lg border border-stone-200/80"></p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="openArchiveModal()" class="px-5 py-3 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 text-sm font-medium transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>보낸 소원 보관함 보기</span>
+                    </button>
+                    <button onclick="resetToNewWish()" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-feather"></i>
+                        <span>새 소원 엽서 쓰기</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="w-full py-3 px-4 text-center text-xs text-amber-200/50 border-t border-amber-100/10 bg-black/20">
+        작성하신 소원은 현재 브라우저의 개인 보관함에만 안전하게 저장됩니다.
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- 소원 보관함 모달 (Sent Wishes Archive Modal)               -->
+    <!-- ========================================================= -->
+    <div id="archiveModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#2c1e16] border border-amber-200/25 rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-amber-200/15 flex items-center justify-between bg-stone-950/40">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-box-archive text-amber-400 text-lg"></i>
+                    <h3 class="text-lg font-batang font-bold text-amber-50">내가 보낸 소원 보관함</h3>
+                </div>
+                <button onclick="closeArchiveModal()" class="w-8 h-8 rounded-full hover:bg-white/10 text-amber-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="archiveListContainer" class="p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- 저장된 소원 카드들이 동적으로 렌더링됨 -->
+            </div>
+
+            <div class="px-6 py-3 border-t border-amber-200/15 bg-stone-950/40 flex justify-between items-center text-xs text-amber-200/70">
+                <span>소중한 소원들이 이곳에 기록됩니다.</span>
+                <button onclick="closeArchiveModal()" class="px-4 py-1.5 rounded-full bg-amber-200/15 hover:bg-amber-200/25 text-amber-100 transition">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. Web Audio API 기반 감성 사운드 엔진 (외부 파일 없이 실시간 합성)
+           ===================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-stone-400';
+            showToast(soundEnabled ? '감성 효과음이 켜졌습니다.' : '효과음이 음소거되었습니다.');
+        }
+
+        // 종이 스치는 소리 (화이트 노이즈 + 밴드패스 필터)
+        function playPaperRustle() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const duration = 0.42;
+                const bufferSize = audioCtx.sampleRate * duration;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.16));
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400, audioCtx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(2800, audioCtx.currentTime + duration);
+                filter.Q.value = 1.2;
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start();
+            } catch (e) {}
+        }
+
+        // 밀랍 도장 찍는 묵직한 소리
+        function playWaxStampSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(48, audioCtx.currentTime + 0.18);
+
+                gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.21);
+            } catch (e) {}
+        }
+
+        // 따뜻한 오르골/차임벨 화음 (발송 완료 시)
+        function playChimeMelody() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const startTime = audioCtx.currentTime + idx * 0.14;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.linearRampToValueAtTime(0.14, startTime + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 1.4);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 1.45);
+                });
+            } catch (e) {}
+        }
+
+        /* =====================================================================
+           2. 애플리케이션 상태 및 데이터 설정
+           ===================================================================== */
+        const TODAY_STR = "2026년 12월 5일";
+        const TODAY_SHORT = "2026. 12. 05";
+
+        const state = {
+            step: 1,
+            paperTheme: 'hanji',
+            fontClass: 'font-batang',
+            stampIndex: 0,
+            waxColor: 'burgundy',
+            isSealed: false,
+            isFlipped: false,
+            recipient: '',
+            wishText: '',
+            sender: ''
+        };
+
+        // 우표 컬렉션
+        const stamps = [
+            { icon: 'fa-moon', label: '초승달 소원', bg: 'from-indigo-600 to-purple-800' },
+            { icon: 'fa-spa', label: '봄날의 벚꽃', bg: 'from-pink-400 to-rose-600' },
+            { icon: 'fa-star', label: '북극성 길잡이', bg: 'from-amber-500 to-orange-700' },
+            { icon: 'fa-dove', label: '평화의 비둘기', bg: 'from-teal-500 to-emerald-700' }
+        ];
+
+        // 밀랍 색상 스타일
+        const waxColors = {
+            burgundy: 'radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d)',
+            gold: 'radial-gradient(circle at 30% 30%, #f59e0b, #92400e)',
+            forest: 'radial-gradient(circle at 30% 30%, #10b981, #064e3b)',
+            rose: 'radial-gradient(circle at 30% 30%, #f43f5e, #9f1239)'
+        };
+
+        // 엽서 테마별 스타일 및 앞면 SVG 일러스트
+        const paperThemes = {
+            hanji: {
+                backClass: 'bg-[#fdf8ef] text-stone-800 border-amber-900/20',
+                illustration: `
+                    <div class="w-full h-full rounded-xl bg-gradient-to-b from-[#f7ebd2] via-[#eed8b2] to-[#d9b682] text-stone-800 flex flex-col items-center justify-between p-6 relative overflow-hidden">
+                        <div class="w-28 h-28 rounded-full bg-amber-100/80 shadow-[0_0_40px_rgba(251,191,36,0.6)] mt-2 flex items-center justify-center">
+                            <div class="w-20 h-20 rounded-full bg-amber-50"></div>
+                        </div>
+                        <svg viewBox="0 0 400 120" class="w-full h-28 opacity-75">
+                            <path d="M0,120 Q90,45 190,95 T400,70 L400,120 Z" fill="#8d6e63"/>
+                            <path d="M0,120 Q130,65 250,100 T400,85 L400,120 Z" fill="#5d4037"/>
+                        </svg>
+                        <div class="z-10 mb-1">
+                            <p class="font-batang text-lg font-bold tracking-widest text-stone-800">달빛 아래 띄우는 소원</p>
+                            <p class="text-xs text-stone-600 mt-1">따뜻한 한지 위에 새긴 진심</p>
+                        </div>
+                    </div>`
+            },
+            starlight: {
+                backClass: 'bg-[#172038] text-amber-50 border-indigo-300/25',
+                illustration: `
+                    <div class="w-full h-full rounded-xl bg-gradient-to-b from-[#090d16] via-[#172554] to-[#312e81] text-amber-50 flex flex-col items-center justify-between p-6 relative overflow-hidden">
+                        <div class="flex gap-8 text-amber-200/80 text-xs mt-2">
+                            <i class="fa-solid fa-star animate-pulse"></i>
+                            <i class="fa-solid fa-sparkles text-lg text-amber-300"></i>
+                            <i class="fa-solid fa-star animate-pulse"></i>
+                        </div>
+                        <div class="my-auto flex flex-col items-center">
+                            <i class="fa-solid fa-moon text-5xl text-amber-200 drop-shadow-[0_0_20px_rgba(253,230,138,0.7)] mb-4"></i>
+                            <p class="font-batang text-lg font-bold tracking-widest text-amber-100">은하수 별빛 우편</p>
+                            <p class="text-xs text-indigo-200/80 mt-1">밤하늘의 별이 당신의 소원을 들어줄 거예요</p>
+                        </div>
+                        <div class="w-full h-10 bg-gradient-to-t from-black/40 to-transparent rounded-b-xl"></div>
+                    </div>`
+            },
+            blossom: {
+                backClass: 'bg-[#fff5f7] text-rose-950 border-rose-300/40',
+                illustration: `
+                    <div class="w-full h-full rounded-xl bg-gradient-to-b from-[#ffe4e6] via-[#fecdd3] to-[#fda4af] text-rose-950 flex flex-col items-center justify-between p-6 relative overflow-hidden">
+                        <div class="flex justify-around w-full text-rose-500/70 text-lg mt-2">
+                            <i class="fa-solid fa-fan animate-spin" style="animation-duration: 12s;"></i>
+                            <i class="fa-solid fa-spa text-2xl text-rose-600"></i>
+                            <i class="fa-solid fa-fan animate-spin" style="animation-duration: 15s;"></i>
+                        </div>
+                        <div class="my-auto">
+                            <p class="font-batang text-xl font-bold tracking-wider text-rose-900">꽃바람 타고 날아가는 마음</p>
+                            <p class="text-xs text-rose-800/80 mt-1.5">당신의 계절에도 화사한 꽃이 피어나길</p>
+                        </div>
+                        <div class="text-xs text-rose-700/70 font-batang">SPRING BREEZE POSTCARD</div>
+                    </div>`
+            },
+            kraft: {
+                backClass: 'bg-[#d8be9e] text-stone-900 border-amber-950/30',
+                illustration: `
+                    <div class="w-full h-full rounded-xl bg-gradient-to-br from-[#c8a986] to-[#9c7a54] text-stone-900 flex flex-col items-center justify-between p-6 border-2 border-dashed border-stone-800/30">
+                        <div class="px-3 py-1 border border-stone-800/40 rounded text-[11px] font-mono tracking-widest uppercase">AIR MAIL · VINTAGE</div>
+                        <div class="my-auto flex flex-col items-center">
+                            <i class="fa-solid fa-compass text-5xl text-stone-800/80 mb-3"></i>
+                            <p class="font-batang text-lg font-bold text-stone-900">시간을 건너는 빈티지 엽서</p>
+                            <p class="text-xs text-stone-800/80 mt-1">오래도록 간직하고 싶은 소중한 약속</p>
+                        </div>
+                        <div class="text-[11px] font-mono text-stone-800/70">EST. 2026 WISH POST</div>
+                    </div>`
+            }
+        };
+
+        /* =====================================================================
+           3. 초기화 및 유틸리티 함수
+           ===================================================================== */
+        window.onload = function () {
+            document.getElementById('postcardDateDisplay').textContent = TODAY_STR;
+            document.getElementById('finalEnvDate').textContent = TODAY_SHORT;
+            setPaperTheme('hanji');
+            updateArchiveBadge();
+            setupDragAndDrop();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        function setStep(stepNum) {
+            state.step = stepNum;
+            for (let i = 1; i <= 5; i++) {
+                const sec = document.getElementById(`stage-${i}`);
+                if (sec) {
+                    if (i === stepNum) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                }
+            }
+
+            // 상단 스텝 뱃지 업데이트
+            for (let i = 1; i <= 4; i++) {
+                const badge = document.getElementById(`step-${i}-badge`);
+                const circle = badge.querySelector('div');
+                if (i <= stepNum) {
+                    badge.classList.remove('opacity-50');
+                    circle.className = 'w-8 h-8 rounded-full bg-amber-500 text-stone-950 font-bold flex items-center justify-center text-xs shadow-md ring-4 ring-amber-500/25';
+                } else {
+                    badge.classList.add('opacity-50');
+                    circle.className = 'w-8 h-8 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center text-xs';
+                }
+            }
+        }
+
+        /* =====================================================================
+           4. STEP 1: 봉투 열기 인터랙션
+           ===================================================================== */
+        let isOpening = false;
+        function handleOpenEnvelope() {
+            if (isOpening) return;
+            isOpening = true;
+            playPaperRustle();
+
+            const env = document.getElementById('openingEnvelope');
+            const hint = document.getElementById('openEnvelopeHint');
+            hint.style.opacity = '0';
+            env.classList.remove('animate-float');
+            env.classList.add('open');
+
+            setTimeout(() => {
+                setStep(2);
+                isOpening = false;
+                showToast('엽서를 꺼냈습니다. 소원을 작성해보세요!');
+            }, 1150);
+        }
+
+        /* =====================================================================
+           5. STEP 2: 우편엽서 커스터마이징 및 작성
+           ===================================================================== */
+        function setPaperTheme(themeKey) {
+            state.paperTheme = themeKey;
+            const theme = paperThemes[themeKey];
+            const backFace = document.getElementById('postcardBackFace');
+            const frontCanvas = document.getElementById('frontIllustrationCanvas');
+
+            backFace.className = `postcard-face postcard-back paper-texture p-5 sm:p-7 flex flex-col justify-between border-2 ${theme.backClass}`;
+            frontCanvas.innerHTML = theme.illustration;
+
+            // 테마 버튼 활성화 표시
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.theme === themeKey) {
+                    btn.classList.add('ring-2', 'ring-amber-400');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-amber-400');
+                }
+            });
+            playPaperRustle();
+        }
+
+        function changePostcardFont(fontClass) {
+            const inputs = [
+                document.getElementById('recipientInput'),
+                document.getElementById('wishTextarea'),
+                document.getElementById('senderInput')
+            ];
+            inputs.forEach(el => {
+                el.classList.remove('font-batang', 'font-myeongjo', 'font-pen');
+                el.classList.add(fontClass);
+            });
+            state.fontClass = fontClass;
+        }
+
+        function cycleStamp() {
+            state.stampIndex = (state.stampIndex + 1) % stamps.length;
+            const current = stamps[state.stampIndex];
+            const art = document.getElementById('stampArt');
+            art.className = `w-full h-full bg-gradient-to-br ${current.bg} flex flex-col items-center justify-center text-white p-1 relative overflow-hidden`;
+            document.getElementById('stampIcon').className = `fa-solid ${current.icon} text-xl sm:text-2xl mb-1 drop-shadow`;
+            document.getElementById('stampLabel').textContent = current.label;
+            playPaperRustle();
+            showToast(`'${current.label}' 우표로 변경되었습니다.`);
+        }
+
+        function flipPostcard() {
+            state.isFlipped = !state.isFlipped;
+            const card = document.getElementById('postcardCard');
+            const btnText = document.getElementById('flipBtnText');
+            if (state.isFlipped) {
+                card.classList.add('is-flipped');
+                btnText.textContent = '뒷면 글쓰기 보기';
+            } else {
+                card.classList.remove('is-flipped');
+                btnText.textContent = '앞면 그림 보기';
+            }
+            playPaperRustle();
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('wishTextarea').value.length;
+            document.getElementById('charCount').textContent = `${len} / 250자`;
+        }
+
+        /* =====================================================================
+           6. STEP 3: 엽서를 봉투에 넣고 밀랍 봉인하기
+           ===================================================================== */
+        function proceedToSeal() {
+            const recipient = document.getElementById('recipientInput').value.trim() || '밤하늘의 별에게';
+            const wishText = document.getElementById('wishTextarea').value.trim();
+            const sender = document.getElementById('senderInput').value.trim() || '소원을 비는 이';
+
+            if (!wishText) {
+                if (state.isFlipped) flipPostcard();
+                document.getElementById('wishTextarea').focus();
+                showToast('엽서에 소원 내용을 먼저 적어주세요!');
+                return;
+            }
+
+            state.recipient = recipient;
+            state.wishText = wishText;
+            state.sender = sender;
+            state.isSealed = false;
+
+            // 미니 프리뷰 카드 텍스트 세팅
+            document.getElementById('miniCardTo').textContent = `To. ${recipient}`;
+            document.getElementById('miniCardPreview').textContent = `"${wishText}"`;
+            document.getElementById('miniCardFrom').textContent = `From. ${sender}`;
+
+            // 봉투 상태 초기화 (열린 상태에서 엽서가 쏙 들어가는 연출)
+            const sealEnv = document.getElementById('sealingEnvelope');
+            const waxStamp = document.getElementById('waxSealStamp');
+            const prompt = document.getElementById('stampPromptOverlay');
+            const nextBtn = document.getElementById('goToMailboxBtn');
+
+            sealEnv.classList.add('open');
+            waxStamp.classList.remove('stamped');
+            prompt.classList.add('hidden');
+            nextBtn.disabled = true;
+            nextBtn.className = 'px-7 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm sm:text-base transition flex items-center gap-2 cursor-not-allowed';
+
+            document.getElementById('sealStageTitle').textContent = '엽서를 봉투에 담고 있습니다...';
+            document.getElementById('sealStageSubtitle').textContent = '잠시 후 봉투 덮개가 닫히면 밀랍 인장을 찍어주세요.';
+
+            setStep(3);
+            playPaperRustle();
+
+            // 0.7초 뒤 엽서가 봉투 안으로 들어가고 덮개가 닫힘
+            setTimeout(() => {
+                sealEnv.classList.remove('open');
+                playPaperRustle();
+                document.getElementById('sealStageTitle').textContent = '밀랍 인장으로 봉투를 봉인해주세요';
+                document.getElementById('sealStageSubtitle').textContent = '원하는 밀랍 색상을 고른 뒤 봉투 중앙을 클릭하세요.';
+                prompt.classList.remove('hidden');
+            }, 850);
+        }
+
+        function selectWaxColor(colorKey) {
+            state.waxColor = colorKey;
+            const stamp = document.getElementById('waxSealStamp');
+            stamp.style.background = waxColors[colorKey];
+
+            document.querySelectorAll('.wax-color-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-amber-300', 'scale-110');
+            });
+            event.currentTarget.classList.add('ring-2', 'ring-amber-300', 'scale-110');
+
+            if (state.isSealed) {
+                playWaxStampSound();
+            }
+        }
+
+        function stampWaxSeal() {
+            const sealEnv = document.getElementById('sealingEnvelope');
+            if (sealEnv.classList.contains('open')) return; // 아직 닫히는 중이면 무시
+
+            const waxStamp = document.getElementById('waxSealStamp');
+            const prompt = document.getElementById('stampPromptOverlay');
+            const nextBtn = document.getElementById('goToMailboxBtn');
+
+            waxStamp.classList.add('stamped');
+            prompt.classList.add('hidden');
+            state.isSealed = true;
+            playWaxStampSound();
+
+            document.getElementById('sealStageTitle').textContent = '봉인이 완료되었습니다!';
+            document.getElementById('sealStageSubtitle').textContent = '이제 빨간 우체통으로 이동해 소원을 발송해보세요.';
+
+            nextBtn.disabled = false;
+            nextBtn.className = 'px-7 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm sm:text-base transition flex items-center gap-2 shadow-xl transform hover:scale-105 cursor-pointer';
+        }
+
+        function backToEdit() {
+            setStep(2);
+            playPaperRustle();
+        }
+
+        /* =====================================================================
+           7. STEP 4: 빨간 우체통에 넣기 (드래그 앤 드롭 & 버튼 애니메이션)
+           ===================================================================== */
+        function proceedToMailbox() {
+            if (!state.isSealed) {
+                showToast('먼저 밀랍 인장을 찍어 봉투를 봉인해주세요.');
+                return;
+            }
+
+            // 4단계 봉투 UI 동기화
+            document.getElementById('finalWaxBadge').style.background = waxColors[state.waxColor];
+            document.getElementById('finalEnvRecipient').textContent = `받는 이: ${state.recipient}`;
+            document.getElementById('finalEnvSender').textContent = `보내는 이: ${state.sender}`;
+
+            const envEl = document.getElementById('draggableEnvelope');
+            envEl.classList.remove('animate-post-mail');
+            envEl.style.opacity = '1';
+
+            const btn = document.getElementById('postMailBtn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'pointer-events-none');
+
+            const editBtn = document.getElementById('cancelAndEditBtn');
+            const cancelBtn = document.getElementById('cancelAllBtn');
+            if (editBtn) editBtn.classList.remove('opacity-50', 'pointer-events-none');
+            if (cancelBtn) cancelBtn.classList.remove('opacity-50', 'pointer-events-none');
+
+            setStep(4);
+            playPaperRustle();
+        }
+
+        // 우체통 투입 전: 봉인을 해제하고 2단계(엽서 수정 화면)로 돌아가기
+        function cancelPostingToEdit() {
+            if (isPosting) return;
+            state.isSealed = false;
+            const waxStamp = document.getElementById('waxSealStamp');
+            if (waxStamp) waxStamp.classList.remove('stamped');
+
+            playPaperRustle();
+            setStep(2);
+            showToast('봉투의 밀랍 봉인을 조심스럽게 떼어냈습니다. 내용을 수정할 수 있습니다.');
+        }
+
+        // 우체통 투입 전: 작성을 완전히 취소하고 1단계(초기 화면)로 돌아가기
+        function cancelPostingCompletely() {
+            if (isPosting) return;
+            state.isSealed = false;
+            const waxStamp = document.getElementById('waxSealStamp');
+            if (waxStamp) waxStamp.classList.remove('stamped');
+
+            resetToNewWish();
+            showToast('우편 발송이 취소되어 초기 화면으로 돌아왔습니다.');
+        }
+
+        function setupDragAndDrop() {
+            const draggable = document.getElementById('draggableEnvelope');
+            const dropzone = document.getElementById('redPostboxDropzone');
+            const slotHood = document.getElementById('mailSlotHood');
+
+            draggable.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', 'wish-envelope');
+                slotHood.classList.add('highlight');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                slotHood.classList.remove('highlight');
+            });
+
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                slotHood.classList.add('highlight');
+                dropzone.style.transform = 'scale(1.03)';
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                slotHood.classList.remove('highlight');
+                dropzone.style.transform = 'scale(1)';
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                slotHood.classList.remove('highlight');
+                dropzone.style.transform = 'scale(1)';
+                triggerPostAnimation();
+            });
+        }
+
+        let isPosting = false;
+        function triggerPostAnimation() {
+            if (isPosting) return;
+            isPosting = true;
+
+            const envEl = document.getElementById('draggableEnvelope');
+            const slotHood = document.getElementById('mailSlotHood');
+            const btn = document.getElementById('postMailBtn');
+            const editBtn = document.getElementById('cancelAndEditBtn');
+            const cancelBtn = document.getElementById('cancelAllBtn');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'pointer-events-none');
+            if (editBtn) editBtn.classList.add('opacity-50', 'pointer-events-none');
+            if (cancelBtn) cancelBtn.classList.add('opacity-50', 'pointer-events-none');
+            slotHood.classList.add('highlight');
+
+            // 봉투에서 우체통 투입구까지의 상대 좌표 계산
+            const envRect = envEl.getBoundingClientRect();
+            const slotRect = slotHood.getBoundingClientRect();
+            const tx = (slotRect.left + slotRect.width / 2) - (envRect.left + envRect.width / 2);
+            const ty = (slotRect.top + slotRect.height / 2) - (envRect.top + envRect.height / 2);
+
+            envEl.style.setProperty('--tx', `${tx}px`);
+            envEl.style.setProperty('--ty', `${ty}px`);
+            envEl.classList.add('animate-post-mail');
+
+            playPaperRustle();
+
+            setTimeout(() => {
+                slotHood.classList.remove('highlight');
+                saveWishToArchive();
+                playChimeMelody();
+                spawnSparkles();
+                setStep(5);
+                isPosting = false;
+            }, 1200);
+        }
+
+        /* =====================================================================
+           8. STEP 5: 완료 파티클 및 LocalStorage 보관함 관리
+           ===================================================================== */
+        function spawnSparkles() {
+            const icons = ['✨', '⭐', '🌟', '💫', '✉️'];
+            for (let i = 0; i < 22; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'sparkle-particle text-xl';
+                    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    el.style.left = `${15 + Math.random() * 70}vw`;
+                    el.style.top = `${45 + Math.random() * 35}vh`;
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 2200);
+                }, i * 75);
+            }
+        }
+
+        function saveWishToArchive() {
+            const archive = JSON.parse(localStorage.getItem('wish_postcard_archive') || '[]');
+            const seq = String(archive.length + 1).padStart(3, '0');
+            const trackingNo = `WISH-20261205-${seq}`;
+
+            const newRecord = {
+                id: Date.now(),
+                trackingNo,
+                date: TODAY_STR,
+                recipient: state.recipient,
+                wishText: state.wishText,
+                sender: state.sender,
+                theme: state.paperTheme,
+                waxColor: state.waxColor
+            };
+
+            archive.unshift(newRecord);
+            localStorage.setItem('wish_postcard_archive', JSON.stringify(archive));
+
+            // 완료 영수증 UI 업데이트
+            document.getElementById('receiptTrackingNo').textContent = trackingNo;
+            document.getElementById('receiptDate').textContent = TODAY_STR;
+            document.getElementById('receiptRecipient').textContent = state.recipient;
+            document.getElementById('receiptWishPreview').textContent = `"${state.wishText}"`;
+
+            updateArchiveBadge();
+        }
+
+        function updateArchiveBadge() {
+            const archive = JSON.parse(localStorage.getItem('wish_postcard_archive') || '[]');
+            document.getElementById('archiveCountBadge').textContent = archive.length;
+        }
+
+        function openArchiveModal() {
+            const modal = document.getElementById('archiveModal');
+            const container = document.getElementById('archiveListContainer');
+            const archive = JSON.parse(localStorage.getItem('wish_postcard_archive') || '[]');
+
+            if (archive.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-amber-200/60">
+                        <i class="fa-regular fa-envelope-open text-4xl mb-3 opacity-50"></i>
+                        <p class="font-batang text-base">아직 우체통에 넣은 소원이 없습니다.</p>
+                        <p class="text-xs mt-1">첫 번째 소원 엽서를 작성해 보내보세요!</p>
+                    </div>`;
+            } else {
+                container.innerHTML = archive.map(item => `
+                    <div class="bg-[#fdf8ef] text-stone-800 rounded-xl p-4 shadow-md border border-amber-300/40 relative">
+                        <div class="flex items-center justify-between text-xs text-stone-500 border-b border-stone-300/60 pb-2 mb-2">
+                            <span class="font-mono font-bold text-red-700">${item.trackingNo}</span>
+                            <span>${item.date}</span>
+                        </div>
+                        <p class="text-xs font-bold text-stone-600 mb-1">To. ${escapeHtml(item.recipient)}</p>
+                        <p class="font-batang text-sm sm:text-base text-stone-900 whitespace-pre-line leading-relaxed my-2">"${escapeHtml(item.wishText)}"</p>
+                        <div class="flex items-center justify-between mt-3 pt-2 border-t border-stone-200 text-xs">
+                            <span class="text-stone-600 font-batang">From. ${escapeHtml(item.sender)}</span>
+                            <button onclick="deleteArchiveItem(${item.id})" class="text-stone-400 hover:text-red-600 transition" title="기록 삭제">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeArchiveModal() {
+            document.getElementById('archiveModal').classList.add('hidden');
+        }
+
+        function deleteArchiveItem(id) {
+            let archive = JSON.parse(localStorage.getItem('wish_postcard_archive') || '[]');
+            archive = archive.filter(item => item.id !== id);
+            localStorage.setItem('wish_postcard_archive', JSON.stringify(archive));
+            updateArchiveBadge();
+            openArchiveModal();
+            showToast('소원 기록이 삭제되었습니다.');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /* =====================================================================
+           9. 새 소원 엽서 쓰기 (처음으로 리셋)
+           ===================================================================== */
+        function resetToNewWish() {
+            document.getElementById('recipientInput').value = '';
+            document.getElementById('wishTextarea').value = '';
+            document.getElementById('senderInput').value = '';
+            updateCharCount();
+
+            if (state.isFlipped) {
+                flipPostcard();
+            }
+
+            const openEnv = document.getElementById('openingEnvelope');
+            const hint = document.getElementById('openEnvelopeHint');
+            openEnv.classList.remove('open');
+            openEnv.classList.add('animate-float');
+            hint.style.opacity = '1';
+
+            setStep(1);
+            playPaperRustle();
+        }
+    </script>
+</body>
+</html>
