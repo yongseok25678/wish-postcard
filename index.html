@@ -1,1 +1,1047 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOPE POSTCARD — Interplanetary & Ewha Galaxy Wish Voyage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            user-select: none;
+            background-color: #241711;
+            background-image:
+                radial-gradient(circle at 50% 25%, rgba(255, 224, 178, 0.16) 0%, rgba(14, 10, 18, 0.92) 100%),
+                linear-gradient(135deg, #3f2920 0%, #241614 55%, #110d18 100%);
+            min-height: 100vh;
+            color: #f5ebe0;
+        }
+
+        .font-display { font-family: 'Cinzel', 'Gowun Batang', serif; }
+        .font-serif-editorial { font-family: 'Cormorant Garamond', 'Gowun Batang', serif; }
+        .font-script { font-family: 'Nanum Pen Script', 'Cormorant Garamond', cursive; font-size: 1.35rem; }
+
+        .paper-texture {
+            background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 0);
+            background-size: 16px 16px;
+        }
+
+        .perspective-container { perspective: 1400px; }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 340px;
+            height: 225px;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+            transform-style: preserve-3d;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-wrapper { width: 430px; height: 280px; }
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #d7bfa5, #c3a688);
+            border-radius: 12px;
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(101, 67, 33, 0.25);
+            z-index: 1;
+        }
+
+        .envelope-inner-card {
+            position: absolute;
+            left: 7%;
+            right: 7%;
+            bottom: 8%;
+            height: 82%;
+            background: #fdfbf7;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2;
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid #e6dccf;
+        }
+
+        .envelope-wrapper.open .envelope-inner-card { transform: translateY(-62%) scale(1.03); }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #e5cfb8 0%, #d2b496 50%, #c19f7d 100%);
+            clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .envelope-front::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #caa988 0%, #dfc6ab 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(180deg, #e8d3bc 0%, #cfa985 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+            z-index: 4;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 68px;
+            height: 68px;
+            transform: translate(-50%, -45%) scale(0);
+            border-radius: 50%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 3px 6px rgba(255,255,255,0.35);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+            cursor: pointer;
+        }
+
+        .wax-seal.stamped { transform: translate(-50%, -45%) scale(1); }
+
+        .wax-seal-inner {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.25rem;
+        }
+
+        .postcard-scene {
+            width: 100%;
+            max-width: 620px;
+            height: 410px;
+            perspective: 1600px;
+        }
+
+        @media (max-width: 640px) {
+            .postcard-scene { height: 470px; }
+        }
+
+        .postcard-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-style: preserve-3d;
+        }
+
+        .postcard-card.is-flipped { transform: rotateY(180deg); }
+
+        .postcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .postcard-front { transform: rotateY(180deg); }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float { animation: floatGentle 3.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- Header -->
+    <header class="w-full px-4 sm:px-8 py-4 flex items-center justify-between border-b border-amber-100/10 bg-black/25 backdrop-blur-md z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-red-700/90 border border-amber-200/40 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-shuttle-space text-amber-100 text-base"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-xl font-bold tracking-wider text-amber-50 font-display">HOPE POSTCARD</h1>
+                <p id="headerSubtitle" class="text-xs text-amber-200/75 hidden sm:block">Choose any planet or galaxy rim — extend your voyage anytime</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+            <button onclick="toggleLanguage()" class="px-3 py-2 rounded-full bg-stone-800/80 hover:bg-stone-700 border border-amber-200/25 text-amber-100 transition text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-globe text-amber-300"></i>
+                <span>EN / 한국어</span>
+            </button>
+
+            <button onclick="openArchiveModal()" class="px-3.5 py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 transition text-xs sm:text-sm font-medium flex items-center gap-2">
+                <i class="fa-solid fa-box-archive text-amber-300"></i>
+                <span id="archiveBtnText">Archive</span>
+                <span id="archiveCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-600 text-white font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Step Bar -->
+    <div class="w-full max-w-2xl mx-auto px-4 pt-4 pb-1">
+        <div class="flex items-center justify-between relative text-xs">
+            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-amber-200/15 -z-10"></div>
+            <div id="step-1-badge" class="flex flex-col items-center gap-1">
+                <div class="w-7 h-7 rounded-full bg-amber-500 text-stone-950 font-bold flex items-center justify-center">1</div>
+                <span id="step1Label">Open</span>
+            </div>
+            <div id="step-2-badge" class="flex flex-col items-center gap-1 opacity-50">
+                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">2</div>
+                <span id="step2Label">Write</span>
+            </div>
+            <div id="step-3-badge" class="flex flex-col items-center gap-1 opacity-50">
+                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">3</div>
+                <span id="step3Label">Seal</span>
+            </div>
+            <div id="step-4-badge" class="flex flex-col items-center gap-1 opacity-50">
+                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">4</div>
+                <span id="step4Label">Planets & Voyage</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastMessage" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-stone-900/95 border border-amber-300/40 text-amber-50 text-sm shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+        <i class="fa-solid fa-sparkles text-amber-300"></i>
+        <span id="toastText">Notice</span>
+    </div>
+
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-5">
+
+        <!-- STEP 1: Envelope -->
+        <section id="stage-1" class="w-full max-w-xl flex flex-col items-center text-center">
+            <div class="mb-6">
+                <span id="stage1Tag" class="inline-block px-3 py-1 rounded-full bg-amber-200/15 text-amber-200 text-xs mb-2 border border-amber-200/20">Interplanetary & Ewha Galaxy Post</span>
+                <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-2">Open Your Cosmic Wish Envelope</h2>
+                <p id="stage1Sub" class="text-sm text-amber-100/80">Choose a planet destination, launch your wish, and extend your journey further after arrival.</p>
+            </div>
+
+            <div class="perspective-container my-3">
+                <div id="openingEnvelope" onclick="handleOpenEnvelope()" class="envelope-wrapper animate-float cursor-pointer group">
+                    <div class="envelope-back"></div>
+                    <div class="envelope-inner-card paper-texture">
+                        <i class="fa-solid fa-feather-pointed text-amber-800/60 text-2xl mb-2"></i>
+                        <p class="font-display text-stone-700 text-sm font-bold">HOPE POSTCARD</p>
+                        <p class="text-[11px] text-stone-500 mt-1">10 Planets & Deep Galaxy Sectors</p>
+                    </div>
+                    <div class="envelope-front"></div>
+                    <div class="envelope-flap"></div>
+                    <div id="openEnvelopeHint" class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                        <div class="px-4 py-2 rounded-full bg-stone-900/85 text-amber-100 text-xs sm:text-sm font-medium border border-amber-200/40 shadow-xl flex items-center gap-2">
+                            <i class="fa-solid fa-hand-pointer text-amber-300 animate-bounce"></i>
+                            <span id="openHintText">Click Envelope to Open</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: Write Wish -->
+        <section id="stage-2" class="hidden w-full max-w-3xl flex flex-col items-center">
+            <div class="w-full max-w-[620px] bg-stone-900/80 border border-amber-200/20 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="setPaperTheme('hanji')" data-theme="hanji" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-100 text-stone-900 ring-2 ring-amber-400">Korean Hanji</button>
+                    <button onclick="setPaperTheme('starlight')" data-theme="starlight" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-indigo-100">Deep Space</button>
+                    <button onclick="setPaperTheme('blossom')" data-theme="blossom" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-100 text-rose-900">Spring Blossom</button>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="visibilitySelect" class="bg-stone-800 text-amber-100 text-xs rounded-lg px-2.5 py-1.5 border border-amber-300/30">
+                        <option value="public">Public (Visible to All)</option>
+                        <option value="private">Private (Only Me)</option>
+                    </select>
+                    <select id="fontSelector" onchange="changePostcardFont(this.value)" class="bg-stone-800 text-amber-100 text-xs rounded-lg px-2.5 py-1.5 border border-amber-200/25">
+                        <option value="font-serif-editorial">Editorial Serif</option>
+                        <option value="font-script">Handwritten Script</option>
+                    </select>
+                    <button onclick="flipPostcard()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs font-medium">
+                        <i class="fa-solid fa-repeat mr-1"></i><span id="flipBtnText">Flip</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="postcard-scene">
+                <div id="postcardCard" class="postcard-card">
+                    <div id="postcardBackFace" class="postcard-face postcard-back paper-texture bg-[#fdf8ef] text-stone-800 p-5 sm:p-6 flex flex-col justify-between border-2 border-amber-900/15">
+                        <div class="border-b border-current/15 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-1">
+                                <label for="recipientInput" id="toLabel" class="text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap">Recipient / Note :</label>
+                                <input id="recipientInput" type="text" maxlength="30" placeholder="e.g., Future Me, Family, Dream" class="w-full bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm font-serif-editorial">
+                            </div>
+                            <span id="postcardDateDisplay" class="text-xs opacity-65 font-mono">2026-12-15</span>
+                        </div>
+
+                        <div class="flex-1 my-3 flex flex-col">
+                            <div class="flex justify-between text-xs opacity-65 mb-1">
+                                <span id="wishPromptLabel">Write your wish with depth, height, and hope</span>
+                                <span id="charCount">0 / 250</span>
+                            </div>
+                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="May this postcard reach distant planets and carry my hope across the stars..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-current/15">
+                            <div class="flex items-center gap-2">
+                                <label for="senderInput" id="fromLabel" class="text-xs sm:text-sm font-bold opacity-80">From :</label>
+                                <input id="senderInput" type="text" maxlength="25" placeholder="Your name" class="w-40 sm:w-48 bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm font-serif-editorial">
+                            </div>
+                            <span class="text-[11px] font-mono opacity-60">EHWHA-ORBIT</span>
+                        </div>
+                    </div>
+
+                    <div id="postcardFrontFace" class="postcard-face postcard-front p-4 bg-white">
+                        <div class="w-full h-full rounded-xl flex flex-col items-center justify-center text-center p-6 bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-900 text-amber-50">
+                            <i class="fa-solid fa-sparkles text-3xl text-amber-200 mb-3 animate-pulse"></i>
+                            <p class="font-display text-xl font-bold">Interplanetary & Ewha Galaxy Post</p>
+                            <p class="text-xs sm:text-sm text-amber-100/80 mt-2">Start at one planet and extend your wish deeper into the cosmos whenever you choose.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <button onclick="cancelAndResetAll()" class="px-4 py-2.5 rounded-full bg-rose-950/70 hover:bg-rose-900 text-rose-100 border border-rose-300/25 text-xs sm:text-sm font-medium transition">
+                    <i class="fa-solid fa-xmark mr-1"></i><span id="cancelBtnText">Cancel</span>
+                </button>
+                <button onclick="clearDraftFields()" class="px-4 py-2.5 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 border border-amber-200/20 text-xs sm:text-sm font-medium transition">
+                    <i class="fa-solid fa-eraser mr-1"></i><span id="clearDraftBtnText">Clear Text</span>
+                </button>
+                <button onclick="proceedToSeal()" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm transition shadow-lg">
+                    <i class="fa-solid fa-stamp mr-1.5"></i><span id="goSealBtnText">Seal Envelope</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 3: Wax Seal -->
+        <section id="stage-3" class="hidden w-full max-w-xl flex flex-col items-center text-center">
+            <div class="mb-4">
+                <h2 id="sealStageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Seal Your Wish in Wax</h2>
+                <p id="sealStageSubtitle" class="text-sm text-amber-100/80">Click the center of the envelope to stamp your seal, or go back to edit.</p>
+            </div>
+
+            <div class="flex items-center gap-3 bg-stone-900/75 px-4 py-2 rounded-full border border-amber-200/20 mb-5">
+                <span class="text-xs text-amber-200/80">Wax:</span>
+                <button onclick="selectWaxColor('burgundy')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-red-600 to-red-950 ring-2 ring-amber-300"></button>
+                <button onclick="selectWaxColor('gold')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-700"></button>
+                <button onclick="selectWaxColor('forest')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-950"></button>
+            </div>
+
+            <div class="perspective-container my-2">
+                <div id="sealingEnvelope" onclick="stampWaxSeal()" class="envelope-wrapper open cursor-pointer">
+                    <div class="envelope-back"></div>
+                    <div class="envelope-inner-card paper-texture">
+                        <p id="miniCardTo" class="text-xs text-stone-500 mb-1">To. Recipient</p>
+                        <p id="miniCardPreview" class="font-serif-editorial text-stone-800 text-xs sm:text-sm line-clamp-3 italic px-2">"..."</p>
+                        <p id="miniCardFrom" class="text-[11px] text-stone-500 mt-2 self-end">From. Traveler</p>
+                    </div>
+                    <div class="envelope-front"></div>
+                    <div class="envelope-flap"></div>
+                    <div id="waxSealStamp" class="wax-seal" style="background: radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d);">
+                        <div class="wax-seal-inner"><i class="fa-solid fa-star-and-crescent"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <button onclick="cancelAndResetAll()" class="px-4 py-2.5 rounded-full bg-rose-950/70 hover:bg-rose-900 text-rose-100 border border-rose-300/25 text-xs sm:text-sm transition">
+                    <i class="fa-solid fa-xmark mr-1"></i><span id="sealCancelBtnText">Cancel</span>
+                </button>
+                <button onclick="backToEditWish()" class="px-4 py-2.5 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 border border-amber-200/20 text-xs sm:text-sm transition">
+                    <i class="fa-solid fa-pen mr-1"></i><span id="editWishBtnText">Edit Wish</span>
+                </button>
+                <button id="goToVoyageBtn" onclick="proceedToVoyageSetup()" disabled class="px-6 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm transition cursor-not-allowed">
+                    <i class="fa-solid fa-planet-ringed mr-1.5"></i><span id="nextVoyageBtnText">Choose Destination Planet</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 4: Destination Planet List, Tapered Pricing (+3% -> +2% -> +1%), Voyage & Post-Arrival Extension -->
+        <section id="stage-4" class="hidden w-full max-w-5xl flex flex-col items-center">
+            <div class="text-center mb-4">
+                <h2 id="voyageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Destination Planets, Tapered Pricing & Extension</h2>
+                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">Base rises +3%/step up to +50%, +2%/step up to +100%, and +1%/step beyond +100% (plus 5% network fee). After arrival, pay only the difference to travel further.</p>
+            </div>
+
+            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Left (5 cols): Planet List & Tapered Pricing / Extension -->
+                <div class="lg:col-span-5 bg-stone-900/85 border border-amber-200/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="planetSelect" id="planetSelectLabel" class="text-xs font-semibold text-amber-200">
+                                Select Destination Planet / Galaxy
+                            </label>
+                            <span id="voyageModeBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">INITIAL LAUNCH</span>
+                        </div>
+
+                        <select id="planetSelect" onchange="updatePlanetPricingUI()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
+
+                        <!-- Planet & Distance Metrics -->
+                        <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+                            <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
+                                <div class="text-[10px] text-amber-200/70">DURATION</div>
+                                <div id="metricMonths" class="text-xs sm:text-sm font-bold text-amber-300 font-mono mt-0.5">1 Mo</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
+                                <div class="text-[10px] text-amber-200/70">DISTANCE</div>
+                                <div id="metricDepth" class="text-xs sm:text-sm font-bold text-indigo-300 font-mono mt-0.5">0.002 LY</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
+                                <div class="text-[10px] text-amber-200/70">RATE TIER</div>
+                                <div id="metricRateBracket" class="text-xs sm:text-sm font-bold text-emerald-300 font-mono mt-0.5">+3% / step</div>
+                            </div>
+                        </div>
+
+                        <!-- Tapered Pricing & Extension Difference Breakdown -->
+                        <div class="mt-3 p-3 rounded-xl bg-black/35 border border-amber-100/10 space-y-1 text-xs">
+                            <div class="flex justify-between text-amber-100/80">
+                                <span>Cumulative Growth (<span id="growthPctDisplay">+0.0%</span>)</span>
+                                <span id="adjustedBaseDisplay" class="font-mono">$5.00 USD</span>
+                            </div>
+                            <div class="flex justify-between text-amber-100/80">
+                                <span>Full Route Total (+5% Network Fee)</span>
+                                <span id="fullRouteTotalDisplay" class="font-mono">$5.25 USDT</span>
+                            </div>
+                            <div id="alreadyPaidRow" class="hidden flex justify-between text-emerald-300/90">
+                                <span>Already Paid (At Current Planet)</span>
+                                <span id="alreadyPaidDisplay" class="font-mono">-$0.00 USDT</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-bold text-amber-300 pt-1.5 border-t border-amber-100/15">
+                                <span id="payableLabel">Amount Due Now</span>
+                                <span id="payableNowDisplay" class="font-mono">$5.25 USDT</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="backToSealStep()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20">
+                            <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back</span>
+                        </button>
+                        <button onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20">
+                            <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
+                        </button>
+                        <button id="launchVoyageBtn" onclick="startOrExtendVoyage()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
+                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Pay & Launch</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right (7 cols): Interactive Planet & Galaxy Map + Planet Catalog -->
+                <div class="lg:col-span-7 bg-slate-950/90 border border-indigo-400/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-indigo-200 mb-2">
+                            <span class="font-semibold"><i class="fa-solid fa-earth-americas text-amber-300 mr-1.5"></i>Planet & Ewha Galaxy Map (Click any planet)</span>
+                            <span id="liveMonthClock" class="font-mono text-amber-300">Month 0.0 / 1.0</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 text-[10px] text-indigo-200/80 mb-2">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span><span id="legendMine">My Wish</span></span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span id="legendOthers">Other Travelers</span></span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span><span id="legendPlanets">Selectable Planets</span></span>
+                        </div>
+
+                        <!-- SVG 10-Planet & Galaxy Route Map -->
+                        <svg id="galaxySvgMap" viewBox="0 0 520 185" class="w-full h-44 rounded-xl bg-gradient-to-b from-slate-950 via-indigo-950/75 to-slate-950 border border-indigo-500/20">
+                            <!-- Orbit Path -->
+                            <path id="fullGalaxyPath" d="M 28 152 Q 115 110, 185 122 T 345 78 T 492 26" fill="none" stroke="rgba(165, 180, 252, 0.35)" stroke-width="2.2" stroke-dasharray="4 4"/>
+
+                            <!-- Clickable Planet Nodes injected by JS -->
+                            <g id="planetNodesLayer"></g>
+
+                            <!-- Other Travelers -->
+                            <g id="otherTravelersLayer">
+                                <circle cx="145" cy="118" r="3.8" fill="#22d3ee"/>
+                                <text x="150" y="114" fill="#a5f3fc" font-size="7.5">Mira (Jupiter)</text>
+                                <circle cx="305" cy="84" r="3.8" fill="#22d3ee"/>
+                                <text x="310" y="80" fill="#a5f3fc" font-size="7.5">Jin (Sirius)</text>
+                                <circle cx="435" cy="44" r="3.8" fill="#22d3ee"/>
+                                <text x="410" y="36" fill="#a5f3fc" font-size="7.5">Sora (Ewha)</text>
+                            </g>
+
+                            <!-- My Wish Beacon -->
+                            <circle id="wishBeaconDot" cx="28" cy="152" r="6.5" fill="#fef08a" stroke="#f97316" stroke-width="2.2"/>
+                            <text id="myBeaconTag" x="36" y="148" fill="#fef08a" font-size="8.5" font-weight="bold">ME</text>
+                        </svg>
+
+                        <!-- Arrival & Post-Arrival Continuation Banner -->
+                        <div id="arrivalExtensionBox" class="hidden mt-2.5 p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-400/35 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-emerald-200">
+                                <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>
+                                <span id="arrivalMessageText">Arrived! Want to send your wish to an even farther planet?</span>
+                            </div>
+                            <button onclick="prepareNextLegExtension()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-[11px] whitespace-nowrap">
+                                <i class="fa-solid fa-forward mr-1"></i><span id="extendBtnText">Extend to Further Planet</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-2 space-y-1 text-xs">
+                            <div id="liveSectorLabel" class="font-bold text-amber-300">Ready at Launchpad (Earth Orbit)</div>
+                            <div id="liveStatusLabel" class="text-indigo-200/85">Select any planet above or click a node on the map to inspect distance & fee.</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2.5">
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="voyageProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-indigo-400 transition-all duration-150" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Archive Modal -->
+    <div id="archiveModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xl bg-stone-900 border border-amber-200/25 rounded-2xl p-5 shadow-2xl max-h-[82vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-amber-100/10 pb-3 mb-3">
+                <h3 class="font-display font-bold text-lg text-amber-50"><i class="fa-solid fa-box-archive text-amber-300 mr-2"></i>COSMIC ARCHIVE</h3>
+                <button onclick="closeArchiveModal()" class="w-8 h-8 rounded-full bg-stone-800 text-amber-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="archiveListContainer" class="flex-1 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
+    <footer class="w-full py-3 px-4 text-center text-xs text-amber-200/50 border-t border-amber-100/10 bg-black/20">
+        HOPE POSTCARD · Interplanetary & Ewha Galaxy Multi-Leg Wish System
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'hope_postcard_planets_v4';
+        const BASE_FEE_USD = 5.00;
+        const NETWORK_FEE_RATE = 0.05;
+        const NOWPAYMENTS_CHECKOUT_URL = 'https://nowpayments.io/payment/';
+
+        // 10 Planets & Deep Galaxy Destinations with step counts for tapered +3% -> +2% -> +1% pricing
+        const PLANET_DESTINATIONS = [
+            { id: 0,  steps: 0,  nameEn: 'Moon · Tranquility Base',     nameKo: '달 · 고요의 바다 기지',     months: 1,  distanceLabel: '0.00004 LY', x: 28,  y: 152 },
+            { id: 1,  steps: 3,  nameEn: 'Mars · Olympus Station',      nameKo: '화성 · 올림푸스 정거장',    months: 2,  distanceLabel: '0.00024 LY', x: 78,  y: 132 },
+            { id: 2,  steps: 6,  nameEn: 'Jupiter · Europa Orbit',      nameKo: '목성 · 유로파 궤도',        months: 4,  distanceLabel: '0.00082 LY', x: 132, y: 120 },
+            { id: 3,  steps: 10, nameEn: 'Saturn · Titan Rings',        nameKo: '토성 · 타이탄 고리',        months: 6,  distanceLabel: '0.00150 LY', x: 185, y: 122 },
+            { id: 4,  steps: 14, nameEn: 'Neptune · Triton Frontier',   nameKo: '해왕성 · 트리톤 경계',      months: 8,  distanceLabel: '0.00470 LY', x: 238, y: 105 },
+            { id: 5,  steps: 18, nameEn: 'Alpha Centauri · Proxima',    nameKo: '알파 센타우리 · 프록시마',  months: 11, distanceLabel: '4.24 LY',    x: 290, y: 90  },
+            { id: 6,  steps: 24, nameEn: 'Sirius · Brightest Star',     nameKo: '시리우스 · 천랑성 항구',    months: 14, distanceLabel: '8.60 LY',    x: 345, y: 78  },
+            { id: 7,  steps: 32, nameEn: 'Orion Nebula · Star Nursery', nameKo: '오리온 성운 · 별의 요람',   months: 18, distanceLabel: '1,344 LY',   x: 396, y: 60  },
+            { id: 8,  steps: 42, nameEn: 'Ewha Blossom Cluster',        nameKo: '이화 백화 성단',            months: 24, distanceLabel: '3,200 LY',   x: 445, y: 42  },
+            { id: 9,  steps: 55, nameEn: 'Ewha Galaxy Rim (Edge)',      nameKo: '이화우주 끝부분 경계',      months: 36, distanceLabel: '4,800 LY',   x: 492, y: 26  }
+        ];
+
+        let currentLang = 'en';
+        let selectedWaxColor = 'burgundy';
+        let isSealed = false;
+        let isVoyaging = false;
+        let voyageTimer = null;
+
+        // Multi-leg voyage state (for continuing to another planet after arrival)
+        let currentPlanetIndex = -1; // -1 = Earth launchpad
+        let totalPaidSoFar = 0;
+        let activeWishId = null;
+
+        const waxStyles = {
+            burgundy: 'radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d)',
+            gold: 'radial-gradient(circle at 30% 30%, #fbbf24, #b45309)',
+            forest: 'radial-gradient(circle at 30% 30%, #10b981, #064e3b)'
+        };
+
+        /**
+         * Tapered cumulative growth calculation:
+         * - While cumulative growth < 50%: +3% per step
+         * - While cumulative growth >= 50% and < 100%: +2% per step
+         * - While cumulative growth >= 100%: +1% per step
+         */
+        function calculateTaperedPricing(steps) {
+            let multiplier = 1.0;
+            let lastStepRate = 0.03;
+
+            for (let s = 1; s <= steps; s++) {
+                const growthPct = (multiplier - 1) * 100;
+                if (growthPct < 50) {
+                    lastStepRate = 0.03;
+                } else if (growthPct < 100) {
+                    lastStepRate = 0.02;
+                } else {
+                    lastStepRate = 0.01;
+                }
+                multiplier *= (1 + lastStepRate);
+            }
+
+            const adjustedBase = BASE_FEE_USD * multiplier;
+            const fullTotalWithNetwork = adjustedBase * (1 + NETWORK_FEE_RATE);
+            const growthPercent = ((multiplier - 1) * 100).toFixed(1);
+
+            return {
+                adjustedBase: Number(adjustedBase.toFixed(2)),
+                fullTotal: Number(fullTotalWithNetwork.toFixed(2)),
+                growthPercent,
+                bracketLabel: steps === 0 ? 'Base ($5.00)' : `+${Math.round(lastStepRate * 100)}% / step`
+            };
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
+            showToast(currentLang === 'en' ? 'Switched to English' : '한국어로 전환되었습니다');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').innerText = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastT);
+            window._toastT = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function showStage(stepNum) {
+            [1, 2, 3, 4].forEach(n => {
+                document.getElementById(`stage-${n}`).classList.toggle('hidden', n !== stepNum);
+                document.getElementById(`step-${n}-badge`).classList.toggle('opacity-50', n > stepNum);
+            });
+        }
+
+        function handleOpenEnvelope() {
+            const env = document.getElementById('openingEnvelope');
+            if (env.classList.contains('open')) return;
+            env.classList.add('open');
+            document.getElementById('openEnvelopeHint').classList.add('opacity-0');
+            setTimeout(() => showStage(2), 650);
+        }
+
+        function setPaperTheme(themeKey) {
+            const themeMap = {
+                hanji:     { bg: '#fdf8ef', color: '#292524' },
+                starlight: { bg: '#0f172a', color: '#e2e8f0' },
+                blossom:   { bg: '#fff1f2', color: '#4c0519' }
+            };
+            const face = document.getElementById('postcardBackFace');
+            face.style.backgroundColor = themeMap[themeKey].bg;
+            face.style.color = themeMap[themeKey].color;
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const active = btn.dataset.theme === themeKey;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-amber-400', active);
+            });
+        }
+
+        function changePostcardFont(fontClass) {
+            ['wishTextarea', 'recipientInput', 'senderInput'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('font-serif-editorial', 'font-script');
+                el.classList.add(fontClass);
+            });
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('wishTextarea').value.length;
+            document.getElementById('charCount').innerText = `${len} / 250`;
+        }
+
+        function flipPostcard() {
+            document.getElementById('postcardCard').classList.toggle('is-flipped');
+        }
+
+        function clearDraftFields() {
+            document.getElementById('recipientInput').value = '';
+            document.getElementById('wishTextarea').value = '';
+            document.getElementById('senderInput').value = '';
+            updateCharCount();
+        }
+
+        function cancelAndResetAll() {
+            if (voyageTimer) clearInterval(voyageTimer);
+            isVoyaging = false;
+            isSealed = false;
+            currentPlanetIndex = -1;
+            totalPaidSoFar = 0;
+            activeWishId = null;
+            clearDraftFields();
+            document.getElementById('waxSealStamp').classList.remove('stamped');
+            document.getElementById('openingEnvelope').classList.remove('open');
+            document.getElementById('openEnvelopeHint').classList.remove('opacity-0');
+            showStage(1);
+            showToast(currentLang === 'en' ? 'Cancelled and returned to start.' : '취소하고 처음 화면으로 돌아갔습니다.');
+        }
+
+        function proceedToSeal() {
+            const wish = document.getElementById('wishTextarea').value.trim();
+            if (!wish) {
+                showToast(currentLang === 'en' ? 'Please write a wish first.' : '소원 내용을 먼저 적어주세요.');
+                document.getElementById('wishTextarea').focus();
+                return;
+            }
+            const toVal = document.getElementById('recipientInput').value.trim() || 'Cosmic Traveler';
+            const fromVal = document.getElementById('senderInput').value.trim() || 'Sender';
+
+            document.getElementById('miniCardTo').innerText = `To. ${toVal}`;
+            document.getElementById('miniCardPreview').innerText = `"${wish}"`;
+            document.getElementById('miniCardFrom').innerText = `From. ${fromVal}`;
+
+            isSealed = false;
+            document.getElementById('waxSealStamp').classList.remove('stamped');
+            document.getElementById('sealingEnvelope').classList.add('open');
+
+            const btn = document.getElementById('goToVoyageBtn');
+            btn.disabled = true;
+            btn.className = 'px-6 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm transition cursor-not-allowed';
+
+            showStage(3);
+        }
+
+        function selectWaxColor(colorKey) {
+            selectedWaxColor = colorKey;
+            document.getElementById('waxSealStamp').style.background = waxStyles[colorKey];
+        }
+
+        function stampWaxSeal() {
+            document.getElementById('sealingEnvelope').classList.remove('open');
+            const seal = document.getElementById('waxSealStamp');
+            seal.style.background = waxStyles[selectedWaxColor];
+            setTimeout(() => {
+                seal.classList.add('stamped');
+                isSealed = true;
+                const btn = document.getElementById('goToVoyageBtn');
+                btn.disabled = false;
+                btn.className = 'px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm transition shadow-lg cursor-pointer';
+            }, 350);
+        }
+
+        function backToEditWish() { showStage(2); }
+
+        function backToSealStep() {
+            if (voyageTimer) clearInterval(voyageTimer);
+            isVoyaging = false;
+            showStage(3);
+        }
+
+        function renderPlanetDropdownAndMap() {
+            const select = document.getElementById('planetSelect');
+            const prevVal = select.value || '3';
+            select.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const pricing = calculateTaperedPricing(p.steps);
+                const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
+                const disabled = p.id <= currentPlanetIndex ? 'disabled' : '';
+                const visitedTag = p.id <= currentPlanetIndex
+                    ? (currentLang === 'en' ? ' [ARRIVED]' : ' [도착 완료]')
+                    : '';
+                return `<option value="${p.id}" ${disabled}>${pName} (${p.distanceLabel} · ${p.months}M · $${pricing.fullTotal.toFixed(2)} USDT)${visitedTag}</option>`;
+            }).join('');
+
+            // Select valid next planet
+            if (Number(prevVal) > currentPlanetIndex) {
+                select.value = prevVal;
+            } else if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
+                select.value = String(currentPlanetIndex + 1);
+            }
+
+            // Render clickable planet nodes on SVG map
+            const nodesLayer = document.getElementById('planetNodesLayer');
+            nodesLayer.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const isVisited = p.id <= currentPlanetIndex;
+                const fill = isVisited ? '#34d399' : '#fb7185';
+                const shortLabel = (currentLang === 'en' ? p.nameEn : p.nameKo).split('·')[0].trim();
+                const labelY = p.id % 2 === 0 ? p.y + 15 : p.y - 9;
+                return `
+                    <g class="cursor-pointer" onclick="selectPlanetFromMap(${p.id})">
+                        <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${fill}" stroke="#0f172a" stroke-width="1.5"/>
+                        <text x="${p.x - 14}" y="${labelY}" fill="#e2e8f0" font-size="8">${shortLabel}</text>
+                    </g>
+                `;
+            }).join('');
+        }
+
+        function selectPlanetFromMap(planetId) {
+            if (isVoyaging) return;
+            if (planetId <= currentPlanetIndex) {
+                showToast(currentLang === 'en' ? 'Already arrived at or passed this planet.' : '이미 도착했거나 지나온 행성입니다.');
+                return;
+            }
+            document.getElementById('planetSelect').value = String(planetId);
+            updatePlanetPricingUI();
+        }
+
+        function updatePlanetPricingUI() {
+            const targetId = Number(document.getElementById('planetSelect').value);
+            const planet = PLANET_DESTINATIONS[targetId];
+            if (!planet) return;
+
+            const pricing = calculateTaperedPricing(planet.steps);
+            const isExtension = currentPlanetIndex >= 0;
+            const additionalMonths = isExtension
+                ? Math.max(1, planet.months - PLANET_DESTINATIONS[currentPlanetIndex].months)
+                : planet.months;
+            const dueNow = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+
+            document.getElementById('voyageModeBadge').innerText = isExtension
+                ? (currentLang === 'en' ? 'EXTENSION LEG' : '추가 연장 항행')
+                : (currentLang === 'en' ? 'INITIAL LAUNCH' : '최초 발송');
+
+            document.getElementById('metricMonths').innerText = currentLang === 'en'
+                ? `${additionalMonths} Mo`
+                : `${additionalMonths}개월`;
+            document.getElementById('metricDepth').innerText = planet.distanceLabel;
+            document.getElementById('metricRateBracket').innerText = pricing.bracketLabel;
+
+            document.getElementById('growthPctDisplay').innerText = `+${pricing.growthPercent}%`;
+            document.getElementById('adjustedBaseDisplay').innerText = `$${pricing.adjustedBase.toFixed(2)} USD`;
+            document.getElementById('fullRouteTotalDisplay').innerText = `$${pricing.fullTotal.toFixed(2)} USDT`;
+
+            const paidRow = document.getElementById('alreadyPaidRow');
+            if (isExtension) {
+                paidRow.classList.remove('hidden');
+                document.getElementById('alreadyPaidDisplay').innerText = `-$${totalPaidSoFar.toFixed(2)} USDT`;
+                document.getElementById('payableLabel').innerText = currentLang === 'en'
+                    ? 'Extension Difference Due'
+                    : '추가 거리 차액 결제';
+            } else {
+                paidRow.classList.add('hidden');
+                document.getElementById('payableLabel').innerText = currentLang === 'en'
+                    ? 'Total Amount Due'
+                    : '결제할 금액';
+            }
+
+            document.getElementById('payableNowDisplay').innerText = `$${dueNow.toFixed(2)} USDT`;
+            document.getElementById('liveMonthClock').innerText = `Month 0.0 / ${additionalMonths}.0`;
+        }
+
+        function proceedToVoyageSetup() {
+            if (!isSealed) return;
+            if (voyageTimer) clearInterval(voyageTimer);
+            isVoyaging = false;
+            currentPlanetIndex = -1;
+            totalPaidSoFar = 0;
+            activeWishId = Date.now();
+
+            document.getElementById('arrivalExtensionBox').classList.add('hidden');
+            document.getElementById('voyageProgressBar').style.width = '0%';
+            const dot = document.getElementById('wishBeaconDot');
+            const tag = document.getElementById('myBeaconTag');
+            dot.setAttribute('cx', '28');
+            dot.setAttribute('cy', '152');
+            tag.setAttribute('x', '36');
+            tag.setAttribute('y', '148');
+
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
+            showStage(4);
+        }
+
+        function startOrExtendVoyage() {
+            if (isVoyaging) return;
+            const targetId = Number(document.getElementById('planetSelect').value);
+            if (targetId <= currentPlanetIndex) {
+                showToast(currentLang === 'en' ? 'Choose a farther planet to extend.' : '더 먼 행성을 선택해 주세요.');
+                return;
+            }
+
+            isVoyaging = true;
+            document.getElementById('arrivalExtensionBox').classList.add('hidden');
+
+            const startPlanet = currentPlanetIndex >= 0
+                ? PLANET_DESTINATIONS[currentPlanetIndex]
+                : { x: 28, y: 152, months: 0, nameEn: 'Earth Launchpad', nameKo: '지구 발사대' };
+            const destPlanet = PLANET_DESTINATIONS[targetId];
+            const pricing = calculateTaperedPricing(destPlanet.steps);
+            const legDue = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+            const legMonths = Math.max(1, destPlanet.months - startPlanet.months);
+
+            if (NOWPAYMENTS_CHECKOUT_URL && NOWPAYMENTS_CHECKOUT_URL !== 'https://nowpayments.io/payment/') {
+                window.open(NOWPAYMENTS_CHECKOUT_URL, '_blank', 'noopener,noreferrer');
+            }
+
+            let pct = 0;
+            if (voyageTimer) clearInterval(voyageTimer);
+
+            voyageTimer = setInterval(() => {
+                pct += 2;
+                if (pct > 100) pct = 100;
+
+                const ratio = pct / 100;
+                const bx = startPlanet.x + (destPlanet.x - startPlanet.x) * ratio;
+                const by = startPlanet.y + (destPlanet.y - startPlanet.y) * ratio;
+                const elapsedMo = (legMonths * ratio).toFixed(1);
+
+                document.getElementById('wishBeaconDot').setAttribute('cx', bx.toFixed(1));
+                document.getElementById('wishBeaconDot').setAttribute('cy', by.toFixed(1));
+                document.getElementById('myBeaconTag').setAttribute('x', (bx + 8).toFixed(1));
+                document.getElementById('myBeaconTag').setAttribute('y', (by - 4).toFixed(1));
+                document.getElementById('voyageProgressBar').style.width = `${pct}%`;
+                document.getElementById('liveMonthClock').innerText = `Month ${elapsedMo} / ${legMonths}.0`;
+
+                const destTitle = currentLang === 'en' ? destPlanet.nameEn : destPlanet.nameKo;
+                document.getElementById('liveSectorLabel').innerText =
+                    currentLang === 'en'
+                        ? `En route to ${destTitle} (${pct}%)`
+                        : `${destTitle} 향해 항행 중 (${pct}%)`;
+                document.getElementById('liveStatusLabel').innerText =
+                    currentLang === 'en'
+                        ? `Paid $${legDue.toFixed(2)} USDT for this leg · Distance: ${destPlanet.distanceLabel}`
+                        : `이번 구간 결제 $${legDue.toFixed(2)} USDT · 목적지 거리: ${destPlanet.distanceLabel}`;
+
+                if (pct >= 100) {
+                    clearInterval(voyageTimer);
+                    isVoyaging = false;
+                    currentPlanetIndex = targetId;
+                    totalPaidSoFar = Number((totalPaidSoFar + legDue).toFixed(2));
+
+                    upsertWishArchive(destPlanet, totalPaidSoFar);
+                    renderPlanetDropdownAndMap();
+
+                    document.getElementById('liveSectorLabel').innerText =
+                        currentLang === 'en'
+                            ? `Arrived at ${destTitle}!`
+                            : `${destTitle} 도착 완료!`;
+
+                    if (currentPlanetIndex < PLANET_DESTINATIONS.length - 1) {
+                        document.getElementById('arrivalExtensionBox').classList.remove('hidden');
+                        document.getElementById('arrivalMessageText').innerText =
+                            currentLang === 'en'
+                                ? `Arrived at ${destPlanet.nameEn}! Want to extend your wish to a farther planet?`
+                                : `${destPlanet.nameKo}에 도착했습니다! 다른 먼 행성으로 더 보내시겠습니까?`;
+                        prepareNextLegExtension();
+                    } else {
+                        showToast(currentLang === 'en' ? 'Reached the Ewha Galaxy Rim!' : '이화우주 끝부분 경계에 최종 도착했습니다!');
+                    }
+                }
+            }, 75);
+        }
+
+        function prepareNextLegExtension() {
+            if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
+                document.getElementById('planetSelect').value = String(currentPlanetIndex + 1);
+                updatePlanetPricingUI();
+            }
+        }
+
+        function getArchiveList() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+            catch (_) { return []; }
+        }
+
+        function upsertWishArchive(planet, cumulativePaid) {
+            const list = getArchiveList();
+            const visibility = document.getElementById('visibilitySelect').value || 'public';
+            const entry = {
+                id: activeWishId || Date.now(),
+                to: document.getElementById('recipientInput').value.trim() || 'Cosmic Traveler',
+                from: document.getElementById('senderInput').value.trim() || 'Sender',
+                wish: document.getElementById('wishTextarea').value.trim(),
+                visibility,
+                currentPlanet: currentLang === 'en' ? planet.nameEn : planet.nameKo,
+                distance: planet.distanceLabel,
+                fee: `$${cumulativePaid.toFixed(2)} USDT`,
+                date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+            };
+
+            const existingIdx = list.findIndex(item => item.id === entry.id);
+            if (existingIdx >= 0) {
+                list[existingIdx] = entry;
+            } else {
+                list.unshift(entry);
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            updateArchiveBadge();
+        }
+
+        function updateArchiveBadge() {
+            document.getElementById('archiveCountBadge').innerText = getArchiveList().length;
+        }
+
+        function openArchiveModal() {
+            const list = getArchiveList();
+            const container = document.getElementById('archiveListContainer');
+            if (!list.length) {
+                container.innerHTML = '<p class="text-center text-sm text-amber-100/60 py-8">No cosmic wishes archived yet.</p>';
+            } else {
+                container.innerHTML = list.map(item => {
+                    const isPriv = item.visibility === 'private';
+                    const badgeLabel = isPriv
+                        ? (currentLang === 'en' ? 'Private (Only Me)' : '비공개 (나만 보기)')
+                        : (currentLang === 'en' ? 'Public' : '공개');
+                    const wishText = isPriv
+                        ? (currentLang === 'en' ? '[Private Wish — Hidden from others]' : '[비공개 소원 — 작성자만 확인 가능]')
+                        : escapeHtml(item.wish);
+
+                    return `
+                        <div class="p-4 rounded-xl bg-stone-800/80 border border-amber-200/15">
+                            <div class="flex justify-between items-center text-xs text-amber-200/75 mb-1">
+                                <span><strong>To.</strong> ${escapeHtml(item.to)} · <strong>From.</strong> ${escapeHtml(item.from)}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isPriv ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${badgeLabel}</span>
+                            </div>
+                            <p class="font-serif-editorial text-sm text-amber-50 my-1.5 whitespace-pre-line">${wishText}</p>
+                            <div class="flex justify-between text-[11px] text-indigo-300 font-mono">
+                                <span>📍 ${escapeHtml(item.currentPlanet)} (${escapeHtml(item.distance)})</span>
+                                <span class="text-amber-300">${escapeHtml(item.fee)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('archiveModal').classList.remove('hidden');
+        }
+
+        function closeArchiveModal() {
+            document.getElementById('archiveModal').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        (function init() {
+            document.getElementById('postcardDateDisplay').innerText = new Date().toISOString().slice(0, 10);
+            updateArchiveBadge();
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
+        })();
+    </script>
+</body>
+</html>
