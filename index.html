@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HOPE POSTCARD — Interplanetary & Ewha Galaxy Wish Voyage</title>
+    <title>HOPE POSTCARD — Cosmic Wish Postcard & Multi-Day Galaxy Voyage</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,10 +17,12 @@
             padding: 0;
             overflow-x: hidden;
             user-select: none;
-            background-color: #241711;
+            background-color: #090c18;
             background-image:
-                radial-gradient(circle at 50% 25%, rgba(255, 224, 178, 0.16) 0%, rgba(14, 10, 18, 0.92) 100%),
-                linear-gradient(135deg, #3f2920 0%, #241614 55%, #110d18 100%);
+                radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 82% 28%, rgba(251, 191, 36, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 50% 75%, rgba(244, 114, 182, 0.12) 0%, transparent 50%),
+                linear-gradient(160deg, #0b1023 0%, #16102b 52%, #080a14 100%);
             min-height: 100vh;
             color: #f5ebe0;
         }
@@ -35,6 +37,27 @@
         }
 
         .perspective-container { perspective: 1400px; }
+
+        .hero-postcard-card {
+            width: 340px;
+            height: 224px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(88, 28, 135, 0.85) 55%, rgba(146, 64, 14, 0.85) 100%);
+            border: 1.5px solid rgba(253, 224, 71, 0.45);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 36px rgba(251, 191, 36, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        @media (min-width: 640px) {
+            .hero-postcard-card { width: 430px; height: 274px; }
+        }
+
+        .hero-postcard-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 48px rgba(251, 191, 36, 0.35);
+        }
 
         .envelope-wrapper {
             position: relative;
@@ -191,30 +214,34 @@
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-7px); }
         }
-        .animate-float { animation: floatGentle 3.5s ease-in-out infinite; }
+        .animate-float { animation: floatGentle 3.8s ease-in-out infinite; }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
 
     <!-- Header -->
-    <header class="w-full px-4 sm:px-8 py-4 flex items-center justify-between border-b border-amber-100/10 bg-black/25 backdrop-blur-md z-30">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-red-700/90 border border-amber-200/40 flex items-center justify-center shadow-lg">
-                <i class="fa-solid fa-shuttle-space text-amber-100 text-base"></i>
+    <header class="w-full px-3 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-amber-100/10 bg-black/35 backdrop-blur-md z-30">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-indigo-700/90 border border-amber-200/40 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-star-and-crescent text-amber-200 text-sm sm:text-base"></i>
             </div>
             <div>
-                <h1 class="text-base sm:text-xl font-bold tracking-wider text-amber-50 font-display">HOPE POSTCARD</h1>
-                <p id="headerSubtitle" class="text-xs text-amber-200/75 hidden sm:block">Choose any planet or galaxy rim — extend your voyage anytime</p>
+                <h1 class="text-sm sm:text-xl font-bold tracking-wider text-amber-50 font-display">HOPE POSTCARD</h1>
+                <p id="headerSubtitle" class="text-[11px] sm:text-xs text-amber-200/75 hidden md:block">3 free Moon launches for newcomers · Paid from the 4th launch onward</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
-            <button onclick="toggleLanguage()" class="px-3 py-2 rounded-full bg-stone-800/80 hover:bg-stone-700 border border-amber-200/25 text-amber-100 transition text-xs font-semibold flex items-center gap-1.5">
+        <div class="flex items-center gap-2">
+            <span id="moonQuotaBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200 text-[11px] font-mono">
+                3 Free Moon Left (3/3)
+            </span>
+
+            <button onclick="toggleLanguage()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-stone-800/80 hover:bg-stone-700 border border-amber-200/25 text-amber-100 transition text-xs font-semibold flex items-center gap-1.5">
                 <i class="fa-solid fa-globe text-amber-300"></i>
                 <span>EN / 한국어</span>
             </button>
 
-            <button onclick="openArchiveModal()" class="px-3.5 py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 transition text-xs sm:text-sm font-medium flex items-center gap-2">
+            <button onclick="openArchiveModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 transition text-xs sm:text-sm font-medium flex items-center gap-1.5">
                 <i class="fa-solid fa-box-archive text-amber-300"></i>
                 <span id="archiveBtnText">Archive</span>
                 <span id="archiveCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-600 text-white font-bold">0</span>
@@ -228,7 +255,7 @@
             <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-amber-200/15 -z-10"></div>
             <div id="step-1-badge" class="flex flex-col items-center gap-1">
                 <div class="w-7 h-7 rounded-full bg-amber-500 text-stone-950 font-bold flex items-center justify-center">1</div>
-                <span id="step1Label">Open</span>
+                <span id="step1Label">Postcard</span>
             </div>
             <div id="step-2-badge" class="flex flex-col items-center gap-1 opacity-50">
                 <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">2</div>
@@ -251,30 +278,72 @@
         <span id="toastText">Notice</span>
     </div>
 
-    <main class="flex-1 flex flex-col items-center justify-center px-4 py-5">
+    <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-4 py-5">
 
-        <!-- STEP 1: Envelope -->
-        <section id="stage-1" class="w-full max-w-xl flex flex-col items-center text-center">
-            <div class="mb-6">
-                <span id="stage1Tag" class="inline-block px-3 py-1 rounded-full bg-amber-200/15 text-amber-200 text-xs mb-2 border border-amber-200/20">Interplanetary & Ewha Galaxy Post</span>
-                <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-2">Open Your Cosmic Wish Envelope</h2>
-                <p id="stage1Sub" class="text-sm text-amber-100/80">Choose a planet destination, launch your wish, and extend your journey further after arrival.</p>
+        <!-- STEP 1: Cosmic Wish Illustration & Clickable Wish Postcard (Explicit 3 Free Moon Offer Shown on First Screen) -->
+        <section id="stage-1" class="w-full max-w-2xl flex flex-col items-center text-center">
+            <div class="mb-4">
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+                    <span id="stage1Tag" class="inline-block px-3 py-1 rounded-full bg-indigo-400/15 text-amber-200 text-xs border border-amber-200/25">
+                        <i class="fa-solid fa-sparkles text-amber-300 mr-1"></i>Cosmos & Wish Sanctuary
+                    </span>
+                    <span id="freeOfferBannerBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 text-xs font-bold border border-emerald-300/45 shadow">
+                        <i class="fa-solid fa-gift text-emerald-300 mr-1"></i>Up to 3 Free Moon Launches Included!
+                    </span>
+                </div>
+
+                <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1.5">Click the Wish Postcard to Begin</h2>
+                <p id="stage1Sub" class="text-xs sm:text-sm text-amber-100/85 max-w-xl mx-auto">
+                    First-time contact includes up to 3 free Moon launches; from the 4th launch onward, paid voyages unlock farther planets and galaxies.
+                </p>
             </div>
 
-            <div class="perspective-container my-3">
-                <div id="openingEnvelope" onclick="handleOpenEnvelope()" class="envelope-wrapper animate-float cursor-pointer group">
-                    <div class="envelope-back"></div>
-                    <div class="envelope-inner-card paper-texture">
-                        <i class="fa-solid fa-feather-pointed text-amber-800/60 text-2xl mb-2"></i>
-                        <p class="font-display text-stone-700 text-sm font-bold">HOPE POSTCARD</p>
-                        <p class="text-[11px] text-stone-500 mt-1">10 Planets & Deep Galaxy Sectors</p>
-                    </div>
-                    <div class="envelope-front"></div>
-                    <div class="envelope-flap"></div>
-                    <div id="openEnvelopeHint" class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-                        <div class="px-4 py-2 rounded-full bg-stone-900/85 text-amber-100 text-xs sm:text-sm font-medium border border-amber-200/40 shadow-xl flex items-center gap-2">
-                            <i class="fa-solid fa-hand-pointer text-amber-300 animate-bounce"></i>
-                            <span id="openHintText">Click Envelope to Open</span>
+            <!-- Surrounding Cosmos & Wish Art Frame with Clickable Wish Postcard -->
+            <div class="w-full max-w-xl rounded-3xl p-4 sm:p-6 bg-slate-950/75 border border-indigo-400/25 shadow-2xl relative overflow-hidden">
+                <svg viewBox="0 0 520 110" class="w-full h-20 mb-2">
+                    <defs>
+                        <radialGradient id="nebulaGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
+                            <stop offset="55%" stop-color="#818cf8" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="#090c18" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="260" cy="55" rx="230" ry="46" fill="url(#nebulaGlow)"/>
+                    <circle cx="58" cy="28" r="2" fill="#fef08a"/>
+                    <circle cx="115" cy="76" r="1.5" fill="#c7d2fe"/>
+                    <circle cx="410" cy="26" r="2" fill="#fef08a"/>
+                    <circle cx="465" cy="72" r="1.8" fill="#f9a8d4"/>
+                    <circle cx="88" cy="56" r="12" fill="#fbbf24" opacity="0.85"/>
+                    <ellipse cx="88" cy="56" rx="22" ry="5" fill="none" stroke="#fde68a" stroke-width="1.5" transform="rotate(-18 88 56)"/>
+                    <path d="M 140 72 Q 260 15, 385 68" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.6" stroke-dasharray="4 4"/>
+                </svg>
+
+                <!-- Clickable Cosmic Wish Postcard -->
+                <div class="perspective-container flex justify-center my-1">
+                    <div id="openingPostcard" onclick="handleClickStartPostcard()" class="hero-postcard-card animate-float cursor-pointer p-5 flex flex-col justify-between text-left">
+                        <div class="flex items-start justify-between border-b border-amber-200/25 pb-2.5">
+                            <div>
+                                <span class="text-[10px] tracking-[0.22em] uppercase text-amber-300 font-bold">COSMIC WISH POSTCARD</span>
+                                <div class="text-base sm:text-lg font-serif-editorial font-bold text-amber-50 mt-0.5">To the Moon & Beyond</div>
+                            </div>
+                            <div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-300/45 flex flex-col items-center justify-center text-emerald-200 text-[10px] font-bold">
+                                <i class="fa-solid fa-moon text-amber-300 text-sm mb-0.5"></i>
+                                <span id="postcardFreeStampLabel">3 FREE</span>
+                            </div>
+                        </div>
+
+                        <div class="my-auto py-2">
+                            <p class="font-serif-editorial italic text-sm sm:text-base text-amber-100/95 leading-snug">
+                                "A quiet wish carried across starlight — up to 3 free Moon launches for first-timers, then paid voyages into deep space."
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-amber-200/20 gap-2">
+                            <span id="openPostcardHintText" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-stone-950 font-bold text-xs flex items-center gap-1.5 shadow-md">
+                                <i class="fa-solid fa-hand-pointer"></i>
+                                <span>Click Postcard to Write Wish</span>
+                            </span>
+                            <span id="quotaStatusMini" class="text-[11px] font-mono text-emerald-300">Free Left: 3/3</span>
                         </div>
                     </div>
                 </div>
@@ -321,7 +390,7 @@
                                 <span id="wishPromptLabel">Write your wish with depth, height, and hope</span>
                                 <span id="charCount">0 / 250</span>
                             </div>
-                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="May this postcard reach distant planets and carry my hope across the stars..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
+                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="May this postcard travel across days of starlight toward distant planets and galaxies..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
                         </div>
 
                         <div class="flex items-center justify-between pt-2 border-t border-current/15">
@@ -329,15 +398,15 @@
                                 <label for="senderInput" id="fromLabel" class="text-xs sm:text-sm font-bold opacity-80">From :</label>
                                 <input id="senderInput" type="text" maxlength="25" placeholder="Your name" class="w-40 sm:w-48 bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm font-serif-editorial">
                             </div>
-                            <span class="text-[11px] font-mono opacity-60">EHWHA-ORBIT</span>
+                            <span class="text-[11px] font-mono opacity-60">COSMIC-POST</span>
                         </div>
                     </div>
 
                     <div id="postcardFrontFace" class="postcard-face postcard-front p-4 bg-white">
                         <div class="w-full h-full rounded-xl flex flex-col items-center justify-center text-center p-6 bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-900 text-amber-50">
                             <i class="fa-solid fa-sparkles text-3xl text-amber-200 mb-3 animate-pulse"></i>
-                            <p class="font-display text-xl font-bold">Interplanetary & Ewha Galaxy Post</p>
-                            <p class="text-xs sm:text-sm text-amber-100/80 mt-2">Start at one planet and extend your wish deeper into the cosmos whenever you choose.</p>
+                            <p class="font-display text-xl font-bold">Multi-Day Cosmic Voyage</p>
+                            <p class="text-xs sm:text-sm text-amber-100/80 mt-2">3 free Moon wishes for newcomers, then paid voyages across planets and galaxies.</p>
                         </div>
                     </div>
                 </div>
@@ -399,46 +468,46 @@
             </div>
         </section>
 
-        <!-- STEP 4: Destination Planet List, Tapered Pricing (+3% -> +2% -> +1%), Voyage & Post-Arrival Extension -->
+        <!-- STEP 4: Free/Paid Moon Order, Planet List, Multi-Day Voyage & Live Public Wishers -->
         <section id="stage-4" class="hidden w-full max-w-5xl flex flex-col items-center">
             <div class="text-center mb-4">
-                <h2 id="voyageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Destination Planets, Tapered Pricing & Extension</h2>
-                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">Base rises +3%/step up to +50%, +2%/step up to +100%, and +1%/step beyond +100% (plus 5% network fee). After arrival, pay only the difference to travel further.</p>
+                <h2 id="voyageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Destination Selection, Free/Paid Rules & Multi-Day Voyage</h2>
+                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">First 3 Moon launches are free for newcomers; from the 4th Moon launch onward and for farther planets, tapered pricing (+3% &lt;50%, +2% 50–100%, +1% &gt;100% + 5% network fee) applies.</p>
             </div>
 
             <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <!-- Left (5 cols): Planet List & Tapered Pricing / Extension -->
+                <!-- Left (5 cols): Planet List, Free/Paid Status & NOWPayments Checkout -->
                 <div class="lg:col-span-5 bg-stone-900/85 border border-amber-200/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="planetSelect" id="planetSelectLabel" class="text-xs font-semibold text-amber-200">
-                                Select Destination Planet / Galaxy
+                                Destination Planet / Sector
                             </label>
-                            <span id="voyageModeBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">INITIAL LAUNCH</span>
+                            <span id="voyageModeBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">FREE MOON ELIGIBLE</span>
                         </div>
 
                         <select id="planetSelect" onchange="updatePlanetPricingUI()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
 
-                        <!-- Quick Planet List Pills -->
+                        <!-- Quick Planet List -->
                         <div id="planetQuickList" class="mt-2.5 max-h-28 overflow-y-auto space-y-1 pr-1"></div>
 
-                        <!-- Planet & Distance Metrics -->
+                        <!-- Allocated Days, Distance & Rate Tier -->
                         <div class="grid grid-cols-3 gap-2 mt-3 text-center">
                             <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
-                                <div class="text-[10px] text-amber-200/70">DURATION</div>
-                                <div id="metricMonths" class="text-xs sm:text-sm font-bold text-amber-300 font-mono mt-0.5">1 Mo</div>
+                                <div class="text-[10px] text-amber-200/70">VOYAGE DAYS</div>
+                                <div id="metricDays" class="text-xs sm:text-sm font-bold text-amber-300 font-mono mt-0.5">1 Day</div>
                             </div>
                             <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
                                 <div class="text-[10px] text-amber-200/70">DISTANCE</div>
                                 <div id="metricDepth" class="text-xs sm:text-sm font-bold text-indigo-300 font-mono mt-0.5">0.00004 LY</div>
                             </div>
                             <div class="p-2 rounded-xl bg-stone-800/80 border border-amber-100/10">
-                                <div class="text-[10px] text-amber-200/70">RATE TIER</div>
-                                <div id="metricRateBracket" class="text-xs sm:text-sm font-bold text-emerald-300 font-mono mt-0.5">Base ($5.00)</div>
+                                <div class="text-[10px] text-amber-200/70">BILLING RULE</div>
+                                <div id="metricRateBracket" class="text-xs sm:text-sm font-bold text-emerald-300 font-mono mt-0.5">Free (1-3)</div>
                             </div>
                         </div>
 
-                        <!-- Tapered Pricing & Extension Difference Breakdown -->
+                        <!-- Pricing & Extension Difference -->
                         <div class="mt-3 p-3 rounded-xl bg-black/35 border border-amber-100/10 space-y-1 text-xs">
                             <div class="flex justify-between text-amber-100/80">
                                 <span>Cumulative Growth (<span id="growthPctDisplay">+0.0%</span>)</span>
@@ -449,13 +518,21 @@
                                 <span id="fullRouteTotalDisplay" class="font-mono">$5.25 USDT</span>
                             </div>
                             <div id="alreadyPaidRow" class="hidden flex justify-between text-emerald-300/90">
-                                <span>Already Paid (At Current Planet)</span>
+                                <span>Already Paid</span>
                                 <span id="alreadyPaidDisplay" class="font-mono">-$0.00 USDT</span>
                             </div>
                             <div class="flex justify-between text-sm font-bold text-amber-300 pt-1.5 border-t border-amber-100/15">
                                 <span id="payableLabel">Amount Due Now</span>
-                                <span id="payableNowDisplay" class="font-mono">$5.25 USDT</span>
+                                <span id="payableNowDisplay" class="font-mono text-emerald-300">$0.00 FREE</span>
                             </div>
+                        </div>
+
+                        <!-- NOWPayments Link Configuration -->
+                        <div class="mt-2.5 p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-400/25 text-[11px] flex items-center justify-between gap-2">
+                            <span class="text-indigo-200 truncate"><i class="fa-solid fa-link text-amber-300 mr-1"></i>Gateway: <strong id="gatewayUrlDisplay">nowpayments.io/payment/</strong></span>
+                            <button type="button" onclick="customizeNowpaymentsUrl()" class="px-2 py-1 rounded bg-indigo-800/80 hover:bg-indigo-700 text-indigo-100 text-[10px] shrink-0">
+                                Set Link
+                            </button>
                         </div>
                     </div>
 
@@ -466,56 +543,61 @@
                         <button onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20">
                             <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
                         </button>
-                        <button id="launchVoyageBtn" onclick="startOrExtendVoyage()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
-                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Pay & Launch</span>
+                        <button id="launchVoyageBtn" onclick="requestPaymentAndLaunch()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
+                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Launch / Pay & Go</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Right (7 cols): Interactive Planet & Galaxy Map + Post-Arrival Extension -->
+                <!-- Right (7 cols): Live Multi-Day Trajectory Map, Time Pace & Live Public Wishers -->
                 <div class="lg:col-span-7 bg-slate-950/90 border border-indigo-400/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between text-xs text-indigo-200 mb-2">
-                            <span class="font-semibold"><i class="fa-solid fa-earth-americas text-amber-300 mr-1.5"></i>Planet & Ewha Galaxy Map (Click any planet)</span>
-                            <span id="liveMonthClock" class="font-mono text-amber-300">Month 0.0 / 1.0</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200 mb-2">
+                            <span class="font-semibold"><i class="fa-solid fa-clock text-amber-300 mr-1.5"></i>Live Multi-Day Trajectory & Public Wishers</span>
+                            <span id="liveDayClock" class="font-mono text-amber-300">Day 0.0 / 1.0</span>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-3 text-[10px] text-indigo-200/80 mb-2">
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span><span id="legendMine">My Wish</span></span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span id="legendOthers">Other Travelers</span></span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span><span id="legendPlanets">Selectable Planets</span></span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-indigo-500/20 text-[11px]">
+                            <span class="text-indigo-200/80"><i class="fa-solid fa-gauge-high text-amber-300 mr-1"></i>Time Pace:</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="setTimeSpeed(1)" data-speed="1" class="speed-btn px-2 py-0.5 rounded bg-amber-500 text-stone-950 font-bold">1d/s</button>
+                                <button type="button" onclick="setTimeSpeed(3)" data-speed="3" class="speed-btn px-2 py-0.5 rounded bg-slate-800 text-indigo-100">3d/s</button>
+                                <button type="button" onclick="setTimeSpeed(10)" data-speed="10" class="speed-btn px-2 py-0.5 rounded bg-slate-800 text-indigo-100">10d/s</button>
+                                <button type="button" onclick="setTimeSpeed(30)" data-speed="30" class="speed-btn px-2 py-0.5 rounded bg-slate-800 text-indigo-100">30d/s</button>
+                                <button type="button" onclick="setTimeSpeed(0)" data-speed="0" class="speed-btn px-2 py-0.5 rounded bg-slate-800 text-rose-200">Pause</button>
+                            </div>
                         </div>
 
-                        <!-- SVG 10-Planet & Galaxy Route Map -->
-                        <svg id="galaxySvgMap" viewBox="0 0 520 185" class="w-full h-44 rounded-xl bg-gradient-to-b from-slate-950 via-indigo-950/75 to-slate-950 border border-indigo-500/20">
-                            <path id="fullGalaxyPath" d="M 28 152 Q 115 110, 185 122 T 345 78 T 492 26" fill="none" stroke="rgba(165, 180, 252, 0.35)" stroke-width="2.2" stroke-dasharray="4 4"/>
+                        <svg id="galaxySvgMap" viewBox="0 0 520 175" class="w-full h-40 rounded-xl bg-gradient-to-b from-slate-950 via-indigo-950/75 to-slate-950 border border-indigo-500/20">
+                            <path id="fullGalaxyPath" d="M 28 146 Q 115 104, 185 116 T 345 74 T 492 24" fill="none" stroke="rgba(165, 180, 252, 0.35)" stroke-width="2.2" stroke-dasharray="4 4"/>
                             <g id="planetNodesLayer"></g>
-                            <g id="otherTravelersLayer">
-                                <circle cx="145" cy="118" r="3.8" fill="#22d3ee"/>
-                                <text x="150" y="114" fill="#a5f3fc" font-size="7.5">Mira (Jupiter)</text>
-                                <circle cx="305" cy="84" r="3.8" fill="#22d3ee"/>
-                                <text x="310" y="80" fill="#a5f3fc" font-size="7.5">Jin (Sirius)</text>
-                                <circle cx="435" cy="44" r="3.8" fill="#22d3ee"/>
-                                <text x="410" y="36" fill="#a5f3fc" font-size="7.5">Sora (Ewha)</text>
-                            </g>
-                            <circle id="wishBeaconDot" cx="28" cy="152" r="6.5" fill="#fef08a" stroke="#f97316" stroke-width="2.2"/>
-                            <text id="myBeaconTag" x="36" y="148" fill="#fef08a" font-size="8.5" font-weight="bold">ME</text>
+                            <g id="publicTravelersMapLayer"></g>
+                            <circle id="wishBeaconDot" cx="28" cy="146" r="6.5" fill="#fef08a" stroke="#f97316" stroke-width="2.2"/>
+                            <text id="myBeaconTag" x="36" y="142" fill="#fef08a" font-size="8.5" font-weight="bold">ME</text>
                         </svg>
 
-                        <!-- Arrival & Post-Arrival Continuation Banner -->
-                        <div id="arrivalExtensionBox" class="hidden mt-2.5 p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-400/35 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="text-emerald-200">
-                                <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>
-                                <span id="arrivalMessageText">Arrived! Want to send your wish to an even farther planet?</span>
+                        <!-- Next-Planet Prompt Banner -->
+                        <div id="nextPlanetPromptBox" class="hidden mt-2.5 p-2.5 rounded-xl bg-amber-950/65 border border-amber-400/40 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-amber-100">
+                                <i class="fa-solid fa-forward-step text-amber-300 mr-1"></i>
+                                <span id="nextPlanetPromptText">Next planet ready! Want to select the next planet and pay the difference?</span>
                             </div>
-                            <button onclick="prepareNextLegExtension()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-[11px] whitespace-nowrap">
-                                <i class="fa-solid fa-forward mr-1"></i><span id="extendBtnText">Extend to Further Planet</span>
+                            <button type="button" onclick="selectNextPlanetAndFocus()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-[11px] whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-right mr-1"></i><span id="nextPlanetBtnLabel">Select Next Planet</span>
                             </button>
                         </div>
 
                         <div class="mt-2 space-y-1 text-xs">
                             <div id="liveSectorLabel" class="font-bold text-amber-300">Ready at Launchpad (Earth Orbit)</div>
-                            <div id="liveStatusLabel" class="text-indigo-200/85">Select any planet above or click a node on the map to inspect distance & fee.</div>
+                            <div id="liveStatusLabel" class="text-indigo-200/85">Select a destination, launch or pay via NOWPayments, and track multi-day progress.</div>
+                        </div>
+
+                        <div class="mt-2.5 pt-2 border-t border-indigo-500/20">
+                            <div class="text-[11px] font-semibold text-cyan-300 mb-1.5">
+                                <i class="fa-solid fa-users-viewfinder mr-1"></i>
+                                <span id="publicWishersTitle">Public Wishers Moving in Real Time</span>
+                            </div>
+                            <div id="publicWishersList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-24 overflow-y-auto text-[11px]"></div>
                         </div>
                     </div>
 
@@ -540,38 +622,54 @@
         </div>
     </div>
 
-    <footer class="w-full py-3 px-4 text-center text-xs text-amber-200/50 border-t border-amber-100/10 bg-black/20">
-        HOPE POSTCARD · Interplanetary & Ewha Galaxy Multi-Leg Wish System
+    <footer class="w-full py-3 px-4 text-center text-xs text-amber-200/50 border-t border-amber-100/10 bg-black/25">
+        HOPE POSTCARD · Up to 3 Free Moon Launches for Newcomers · Multi-Day Galaxy Tracker
     </footer>
 
     <script>
-        const STORAGE_KEY = 'hope_postcard_planets_v5';
+        const STORAGE_KEY = 'hope_postcard_planets_v8';
+        const MOON_FREE_COUNT_KEY = 'hope_postcard_moon_free_used_v1';
+        const NOWPAYMENTS_LINK_KEY = 'hope_postcard_nowpayments_url';
+        const DEFAULT_NOWPAYMENTS_URL = 'https://nowpayments.io/payment/';
+        const FREE_MOON_LIMIT = 3;
         const BASE_FEE_USD = 5.00;
         const NETWORK_FEE_RATE = 0.05;
-        const NOWPAYMENTS_CHECKOUT_URL = 'https://nowpayments.io/payment/';
 
         const PLANET_DESTINATIONS = [
-            { id: 0,  steps: 0,  nameEn: 'Moon · Tranquility Base',     nameKo: '달 · 고요의 바다 기지',     months: 1,  distanceLabel: '0.00004 LY', x: 28,  y: 152 },
-            { id: 1,  steps: 3,  nameEn: 'Mars · Olympus Station',      nameKo: '화성 · 올림푸스 정거장',    months: 2,  distanceLabel: '0.00024 LY', x: 78,  y: 132 },
-            { id: 2,  steps: 6,  nameEn: 'Jupiter · Europa Orbit',      nameKo: '목성 · 유로파 궤도',        months: 4,  distanceLabel: '0.00082 LY', x: 132, y: 120 },
-            { id: 3,  steps: 10, nameEn: 'Saturn · Titan Rings',        nameKo: '토성 · 타이탄 고리',        months: 6,  distanceLabel: '0.00150 LY', x: 185, y: 122 },
-            { id: 4,  steps: 14, nameEn: 'Neptune · Triton Frontier',   nameKo: '해왕성 · 트리톤 경계',      months: 8,  distanceLabel: '0.00470 LY', x: 238, y: 105 },
-            { id: 5,  steps: 18, nameEn: 'Alpha Centauri · Proxima',    nameKo: '알파 센타우리 · 프록시마',  months: 11, distanceLabel: '4.24 LY',    x: 290, y: 90  },
-            { id: 6,  steps: 24, nameEn: 'Sirius · Brightest Star',     nameKo: '시리우스 · 천랑성 항구',    months: 14, distanceLabel: '8.60 LY',    x: 345, y: 78  },
-            { id: 7,  steps: 32, nameEn: 'Orion Nebula · Star Nursery', nameKo: '오리온 성운 · 별의 요람',   months: 18, distanceLabel: '1,344 LY',   x: 396, y: 60  },
-            { id: 8,  steps: 42, nameEn: 'Ewha Blossom Cluster',        nameKo: '이화 백화 성단',            months: 24, distanceLabel: '3,200 LY',   x: 445, y: 42  },
-            { id: 9,  steps: 55, nameEn: 'Ewha Galaxy Rim (Edge)',      nameKo: '이화우주 끝부분 경계',      months: 36, distanceLabel: '4,800 LY',   x: 492, y: 26  }
+            { id: 0,  steps: 0,  nameEn: 'Moon · Tranquility Base',     nameKo: '달 · 고요의 바다 기지',     days: 1,   distanceLabel: '0.00004 LY', x: 28,  y: 146 },
+            { id: 1,  steps: 3,  nameEn: 'Mars · Olympus Station',      nameKo: '화성 · 올림푸스 정거장',    days: 3,   distanceLabel: '0.00024 LY', x: 78,  y: 126 },
+            { id: 2,  steps: 6,  nameEn: 'Jupiter · Europa Orbit',      nameKo: '목성 · 유로파 궤도',        days: 7,   distanceLabel: '0.00082 LY', x: 132, y: 114 },
+            { id: 3,  steps: 10, nameEn: 'Saturn · Titan Rings',        nameKo: '토성 · 타이탄 고리',        days: 14,  distanceLabel: '0.00150 LY', x: 185, y: 116 },
+            { id: 4,  steps: 14, nameEn: 'Neptune · Triton Frontier',   nameKo: '해왕성 · 트리톤 경계',      days: 21,  distanceLabel: '0.00470 LY', x: 238, y: 100 },
+            { id: 5,  steps: 18, nameEn: 'Alpha Centauri · Proxima',    nameKo: '알파 센타우리 · 프록시마',  days: 45,  distanceLabel: '4.24 LY',    x: 290, y: 86  },
+            { id: 6,  steps: 24, nameEn: 'Sirius · Brightest Star',     nameKo: '시리우스 · 천랑성 항구',    days: 90,  distanceLabel: '8.60 LY',    x: 345, y: 74  },
+            { id: 7,  steps: 32, nameEn: 'Orion Nebula · Star Nursery', nameKo: '오리온 성운 · 별의 요람',   days: 180, distanceLabel: '1,344 LY',   x: 396, y: 56  },
+            { id: 8,  steps: 42, nameEn: 'Ewha Blossom Cluster',        nameKo: '이화 백화 성단',            days: 270, distanceLabel: '3,200 LY',   x: 445, y: 38  },
+            { id: 9,  steps: 55, nameEn: 'Ewha Galaxy Rim (Edge)',      nameKo: '이화우주 끝부분 경계',      days: 365, distanceLabel: '4,800 LY',   x: 492, y: 24  }
+        ];
+
+        const PUBLIC_WISHERS = [
+            { name: 'Mira', targetId: 1, elapsedDays: 1.4, wish: 'Peace & healing for family' },
+            { name: 'Jin',  targetId: 2, elapsedDays: 3.8, wish: 'New career breakthrough' },
+            { name: 'Sora', targetId: 5, elapsedDays: 19.5, wish: 'Courage for a fresh start' },
+            { name: 'Leo',  targetId: 8, elapsedDays: 112.0, wish: 'Health & light to all' }
         ];
 
         let currentLang = 'en';
         let selectedWaxColor = 'burgundy';
         let isSealed = false;
+        let voyageLoop = null;
         let isVoyaging = false;
-        let voyageTimer = null;
+        let daysPerSecond = 1;
 
         let currentPlanetIndex = -1;
         let totalPaidSoFar = 0;
         let activeWishId = null;
+        let activeLegStart = { x: 28, y: 146, days: 0 };
+        let activeLegTarget = null;
+        let activeLegDays = 1;
+        let activeLegElapsedDays = 0;
+        let activeLegPaid = 0;
 
         const waxStyles = {
             burgundy: 'radial-gradient(circle at 30% 30%, #dc2626, #7f1d1d)',
@@ -579,25 +677,87 @@
             forest: 'radial-gradient(circle at 30% 30%, #10b981, #064e3b)'
         };
 
-        /**
-         * Tapered cumulative growth calculation:
-         * - Cumulative growth < 50%: +3% per step
-         * - Cumulative growth >= 50% and < 100%: +2% per step
-         * - Cumulative growth >= 100%: +1% per step
-         */
+        function getMoonFreeUsed() {
+            const val = Number(localStorage.getItem(MOON_FREE_COUNT_KEY) || '0');
+            return Number.isFinite(val) && val >= 0 ? val : 0;
+        }
+
+        function getMoonFreeRemaining() {
+            return Math.max(0, FREE_MOON_LIMIT - getMoonFreeUsed());
+        }
+
+        function renderMoonQuotaBadges() {
+            const rem = getMoonFreeRemaining();
+            const badge = document.getElementById('moonQuotaBadge');
+            const mini = document.getElementById('quotaStatusMini');
+            const banner = document.getElementById('freeOfferBannerBadge');
+            const stamp = document.getElementById('postcardFreeStampLabel');
+            const sub = document.getElementById('stage1Sub');
+
+            const quotaText = currentLang === 'en'
+                ? `Moon Free Left: ${rem}/${FREE_MOON_LIMIT}`
+                : `3회 무료 제공 · 달 무료 남은 횟수: ${rem}/${FREE_MOON_LIMIT}`;
+
+            if (badge) {
+                badge.innerText = quotaText;
+                badge.className = rem > 0
+                    ? 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200 text-[11px] font-mono'
+                    : 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-300/35 text-amber-200 text-[11px] font-mono';
+            }
+            if (mini) mini.innerText = quotaText;
+
+            if (banner) {
+                banner.innerHTML = currentLang === 'en'
+                    ? `<i class="fa-solid fa-gift text-emerald-300 mr-1"></i>Up to 3 Free Moon Launches Included! (${rem}/${FREE_MOON_LIMIT} left)`
+                    : `<i class="fa-solid fa-gift text-emerald-300 mr-1"></i>첫 방문자 달 3회까지 무료 제공! (${rem}/${FREE_MOON_LIMIT}회 남음 · 4번째부터 유료)`;
+            }
+
+            if (stamp) {
+                stamp.innerText = rem > 0
+                    ? (currentLang === 'en' ? `${rem} FREE` : `${rem}회 무료`)
+                    : (currentLang === 'en' ? 'PAID' : '유료 전환');
+            }
+
+            if (sub) {
+                sub.innerText = currentLang === 'en'
+                    ? 'First-time contact includes up to 3 free Moon launches; from the 4th launch onward, paid voyages unlock farther planets and galaxies.'
+                    : '처음 접속자에게 달 발송을 3회까지 무료로 제공하며, 4번째부터는 유료로 전환되어 더 먼 행성과 은하로 이어집니다.';
+            }
+        }
+
+        function getNowpaymentsUrl() {
+            return localStorage.getItem(NOWPAYMENTS_LINK_KEY) || DEFAULT_NOWPAYMENTS_URL;
+        }
+
+        function customizeNowpaymentsUrl() {
+            const current = getNowpaymentsUrl();
+            const promptMsg = currentLang === 'en'
+                ? 'Enter your NOWPayments Payment Link / Invoice URL:'
+                : 'NOWPayments 결제 링크/인보이스 URL을 입력하세요:';
+            const input = window.prompt(promptMsg, current);
+            if (input && input.trim().startsWith('https://')) {
+                localStorage.setItem(NOWPAYMENTS_LINK_KEY, input.trim());
+                renderGatewayLabel();
+                showToast(currentLang === 'en' ? 'NOWPayments link saved.' : 'NOWPayments 링크가 저장되었습니다.');
+            }
+        }
+
+        function renderGatewayLabel() {
+            const el = document.getElementById('gatewayUrlDisplay');
+            if (!el) return;
+            const clean = getNowpaymentsUrl().replace(/^https?:\/\//, '');
+            el.innerText = clean.length > 26 ? clean.slice(0, 26) + '…' : clean;
+        }
+
         function calculateTaperedPricing(steps) {
             let multiplier = 1.0;
             let lastStepRate = 0.03;
 
             for (let s = 1; s <= steps; s++) {
                 const growthPct = (multiplier - 1) * 100;
-                if (growthPct < 50) {
-                    lastStepRate = 0.03;
-                } else if (growthPct < 100) {
-                    lastStepRate = 0.02;
-                } else {
-                    lastStepRate = 0.01;
-                }
+                if (growthPct < 50) lastStepRate = 0.03;
+                else if (growthPct < 100) lastStepRate = 0.02;
+                else lastStepRate = 0.01;
                 multiplier *= (1 + lastStepRate);
             }
 
@@ -613,10 +773,21 @@
             };
         }
 
+        function getEffectiveLegDue(planet) {
+            const pricing = calculateTaperedPricing(planet.steps);
+            if (planet.id === 0 && getMoonFreeRemaining() > 0) {
+                return { isFreeMoon: true, due: 0, pricing };
+            }
+            const rawDiff = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+            return { isFreeMoon: false, due: rawDiff, pricing };
+        }
+
         function toggleLanguage() {
             currentLang = currentLang === 'en' ? 'ko' : 'en';
+            renderMoonQuotaBadges();
             renderPlanetDropdownAndMap();
             updatePlanetPricingUI();
+            renderPublicWishers();
             showToast(currentLang === 'en' ? 'Switched to English' : '한국어로 전환되었습니다');
         }
 
@@ -629,22 +800,19 @@
             window._toastT = setTimeout(() => {
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
-            }, 2500);
+            }, 2600);
         }
 
         function showStage(stepNum) {
             [1, 2, 3, 4].forEach(n => {
                 document.getElementById(`stage-${n}`).classList.toggle('hidden', n !== stepNum);
-                document.getElementById(`step-${n}-badge`).classList.toggle('opacity-50', n > stepNum);
+                const badge = document.getElementById(`step-${n}-badge`);
+                badge.classList.toggle('opacity-50', n > stepNum);
             });
         }
 
-        function handleOpenEnvelope() {
-            const env = document.getElementById('openingEnvelope');
-            if (!env || env.classList.contains('open')) return;
-            env.classList.add('open');
-            document.getElementById('openEnvelopeHint').classList.add('opacity-0');
-            setTimeout(() => showStage(2), 650);
+        function handleClickStartPostcard() {
+            showStage(2);
         }
 
         function setPaperTheme(themeKey) {
@@ -693,7 +861,7 @@
         }
 
         function cancelAndResetAll() {
-            if (voyageTimer) clearInterval(voyageTimer);
+            stopVoyageLoop();
             isVoyaging = false;
             isSealed = false;
             currentPlanetIndex = -1;
@@ -701,10 +869,9 @@
             activeWishId = null;
             clearDraftFields();
             document.getElementById('waxSealStamp').classList.remove('stamped');
-            document.getElementById('openingEnvelope').classList.remove('open');
-            document.getElementById('openEnvelopeHint').classList.remove('opacity-0');
+            renderMoonQuotaBadges();
             showStage(1);
-            showToast(currentLang === 'en' ? 'Cancelled and returned to start.' : '취소하고 처음 화면으로 돌아갔습니다.');
+            showToast(currentLang === 'en' ? 'Cancelled and returned to wish postcard.' : '취소하고 처음 엽서 화면으로 돌아갔습니다.');
         }
 
         function proceedToSeal() {
@@ -753,54 +920,57 @@
         function backToEditWish() { showStage(2); }
 
         function backToSealStep() {
-            if (voyageTimer) clearInterval(voyageTimer);
+            stopVoyageLoop();
             isVoyaging = false;
             showStage(3);
+        }
+
+        function setTimeSpeed(speed) {
+            daysPerSecond = speed;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                const active = Number(btn.dataset.speed) === speed;
+                btn.className = active
+                    ? 'speed-btn px-2 py-0.5 rounded bg-amber-500 text-stone-950 font-bold'
+                    : 'speed-btn px-2 py-0.5 rounded bg-slate-800 text-indigo-100';
+            });
         }
 
         function renderPlanetDropdownAndMap() {
             const select = document.getElementById('planetSelect');
             const quickList = document.getElementById('planetQuickList');
-            const selectedId = Number(select.value || Math.min(PLANET_DESTINATIONS.length - 1, currentPlanetIndex + 1));
+            const selectedId = Number(select.value || '0');
 
             select.innerHTML = PLANET_DESTINATIONS.map(p => {
-                const pricing = calculateTaperedPricing(p.steps);
+                const eff = getEffectiveLegDue(p);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
-                const disabled = p.id <= currentPlanetIndex ? 'disabled' : '';
-                const visitedTag = p.id <= currentPlanetIndex
-                    ? (currentLang === 'en' ? ' [ARRIVED]' : ' [도착 완료]')
-                    : '';
-                return `<option value="${p.id}" ${disabled}>${pName} (${p.distanceLabel} · ${p.months}M · $${pricing.fullTotal.toFixed(2)} USDT)${visitedTag}</option>`;
+                const priceText = eff.isFreeMoon
+                    ? (currentLang === 'en' ? `FREE (${getMoonFreeRemaining()}/3 left)` : `무료 (${getMoonFreeRemaining()}/3회 남음)`)
+                    : `$${eff.due.toFixed(2)} USDT`;
+                return `<option value="${p.id}">${pName} (${p.days}d · ${p.distanceLabel} · ${priceText})</option>`;
             }).join('');
 
-            if (selectedId > currentPlanetIndex && selectedId < PLANET_DESTINATIONS.length) {
+            if (selectedId >= 0 && selectedId < PLANET_DESTINATIONS.length) {
                 select.value = String(selectedId);
-            } else if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
-                select.value = String(currentPlanetIndex + 1);
             }
 
             const activeTargetId = Number(select.value);
             quickList.innerHTML = PLANET_DESTINATIONS.map(p => {
-                const pricing = calculateTaperedPricing(p.steps);
+                const eff = getEffectiveLegDue(p);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
-                const isArrived = p.id <= currentPlanetIndex;
                 const isSelected = p.id === activeTargetId;
-                const dueDiff = Math.max(0, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
-                const priceTag = isArrived
-                    ? (currentLang === 'en' ? 'Arrived' : '도착함')
-                    : (currentPlanetIndex >= 0 ? `+$${dueDiff.toFixed(2)}` : `$${pricing.fullTotal.toFixed(2)}`);
+                const badge = eff.isFreeMoon
+                    ? (currentLang === 'en' ? 'FREE' : '무료')
+                    : `$${eff.due.toFixed(2)}`;
 
                 return `
-                    <button type="button" ${isArrived ? 'disabled' : ''} onclick="selectPlanetFromMap(${p.id})"
+                    <button type="button" onclick="selectPlanetFromMap(${p.id})"
                         class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between transition ${
-                            isArrived
-                                ? 'bg-emerald-950/40 text-emerald-300/70 cursor-not-allowed'
-                                : isSelected
-                                    ? 'bg-amber-500/25 border border-amber-400/60 text-amber-100 font-semibold'
-                                    : 'bg-stone-800/70 hover:bg-stone-700/80 text-amber-100/80'
+                            isSelected
+                                ? 'bg-amber-500/25 border border-amber-400/60 text-amber-100 font-semibold'
+                                : 'bg-stone-800/70 hover:bg-stone-700/80 text-amber-100/80'
                         }">
-                        <span class="truncate pr-2">${p.id + 1}. ${pName}</span>
-                        <span class="font-mono shrink-0 text-amber-300">${priceTag}</span>
+                        <span class="truncate pr-2">${p.id + 1}. ${pName} (${p.days}d)</span>
+                        <span class="font-mono shrink-0 ${eff.isFreeMoon ? 'text-emerald-300' : 'text-amber-300'}">${badge}</span>
                     </button>
                 `;
             }).join('');
@@ -810,7 +980,7 @@
                 const isVisited = p.id <= currentPlanetIndex;
                 const fill = isVisited ? '#34d399' : '#fb7185';
                 const shortLabel = (currentLang === 'en' ? p.nameEn : p.nameKo).split('·')[0].trim();
-                const labelY = p.id % 2 === 0 ? p.y + 15 : p.y - 9;
+                const labelY = p.id % 2 === 0 ? p.y + 14 : p.y - 8;
                 return `
                     <g class="cursor-pointer" onclick="selectPlanetFromMap(${p.id})">
                         <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${fill}" stroke="#0f172a" stroke-width="1.5"/>
@@ -821,11 +991,6 @@
         }
 
         function selectPlanetFromMap(planetId) {
-            if (isVoyaging) return;
-            if (planetId <= currentPlanetIndex) {
-                showToast(currentLang === 'en' ? 'Already arrived at or passed this planet.' : '이미 도착했거나 지나온 행성입니다.');
-                return;
-            }
             document.getElementById('planetSelect').value = String(planetId);
             renderPlanetDropdownAndMap();
             updatePlanetPricingUI();
@@ -836,153 +1001,257 @@
             const planet = PLANET_DESTINATIONS[targetId];
             if (!planet) return;
 
-            const pricing = calculateTaperedPricing(planet.steps);
-            const isExtension = currentPlanetIndex >= 0;
-            const additionalMonths = isExtension
-                ? Math.max(1, planet.months - PLANET_DESTINATIONS[currentPlanetIndex].months)
-                : planet.months;
-            const dueNow = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+            const eff = getEffectiveLegDue(planet);
+            const legDays = (currentPlanetIndex >= 0 && targetId > currentPlanetIndex)
+                ? Math.max(1, planet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
+                : planet.days;
 
-            document.getElementById('voyageModeBadge').innerText = isExtension
-                ? (currentLang === 'en' ? 'EXTENSION LEG' : '추가 연장 항행')
-                : (currentLang === 'en' ? 'INITIAL LAUNCH' : '최초 발송');
+            const badgeEl = document.getElementById('voyageModeBadge');
+            const ruleEl = document.getElementById('metricRateBracket');
+            const payableEl = document.getElementById('payableNowDisplay');
+            const launchBtnText = document.getElementById('launchVoyageBtnText');
 
-            document.getElementById('metricMonths').innerText = currentLang === 'en'
-                ? `${additionalMonths} Mo`
-                : `${additionalMonths}개월`;
-            document.getElementById('metricDepth').innerText = planet.distanceLabel;
-            document.getElementById('metricRateBracket').innerText = pricing.bracketLabel;
-
-            document.getElementById('growthPctDisplay').innerText = `+${pricing.growthPercent}%`;
-            document.getElementById('adjustedBaseDisplay').innerText = `$${pricing.adjustedBase.toFixed(2)} USD`;
-            document.getElementById('fullRouteTotalDisplay').innerText = `$${pricing.fullTotal.toFixed(2)} USDT`;
-
-            const paidRow = document.getElementById('alreadyPaidRow');
-            if (isExtension) {
-                paidRow.classList.remove('hidden');
-                document.getElementById('alreadyPaidDisplay').innerText = `-$${totalPaidSoFar.toFixed(2)} USDT`;
-                document.getElementById('payableLabel').innerText = currentLang === 'en'
-                    ? 'Extension Difference Due'
-                    : '추가 거리 차액 결제';
+            if (eff.isFreeMoon) {
+                badgeEl.innerText = currentLang === 'en'
+                    ? `FREE MOON (${getMoonFreeRemaining()}/3 LEFT)`
+                    : `달 무료 제공 (${getMoonFreeRemaining()}/3회 남음)`;
+                badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
+                ruleEl.innerText = currentLang === 'en' ? 'Free (1–3)' : '무료(1~3회)';
+                payableEl.innerText = currentLang === 'en' ? '$0.00 FREE' : '무료 ($0.00)';
+                payableEl.className = 'font-mono text-emerald-300';
+                launchBtnText.innerText = currentLang === 'en' ? 'Launch Free to Moon' : '달 무료 발송 시작';
             } else {
-                paidRow.classList.add('hidden');
-                document.getElementById('payableLabel').innerText = currentLang === 'en'
-                    ? 'Total Amount Due'
-                    : '결제할 금액';
+                const usedCount = getMoonFreeUsed();
+                badgeEl.innerText = planet.id === 0
+                    ? (currentLang === 'en' ? `PAID MOON (#${usedCount + 1})` : `유료 달 신청 (${usedCount + 1}번째)`)
+                    : (currentLang === 'en' ? 'PAID VOYAGE' : '유료 항행 결제');
+                badgeEl.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold';
+                ruleEl.innerText = eff.pricing.bracketLabel;
+                payableEl.innerText = `$${eff.due.toFixed(2)} USDT`;
+                payableEl.className = 'font-mono text-amber-300';
+                launchBtnText.innerText = currentLang === 'en' ? 'Pay via NOWPayments & Go' : 'NOWPayments 결제 및 이동';
             }
 
-            document.getElementById('payableNowDisplay').innerText = `$${dueNow.toFixed(2)} USDT`;
-            document.getElementById('liveMonthClock').innerText = `Month 0.0 / ${additionalMonths}.0`;
+            document.getElementById('metricDays').innerText = currentLang === 'en'
+                ? `${legDays} Days`
+                : `${legDays}일 소요`;
+            document.getElementById('metricDepth').innerText = planet.distanceLabel;
+
+            document.getElementById('growthPctDisplay').innerText = `+${eff.pricing.growthPercent}%`;
+            document.getElementById('adjustedBaseDisplay').innerText = `$${eff.pricing.adjustedBase.toFixed(2)} USD`;
+            document.getElementById('fullRouteTotalDisplay').innerText = `$${eff.pricing.fullTotal.toFixed(2)} USDT`;
+
+            const paidRow = document.getElementById('alreadyPaidRow');
+            if (totalPaidSoFar > 0 && !eff.isFreeMoon) {
+                paidRow.classList.remove('hidden');
+                document.getElementById('alreadyPaidDisplay').innerText = `-$${totalPaidSoFar.toFixed(2)} USDT`;
+                document.getElementById('payableLabel').innerText = currentLang === 'en' ? 'Difference Due Now' : '차액 결제 금액';
+            } else {
+                paidRow.classList.add('hidden');
+                document.getElementById('payableLabel').innerText = currentLang === 'en' ? 'Amount Due Now' : '결제할 금액';
+            }
+
+            if (!isVoyaging) {
+                document.getElementById('liveDayClock').innerText = `Day 0.0 / ${legDays}.0`;
+            }
         }
 
         function proceedToVoyageSetup() {
             if (!isSealed) return;
-            if (voyageTimer) clearInterval(voyageTimer);
+            stopVoyageLoop();
             isVoyaging = false;
             currentPlanetIndex = -1;
             totalPaidSoFar = 0;
             activeWishId = Date.now();
+            activeLegStart = { x: 28, y: 146, days: 0 };
 
-            document.getElementById('arrivalExtensionBox').classList.add('hidden');
+            document.getElementById('nextPlanetPromptBox').classList.add('hidden');
             document.getElementById('voyageProgressBar').style.width = '0%';
             const dot = document.getElementById('wishBeaconDot');
             const tag = document.getElementById('myBeaconTag');
             dot.setAttribute('cx', '28');
-            dot.setAttribute('cy', '152');
+            dot.setAttribute('cy', '146');
             tag.setAttribute('x', '36');
-            tag.setAttribute('y', '148');
+            tag.setAttribute('y', '142');
 
+            renderMoonQuotaBadges();
+            renderGatewayLabel();
             renderPlanetDropdownAndMap();
             updatePlanetPricingUI();
+            renderPublicWishers();
             showStage(4);
         }
 
-        function startOrExtendVoyage() {
-            if (isVoyaging) return;
+        function requestPaymentAndLaunch() {
             const targetId = Number(document.getElementById('planetSelect').value);
-            if (targetId <= currentPlanetIndex) {
-                showToast(currentLang === 'en' ? 'Choose a farther planet to extend.' : '더 먼 행성을 선택해 주세요.');
-                return;
-            }
-
-            isVoyaging = true;
-            document.getElementById('arrivalExtensionBox').classList.add('hidden');
-
-            const startPlanet = currentPlanetIndex >= 0
-                ? PLANET_DESTINATIONS[currentPlanetIndex]
-                : { x: 28, y: 152, months: 0, nameEn: 'Earth Launchpad', nameKo: '지구 발사대' };
             const destPlanet = PLANET_DESTINATIONS[targetId];
-            const pricing = calculateTaperedPricing(destPlanet.steps);
-            const legDue = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
-            const legMonths = Math.max(1, destPlanet.months - startPlanet.months);
+            if (!destPlanet) return;
 
-            if (NOWPAYMENTS_CHECKOUT_URL && NOWPAYMENTS_CHECKOUT_URL !== 'https://nowpayments.io/payment/') {
-                window.open(NOWPAYMENTS_CHECKOUT_URL, '_blank', 'noopener,noreferrer');
+            const eff = getEffectiveLegDue(destPlanet);
+            const legDays = (currentPlanetIndex >= 0 && targetId > currentPlanetIndex)
+                ? Math.max(1, destPlanet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
+                : destPlanet.days;
+
+            if (eff.isFreeMoon) {
+                const nextUsed = getMoonFreeUsed() + 1;
+                localStorage.setItem(MOON_FREE_COUNT_KEY, String(nextUsed));
+                renderMoonQuotaBadges();
+                showToast(currentLang === 'en'
+                    ? `Free Moon launch #${nextUsed}/${FREE_MOON_LIMIT} started!`
+                    : `달 무료 발송 ${nextUsed}/${FREE_MOON_LIMIT}회차가 시작되었습니다!`);
+            } else {
+                const checkoutUrl = getNowpaymentsUrl();
+                window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+                totalPaidSoFar = Number((totalPaidSoFar + eff.due).toFixed(2));
             }
 
-            let pct = 0;
-            if (voyageTimer) clearInterval(voyageTimer);
+            currentPlanetIndex = targetId;
+            activeLegTarget = destPlanet;
+            activeLegDays = legDays;
+            activeLegElapsedDays = 0;
+            activeLegPaid = eff.due;
+            isVoyaging = true;
 
-            voyageTimer = setInterval(() => {
-                pct += 2;
-                if (pct > 100) pct = 100;
+            upsertWishArchive(destPlanet, totalPaidSoFar, eff.isFreeMoon ? 'Free Moon Transit' : 'Paid Transit');
+            renderPlanetDropdownAndMap();
 
-                const ratio = pct / 100;
-                const bx = startPlanet.x + (destPlanet.x - startPlanet.x) * ratio;
-                const by = startPlanet.y + (destPlanet.y - startPlanet.y) * ratio;
-                const elapsedMo = (legMonths * ratio).toFixed(1);
+            if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
+                const nextP = PLANET_DESTINATIONS[currentPlanetIndex + 1];
+                const nextTitle = currentLang === 'en' ? nextP.nameEn : nextP.nameKo;
+                document.getElementById('planetSelect').value = String(currentPlanetIndex + 1);
+                renderPlanetDropdownAndMap();
+                updatePlanetPricingUI();
+                document.getElementById('nextPlanetPromptBox').classList.remove('hidden');
+                document.getElementById('nextPlanetPromptText').innerText = currentLang === 'en'
+                    ? `${destPlanet.nameEn} queued! Select next planet (${nextP.nameEn}) or any planet to pay & travel further.`
+                    : `${destPlanet.nameKo} 항행 시작! 바로 다음 행성(${nextTitle}) 또는 원하는 행성을 선택해 결제·이동하세요.`;
+            }
+
+            startVoyageLoop();
+        }
+
+        function selectNextPlanetAndFocus() {
+            if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
+                document.getElementById('planetSelect').value = String(currentPlanetIndex + 1);
+                renderPlanetDropdownAndMap();
+                updatePlanetPricingUI();
+                document.getElementById('planetSelect').focus();
+            }
+        }
+
+        function stopVoyageLoop() {
+            if (voyageLoop) {
+                clearInterval(voyageLoop);
+                voyageLoop = null;
+            }
+        }
+
+        function startVoyageLoop() {
+            stopVoyageLoop();
+            const tickMs = 200;
+
+            voyageLoop = setInterval(() => {
+                PUBLIC_WISHERS.forEach(w => {
+                    const p = PLANET_DESTINATIONS[w.targetId];
+                    if (p && daysPerSecond > 0) {
+                        w.elapsedDays = (w.elapsedDays + (daysPerSecond * (tickMs / 1000))) % p.days;
+                    }
+                });
+                renderPublicWishers();
+
+                if (!isVoyaging || !activeLegTarget) return;
+
+                if (daysPerSecond > 0) {
+                    activeLegElapsedDays = Math.min(activeLegDays, activeLegElapsedDays + daysPerSecond * (tickMs / 1000));
+                }
+
+                const ratio = Math.min(1, activeLegElapsedDays / activeLegDays);
+                const pct = Math.round(ratio * 100);
+                const bx = activeLegStart.x + (activeLegTarget.x - activeLegStart.x) * ratio;
+                const by = activeLegStart.y + (activeLegTarget.y - activeLegStart.y) * ratio;
 
                 document.getElementById('wishBeaconDot').setAttribute('cx', bx.toFixed(1));
                 document.getElementById('wishBeaconDot').setAttribute('cy', by.toFixed(1));
                 document.getElementById('myBeaconTag').setAttribute('x', (bx + 8).toFixed(1));
                 document.getElementById('myBeaconTag').setAttribute('y', (by - 4).toFixed(1));
                 document.getElementById('voyageProgressBar').style.width = `${pct}%`;
-                document.getElementById('liveMonthClock').innerText = `Month ${elapsedMo} / ${legMonths}.0`;
 
-                const destTitle = currentLang === 'en' ? destPlanet.nameEn : destPlanet.nameKo;
-                document.getElementById('liveSectorLabel').innerText =
-                    currentLang === 'en'
-                        ? `En route to ${destTitle} (${pct}%)`
-                        : `${destTitle} 향해 항행 중 (${pct}%)`;
-                document.getElementById('liveStatusLabel').innerText =
-                    currentLang === 'en'
-                        ? `Paid $${legDue.toFixed(2)} USDT for this leg · Distance: ${destPlanet.distanceLabel}`
-                        : `이번 구간 결제 $${legDue.toFixed(2)} USDT · 목적지 거리: ${destPlanet.distanceLabel}`;
+                const destTitle = currentLang === 'en' ? activeLegTarget.nameEn : activeLegTarget.nameKo;
+                document.getElementById('liveDayClock').innerText = currentLang === 'en'
+                    ? `Day ${activeLegElapsedDays.toFixed(1)} / ${activeLegDays}.0`
+                    : `${activeLegElapsedDays.toFixed(1)}일 / ${activeLegDays}일 항행`;
 
-                if (pct >= 100) {
-                    clearInterval(voyageTimer);
+                document.getElementById('liveSectorLabel').innerText = currentLang === 'en'
+                    ? `Moving toward ${destTitle} (${pct}%)`
+                    : `${destTitle} 향해 이동 중 (${pct}%)`;
+
+                const costText = activeLegPaid === 0
+                    ? (currentLang === 'en' ? 'FREE' : '무료')
+                    : `$${activeLegPaid.toFixed(2)} USDT`;
+                document.getElementById('liveStatusLabel').innerText = currentLang === 'en'
+                    ? `Leg: ${costText} · Pace: ${daysPerSecond}d/s · Distance: ${activeLegTarget.distanceLabel}`
+                    : `이번 구간: ${costText} · 속도: ${daysPerSecond}일/초 · 거리: ${activeLegTarget.distanceLabel}`;
+
+                if (ratio >= 1) {
                     isVoyaging = false;
-                    currentPlanetIndex = targetId;
-                    totalPaidSoFar = Number((totalPaidSoFar + legDue).toFixed(2));
-
-                    upsertWishArchive(destPlanet, totalPaidSoFar);
-                    renderPlanetDropdownAndMap();
-
-                    document.getElementById('liveSectorLabel').innerText =
-                        currentLang === 'en'
-                            ? `Arrived at ${destTitle}!`
-                            : `${destTitle} 도착 완료!`;
-
-                    if (currentPlanetIndex < PLANET_DESTINATIONS.length - 1) {
-                        document.getElementById('arrivalExtensionBox').classList.remove('hidden');
-                        document.getElementById('arrivalMessageText').innerText =
-                            currentLang === 'en'
-                                ? `Arrived at ${destPlanet.nameEn}! Want to extend your wish to a farther planet?`
-                                : `${destPlanet.nameKo}에 도착했습니다! 다른 먼 행성으로 더 보내시겠습니까?`;
-                        prepareNextLegExtension();
-                    } else {
-                        showToast(currentLang === 'en' ? 'Reached the Ewha Galaxy Rim!' : '이화우주 끝부분 경계에 최종 도착했습니다!');
-                    }
+                    stopVoyageLoop();
+                    activeLegStart = { x: activeLegTarget.x, y: activeLegTarget.y, days: activeLegTarget.days };
+                    upsertWishArchive(activeLegTarget, totalPaidSoFar, 'Arrived');
+                    showToast(currentLang === 'en'
+                        ? `Arrived at ${activeLegTarget.nameEn}!`
+                        : `${destTitle}에 도착했습니다!`);
+                    voyageLoop = setInterval(() => {
+                        PUBLIC_WISHERS.forEach(w => {
+                            const p = PLANET_DESTINATIONS[w.targetId];
+                            if (p) w.elapsedDays = (w.elapsedDays + 0.2) % p.days;
+                        });
+                        renderPublicWishers();
+                    }, 500);
                 }
-            }, 75);
+            }, tickMs);
         }
 
-        function prepareNextLegExtension() {
-            if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
-                document.getElementById('planetSelect').value = String(currentPlanetIndex + 1);
-                renderPlanetDropdownAndMap();
-                updatePlanetPricingUI();
+        function renderPublicWishers() {
+            const mapLayer = document.getElementById('publicTravelersMapLayer');
+            const listEl = document.getElementById('publicWishersList');
+            if (!mapLayer || !listEl) return;
+
+            const userVis = document.getElementById('visibilitySelect')?.value || 'public';
+            const userName = document.getElementById('senderInput')?.value?.trim() || 'You';
+
+            const entries = [...PUBLIC_WISHERS];
+            if (userVis === 'public' && activeLegTarget) {
+                entries.unshift({
+                    name: `${userName} (ME)`,
+                    targetId: activeLegTarget.id,
+                    elapsedDays: activeLegElapsedDays,
+                    wish: document.getElementById('wishTextarea')?.value?.trim() || 'Cosmic wish'
+                });
             }
+
+            mapLayer.innerHTML = PUBLIC_WISHERS.map(w => {
+                const p = PLANET_DESTINATIONS[w.targetId] || PLANET_DESTINATIONS[1];
+                const startX = 28, startY = 146;
+                const r = Math.min(1, w.elapsedDays / p.days);
+                const x = startX + (p.x - startX) * r;
+                const y = startY + (p.y - startY) * r;
+                return `
+                    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="#22d3ee"/>
+                    <text x="${(x + 5).toFixed(1)}" y="${(y - 3).toFixed(1)}" fill="#a5f3fc" font-size="7.2">${escapeHtml(w.name)}</text>
+                `;
+            }).join('');
+
+            listEl.innerHTML = entries.map(item => {
+                const p = PLANET_DESTINATIONS[item.targetId] || PLANET_DESTINATIONS[1];
+                const pName = (currentLang === 'en' ? p.nameEn : p.nameKo).split('·')[0].trim();
+                const pct = Math.min(100, Math.round((item.elapsedDays / p.days) * 100));
+                return `
+                    <div class="px-2 py-1 rounded-lg bg-slate-900/90 border border-cyan-500/20 flex items-center justify-between gap-1">
+                        <span class="truncate text-cyan-200"><strong>${escapeHtml(item.name)}</strong> → ${escapeHtml(pName)}</span>
+                        <span class="font-mono text-amber-300 shrink-0">${item.elapsedDays.toFixed(1)}/${p.days}d (${pct}%)</span>
+                    </div>
+                `;
+            }).join('');
         }
 
         function getArchiveList() {
@@ -990,7 +1259,7 @@
             catch (_) { return []; }
         }
 
-        function upsertWishArchive(planet, cumulativePaid) {
+        function upsertWishArchive(planet, cumulativePaid, statusLabel) {
             const list = getArchiveList();
             const visibility = document.getElementById('visibilitySelect').value || 'public';
             const planetLabel = currentLang === 'en' ? planet.nameEn : planet.nameKo;
@@ -999,7 +1268,8 @@
             const history = existingIdx >= 0 && Array.isArray(list[existingIdx].history)
                 ? list[existingIdx].history
                 : [];
-            history.push(`${planetLabel} ($${cumulativePaid.toFixed(2)} USDT)`);
+            const costStr = cumulativePaid === 0 ? 'FREE' : `$${cumulativePaid.toFixed(2)} USDT`;
+            history.push(`${planetLabel} [${statusLabel}] (${costStr})`);
 
             const entry = {
                 id: activeWishId || Date.now(),
@@ -1009,16 +1279,13 @@
                 visibility,
                 currentPlanet: planetLabel,
                 distance: planet.distanceLabel,
-                fee: `$${cumulativePaid.toFixed(2)} USDT`,
+                fee: costStr,
                 history,
                 date: new Date().toISOString().slice(0, 16).replace('T', ' ')
             };
 
-            if (existingIdx >= 0) {
-                list[existingIdx] = entry;
-            } else {
-                list.unshift(entry);
-            }
+            if (existingIdx >= 0) list[existingIdx] = entry;
+            else list.unshift(entry);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
             updateArchiveBadge();
         }
@@ -1079,9 +1346,12 @@
             try {
                 const dateEl = document.getElementById('postcardDateDisplay');
                 if (dateEl) dateEl.innerText = new Date().toISOString().slice(0, 10);
+                renderMoonQuotaBadges();
+                renderGatewayLabel();
                 updateArchiveBadge();
                 renderPlanetDropdownAndMap();
                 updatePlanetPricingUI();
+                renderPublicWishers();
             } catch (err) {
                 console.error('Init error:', err);
             }
