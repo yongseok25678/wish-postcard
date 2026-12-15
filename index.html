@@ -744,4 +744,348 @@
             setTimeout(() => {
                 seal.classList.add('stamped');
                 isSealed = true;
-                const btn = document.getElementBy
+                const btn = document.getElementById('goToVoyageBtn');
+                btn.disabled = false;
+                btn.className = 'px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm transition shadow-lg cursor-pointer';
+            }, 350);
+        }
+
+        function backToEditWish() { showStage(2); }
+
+        function backToSealStep() {
+            if (voyageTimer) clearInterval(voyageTimer);
+            isVoyaging = false;
+            showStage(3);
+        }
+
+        function renderPlanetDropdownAndMap() {
+            const select = document.getElementById('planetSelect');
+            const quickList = document.getElementById('planetQuickList');
+            const selectedId = Number(select.value || Math.min(PLANET_DESTINATIONS.length - 1, currentPlanetIndex + 1));
+
+            select.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const pricing = calculateTaperedPricing(p.steps);
+                const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
+                const disabled = p.id <= currentPlanetIndex ? 'disabled' : '';
+                const visitedTag = p.id <= currentPlanetIndex
+                    ? (currentLang === 'en' ? ' [ARRIVED]' : ' [도착 완료]')
+                    : '';
+                return `<option value="${p.id}" ${disabled}>${pName} (${p.distanceLabel} · ${p.months}M · $${pricing.fullTotal.toFixed(2)} USDT)${visitedTag}</option>`;
+            }).join('');
+
+            if (selectedId > currentPlanetIndex && selectedId < PLANET_DESTINATIONS.length) {
+                select.value = String(selectedId);
+            } else if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
+                select.value = String(currentPlanetIndex + 1);
+            }
+
+            const activeTargetId = Number(select.value);
+            quickList.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const pricing = calculateTaperedPricing(p.steps);
+                const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
+                const isArrived = p.id <= currentPlanetIndex;
+                const isSelected = p.id === activeTargetId;
+                const dueDiff = Math.max(0, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+                const priceTag = isArrived
+                    ? (currentLang === 'en' ? 'Arrived' : '도착함')
+                    : (currentPlanetIndex >= 0 ? `+$${dueDiff.toFixed(2)}` : `$${pricing.fullTotal.toFixed(2)}`);
+
+                return `
+                    <button type="button" ${isArrived ? 'disabled' : ''} onclick="selectPlanetFromMap(${p.id})"
+                        class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between transition ${
+                            isArrived
+                                ? 'bg-emerald-950/40 text-emerald-300/70 cursor-not-allowed'
+                                : isSelected
+                                    ? 'bg-amber-500/25 border border-amber-400/60 text-amber-100 font-semibold'
+                                    : 'bg-stone-800/70 hover:bg-stone-700/80 text-amber-100/80'
+                        }">
+                        <span class="truncate pr-2">${p.id + 1}. ${pName}</span>
+                        <span class="font-mono shrink-0 text-amber-300">${priceTag}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const nodesLayer = document.getElementById('planetNodesLayer');
+            nodesLayer.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const isVisited = p.id <= currentPlanetIndex;
+                const fill = isVisited ? '#34d399' : '#fb7185';
+                const shortLabel = (currentLang === 'en' ? p.nameEn : p.nameKo).split('·')[0].trim();
+                const labelY = p.id % 2 === 0 ? p.y + 15 : p.y - 9;
+                return `
+                    <g class="cursor-pointer" onclick="selectPlanetFromMap(${p.id})">
+                        <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${fill}" stroke="#0f172a" stroke-width="1.5"/>
+                        <text x="${p.x - 14}" y="${labelY}" fill="#e2e8f0" font-size="8">${shortLabel}</text>
+                    </g>
+                `;
+            }).join('');
+        }
+
+        function selectPlanetFromMap(planetId) {
+            if (isVoyaging) return;
+            if (planetId <= currentPlanetIndex) {
+                showToast(currentLang === 'en' ? 'Already arrived at or passed this planet.' : '이미 도착했거나 지나온 행성입니다.');
+                return;
+            }
+            document.getElementById('planetSelect').value = String(planetId);
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
+        }
+
+        function updatePlanetPricingUI() {
+            const targetId = Number(document.getElementById('planetSelect').value);
+            const planet = PLANET_DESTINATIONS[targetId];
+            if (!planet) return;
+
+            const pricing = calculateTaperedPricing(planet.steps);
+            const isExtension = currentPlanetIndex >= 0;
+            const additionalMonths = isExtension
+                ? Math.max(1, planet.months - PLANET_DESTINATIONS[currentPlanetIndex].months)
+                : planet.months;
+            const dueNow = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+
+            document.getElementById('voyageModeBadge').innerText = isExtension
+                ? (currentLang === 'en' ? 'EXTENSION LEG' : '추가 연장 항행')
+                : (currentLang === 'en' ? 'INITIAL LAUNCH' : '최초 발송');
+
+            document.getElementById('metricMonths').innerText = currentLang === 'en'
+                ? `${additionalMonths} Mo`
+                : `${additionalMonths}개월`;
+            document.getElementById('metricDepth').innerText = planet.distanceLabel;
+            document.getElementById('metricRateBracket').innerText = pricing.bracketLabel;
+
+            document.getElementById('growthPctDisplay').innerText = `+${pricing.growthPercent}%`;
+            document.getElementById('adjustedBaseDisplay').innerText = `$${pricing.adjustedBase.toFixed(2)} USD`;
+            document.getElementById('fullRouteTotalDisplay').innerText = `$${pricing.fullTotal.toFixed(2)} USDT`;
+
+            const paidRow = document.getElementById('alreadyPaidRow');
+            if (isExtension) {
+                paidRow.classList.remove('hidden');
+                document.getElementById('alreadyPaidDisplay').innerText = `-$${totalPaidSoFar.toFixed(2)} USDT`;
+                document.getElementById('payableLabel').innerText = currentLang === 'en'
+                    ? 'Extension Difference Due'
+                    : '추가 거리 차액 결제';
+            } else {
+                paidRow.classList.add('hidden');
+                document.getElementById('payableLabel').innerText = currentLang === 'en'
+                    ? 'Total Amount Due'
+                    : '결제할 금액';
+            }
+
+            document.getElementById('payableNowDisplay').innerText = `$${dueNow.toFixed(2)} USDT`;
+            document.getElementById('liveMonthClock').innerText = `Month 0.0 / ${additionalMonths}.0`;
+        }
+
+        function proceedToVoyageSetup() {
+            if (!isSealed) return;
+            if (voyageTimer) clearInterval(voyageTimer);
+            isVoyaging = false;
+            currentPlanetIndex = -1;
+            totalPaidSoFar = 0;
+            activeWishId = Date.now();
+
+            document.getElementById('arrivalExtensionBox').classList.add('hidden');
+            document.getElementById('voyageProgressBar').style.width = '0%';
+            const dot = document.getElementById('wishBeaconDot');
+            const tag = document.getElementById('myBeaconTag');
+            dot.setAttribute('cx', '28');
+            dot.setAttribute('cy', '152');
+            tag.setAttribute('x', '36');
+            tag.setAttribute('y', '148');
+
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
+            showStage(4);
+        }
+
+        function startOrExtendVoyage() {
+            if (isVoyaging) return;
+            const targetId = Number(document.getElementById('planetSelect').value);
+            if (targetId <= currentPlanetIndex) {
+                showToast(currentLang === 'en' ? 'Choose a farther planet to extend.' : '더 먼 행성을 선택해 주세요.');
+                return;
+            }
+
+            isVoyaging = true;
+            document.getElementById('arrivalExtensionBox').classList.add('hidden');
+
+            const startPlanet = currentPlanetIndex >= 0
+                ? PLANET_DESTINATIONS[currentPlanetIndex]
+                : { x: 28, y: 152, months: 0, nameEn: 'Earth Launchpad', nameKo: '지구 발사대' };
+            const destPlanet = PLANET_DESTINATIONS[targetId];
+            const pricing = calculateTaperedPricing(destPlanet.steps);
+            const legDue = Math.max(0.50, Number((pricing.fullTotal - totalPaidSoFar).toFixed(2)));
+            const legMonths = Math.max(1, destPlanet.months - startPlanet.months);
+
+            if (NOWPAYMENTS_CHECKOUT_URL && NOWPAYMENTS_CHECKOUT_URL !== 'https://nowpayments.io/payment/') {
+                window.open(NOWPAYMENTS_CHECKOUT_URL, '_blank', 'noopener,noreferrer');
+            }
+
+            let pct = 0;
+            if (voyageTimer) clearInterval(voyageTimer);
+
+            voyageTimer = setInterval(() => {
+                pct += 2;
+                if (pct > 100) pct = 100;
+
+                const ratio = pct / 100;
+                const bx = startPlanet.x + (destPlanet.x - startPlanet.x) * ratio;
+                const by = startPlanet.y + (destPlanet.y - startPlanet.y) * ratio;
+                const elapsedMo = (legMonths * ratio).toFixed(1);
+
+                document.getElementById('wishBeaconDot').setAttribute('cx', bx.toFixed(1));
+                document.getElementById('wishBeaconDot').setAttribute('cy', by.toFixed(1));
+                document.getElementById('myBeaconTag').setAttribute('x', (bx + 8).toFixed(1));
+                document.getElementById('myBeaconTag').setAttribute('y', (by - 4).toFixed(1));
+                document.getElementById('voyageProgressBar').style.width = `${pct}%`;
+                document.getElementById('liveMonthClock').innerText = `Month ${elapsedMo} / ${legMonths}.0`;
+
+                const destTitle = currentLang === 'en' ? destPlanet.nameEn : destPlanet.nameKo;
+                document.getElementById('liveSectorLabel').innerText =
+                    currentLang === 'en'
+                        ? `En route to ${destTitle} (${pct}%)`
+                        : `${destTitle} 향해 항행 중 (${pct}%)`;
+                document.getElementById('liveStatusLabel').innerText =
+                    currentLang === 'en'
+                        ? `Paid $${legDue.toFixed(2)} USDT for this leg · Distance: ${destPlanet.distanceLabel}`
+                        : `이번 구간 결제 $${legDue.toFixed(2)} USDT · 목적지 거리: ${destPlanet.distanceLabel}`;
+
+                if (pct >= 100) {
+                    clearInterval(voyageTimer);
+                    isVoyaging = false;
+                    currentPlanetIndex = targetId;
+                    totalPaidSoFar = Number((totalPaidSoFar + legDue).toFixed(2));
+
+                    upsertWishArchive(destPlanet, totalPaidSoFar);
+                    renderPlanetDropdownAndMap();
+
+                    document.getElementById('liveSectorLabel').innerText =
+                        currentLang === 'en'
+                            ? `Arrived at ${destTitle}!`
+                            : `${destTitle} 도착 완료!`;
+
+                    if (currentPlanetIndex < PLANET_DESTINATIONS.length - 1) {
+                        document.getElementById('arrivalExtensionBox').classList.remove('hidden');
+                        document.getElementById('arrivalMessageText').innerText =
+                            currentLang === 'en'
+                                ? `Arrived at ${destPlanet.nameEn}! Want to extend your wish to a farther planet?`
+                                : `${destPlanet.nameKo}에 도착했습니다! 다른 먼 행성으로 더 보내시겠습니까?`;
+                        prepareNextLegExtension();
+                    } else {
+                        showToast(currentLang === 'en' ? 'Reached the Ewha Galaxy Rim!' : '이화우주 끝부분 경계에 최종 도착했습니다!');
+                    }
+                }
+            }, 75);
+        }
+
+        function prepareNextLegExtension() {
+            if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
+                document.getElementById('planetSelect').value = String(currentPlanetIndex + 1);
+                renderPlanetDropdownAndMap();
+                updatePlanetPricingUI();
+            }
+        }
+
+        function getArchiveList() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+            catch (_) { return []; }
+        }
+
+        function upsertWishArchive(planet, cumulativePaid) {
+            const list = getArchiveList();
+            const visibility = document.getElementById('visibilitySelect').value || 'public';
+            const planetLabel = currentLang === 'en' ? planet.nameEn : planet.nameKo;
+            const existingIdx = list.findIndex(item => item.id === activeWishId);
+
+            const history = existingIdx >= 0 && Array.isArray(list[existingIdx].history)
+                ? list[existingIdx].history
+                : [];
+            history.push(`${planetLabel} ($${cumulativePaid.toFixed(2)} USDT)`);
+
+            const entry = {
+                id: activeWishId || Date.now(),
+                to: document.getElementById('recipientInput').value.trim() || 'Cosmic Traveler',
+                from: document.getElementById('senderInput').value.trim() || 'Sender',
+                wish: document.getElementById('wishTextarea').value.trim(),
+                visibility,
+                currentPlanet: planetLabel,
+                distance: planet.distanceLabel,
+                fee: `$${cumulativePaid.toFixed(2)} USDT`,
+                history,
+                date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+            };
+
+            if (existingIdx >= 0) {
+                list[existingIdx] = entry;
+            } else {
+                list.unshift(entry);
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            updateArchiveBadge();
+        }
+
+        function updateArchiveBadge() {
+            const badge = document.getElementById('archiveCountBadge');
+            if (badge) badge.innerText = getArchiveList().length;
+        }
+
+        function openArchiveModal() {
+            const list = getArchiveList();
+            const container = document.getElementById('archiveListContainer');
+            if (!list.length) {
+                container.innerHTML = '<p class="text-center text-sm text-amber-100/60 py-8">No cosmic wishes archived yet.</p>';
+            } else {
+                container.innerHTML = list.map(item => {
+                    const isPriv = item.visibility === 'private';
+                    const badgeLabel = isPriv
+                        ? (currentLang === 'en' ? 'Private (Only Me)' : '비공개 (나만 보기)')
+                        : (currentLang === 'en' ? 'Public' : '공개');
+                    const wishText = isPriv
+                        ? (currentLang === 'en' ? '[Private Wish — Hidden from others]' : '[비공개 소원 — 작성자만 확인 가능]')
+                        : escapeHtml(item.wish);
+                    const legTrace = Array.isArray(item.history) && item.history.length
+                        ? `<div class="text-[10px] text-amber-200/65 mt-1">Route Log: ${escapeHtml(item.history.join(' → '))}</div>`
+                        : '';
+
+                    return `
+                        <div class="p-4 rounded-xl bg-stone-800/80 border border-amber-200/15">
+                            <div class="flex justify-between items-center text-xs text-amber-200/75 mb-1">
+                                <span><strong>To.</strong> ${escapeHtml(item.to)} · <strong>From.</strong> ${escapeHtml(item.from)}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isPriv ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${badgeLabel}</span>
+                            </div>
+                            <p class="font-serif-editorial text-sm text-amber-50 my-1.5 whitespace-pre-line">${wishText}</p>
+                            ${legTrace}
+                            <div class="flex justify-between text-[11px] text-indigo-300 font-mono mt-1.5">
+                                <span>📍 ${escapeHtml(item.currentPlanet)} (${escapeHtml(item.distance)})</span>
+                                <span class="text-amber-300">${escapeHtml(item.fee)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('archiveModal').classList.remove('hidden');
+        }
+
+        function closeArchiveModal() {
+            document.getElementById('archiveModal').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        (function init() {
+            try {
+                const dateEl = document.getElementById('postcardDateDisplay');
+                if (dateEl) dateEl.innerText = new Date().toISOString().slice(0, 10);
+                updateArchiveBadge();
+                renderPlanetDropdownAndMap();
+                updatePlanetPricingUI();
+            } catch (err) {
+                console.error('Init error:', err);
+            }
+        })();
+    </script>
+</body>
+</html>
