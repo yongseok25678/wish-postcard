@@ -216,7 +216,7 @@
         }
         .animate-float { animation: floatGentle 3.8s ease-in-out infinite; }
 
-        /* ===== 시네마틱 쇼케이스 & 최근 발송자 전광판 스타일 ===== */
+        /* ===== 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 ===== */
         #hp-star-bg {
             position: fixed;
             inset: 0;
@@ -991,13 +991,15 @@
         HOPE POSTCARD · Up to 3 Free Moon Launches for Newcomers · Multi-Day Galaxy Tracker
     </footer>
 
-    <!-- 시네마틱 쇼케이스 & 최근 발송자 전광판 -->
+    <!-- 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 -->
     <canvas id="hp-star-bg"></canvas>
 
     <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="HOPE POSTCARD 우주 발사 안내">
         <div class="hp-ticker-wrap">
             <span class="hp-ticker-label">🔥 최근 발송</span>
-            <div class="hp-ticker-viewport" id="hp-ticker-viewport"></div>
+            <div class="hp-ticker-viewport" id="hp-ticker-viewport">
+                <div class="hp-ticker-item active">실시간 우주 발송 기록을 불러오는 중…</div>
+            </div>
         </div>
 
         <div class="hp-showcase-layout">
@@ -1040,6 +1042,10 @@
     <button id="hp-floating-reopen" type="button">🚀 발사 연출 다시 보기</button>
 
     <script>
+        // ===== Supabase 실제 DB 설정 =====
+        const SUPABASE_URL = 'https://gccvwlpsfgefimvlafnn.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fW9SWbEv3_3RiONk1X4usw_aSYgSuK0';
+
         const STORAGE_KEY = 'hope_postcard_planets_v8';
         const MOON_FREE_COUNT_KEY = 'hope_postcard_moon_free_used_v1';
         const NOWPAYMENTS_LINK_KEY = 'hope_postcard_nowpayments_url';
@@ -1089,6 +1095,55 @@
             gold: 'radial-gradient(circle at 30% 30%, #fbbf24, #b45309)',
             forest: 'radial-gradient(circle at 30% 30%, #10b981, #064e3b)'
         };
+
+        // Supabase DB 저장 함수 (발사 시 호출)
+        async function savePostcardToSupabase(payload) {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/postcards`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok && typeof window.refreshLiveTicker === 'function') {
+                    window.refreshLiveTicker();
+                }
+            } catch (err) {
+                console.warn('Supabase save warning:', err);
+            }
+        }
+
+        // Supabase DB 최신 공개 기록 조회 함수
+        async function fetchRecentPublicPostcards() {
+            try {
+                const url = `${SUPABASE_URL}/rest/v1/postcards?visibility=eq.public&select=sender_name,planet_name,fee_label,created_at&order=created_at.desc&limit=10`;
+                const res = await fetch(url, {
+                    headers: {
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+                    }
+                });
+                if (!res.ok) return [];
+                const rows = await res.json();
+                return Array.isArray(rows) ? rows : [];
+            } catch (err) {
+                console.warn('Supabase fetch warning:', err);
+                return [];
+            }
+        }
+
+        function formatRelativeTime(isoStr) {
+            if (!isoStr) return '방금 전';
+            const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+            if (diffSec < 60) return '방금 전';
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}분 전`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}시간 전`;
+            return `${Math.floor(diffSec / 86400)}일 전`;
+        }
 
         function getMoonFreeUsed() {
             const val = Number(localStorage.getItem(MOON_FREE_COUNT_KEY) || '0');
@@ -1525,7 +1580,22 @@
             activeLegPaid = eff.due;
             isVoyaging = true;
 
+            // 로컬 아카이브 저장
             upsertWishArchive(destPlanet, totalPaidSoFar, eff.isFreeMoon ? 'Free Moon Transit' : 'Paid Transit');
+
+            // 실제 Supabase DB 저장
+            savePostcardToSupabase({
+                sender_name: document.getElementById('senderInput').value.trim() || 'Traveler',
+                recipient_name: document.getElementById('recipientInput').value.trim() || 'Cosmic Traveler',
+                wish_text: document.getElementById('wishTextarea').value.trim(),
+                visibility: document.getElementById('visibilitySelect').value || 'public',
+                planet_id: destPlanet.id,
+                planet_name: currentLang === 'en' ? destPlanet.nameEn : destPlanet.nameKo,
+                distance_label: destPlanet.distanceLabel,
+                fee_label: eff.isFreeMoon ? 'FREE' : `$${eff.due.toFixed(2)} USDT`,
+                payment_status: eff.isFreeMoon ? 'free' : 'pending'
+            });
+
             renderPlanetDropdownAndMap();
 
             if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
@@ -1770,7 +1840,7 @@
             }
         })();
 
-        // 시네마틱 쇼케이스 & 최근 발송자 전광판 스크립트
+        // ===== 시네마틱 쇼케이스 & 100% 실제 Supabase DB 전광판 =====
         (function () {
             const canvas = document.getElementById('hp-star-bg');
             const ctx = canvas.getContext('2d');
@@ -1801,38 +1871,49 @@
             }
             drawStars();
 
-            const defaultFeed = [
-                { user: 'minj***', planet: '🌕 Moon', time: '방금 전' },
-                { user: 'oscar_k***', planet: '🔴 Mars', time: '2분 전' },
-                { user: 'sora***', planet: '🪐 Jupiter', time: '5분 전' },
-                { user: 'jin_7***', planet: '✨ Alpha Centauri', time: '9분 전' }
-            ];
-            let localFeed = [];
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-                if (Array.isArray(saved) && saved.length) {
-                    localFeed = saved.slice(0, 5).map(it => ({
-                        user: (it.from || '나(최근 발송)').slice(0, 12),
-                        planet: (it.currentPlanet || '🚀 Universe').split('·')[0].trim(),
-                        time: it.fee === 'FREE' ? '무료 발송' : (it.fee || '내 기록')
-                    }));
-                }
-            } catch (e) {}
-            const feed = [...localFeed, ...defaultFeed];
+            // 100% 실제 Supabase DB 전광판 (가짜 데이터 없음)
             const tickerBox = document.getElementById('hp-ticker-viewport');
-            const tickerEls = feed.map((item, idx) => {
-                const el = document.createElement('div');
-                el.className = 'hp-ticker-item' + (idx === 0 ? ' active' : '');
-                el.innerHTML = `<strong>${escapeHtml(item.user)}</strong> 님이 <strong>${escapeHtml(item.planet)}</strong> 으로 소망 엽서를 발송했습니다 · <span style="opacity:.75">${escapeHtml(item.time)}</span>`;
-                tickerBox.appendChild(el);
-                return el;
-            });
-            let tIdx = 0;
-            setInterval(() => {
-                tickerEls[tIdx].classList.remove('active');
-                tIdx = (tIdx + 1) % tickerEls.length;
-                tickerEls[tIdx].classList.add('active');
-            }, 2800);
+            let tickerEls = [];
+            let tickerInterval = null;
+
+            async function refreshLiveTicker() {
+                const rows = await fetchRecentPublicPostcards();
+                if (tickerInterval) {
+                    clearInterval(tickerInterval);
+                    tickerInterval = null;
+                }
+                tickerBox.innerHTML = '';
+
+                if (!rows.length) {
+                    const emptyEl = document.createElement('div');
+                    emptyEl.className = 'hp-ticker-item active';
+                    emptyEl.innerHTML = '첫 번째 우주 소망 엽서의 주인공이 되어 보세요! <strong>(달 발사 3회 무료)</strong>';
+                    tickerBox.appendChild(emptyEl);
+                    return;
+                }
+
+                tickerEls = rows.map((row, idx) => {
+                    const el = document.createElement('div');
+                    el.className = 'hp-ticker-item' + (idx === 0 ? ' active' : '');
+                    const pName = (row.planet_name || 'Universe').split('·')[0].trim();
+                    const feeBadge = row.fee_label === 'FREE' ? '무료 발송' : escapeHtml(row.fee_label || '유료 발송');
+                    const relTime = formatRelativeTime(row.created_at);
+                    el.innerHTML = `<strong>${escapeHtml(row.sender_name || 'Traveler')}</strong> 님이 <strong>${escapeHtml(pName)}</strong> 으로 소망 엽서를 발송했습니다 · <span style="opacity:.75">${feeBadge} · ${relTime}</span>`;
+                    tickerBox.appendChild(el);
+                    return el;
+                });
+
+                if (tickerEls.length > 1) {
+                    let tIdx = 0;
+                    tickerInterval = setInterval(() => {
+                        tickerEls[tIdx].classList.remove('active');
+                        tIdx = (tIdx + 1) % tickerEls.length;
+                        tickerEls[tIdx].classList.add('active');
+                    }, 3000);
+                }
+            }
+            window.refreshLiveTicker = refreshLiveTicker;
+            refreshLiveTicker();
 
             const showcase = document.getElementById('hp-hero-showcase');
             const startBtn = document.getElementById('hp-start-now-btn');
@@ -1941,6 +2022,7 @@
                 stopped = false;
                 reopenBtn.classList.remove('visible');
                 showcase.classList.remove('hidden');
+                refreshLiveTicker();
                 runLoop();
             });
 
