@@ -1550,7 +1550,7 @@
             showStage(4);
         }
 
-        function requestPaymentAndLaunch() {
+       async function requestPaymentAndLaunch() {
             const targetId = Number(document.getElementById('planetSelect').value);
             const destPlanet = PLANET_DESTINATIONS[targetId];
             if (!destPlanet) return;
@@ -1560,6 +1560,13 @@
                 ? Math.max(1, destPlanet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
                 : destPlanet.days;
 
+            const senderName = document.getElementById('senderInput').value.trim() || 'Traveler';
+            const recipientName = document.getElementById('recipientInput').value.trim() || 'Cosmic Traveler';
+            const wishText = document.getElementById('wishTextarea').value.trim();
+            const visibility = document.getElementById('visibilitySelect').value || 'public';
+            const planetName = currentLang === 'en' ? destPlanet.nameEn : destPlanet.nameKo;
+            let paymentId = null;
+
             if (eff.isFreeMoon) {
                 const nextUsed = getMoonFreeUsed() + 1;
                 localStorage.setItem(MOON_FREE_COUNT_KEY, String(nextUsed));
@@ -1568,9 +1575,50 @@
                     ? `Free Moon launch #${nextUsed}/${FREE_MOON_LIMIT} started!`
                     : `달 무료 발송 ${nextUsed}/${FREE_MOON_LIMIT}회차가 시작되었습니다!`);
             } else {
-                const checkoutUrl = getNowpaymentsUrl();
-                window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
-                totalPaidSoFar = Number((totalPaidSoFar + eff.due).toFixed(2));
+                const launchBtn = document.getElementById('launchVoyageBtn');
+                const launchBtnText = document.getElementById('launchVoyageBtnText');
+                const originalLabel = launchBtnText ? launchBtnText.innerText : '';
+
+                try {
+                    if (launchBtn) launchBtn.disabled = true;
+                    if (launchBtnText) {
+                        launchBtnText.innerText = currentLang === 'en'
+                            ? 'Creating invoice...'
+                            : '결제창 생성 중...';
+                    }
+
+                    const res = await fetch('/api/create-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            amountUsd: eff.due,
+                            planetName,
+                            senderName,
+                            orderDescription: `HOPE POSTCARD · ${planetName} · ${senderName}`
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (!res.ok || !data.invoice_url) {
+                        throw new Error(data.error || 'Failed to create payment invoice');
+                    }
+
+                    paymentId = data.invoice_id || data.order_id || null;
+                    window.open(data.invoice_url, '_blank', 'noopener,noreferrer');
+                    totalPaidSoFar = Number((totalPaidSoFar + eff.due).toFixed(2));
+                    showToast(currentLang === 'en'
+                        ? 'NOWPayments checkout opened in a new tab!'
+                        : 'NOWPayments 결제창이 새 탭으로 열렸습니다!');
+                } catch (err) {
+                    console.error('Payment error:', err);
+                    showToast(currentLang === 'en'
+                        ? `Payment error: ${err.message}`
+                        : `결제창 생성 실패: ${err.message}`);
+                    return;
+                } finally {
+                    if (launchBtn) launchBtn.disabled = false;
+                    if (launchBtnText && originalLabel) launchBtnText.innerText = originalLabel;
+                }
             }
 
             currentPlanetIndex = targetId;
@@ -1585,15 +1633,16 @@
 
             // 실제 Supabase DB 저장
             savePostcardToSupabase({
-                sender_name: document.getElementById('senderInput').value.trim() || 'Traveler',
-                recipient_name: document.getElementById('recipientInput').value.trim() || 'Cosmic Traveler',
-                wish_text: document.getElementById('wishTextarea').value.trim(),
-                visibility: document.getElementById('visibilitySelect').value || 'public',
+                sender_name: senderName,
+                recipient_name: recipientName,
+                wish_text: wishText,
+                visibility,
                 planet_id: destPlanet.id,
-                planet_name: currentLang === 'en' ? destPlanet.nameEn : destPlanet.nameKo,
+                planet_name: planetName,
                 distance_label: destPlanet.distanceLabel,
                 fee_label: eff.isFreeMoon ? 'FREE' : `$${eff.due.toFixed(2)} USDT`,
-                payment_status: eff.isFreeMoon ? 'free' : 'pending'
+                payment_status: eff.isFreeMoon ? 'free' : 'pending',
+                payment_id: paymentId
             });
 
             renderPlanetDropdownAndMap();
@@ -1611,7 +1660,7 @@
             }
 
             startVoyageLoop();
-        }
+        } 
 
         function selectNextPlanetAndFocus() {
             if (currentPlanetIndex + 1 < PLANET_DESTINATIONS.length) {
