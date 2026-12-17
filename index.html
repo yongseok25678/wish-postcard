@@ -248,12 +248,22 @@
             pointer-events: none;
         }
 
-        .hp-ticker-wrap {
+        .hp-top-bar {
             position: absolute;
-            top: 18px;
+            top: 16px;
             left: 50%;
             transform: translateX(-50%);
-            width: min(92vw, 920px);
+            width: min(94vw, 960px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .hp-ticker-wrap {
+            flex: 1;
+            min-width: 0;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 215, 110, 0.32);
             border-radius: 999px;
@@ -300,6 +310,19 @@
             margin-right: 6px;
         }
 
+        #hp-hero-lang-select {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(28, 25, 45, 0.92);
+            border: 1px solid rgba(255, 215, 110, 0.45);
+            color: #ffe9b3;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+        }
+
         .hp-showcase-layout {
             display: flex;
             align-items: center;
@@ -308,7 +331,7 @@
             max-width: 980px;
             width: 100%;
             flex-wrap: wrap;
-            margin-top: 34px;
+            margin-top: 38px;
         }
 
         .hp-visual-col {
@@ -655,7 +678,8 @@
         #hp-global-ad-modal.hidden { display: none; }
 
         @media (max-width: 768px) {
-            .hp-showcase-layout { gap: 20px; margin-top: 48px; }
+            .hp-top-bar { flex-wrap: wrap; }
+            .hp-showcase-layout { gap: 20px; margin-top: 68px; }
             .hp-cta-col { align-items: center; text-align: center; }
             .hp-cta-title { font-size: 22px; }
         }
@@ -829,7 +853,7 @@
                                 <label for="recipientInput" id="toLabel" class="text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap">Recipient / Note :</label>
                                 <input id="recipientInput" type="text" maxlength="30" placeholder="e.g., Future Me, Family, Dream" class="w-full bg-transparent border-b border-current/30 focus:border-current focus:outline-none text-sm font-serif-editorial">
                             </div>
-                            <span id="postcardDateDisplay" class="text-xs opacity-65 font-mono">2026-12-17</span>
+                            <span id="postcardDateDisplay" class="text-xs opacity-65 font-mono">2026-12-18</span>
                         </div>
 
                         <div class="flex-1 my-3 flex flex-col">
@@ -1069,12 +1093,23 @@
     <!-- 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 -->
     <canvas id="hp-star-bg"></canvas>
 
-    <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="HOPE POSTCARD 우주 발사 안내">
-        <div class="hp-ticker-wrap">
-            <span class="hp-ticker-label">🔥 최근 발송</span>
-            <div class="hp-ticker-viewport" id="hp-ticker-viewport">
-                <div class="hp-ticker-item active">실시간 우주 발송 기록을 불러오는 중…</div>
+    <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="HOPE POSTCARD">
+        <div class="hp-top-bar">
+            <div class="hp-ticker-wrap">
+                <span class="hp-ticker-label" id="hp-ticker-label">🔥 LIVE</span>
+                <div class="hp-ticker-viewport" id="hp-ticker-viewport">
+                    <div class="hp-ticker-item active">Loading cosmic launches…</div>
+                </div>
             </div>
+
+            <select id="hp-hero-lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+                <option value="ko">🇰🇷 한국어</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="zh">🇨🇳 中文</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Français</option>
+            </select>
         </div>
 
         <div class="hp-showcase-layout">
@@ -1101,31 +1136,31 @@
                         <div class="hp-planet-orb" id="hp-planet-orb">
                             <div class="hp-arrival-spark"></div>
                         </div>
-                        <div class="hp-planet-name" id="hp-planet-name">🌕 달 · Tranquility Base 도달!</div>
+                        <div class="hp-planet-name" id="hp-planet-name">🌕 Moon · Tranquility Base</div>
                     </div>
                 </div>
 
-                <div id="hp-showcase-caption">1. 소중한 소원을 손으로 엽서에 적습니다</div>
-                <div id="hp-showcase-sub">오른쪽 실행 버튼으로 언제든 바로 시작할 수 있어요</div>
+                <div id="hp-showcase-caption">1. Handwrite your wish on the postcard</div>
+                <div id="hp-showcase-sub">Tap the action button to start anytime</div>
             </div>
 
             <div class="hp-cta-col">
-                <span class="hp-badge">🌙 달 발사 3회 무료 체험</span>
-                <h2 class="hp-cta-title">소원을 쓰고 봉인해<br>우주로 쏘아올리세요</h2>
-                <p class="hp-cta-desc">
-                    손글씨로 소원을 적고 금빛 봉인 후 우주 우체통에 넣어 발사해 보세요. 상상의 세계는 2회마다 50% 할인 혜택이 적용됩니다.
+                <span class="hp-badge" id="hp-hero-badge">🌙 3 Free Moon Launches</span>
+                <h2 class="hp-cta-title" id="hp-hero-title">Write, Seal & Launch<br>Your Wish to Space</h2>
+                <p class="hp-cta-desc" id="hp-hero-desc">
+                    Handwrite your wish, seal it in golden wax, and launch it via the cosmic postbox. Custom worlds get 50% off every 2nd launch.
                 </p>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button id="hp-start-now-btn" type="button">✉️ 소망 엽서 쓰기</button>
-                    <button type="button" onclick="openGlobalAd()" class="px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100 text-xs font-bold cursor-pointer">
-                        🌍 글로벌 안내
+                    <button id="hp-start-now-btn" type="button">✉️ Write Wish Postcard</button>
+                    <button id="hp-hero-ad-btn" type="button" onclick="openGlobalAd()" class="px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100 text-xs font-bold cursor-pointer">
+                        🌍 Global Info
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <button id="hp-floating-reopen" type="button">🚀 발사 연출 다시 보기</button>
+    <button id="hp-floating-reopen" type="button">🚀 Replay Launch</button>
 
     <!-- 나만의 상상의 세계 / 의견 제안 플로팅 버튼 -->
     <div style="position:fixed;left:18px;bottom:18px;z-index:9990;display:flex;gap:8px;flex-wrap:wrap;">
@@ -1165,7 +1200,6 @@
     </div>
 
     <script>
-        // ===== Supabase 실제 DB 설정 =====
         const SUPABASE_URL = 'https://gccvwlpsfgefimvlafnn.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fW9SWbEv3_3RiONk1X4usw_aSYgSuK0';
 
@@ -1206,7 +1240,7 @@
                 headerSubtitle: '첫 방문자 달 3회 무료 발사 · 4회차부터 유료 전환($5.00+)',
                 archiveBtn: '보관함',
                 stage1Title: '소망 엽서를 눌러 시작하세요',
-                stage1Sub: '처음 접속자에게 달 발송을 3회까지 무료로 제공하며, 4번째부터는 유료($5.00 이상)로 전환되어 더 먼 행성과 상상의 세계로 이어집니다.',
+                stage1Sub: '처음 접속자에게 달 발송을 3회까지 무료로 제공하며, 4번째부터는 최소 $5.00 이상 유료로 전환되어 더 먼 행성과 상상의 세계로 이어집니다.',
                 customWorldBtn: '🌌 상상의 세계 추가 (2회마다 50% 할인)',
                 feedbackBtn: '💡 개선·목적지 제안',
                 adBadge: '🌍 GLOBAL LAUNCH · 전 세계 발송',
@@ -1214,8 +1248,37 @@
                 adDesc: '손으로 적어 밀봉한 소망 엽서를 우주 우체통에 띄워 보세요.<br><strong class="text-amber-300">상상의 세계는 2회마다 50% 할인!</strong>',
                 adCta: '지금 소망 엽서 보내기 🚀',
                 adClose: '닫기',
+                heroBadge: '🌙 달 발사 3회 무료 체험',
+                heroTitle: '소원을 쓰고 봉인해<br>우주로 쏘아올리세요',
+                heroDesc: '손글씨로 소원을 적고 금빛 봉인 후 우주 우체통에 넣어 발사해 보세요. 상상의 세계는 2회마다 50% 할인 혜택이 적용됩니다.',
                 heroStartBtn: '✉️ 소망 엽서 쓰기',
-                heroReopenBtn: '🚀 발사 연출 다시 보기'
+                heroAdBtn: '🌍 글로벌 안내',
+                heroReopenBtn: '🚀 발사 연출 다시 보기',
+                tickerLabel: '🔥 최근 발송',
+                tickerEmpty: '첫 번째 우주 소망 엽서의 주인공이 되어 보세요! <strong>(달 발사 3회 무료)</strong>',
+                step1: '1. 소중한 소원을 손으로 엽서에 적습니다',
+                step2: '2. 봉투를 접어 마음을 밀봉합니다',
+                step3: '3. 금빛 봉인 완료 · 우주 우체통 등장!',
+                step4: '4. 우주 우체통 속으로 쏙! 발사 준비 🚀',
+                step5: '5. 우주 우체통이 별빛을 가르며 발사! ✨',
+                step6: '6. 목적지에 무사히 도착!',
+                stepSubStart: '실행 버튼으로 언제든 바로 시작할 수 있어요',
+                stepSubSeal: '금빛 왁스 도장이 찍힙니다',
+                stepSubBox: '우주 우체통에 소망 엽서를 넣습니다',
+                stepSubOrbit: '우주 궤도로 날아오릅니다',
+                stepSubFly: '으로 향하는 중…',
+                stepSubDone: '다음 소망 엽서 발사가 이어집니다…',
+                sampleWishes: [
+                    '사랑하는 가족 모두가 건강하고 행복하기를…',
+                    '올해 꼭 꿈꾸던 목표를 이루고 싶습니다!',
+                    '나만의 상상의 세계로 떠나는 따뜻한 소원!'
+                ],
+                samplePlanets: [
+                    '🌕 달 · 고요의 바다 기지 도달!',
+                    '🔴 화성 · 올림푸스 정거장 도달!',
+                    '🪐 목성 · 유로파 궤도 도달!',
+                    '🌌 상상의 세계 · Imagination Rim 도달!'
+                ]
             },
             en: {
                 headerSubtitle: '3 free Moon launches for newcomers · Paid ($5.00+ min) from the 4th launch onward',
@@ -1229,8 +1292,37 @@
                 adDesc: 'Write, seal, and launch your wish postcard from anywhere on Earth.<br><strong class="text-amber-300">50% off every 2nd Custom World!</strong>',
                 adCta: 'Launch Your Wish Now 🚀',
                 adClose: 'Close',
+                heroBadge: '🌙 3 Free Moon Launches',
+                heroTitle: 'Write, Seal & Launch<br>Your Wish to Space',
+                heroDesc: 'Handwrite your wish, seal it in golden wax, and launch it via the cosmic postbox. Custom worlds get 50% off every 2nd launch.',
                 heroStartBtn: '✉️ Write Wish Postcard',
-                heroReopenBtn: '🚀 Replay Launch'
+                heroAdBtn: '🌍 Global Info',
+                heroReopenBtn: '🚀 Replay Launch',
+                tickerLabel: '🔥 LIVE',
+                tickerEmpty: 'Be the first to launch a cosmic wish postcard! <strong>(3 Free Moon Launches)</strong>',
+                step1: '1. Handwrite your wish on the postcard',
+                step2: '2. Fold the flap and seal your wish',
+                step3: '3. Golden wax stamped · Cosmic postbox ready!',
+                step4: '4. Slipped into the postbox · Liftoff prep 🚀',
+                step5: '5. Cosmic postbox blasts through starlight! ✨',
+                step6: '6. Arrived safely at destination!',
+                stepSubStart: 'Tap the action button anytime to begin',
+                stepSubSeal: 'Golden wax seal stamped',
+                stepSubBox: 'Dropping wish postcard into the postbox',
+                stepSubOrbit: 'Soaring into cosmic orbit',
+                stepSubFly: ' en route…',
+                stepSubDone: 'Next cosmic postcard launch continues…',
+                sampleWishes: [
+                    'May my whole family stay healthy and happy…',
+                    'I hope to achieve my dream goal this year!',
+                    'A warm wish flying into my own imagined world!'
+                ],
+                samplePlanets: [
+                    '🌕 Moon · Tranquility Base Reached!',
+                    '🔴 Mars · Olympus Station Reached!',
+                    '🪐 Jupiter · Europa Orbit Reached!',
+                    '🌌 Custom World · Imagination Rim Reached!'
+                ]
             },
             ja: {
                 headerSubtitle: '初回3回まで月へ無料発送 · 4回目以降は有料($5.00以上)',
@@ -1244,8 +1336,37 @@
                 adDesc: '手書きで封印した願いのポストカードを宇宙ポストへ。<br><strong class="text-amber-300">想像の世界は2回ごとに50%割引！</strong>',
                 adCta: '今すぐ願いを送る 🚀',
                 adClose: '閉じる',
+                heroBadge: '🌙 月へ3回まで無料発送',
+                heroTitle: '願いを書いて封印し<br>宇宙へ打ち上げよう',
+                heroDesc: '手書きで願いを書き、金の封蝋でとじて宇宙ポストから打ち上げましょう。想像の世界は2回ごとに50%オフ。',
                 heroStartBtn: '✉️ 願いを書く',
-                heroReopenBtn: '🚀 打ち上げをもう一度見る'
+                heroAdBtn: '🌍 グローバル案内',
+                heroReopenBtn: '🚀 打ち上げをもう一度見る',
+                tickerLabel: '🔥 最新発送',
+                tickerEmpty: '最初の宇宙ポストカードを打ち上げましょう！<strong>(月へ3回無料)</strong>',
+                step1: '1. ポストカードに手書きで願いを書きます',
+                step2: '2. フラップを閉じて心を封じ込めます',
+                step3: '3. 金の封蝋完了 · 宇宙ポスト登場！',
+                step4: '4. 宇宙ポストの中へ · 発射準備 🚀',
+                step5: '5. 星明かりを切り裂いて打ち上げ！ ✨',
+                step6: '6. 目的地に無事到着！',
+                stepSubStart: 'いつでもボタンから始められます',
+                stepSubSeal: '金の封蝋スタンプが押されました',
+                stepSubBox: '宇宙ポストに願いを投函中',
+                stepSubOrbit: '宇宙軌道へと飛び立ちます',
+                stepSubFly: ' へ向けて航行中…',
+                stepSubDone: '次の打ち上げシーンへ続きます…',
+                sampleWishes: [
+                    '家族みんなが健康で幸せでありますように…',
+                    '今年こそ夢の目標を叶えたいです！',
+                    '自分だけの想像の世界へ届ける温かい願い！'
+                ],
+                samplePlanets: [
+                    '🌕 月 · 静かの海基地に到着！',
+                    '🔴 火星 · オリンポス基地に到着！',
+                    '🪐 木星 · エウロパ軌道に到着！',
+                    '🌌 想像の世界 · 境界に到着！'
+                ]
             },
             zh: {
                 headerSubtitle: '新用户享3次免费月球发射 · 第4次起收费($5.00起)',
@@ -1259,8 +1380,37 @@
                 adDesc: '亲手写下并封存你的心愿明信片，投入宇宙邮筒发射。<br><strong class="text-amber-300">想象世界每2次享50%折扣！</strong>',
                 adCta: '立即发射心愿 🚀',
                 adClose: '关闭',
+                heroBadge: '🌙 月球发射 3 次免费',
+                heroTitle: '写下心愿并封存<br>发射向浩瀚宇宙',
+                heroDesc: '手写心愿、盖上金色火漆印章并投入宇宙邮筒发射。想象世界每2次享50%折扣。',
                 heroStartBtn: '✉️ 书写心愿明信片',
-                heroReopenBtn: '🚀 重播发射动画'
+                heroAdBtn: '🌍 全球说明',
+                heroReopenBtn: '🚀 重播发射动画',
+                tickerLabel: '🔥 最新发射',
+                tickerEmpty: '成为首位发射宇宙心愿明信片的人吧！<strong>(月球3次免费)</strong>',
+                step1: '1. 在明信片上手写你的心愿',
+                step2: '2. 合上信封封存你的心愿',
+                step3: '3. 金色火漆印章完成 · 宇宙邮筒出现！',
+                step4: '4. 投入宇宙邮筒 · 准备升空 🚀',
+                step5: '5. 宇宙邮筒划破星光发射！ ✨',
+                step6: '6. 安全抵达目的地！',
+                stepSubStart: '随时点击按钮即可开始',
+                stepSubSeal: '金色火漆印章已盖好',
+                stepSubBox: '正在将明信片投入宇宙邮筒',
+                stepSubOrbit: '飞向宇宙轨道',
+                stepSubFly: ' 飞行中…',
+                stepSubDone: '即将播放下一段心愿发射…',
+                sampleWishes: [
+                    '愿挚爱的家人都健康平安、幸福快乐…',
+                    '今年一定要实现心中的梦想目标！',
+                    '飞向属于我自己的想象世界的温暖心愿！'
+                ],
+                samplePlanets: [
+                    '🌕 月球 · 静海基地已抵达！',
+                    '🔴 火星 · 奥林匹斯站已抵达！',
+                    '🪐 木星 · 欧罗巴轨道已抵达！',
+                    '🌌 想象世界 · 边缘已抵达！'
+                ]
             },
             es: {
                 headerSubtitle: '3 envíos gratis a la Luna · De pago ($5.00+ mín.) desde el 4.º',
@@ -1274,8 +1424,37 @@
                 adDesc: 'Escribe, sella y lanza tu postal al buzón espacial.<br><strong class="text-amber-300">¡50% de descuento cada 2.º mundo!</strong>',
                 adCta: 'Enviar mi deseo ahora 🚀',
                 adClose: 'Cerrar',
+                heroBadge: '🌙 3 lanzamientos gratis a la Luna',
+                heroTitle: 'Escribe, sella y lanza<br>tu deseo al espacio',
+                heroDesc: 'Escribe tu deseo a mano, séllalo con lacre dorado y lánzalo desde el buzón espacial. Mundos imaginarios al 50% cada 2 lanzamientos.',
                 heroStartBtn: '✉️ Escribir postal',
-                heroReopenBtn: '🚀 Repetir lanzamiento'
+                heroAdBtn: '🌍 Info global',
+                heroReopenBtn: '🚀 Repetir lanzamiento',
+                tickerLabel: '🔥 EN VIVO',
+                tickerEmpty: '¡Sé el primero en lanzar una postal espacial! <strong>(3 gratis a la Luna)</strong>',
+                step1: '1. Escribe tu deseo a mano en la postal',
+                step2: '2. Cierra la solapa y sella tu deseo',
+                step3: '3. Sello dorado listo · ¡Buzón espacial!',
+                step4: '4. Dentro del buzón · Preparando despegue 🚀',
+                step5: '5. ¡El buzón espacial despega entre estrellas! ✨',
+                step6: '6. ¡Llegada segura al destino!',
+                stepSubStart: 'Pulsa el botón para empezar cuando quieras',
+                stepSubSeal: 'Sello de lacre dorado estampado',
+                stepSubBox: 'Depositando postal en el buzón espacial',
+                stepSubOrbit: 'Elevándose hacia la órbita cósmica',
+                stepSubFly: ' en camino…',
+                stepSubDone: 'Continuando con el siguiente lanzamiento…',
+                sampleWishes: [
+                    'Que toda mi familia tenga salud y felicidad…',
+                    '¡Quiero lograr mi meta soñada este año!',
+                    '¡Un deseo cálido hacia mi mundo imaginario!'
+                ],
+                samplePlanets: [
+                    '🌕 Luna · Base Tranquilidad alcanzada!',
+                    '🔴 Marte · Estación Olimpo alcanzada!',
+                    '🪐 Júpiter · Órbita Europa alcanzada!',
+                    '🌌 Mundo Imaginario · Borde alcanzado!'
+                ]
             },
             fr: {
                 headerSubtitle: '3 lancements gratuits vers la Lune · Payant ($5.00+ min.) dès le 4e',
@@ -1289,11 +1468,41 @@
                 adDesc: 'Écrivez, scellez et lancez votre carte dans la boîte spatiale.<br><strong class="text-amber-300">-50% un monde imaginaire sur deux !</strong>',
                 adCta: 'Envoyer mon vœu 🚀',
                 adClose: 'Fermer',
+                heroBadge: '🌙 3 lancements gratuits vers la Lune',
+                heroTitle: 'Écrivez, scellez et lancez<br>votre vœu dans l’espace',
+                heroDesc: 'Écrivez votre vœu à la main, scellez-le d’un sceau doré et lancez-le depuis la boîte spatiale. Mondes imaginaires à -50% tous les 2 lancements.',
                 heroStartBtn: '✉️ Écrire un vœu',
-                heroReopenBtn: '🚀 Revoir le lancement'
+                heroAdBtn: '🌍 Infos globales',
+                heroReopenBtn: '🚀 Revoir le lancement',
+                tickerLabel: '🔥 EN DIRECT',
+                tickerEmpty: 'Soyez le premier à lancer une carte spatiale ! <strong>(3 gratuits vers la Lune)</strong>',
+                step1: '1. Écrivez votre vœu à la main sur la carte',
+                step2: '2. Rabattez l’enveloppe et scellez votre vœu',
+                step3: '3. Sceau doré apposé · Boîte spatiale prête !',
+                step4: '4. Glissée dans la boîte · Décollage proche 🚀',
+                step5: '5. La boîte spatiale s’élance dans les étoiles ! ✨',
+                step6: '6. Arrivée à destination réussie !',
+                stepSubStart: 'Cliquez sur le bouton pour commencer',
+                stepSubSeal: 'Sceau de cire dorée apposé',
+                stepSubBox: 'Dépôt de la carte dans la boîte spatiale',
+                stepSubOrbit: 'Ascension vers l’orbite cosmique',
+                stepSubFly: ' en route…',
+                stepSubDone: 'Prochain lancement en cours…',
+                sampleWishes: [
+                    'Que toute ma famille soit en bonne santé et heureuse…',
+                    'Je veux réaliser mon objectif rêvé cette année !',
+                    'Un vœu chaleureux vers mon monde imaginaire !'
+                ],
+                samplePlanets: [
+                    '🌕 Lune · Base Tranquillité atteinte !',
+                    '🔴 Mars · Station Olympe atteinte !',
+                    '🪐 Jupiter · Orbite Europe atteinte !',
+                    '🌌 Monde Imaginaire · Bord atteint !'
+                ]
             }
         };
 
+        let activeLangCode = 'en';
         let currentLang = 'en';
         let selectedWaxColor = 'burgundy';
         let isSealed = false;
@@ -1320,24 +1529,34 @@
             const saved = localStorage.getItem(LANG_STORAGE_KEY);
             if (saved && I18N_DICT[saved]) return saved;
 
-            const raw = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-            if (raw.startsWith('ko')) return 'ko';
-            if (raw.startsWith('ja')) return 'ja';
-            if (raw.startsWith('zh')) return 'zh';
-            if (raw.startsWith('es')) return 'es';
-            if (raw.startsWith('fr')) return 'fr';
+            const langs = Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || navigator.userLanguage || 'en'];
+
+            for (const entry of langs) {
+                const raw = String(entry || '').toLowerCase();
+                if (raw.startsWith('ko')) return 'ko';
+                if (raw.startsWith('ja')) return 'ja';
+                if (raw.startsWith('zh')) return 'zh';
+                if (raw.startsWith('es')) return 'es';
+                if (raw.startsWith('fr')) return 'fr';
+                if (raw.startsWith('en')) return 'en';
+            }
             return 'en';
         }
 
         function setLanguage(lang) {
             const target = I18N_DICT[lang] ? lang : 'en';
+            activeLangCode = target;
             localStorage.setItem(LANG_STORAGE_KEY, target);
             document.documentElement.lang = target;
             currentLang = target === 'ko' ? 'ko' : 'en';
 
             const t = I18N_DICT[target];
-            const sel = document.getElementById('hp-lang-select');
-            if (sel) sel.value = target;
+            const headerSel = document.getElementById('hp-lang-select');
+            const heroSel = document.getElementById('hp-hero-lang-select');
+            if (headerSel) headerSel.value = target;
+            if (heroSel) heroSel.value = target;
 
             const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
 
@@ -1345,7 +1564,15 @@
             setText('archiveBtnText', t.archiveBtn);
             setText('stage1Title', t.stage1Title);
             setText('stage1Sub', t.stage1Sub);
+
+            setText('hp-ticker-label', t.tickerLabel);
+            setText('hp-hero-badge', t.heroBadge);
+            setText('hp-hero-title', '');
+            const heroTitleEl = document.getElementById('hp-hero-title');
+            if (heroTitleEl) heroTitleEl.innerHTML = t.heroTitle;
+            setText('hp-hero-desc', t.heroDesc);
             setText('hp-start-now-btn', t.heroStartBtn);
+            setText('hp-hero-ad-btn', t.heroAdBtn);
             setText('hp-floating-reopen', t.heroReopenBtn);
 
             const customBtn = document.querySelector('button[onclick="openCustomWorldModal()"]');
@@ -1365,6 +1592,10 @@
                 if (p) p.innerHTML = t.adDesc;
                 if (cta) cta.innerText = t.adCta;
                 if (cls) cls.innerText = t.adClose;
+            }
+
+            if (typeof window.onShowcaseLanguageChanged === 'function') {
+                window.onShowcaseLanguageChanged(target);
             }
 
             renderMoonQuotaBadges();
@@ -1499,12 +1730,19 @@
         }
 
         function formatRelativeTime(isoStr) {
-            if (!isoStr) return '방금 전';
+            if (!isoStr) return 'just now';
             const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
-            if (diffSec < 60) return '방금 전';
-            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}분 전`;
-            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}시간 전`;
-            return `${Math.floor(diffSec / 86400)}일 전`;
+            if (diffSec < 60) return activeLangCode === 'ko' ? '방금 전' : 'just now';
+            if (diffSec < 3600) {
+                const m = Math.floor(diffSec / 60);
+                return activeLangCode === 'ko' ? `${m}분 전` : `${m}m ago`;
+            }
+            if (diffSec < 86400) {
+                const h = Math.floor(diffSec / 3600);
+                return activeLangCode === 'ko' ? `${h}시간 전` : `${h}h ago`;
+            }
+            const d = Math.floor(diffSec / 86400);
+            return activeLangCode === 'ko' ? `${d}일 전` : `${d}d ago`;
         }
 
         function getMoonFreeUsed() {
@@ -1548,10 +1786,8 @@
                     : (currentLang === 'en' ? 'PAID' : '유료 전환');
             }
 
-            if (sub) {
-                sub.innerText = currentLang === 'en'
-                    ? 'First-time contact includes up to 3 free Moon launches; from the 4th launch onward, paid voyages ($5.00+ min) unlock farther planets and custom worlds.'
-                    : '처음 접속자에게 달 발송을 3회까지 무료로 제공하며, 4번째부터는 최소 $5.00 이상 유료로 전환되어 더 먼 행성과 상상의 세계로 이어집니다.';
+            if (sub && I18N_DICT[activeLangCode]) {
+                sub.innerText = I18N_DICT[activeLangCode].stage1Sub;
             }
         }
 
@@ -2363,6 +2599,7 @@
             let tickerInterval = null;
 
             async function refreshLiveTicker() {
+                const t = I18N_DICT[activeLangCode] || I18N_DICT.en;
                 const rows = await fetchRecentPublicPostcards();
                 if (tickerInterval) {
                     clearInterval(tickerInterval);
@@ -2373,7 +2610,7 @@
                 if (!rows.length) {
                     const emptyEl = document.createElement('div');
                     emptyEl.className = 'hp-ticker-item active';
-                    emptyEl.innerHTML = '첫 번째 우주 소망 엽서의 주인공이 되어 보세요! <strong>(달 발사 3회 무료)</strong>';
+                    emptyEl.innerHTML = t.tickerEmpty;
                     tickerBox.appendChild(emptyEl);
                     return;
                 }
@@ -2382,9 +2619,13 @@
                     const el = document.createElement('div');
                     el.className = 'hp-ticker-item' + (idx === 0 ? ' active' : '');
                     const pName = (row.planet_name || 'Universe').split('·')[0].trim();
-                    const feeBadge = row.fee_label === 'FREE' ? '무료 발송' : escapeHtml(row.fee_label || '유료 발송');
+                    const feeBadge = row.fee_label === 'FREE'
+                        ? (activeLangCode === 'ko' ? '무료 발송' : 'FREE')
+                        : escapeHtml(row.fee_label || 'PAID');
                     const relTime = formatRelativeTime(row.created_at);
-                    el.innerHTML = `<strong>${escapeHtml(row.sender_name || 'Traveler')}</strong> 님이 <strong>${escapeHtml(pName)}</strong> 으로 소망 엽서를 발송했습니다 · <span style="opacity:.75">${feeBadge} · ${relTime}</span>`;
+                    el.innerHTML = activeLangCode === 'ko'
+                        ? `<strong>${escapeHtml(row.sender_name || 'Traveler')}</strong> 님이 <strong>${escapeHtml(pName)}</strong> 으로 소망 엽서를 발송했습니다 · <span style="opacity:.75">${feeBadge} · ${relTime}</span>`
+                        : `<strong>${escapeHtml(row.sender_name || 'Traveler')}</strong> launched a wish to <strong>${escapeHtml(pName)}</strong> · <span style="opacity:.75">${feeBadge} · ${relTime}</span>`;
                     tickerBox.appendChild(el);
                     return el;
                 });
@@ -2416,16 +2657,11 @@
             const cap = document.getElementById('hp-showcase-caption');
             const sub = document.getElementById('hp-showcase-sub');
 
-            const wishes = [
-                '사랑하는 가족 모두가 건강하고 행복하기를…',
-                '올해 꼭 꿈꾸던 목표를 이루고 싶습니다!',
-                '나만의 상상의 세계로 떠나는 따뜻한 소원!'
-            ];
-            const planets = [
-                { label: '🌕 달 · Tranquility Base 도달!', bg: 'radial-gradient(circle at 30% 30%, #f5f3e8, #9e9c93 70%, #52514d)', glow: 'rgba(245,243,232,0.55)' },
-                { label: '🔴 화성 · Olympus Station 도달!', bg: 'radial-gradient(circle at 30% 30%, #ff9b70, #c24b27 70%, #5e1f0e)', glow: 'rgba(255,130,85,0.55)' },
-                { label: '🪐 목성 · Europa Orbit 도달!', bg: 'radial-gradient(circle at 30% 30%, #f7d9a8, #c48e54 65%, #6e4823)', glow: 'rgba(247,217,168,0.55)' },
-                { label: '🌌 상상의 세계 · Imagination Rim 도달!', bg: 'radial-gradient(circle at 30% 30%, #f0abfc, #9333ea 65%, #3b0764)', glow: 'rgba(216,180,254,0.65)' }
+            const planetVisuals = [
+                { bg: 'radial-gradient(circle at 30% 30%, #f5f3e8, #9e9c93 70%, #52514d)', glow: 'rgba(245,243,232,0.55)' },
+                { bg: 'radial-gradient(circle at 30% 30%, #ff9b70, #c24b27 70%, #5e1f0e)', glow: 'rgba(255,130,85,0.55)' },
+                { bg: 'radial-gradient(circle at 30% 30%, #f7d9a8, #c48e54 65%, #6e4823)', glow: 'rgba(247,217,168,0.55)' },
+                { bg: 'radial-gradient(circle at 30% 30%, #f0abfc, #9333ea 65%, #3b0764)', glow: 'rgba(216,180,254,0.65)' }
             ];
 
             let timers = [];
@@ -2443,8 +2679,11 @@
                 if (stopped) return;
                 clearAll();
 
-                const wishText = wishes[cycle % wishes.length];
-                const planet = planets[cycle % planets.length];
+                const t = I18N_DICT[activeLangCode] || I18N_DICT.en;
+                const pIdx = cycle % planetVisuals.length;
+                const wishText = t.sampleWishes[cycle % t.sampleWishes.length];
+                const pVisual = planetVisuals[pIdx];
+                const pLabel = t.samplePlanets[pIdx];
                 cycle++;
 
                 env.className = 'hp-envelope';
@@ -2454,8 +2693,8 @@
                 typed.textContent = '';
                 cursor.style.display = 'inline-block';
                 if (pen) pen.style.display = 'inline-block';
-                cap.textContent = '1. 소중한 소원을 손으로 엽서에 적습니다';
-                sub.textContent = '오른쪽 실행 버튼으로 언제든 바로 시작할 수 있어요';
+                cap.textContent = t.step1;
+                sub.textContent = t.stepSubStart;
 
                 let i = 0;
                 typeTimer = setInterval(() => {
@@ -2470,44 +2709,52 @@
                     cursor.style.display = 'none';
                     if (pen) pen.style.display = 'none';
                     env.classList.add('sealed');
-                    cap.textContent = '2. 봉투를 접어 마음을 밀봉합니다';
-                    sub.textContent = '금빛 왁스 도장이 찍힙니다';
+                    cap.textContent = t.step2;
+                    sub.textContent = t.stepSubSeal;
                 }, 2700));
 
                 timers.push(setTimeout(() => {
                     env.classList.add('stamped');
                     mailbox.classList.add('show');
-                    cap.textContent = '3. 금빛 봉인 완료 · 우주 우체통 등장!';
-                    sub.textContent = '우주 우체통에 소망 엽서를 넣습니다';
+                    cap.textContent = t.step3;
+                    sub.textContent = t.stepSubBox;
                 }, 3700));
 
                 timers.push(setTimeout(() => {
                     env.classList.add('into-mailbox');
-                    cap.textContent = '4. 우주 우체통 속으로 쏙! 발사 준비 🚀';
-                    sub.textContent = '우주 궤도로 날아오릅니다';
+                    cap.textContent = t.step4;
+                    sub.textContent = t.stepSubOrbit;
                 }, 4700));
 
                 timers.push(setTimeout(() => {
                     env.classList.add('hidden-stage');
                     mailbox.classList.add('blastoff');
                     trail.classList.add('active');
-                    cap.textContent = '5. 우주 우체통이 별빛을 가르며 발사! ✨';
-                    sub.textContent = `${planet.label.split(' 도달')[0]} 으로 향하는 중…`;
+                    cap.textContent = t.step5;
+                    sub.textContent = `${pLabel.split(' ')[0]} ${pLabel.split(' ')[1] || ''}${t.stepSubFly}`;
                 }, 5550));
 
                 timers.push(setTimeout(() => {
-                    planetOrb.style.background = planet.bg;
-                    planetOrb.style.boxShadow = `0 0 42px ${planet.glow}, inset -18px -18px 28px rgba(0,0,0,0.45)`;
-                    planetName.textContent = planet.label;
+                    planetOrb.style.background = pVisual.bg;
+                    planetOrb.style.boxShadow = `0 0 42px ${pVisual.glow}, inset -18px -18px 28px rgba(0,0,0,0.45)`;
+                    planetName.textContent = pLabel;
                     planetScene.classList.add('active');
-                    cap.textContent = '6. 목적지에 무사히 도착!';
-                    sub.textContent = '다음 소망 엽서 발사가 이어집니다…';
+                    cap.textContent = t.step6;
+                    sub.textContent = t.stepSubDone;
                 }, 6850));
 
                 timers.push(setTimeout(() => {
                     runLoop();
                 }, 9200));
             }
+
+            window.onShowcaseLanguageChanged = function () {
+                refreshLiveTicker();
+                if (!stopped) {
+                    cycle = Math.max(0, cycle - 1);
+                    runLoop();
+                }
+            };
 
             startBtn.addEventListener('click', () => {
                 stopped = true;
