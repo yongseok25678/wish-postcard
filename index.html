@@ -1357,5 +1357,398 @@
             }
         })();
     </script>
+    <!-- ===== HOPE POSTCARD: 자동 시네마틱 쇼케이스 + 바로 옆 실행 버튼 ===== -->
+<style>
+  #hp-star-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+  }
+
+  /* 첫 진입 시 바로 뜨는 시네마틱 쇼케이스 */
+  #hp-hero-showcase {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 45% 35%, #221d47 0%, #090814 78%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #hp-hero-showcase.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .hp-showcase-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    max-width: 960px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .hp-visual-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 320px;
+  }
+
+  .hp-stage {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hp-envelope {
+    position: relative;
+    width: 280px;
+    height: 175px;
+    background: linear-gradient(145deg, #fff9ec, #f2e4c7);
+    border-radius: 12px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3a2d1a;
+    transform-origin: center;
+  }
+
+  .hp-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-top: 95px solid #e6d2ad;
+    transform-origin: top center;
+    transform: rotateX(180deg);
+    transition: transform 0.7s ease;
+  }
+  .hp-envelope.sealed .hp-flap {
+    transform: rotateX(0deg);
+  }
+
+  .hp-wax {
+    position: absolute;
+    top: 68px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffdf7e, #d48c1c 65%, #9c5b0a 100%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    opacity: 0;
+    transform: scale(2.2);
+    transition: transform 0.45s cubic-bezier(.22, 1, .36, 1), opacity 0.3s ease;
+  }
+  .hp-envelope.stamped .hp-wax {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .hp-envelope.launched {
+    animation: hpLaunch 1.45s cubic-bezier(.45, .05, .55, .95) forwards;
+  }
+  @keyframes hpLaunch {
+    0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    25% { transform: translateY(16px) scale(0.92) rotate(-3deg); opacity: 1; }
+    100% { transform: translateY(-540px) scale(0.22) rotate(12deg); opacity: 0; }
+  }
+
+  .hp-trail {
+    position: absolute;
+    bottom: 10px;
+    width: 14px;
+    height: 0;
+    background: linear-gradient(to top, transparent, #ffd56b, #fff);
+    border-radius: 999px;
+    filter: blur(2px);
+    opacity: 0;
+  }
+  .hp-trail.active {
+    animation: hpTrail 1.45s ease-out forwards;
+  }
+  @keyframes hpTrail {
+    0% { height: 0; opacity: 0; transform: translateY(0); }
+    30% { height: 180px; opacity: 1; transform: translateY(20px); }
+    100% { height: 320px; opacity: 0; transform: translateY(-440px); }
+  }
+
+  #hp-showcase-caption {
+    margin-top: 22px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffe9b3;
+    text-align: center;
+    min-height: 28px;
+  }
+  #hp-showcase-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #c2bfe0;
+    text-align: center;
+  }
+
+  /* 바로 옆 실행 패널 */
+  .hp-cta-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 360px;
+    gap: 14px;
+  }
+  .hp-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(245, 197, 66, 0.16);
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    color: #ffd966;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .hp-cta-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hp-cta-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #c8c5e3;
+  }
+  .hp-cta-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  #hp-start-now-btn {
+    background: linear-gradient(135deg, #ffd447, #ff8a3d);
+    color: #141122;
+    border: none;
+    border-radius: 14px;
+    padding: 15px 26px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(255, 174, 58, 0.42);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  #hp-start-now-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(255, 174, 58, 0.6);
+  }
+
+  #hp-replay-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e7e5f7;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #hp-replay-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* 닫힌 뒤 화면 구석에 남는 빠른 재실행 버튼 */
+  #hp-floating-reopen {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9990;
+    display: none;
+    background: linear-gradient(135deg, #ffd447, #ff8a3d);
+    color: #141122;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(255, 174, 58, 0.35);
+  }
+  #hp-floating-reopen.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 768px) {
+    .hp-showcase-layout {
+      gap: 24px;
+    }
+    .hp-cta-col {
+      align-items: center;
+      text-align: center;
+    }
+    .hp-cta-title {
+      font-size: 23px;
+    }
+    .hp-cta-actions {
+      justify-content: center;
+    }
+  }
+</style>
+
+<canvas id="hp-star-bg"></canvas>
+
+<div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="HOPE POSTCARD 우주 발사 안내">
+  <div class="hp-showcase-layout">
+    <div class="hp-visual-col">
+      <div class="hp-stage">
+        <div class="hp-trail" id="hp-trail"></div>
+        <div class="hp-envelope" id="hp-envelope">
+          <div class="hp-flap"></div>
+          <div style="text-align:center; padding:12px;">
+            <div style="font-size:12px; letter-spacing:0.15em; color:#8f7142; font-weight:700;">HOPE POSTCARD</div>
+            <div style="font-size:15px; margin-top:6px; font-weight:700;">나의 소망을 우주로…</div>
+          </div>
+          <div class="hp-wax">✦</div>
+        </div>
+      </div>
+      <div id="hp-showcase-caption">1. 소중한 소원을 엽서에 적고</div>
+      <div id="hp-showcase-sub">봉인 후 달과 행성 항행이 시작됩니다</div>
+    </div>
+
+    <div class="hp-cta-col">
+      <span class="hp-badge">🌙 달 발사 3회 무료 체험</span>
+      <h2 class="hp-cta-title">소원을 봉인해<br>우주로 쏘아올리세요</h2>
+      <p class="hp-cta-desc">
+        엽서를 쓰고 금빛 봉인으로 마음을 담은 뒤, 실시간 우주 궤도를 따라 달과 행성으로 날려 보내 보세요.
+      </p>
+      <div class="hp-cta-actions">
+        <button id="hp-start-now-btn" type="button">✉️ 소망 엽서 쓰기</button>
+        <button id="hp-replay-btn" type="button">↻ 다시 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="hp-floating-reopen" type="button">🚀 발사 연출 다시 보기</button>
+
+<script>
+  (function () {
+    const canvas = document.getElementById('hp-star-bg');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        a: Math.random(),
+        s: Math.random() * 0.015 + 0.004
+      }));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const st of stars) {
+        st.a += st.s;
+        const alpha = 0.25 + Math.abs(Math.sin(st.a)) * 0.75;
+        ctx.fillStyle = `rgba(255, 245, 220, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    const showcase = document.getElementById('hp-hero-showcase');
+    const startBtn = document.getElementById('hp-start-now-btn');
+    const replayBtn = document.getElementById('hp-replay-btn');
+    const reopenBtn = document.getElementById('hp-floating-reopen');
+    const env = document.getElementById('hp-envelope');
+    const trail = document.getElementById('hp-trail');
+    const cap = document.getElementById('hp-showcase-caption');
+    const sub = document.getElementById('hp-showcase-sub');
+
+    let timers = [];
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function playAnimation() {
+      clearTimers();
+      env.className = 'hp-envelope';
+      trail.className = 'hp-trail';
+      cap.textContent = '1. 소중한 소원을 엽서에 적고';
+      sub.textContent = '당신만의 메시지가 준비됩니다';
+
+      timers.push(setTimeout(() => {
+        env.classList.add('sealed');
+        cap.textContent = '2. 봉투를 접어 안전하게 봉인합니다';
+        sub.textContent = '금빛 왁스 도장이 찍힙니다';
+      }, 1250));
+
+      timers.push(setTimeout(() => {
+        env.classList.add('stamped');
+        cap.textContent = '3. 금빛 왁스로 영원히 봉인!';
+        sub.textContent = '발사 준비 완료';
+      }, 2350));
+
+      timers.push(setTimeout(() => {
+        env.classList.add('launched');
+        trail.classList.add('active');
+        cap.textContent = '4. 우주를 향해 발사 🚀';
+        sub.textContent = '옆의 [소망 엽서 쓰기]를 눌러 바로 시작하세요';
+      }, 3500));
+    }
+
+    function enterApp() {
+      clearTimers();
+      showcase.classList.add('hidden');
+      reopenBtn.classList.add('visible');
+    }
+
+    startBtn.addEventListener('click', enterApp);
+    replayBtn.addEventListener('click', playAnimation);
+    reopenBtn.addEventListener('click', () => {
+      reopenBtn.classList.remove('visible');
+      showcase.classList.remove('hidden');
+      playAnimation();
+    });
+
+    // 첫 접속 시 자동 재생
+    playAnimation();
+  })();
+</script>
+<!-- ===== /HOPE POSTCARD 자동 시네마틱 쇼케이스 ===== -->
 </body>
 </html>
