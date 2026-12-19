@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HOPE POSTCARD — Cosmic Wish Postcard & Multi-Day Galaxy Voyage</title>
+    <title>WISH-POSTCARD UNIVERSALEON — Cosmic Wish Postcard & Multi-Day Galaxy Voyage</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -694,7 +694,7 @@
                 <i class="fa-solid fa-star-and-crescent text-amber-200 text-sm sm:text-base"></i>
             </div>
             <div>
-                <h1 class="text-sm sm:text-xl font-bold tracking-wider text-amber-50 font-display">HOPE POSTCARD</h1>
+                <h1 class="text-sm sm:text-xl font-bold tracking-wider text-amber-50 font-display">WISH-POSTCARD UNIVERSALEON</h1>
                 <p id="headerSubtitle" class="text-[11px] sm:text-xs text-amber-200/75 hidden md:block">3 free Moon launches for newcomers · Paid ($5.00+ min) from the 4th launch onward</p>
             </div>
         </div>
@@ -990,15 +990,13 @@
                             </div>
                             <div class="flex justify-between text-sm font-bold text-amber-300 pt-1.5 border-t border-amber-100/15">
                                 <span id="payableLabel">Amount Due Now</span>
-                                <span id="payableNowDisplay" class="font-mono text-emerald-300">$0.00 FREE</span>
+                                <span id="payableNowDisplay" class="font-mono text-emerald-300">$0.00 (Free)</span>
                             </div>
                         </div>
 
                         <div class="mt-2.5 p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-400/25 text-[11px] flex items-center justify-between gap-2">
-                            <span class="text-indigo-200 truncate"><i class="fa-solid fa-link text-amber-300 mr-1"></i>Gateway: <strong id="gatewayUrlDisplay">nowpayments.io/payment/</strong></span>
-                            <button type="button" onclick="customizeNowpaymentsUrl()" class="px-2 py-1 rounded bg-indigo-800/80 hover:bg-indigo-700 text-indigo-100 text-[10px] shrink-0">
-                                Set Link
-                            </button>
+                            <span class="text-indigo-200 truncate"><i class="fa-solid fa-shield-halved text-amber-300 mr-1"></i><span id="gatewayStatusText">Server-side Checkout: POST /api/create-payment</span></span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono shrink-0">NOWPayments</span>
                         </div>
                     </div>
 
@@ -1086,14 +1084,25 @@
         </div>
     </div>
 
-    <footer class="w-full py-3 px-4 text-center text-xs text-amber-200/50 border-t border-amber-100/10 bg-black/25">
-        HOPE POSTCARD · Up to 3 Free Moon Launches for Newcomers · Multi-Day Galaxy Tracker
+    <footer class="w-full py-4 px-4 text-center text-xs text-amber-200/60 border-t border-amber-100/10 bg-black/30 space-y-1.5">
+        <div class="font-medium text-amber-100/80">
+            WISH-POSTCARD UNIVERSALEON · Up to 3 Free Moon Launches for Newcomers · Multi-Day Galaxy Tracker
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px]">
+            <button type="button" onclick="openFeedbackModal()" id="footerSupportLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Support / Feedback</button>
+            <button type="button" onclick="openPolicyModal('terms')" id="footerTermsLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Terms</button>
+            <button type="button" onclick="openPolicyModal('privacy')" id="footerPrivacyLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Privacy</button>
+            <button type="button" onclick="openPolicyModal('refund')" id="footerRefundLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Refund</button>
+        </div>
+        <div id="footerLegalMeta" class="text-[10px] text-amber-200/40">
+            [BUSINESS_INFO] · [SUPPORT_EMAIL]
+        </div>
     </footer>
 
     <!-- 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 -->
     <canvas id="hp-star-bg"></canvas>
 
-    <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="HOPE POSTCARD">
+    <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="WISH-POSTCARD UNIVERSALEON">
         <div class="hp-top-bar">
             <div class="hp-ticker-wrap">
                 <span class="hp-ticker-label" id="hp-ticker-label">🔥 LIVE</span>
@@ -1119,7 +1128,7 @@
 
                     <div class="hp-envelope" id="hp-envelope">
                         <div class="hp-flap"></div>
-                        <div class="hp-card-title">HOPE POSTCARD</div>
+                        <div class="hp-card-title">WISH-POSTCARD UNIVERSALEON</div>
                         <div class="hp-wish-writing">
                             <span id="hp-typed-text"></span><span class="hp-cursor" id="hp-cursor"></span><span class="hp-pen-icon" id="hp-pen-icon">✍️</span>
                         </div>
@@ -1173,28 +1182,80 @@
     </div>
 
     <!-- 글로벌 광고 팝업 (버튼 클릭 시에만 표시) -->
-    <div id="hp-global-ad-modal" class="hidden" role="dialog" aria-modal="true">
+    <div id="hp-global-ad-modal" class="hidden" role="dialog" aria-modal="true" onclick="if (event.target === this) closeGlobalAd(false)">
         <div class="w-full max-w-md rounded-3xl bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 border border-amber-300/45 p-6 text-center shadow-2xl text-amber-50 relative">
-            <button type="button" onclick="closeGlobalAd()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-sm">✕</button>
             <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold mb-3">
                 🌍 GLOBAL LAUNCH · KOREA & WORLDWIDE
             </div>
             <h3 class="text-xl sm:text-2xl font-display font-bold mb-2">Send Your Wish Anywhere<br>In Space & Imagination</h3>
             <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed mb-4">
-                한국을 넘어 전 세계 어디서나 손으로 적어 밀봉한 소망 엽서를 우주 우체통에 띄워 보세요.<br>
-                <strong class="text-amber-300">상상의 세계는 2회마다 50% 할인!</strong>
+                Write, seal, and launch your wish postcard from anywhere on Earth.<br>
+                <strong class="text-amber-300">50% off every 2nd Custom World!</strong>
             </p>
             <div class="grid grid-cols-2 gap-2 text-[11px] mb-5">
-                <div class="p-2.5 rounded-xl bg-white/10 border border-white/15">🌙 달 발사 <strong>3회 무료</strong></div>
-                <div class="p-2.5 rounded-xl bg-amber-500/20 border border-amber-300/30">🌌 상상의 세계 <strong>50% 교차 할인</strong></div>
+                <div id="hp-ad-badge-left" class="p-2.5 rounded-xl bg-white/10 border border-white/15">🌙 <strong>3 Free</strong> Moon Launches</div>
+                <div id="hp-ad-badge-right" class="p-2.5 rounded-xl bg-amber-500/20 border border-amber-300/30">🌌 Custom Worlds <strong>50% Off Every 2nd</strong></div>
             </div>
             <div class="flex gap-2 justify-center">
-                <button type="button" onclick="closeGlobalAd(true)" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg">
-                    지금 소망 엽서 보내기 🚀
+                <button type="button" onclick="closeGlobalAd(true)" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
+                    Launch Your Wish Now 🚀
                 </button>
-                <button type="button" onclick="closeGlobalAd()" class="px-4 py-2.5 rounded-full bg-white/10 text-amber-100 text-xs">
-                    닫기
+                <button type="button" id="hp-ad-close-btn" onclick="closeGlobalAd(false)" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-xs cursor-pointer">
+                    Close
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom World In-App Modal (replaces window.prompt) -->
+    <div id="customWorldModal" class="hidden fixed inset-0 z-[10060] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onclick="if (event.target === this) closeCustomWorldModal()">
+        <div class="w-full max-w-md rounded-2xl bg-stone-900 border border-purple-300/35 p-5 shadow-2xl text-amber-50">
+            <div class="flex items-center justify-between border-b border-amber-100/10 pb-3 mb-3">
+                <h3 id="customWorldModalTitle" class="font-display font-bold text-base text-purple-200">🌌 Add Custom World</h3>
+                <button type="button" onclick="closeCustomWorldModal()" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 text-sm cursor-pointer">✕</button>
+            </div>
+            <p id="customWorldModalDesc" class="text-xs text-amber-100/80 mb-3 leading-relaxed"></p>
+            <input id="customWorldNameInput" type="text" maxlength="40" placeholder="e.g., Future Seoul 2050, Parallel Universe" class="w-full bg-stone-800 border border-purple-300/30 rounded-xl px-3 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-purple-400 mb-4">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeCustomWorldModal()" id="customWorldCancelBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs cursor-pointer">Cancel</button>
+                <button type="button" onclick="submitCustomWorldModal()" id="customWorldSubmitBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs cursor-pointer">Add World</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support / Feedback In-App Modal (replaces window.prompt) -->
+    <div id="feedbackModal" class="hidden fixed inset-0 z-[10060] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onclick="if (event.target === this) closeFeedbackModal()">
+        <div class="w-full max-w-md rounded-2xl bg-stone-900 border border-amber-200/30 p-5 shadow-2xl text-amber-50">
+            <div class="flex items-center justify-between border-b border-amber-100/10 pb-3 mb-3">
+                <h3 id="feedbackModalTitle" class="font-display font-bold text-base text-amber-200">💡 Support & Feedback</h3>
+                <button type="button" onclick="closeFeedbackModal()" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 text-sm cursor-pointer">✕</button>
+            </div>
+            <p id="feedbackModalDesc" class="text-xs text-amber-100/80 mb-3 leading-relaxed"></p>
+            <input id="feedbackSenderInput" type="text" maxlength="30" placeholder="Name / Nickname (optional)" class="w-full bg-stone-800 border border-amber-200/20 rounded-xl px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-400 mb-2.5">
+            <textarea id="feedbackMessageInput" rows="4" maxlength="500" placeholder="Share ideas, bug reports, or new destination worlds..." class="w-full bg-stone-800 border border-amber-200/20 rounded-xl px-3 py-2 text-sm text-amber-50 focus:outline-none focus:border-amber-400 resize-none mb-2"></textarea>
+            <div id="feedbackContactMeta" class="text-[11px] text-amber-200/60 mb-4"></div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeFeedbackModal()" id="feedbackCancelBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs cursor-pointer">Cancel</button>
+                <button type="button" onclick="submitFeedbackModal()" id="feedbackSubmitBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs cursor-pointer">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Legal / Policy In-App Modal (Terms / Privacy / Refund) -->
+    <div id="policyModal" class="hidden fixed inset-0 z-[10060] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onclick="if (event.target === this) closePolicyModal()">
+        <div class="w-full max-w-lg rounded-2xl bg-stone-900 border border-amber-200/30 p-5 shadow-2xl max-h-[82vh] flex flex-col text-amber-50">
+            <div class="flex items-center justify-between border-b border-amber-100/10 pb-3 mb-3">
+                <h3 id="policyModalTitle" class="font-display font-bold text-base text-amber-100">WISH-POSTCARD UNIVERSALEON</h3>
+                <button type="button" onclick="closePolicyModal()" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 text-sm cursor-pointer">✕</button>
+            </div>
+            <div class="flex gap-1.5 mb-3">
+                <button type="button" onclick="openPolicyModal('terms')" id="policyTabTerms" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 cursor-pointer">Terms</button>
+                <button type="button" onclick="openPolicyModal('privacy')" id="policyTabPrivacy" class="px-3 py-1 rounded-lg text-xs font-semibold bg-stone-800 text-amber-100 cursor-pointer">Privacy</button>
+                <button type="button" onclick="openPolicyModal('refund')" id="policyTabRefund" class="px-3 py-1 rounded-lg text-xs font-semibold bg-stone-800 text-amber-100 cursor-pointer">Refund</button>
+            </div>
+            <div id="policyModalBody" class="flex-1 overflow-y-auto text-xs sm:text-sm text-amber-100/85 leading-relaxed space-y-2.5 pr-1"></div>
+            <div class="mt-4 pt-3 border-t border-amber-100/10 flex justify-end">
+                <button type="button" onclick="closePolicyModal()" id="policyCloseBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs cursor-pointer">Close</button>
             </div>
         </div>
     </div>
@@ -1209,7 +1270,6 @@
         const FEEDBACK_STORAGE_KEY = 'hope_postcard_feedback_v1';
         const LANG_STORAGE_KEY = 'hope_postcard_lang_v1';
         const NOWPAYMENTS_LINK_KEY = 'hope_postcard_nowpayments_url';
-        const DEFAULT_NOWPAYMENTS_URL = 'https://nowpayments.io/payment/';
         const FREE_MOON_LIMIT = 3;
         const BASE_FEE_USD = 5.00;
         const MIN_PAYMENT_USD = 5.00;
@@ -1248,6 +1308,8 @@
                 adDesc: '손으로 적어 밀봉한 소망 엽서를 우주 우체통에 띄워 보세요.<br><strong class="text-amber-300">상상의 세계는 2회마다 50% 할인!</strong>',
                 adCta: '지금 소망 엽서 보내기 🚀',
                 adClose: '닫기',
+                adStatLeft: '🌙 달 발사 <strong>3회 무료</strong>',
+                adStatRight: '🌌 상상의 세계 <strong>50% 교차 할인</strong>',
                 heroBadge: '🌙 달 발사 3회 무료 체험',
                 heroTitle: '소원을 쓰고 봉인해<br>우주로 쏘아올리세요',
                 heroDesc: '손글씨로 소원을 적고 금빛 봉인 후 우주 우체통에 넣어 발사해 보세요. 상상의 세계는 2회마다 50% 할인 혜택이 적용됩니다.',
@@ -1292,6 +1354,8 @@
                 adDesc: 'Write, seal, and launch your wish postcard from anywhere on Earth.<br><strong class="text-amber-300">50% off every 2nd Custom World!</strong>',
                 adCta: 'Launch Your Wish Now 🚀',
                 adClose: 'Close',
+                adStatLeft: '🌙 <strong>3 Free</strong> Moon Launches',
+                adStatRight: '🌌 Custom Worlds <strong>50% Off Every 2nd</strong>',
                 heroBadge: '🌙 3 Free Moon Launches',
                 heroTitle: 'Write, Seal & Launch<br>Your Wish to Space',
                 heroDesc: 'Handwrite your wish, seal it in golden wax, and launch it via the cosmic postbox. Custom worlds get 50% off every 2nd launch.',
@@ -1336,6 +1400,8 @@
                 adDesc: '手書きで封印した願いのポストカードを宇宙ポストへ。<br><strong class="text-amber-300">想像の世界は2回ごとに50%割引！</strong>',
                 adCta: '今すぐ願いを送る 🚀',
                 adClose: '閉じる',
+                adStatLeft: '🌙 月への発送 <strong>3回無料</strong>',
+                adStatRight: '🌌 想像の世界 <strong>2回ごとに50%割引</strong>',
                 heroBadge: '🌙 月へ3回まで無料発送',
                 heroTitle: '願いを書いて封印し<br>宇宙へ打ち上げよう',
                 heroDesc: '手書きで願いを書き、金の封蝋でとじて宇宙ポストから打ち上げましょう。想像の世界は2回ごとに50%オフ。',
@@ -1380,6 +1446,8 @@
                 adDesc: '亲手写下并封存你的心愿明信片，投入宇宙邮筒发射。<br><strong class="text-amber-300">想象世界每2次享50%折扣！</strong>',
                 adCta: '立即发射心愿 🚀',
                 adClose: '关闭',
+                adStatLeft: '🌙 月球发射 <strong>3次免费</strong>',
+                adStatRight: '🌌 想象世界 <strong>每2次享5折</strong>',
                 heroBadge: '🌙 月球发射 3 次免费',
                 heroTitle: '写下心愿并封存<br>发射向浩瀚宇宙',
                 heroDesc: '手写心愿、盖上金色火漆印章并投入宇宙邮筒发射。想象世界每2次享50%折扣。',
@@ -1424,6 +1492,8 @@
                 adDesc: 'Escribe, sella y lanza tu postal al buzón espacial.<br><strong class="text-amber-300">¡50% de descuento cada 2.º mundo!</strong>',
                 adCta: 'Enviar mi deseo ahora 🚀',
                 adClose: 'Cerrar',
+                adStatLeft: '🌙 <strong>3 envíos gratis</strong> a la Luna',
+                adStatRight: '🌌 Mundos Imaginarios <strong>50% cada 2.º</strong>',
                 heroBadge: '🌙 3 lanzamientos gratis a la Luna',
                 heroTitle: 'Escribe, sella y lanza<br>tu deseo al espacio',
                 heroDesc: 'Escribe tu deseo a mano, séllalo con lacre dorado y lánzalo desde el buzón espacial. Mundos imaginarios al 50% cada 2 lanzamientos.',
@@ -1468,6 +1538,8 @@
                 adDesc: 'Écrivez, scellez et lancez votre carte dans la boîte spatiale.<br><strong class="text-amber-300">-50% un monde imaginaire sur deux !</strong>',
                 adCta: 'Envoyer mon vœu 🚀',
                 adClose: 'Fermer',
+                adStatLeft: '🌙 <strong>3 lancements gratuits</strong> (Lune)',
+                adStatRight: '🌌 Mondes Imaginaires <strong>-50% tous les 2</strong>',
                 heroBadge: '🌙 3 lancements gratuits vers la Lune',
                 heroTitle: 'Écrivez, scellez et lancez<br>votre vœu dans l’espace',
                 heroDesc: 'Écrivez votre vœu à la main, scellez-le d’un sceau doré et lancez-le depuis la boîte spatiale. Mondes imaginaires à -50% tous les 2 lancements.',
@@ -1585,14 +1657,26 @@
                 const badge = adModal.querySelector('div.inline-block');
                 const h3 = adModal.querySelector('h3');
                 const p = adModal.querySelector('p');
+                const statLeft = document.getElementById('hp-ad-badge-left');
+                const statRight = document.getElementById('hp-ad-badge-right');
                 const cta = adModal.querySelector('button[onclick="closeGlobalAd(true)"]');
-                const cls = adModal.querySelector('button[onclick="closeGlobalAd()"]');
+                const cls = document.getElementById('hp-ad-close-btn');
                 if (badge) badge.innerText = t.adBadge;
                 if (h3) h3.innerHTML = t.adTitle;
                 if (p) p.innerHTML = t.adDesc;
+                if (statLeft) statLeft.innerHTML = t.adStatLeft;
+                if (statRight) statRight.innerHTML = t.adStatRight;
                 if (cta) cta.innerText = t.adCta;
                 if (cls) cls.innerText = t.adClose;
             }
+
+            const isKo = target === 'ko';
+            setText('footerSupportLink', isKo ? '고객지원 / 제안' : 'Support / Feedback');
+            setText('footerTermsLink', isKo ? '이용약관' : 'Terms');
+            setText('footerPrivacyLink', isKo ? '개인정보처리방침' : 'Privacy');
+            setText('footerRefundLink', isKo ? '환불정책' : 'Refund');
+            setText('footerLegalMeta', isKo ? '[상호/사업자 정보] · [지원 이메일]' : '[BUSINESS_INFO] · [SUPPORT_EMAIL]');
+            setText('gatewayStatusText', isKo ? '서버 결제 연동: POST /api/create-payment' : 'Server-side Checkout: POST /api/create-payment');
 
             if (typeof window.onShowcaseLanguageChanged === 'function') {
                 window.onShowcaseLanguageChanged(target);
@@ -1617,21 +1701,56 @@
         }
 
         function openCustomWorldModal() {
-            const halfOff = isNextCustomWorldHalfPrice();
-            const label = halfOff
-                ? '이번 상상의 세계는 2회차 혜택으로 [50% 할인]이 자동 적용됩니다!'
-                : '원하는 세계·상상의 세계 이름을 입력하세요. (가장 먼 행성 요금 기준 / 다음 2회차 50% 할인)';
-            const worldName = window.prompt(`🌌 ${label}\n예: 2050년 미래의 서울, 엘프의 숲, 평행우주 등`);
-            if (!worldName || !worldName.trim()) return;
+            const modal = document.getElementById('customWorldModal');
+            const title = document.getElementById('customWorldModalTitle');
+            const desc = document.getElementById('customWorldModalDesc');
+            const input = document.getElementById('customWorldNameInput');
+            const cancelBtn = document.getElementById('customWorldCancelBtn');
+            const submitBtn = document.getElementById('customWorldSubmitBtn');
+            if (!modal || !input) return;
 
-            const cleanName = worldName.trim();
+            const halfOff = isNextCustomWorldHalfPrice();
+            const isKo = activeLangCode === 'ko';
+            if (title) title.innerText = isKo ? '🌌 상상의 세계 추가' : '🌌 Add Custom World';
+            if (desc) {
+                desc.innerText = isKo
+                    ? (halfOff
+                        ? '이번 상상의 세계는 2회차 혜택으로 [50% 할인]이 자동 적용됩니다!'
+                        : '원하는 세계·상상의 세계 이름을 입력하세요. (가장 먼 행성 요금 기준 / 다음 2회차 50% 할인)')
+                    : (halfOff
+                        ? '50% OFF applies automatically to this 2nd Custom World!'
+                        : 'Enter your imagined world name. (Farthest tier pricing / 50% off every 2nd launch)');
+            }
+            input.placeholder = isKo ? '예: 2050년 미래의 서울, 엘프의 숲, 평행우주' : 'e.g., Future Seoul 2050, Parallel Universe';
+            input.value = '';
+            if (cancelBtn) cancelBtn.innerText = isKo ? '취소' : 'Cancel';
+            if (submitBtn) submitBtn.innerText = isKo ? '추가하기' : 'Add World';
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeCustomWorldModal() {
+            const modal = document.getElementById('customWorldModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function submitCustomWorldModal() {
+            const input = document.getElementById('customWorldNameInput');
+            const worldName = input ? input.value.trim() : '';
+            if (!worldName) {
+                showToast(activeLangCode === 'ko' ? '목적지 이름을 입력해주세요.' : 'Please enter a world name.');
+                if (input) input.focus();
+                return;
+            }
+
+            const halfOff = isNextCustomWorldHalfPrice();
             const farthest = PLANET_DESTINATIONS[9];
             const newId = PLANET_DESTINATIONS.length;
             PLANET_DESTINATIONS.push({
                 id: newId,
                 steps: farthest.steps,
-                nameEn: `Custom World · ${cleanName}`,
-                nameKo: `상상의 세계 · ${cleanName}`,
+                nameEn: `Custom World · ${worldName}`,
+                nameKo: `상상의 세계 · ${worldName}`,
                 days: farthest.days,
                 distanceLabel: 'IMAGINATION ∞',
                 x: 472,
@@ -1639,9 +1758,14 @@
                 isCustomWorld: true
             });
 
-            showToast(halfOff
-                ? `🎉 '${cleanName}' 목적지 추가 완료! 50% 할인 적용 대상입니다.`
-                : `🌌 '${cleanName}' 목적지 추가 완료! (다음 상상의 세계는 50% 할인)`);
+            closeCustomWorldModal();
+            showToast(activeLangCode === 'ko'
+                ? (halfOff
+                    ? `🎉 '${worldName}' 목적지 추가 완료! 50% 할인 적용 대상입니다.`
+                    : `🌌 '${worldName}' 목적지 추가 완료! (다음 상상의 세계는 50% 할인)`)
+                : (halfOff
+                    ? `🎉 '${worldName}' added! 50% discount applied.`
+                    : `🌌 '${worldName}' added! (Next custom world is 50% off)`));
 
             const sel = document.getElementById('planetSelect');
             if (sel) {
@@ -1651,11 +1775,57 @@
             }
         }
 
-        async function openFeedbackModal() {
-            const msg = window.prompt('💡 HOPE POSTCARD에 추가하고 싶은 기능, 화면, 또는 새로운 목적지(상상의 세계)를 적어주세요:');
-            if (!msg || !msg.trim()) return;
-            const sender = document.getElementById('senderInput')?.value?.trim() || 'Guest';
-            const record = { sender_name: sender, suggestion: msg.trim(), created_at: new Date().toISOString() };
+        function openFeedbackModal() {
+            const modal = document.getElementById('feedbackModal');
+            const title = document.getElementById('feedbackModalTitle');
+            const desc = document.getElementById('feedbackModalDesc');
+            const senderInput = document.getElementById('feedbackSenderInput');
+            const msgInput = document.getElementById('feedbackMessageInput');
+            const contactMeta = document.getElementById('feedbackContactMeta');
+            const cancelBtn = document.getElementById('feedbackCancelBtn');
+            const submitBtn = document.getElementById('feedbackSubmitBtn');
+            if (!modal || !msgInput) return;
+
+            const isKo = activeLangCode === 'ko';
+            if (title) title.innerText = isKo ? '💡 고객지원 · 개선/목적지 제안' : '💡 Support & Feedback';
+            if (desc) {
+                desc.innerText = isKo
+                    ? 'WISH-POSTCARD UNIVERSALEON에 추가하고 싶은 기능, 화면, 또는 새로운 목적지(상상의 세계)를 적어주세요.'
+                    : 'Tell us what features, visuals, or new destination worlds you want in WISH-POSTCARD UNIVERSALEON.';
+            }
+            if (senderInput) {
+                senderInput.placeholder = isKo ? '이름 또는 닉네임 (선택)' : 'Name / Nickname (optional)';
+                senderInput.value = document.getElementById('senderInput')?.value?.trim() || '';
+            }
+            msgInput.placeholder = isKo ? '의견이나 문의 내용을 입력해주세요.' : 'Write your suggestion or support inquiry...';
+            msgInput.value = '';
+            if (contactMeta) {
+                contactMeta.innerText = isKo
+                    ? '직접 문의: [지원 이메일] · [상호/사업자 정보]'
+                    : 'Direct Contact: [SUPPORT_EMAIL] · [BUSINESS_INFO]';
+            }
+            if (cancelBtn) cancelBtn.innerText = isKo ? '취소' : 'Cancel';
+            if (submitBtn) submitBtn.innerText = isKo ? '보내기' : 'Submit';
+            modal.classList.remove('hidden');
+            setTimeout(() => msgInput.focus(), 50);
+        }
+
+        function closeFeedbackModal() {
+            const modal = document.getElementById('feedbackModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function submitFeedbackModal() {
+            const msgInput = document.getElementById('feedbackMessageInput');
+            const senderInput = document.getElementById('feedbackSenderInput');
+            const msg = msgInput ? msgInput.value.trim() : '';
+            if (!msg) {
+                showToast(activeLangCode === 'ko' ? '내용을 입력해주세요.' : 'Please enter a message.');
+                if (msgInput) msgInput.focus();
+                return;
+            }
+            const sender = (senderInput && senderInput.value.trim()) || document.getElementById('senderInput')?.value?.trim() || 'Guest';
+            const record = { sender_name: sender, suggestion: msg, created_at: new Date().toISOString() };
 
             const prev = JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]');
             prev.unshift(record);
@@ -1674,7 +1844,82 @@
                 });
             } catch (_) {}
 
-            showToast('소중한 의견이 접수되었습니다! 다음 업데이트 검토에 반영할게요 🙏');
+            closeFeedbackModal();
+            showToast(activeLangCode === 'ko'
+                ? '소중한 의견이 접수되었습니다! 다음 업데이트 검토에 반영할게요 🙏'
+                : 'Thanks! Your feedback has been saved 🙏');
+        }
+
+        function openPolicyModal(tab) {
+            const modal = document.getElementById('policyModal');
+            const title = document.getElementById('policyModalTitle');
+            const body = document.getElementById('policyModalBody');
+            const closeBtn = document.getElementById('policyCloseBtn');
+            const tabs = {
+                terms: document.getElementById('policyTabTerms'),
+                privacy: document.getElementById('policyTabPrivacy'),
+                refund: document.getElementById('policyTabRefund')
+            };
+            if (!modal || !body) return;
+
+            const isKo = activeLangCode === 'ko';
+            const activeTab = tabs[tab] ? tab : 'terms';
+
+            if (tabs.terms) tabs.terms.innerText = isKo ? '이용약관' : 'Terms';
+            if (tabs.privacy) tabs.privacy.innerText = isKo ? '개인정보처리방침' : 'Privacy';
+            if (tabs.refund) tabs.refund.innerText = isKo ? '환불정책' : 'Refund';
+            if (closeBtn) closeBtn.innerText = isKo ? '닫기' : 'Close';
+
+            Object.entries(tabs).forEach(([k, el]) => {
+                if (!el) return;
+                el.className = k === activeTab
+                    ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 cursor-pointer'
+                    : 'px-3 py-1 rounded-lg text-xs font-semibold bg-stone-800 text-amber-100 cursor-pointer';
+            });
+
+            if (activeTab === 'terms') {
+                if (title) title.innerText = isKo ? '이용약관 · WISH-POSTCARD UNIVERSALEON' : 'Terms of Service · WISH-POSTCARD UNIVERSALEON';
+                body.innerHTML = isKo
+                    ? `<p>WISH-POSTCARD UNIVERSALEON은 온라인에서 소망 엽서를 작성하고 가상의 우주 항행을 체험하는 디지털 엔터테인먼트 서비스입니다.</p>
+                       <p>• 첫 방문자에게 달 목적지 무료 발사 3회가 제공되며, 이후 추가 발사 및 상위 목적지는 최소 $5.00 USD 이상의 유료 결제로 이용됩니다.</p>
+                       <p>• 불법·유해·타인의 권리를 침해하는 공개 소원 게시물은 사전 통보 없이 비공개 또는 삭제될 수 있습니다.</p>
+                       <p>• 운영자 정보: [상호/사업자 정보]<br>• 고객지원 이메일: [지원 이메일]</p>`
+                    : `<p>WISH-POSTCARD UNIVERSALEON is a digital wish-postcard and simulated cosmic voyage experience.</p>
+                       <p>• Newcomers receive up to 3 free Moon launches; additional launches and deeper destinations start at $5.00 USD via NOWPayments.</p>
+                       <p>• Public wishes containing unlawful, harmful, or infringing content may be hidden or removed without notice.</p>
+                       <p>• Business Info: [BUSINESS_INFO]<br>• Support Email: [SUPPORT_EMAIL]</p>`;
+            } else if (activeTab === 'privacy') {
+                if (title) title.innerText = isKo ? '개인정보처리방침 · WISH-POSTCARD UNIVERSALEON' : 'Privacy Policy · WISH-POSTCARD UNIVERSALEON';
+                body.innerHTML = isKo
+                    ? `<p>WISH-POSTCARD UNIVERSALEON은 서비스 제공에 필요한 최소한의 정보만 처리합니다.</p>
+                       <p>• 브라우저 저장소(localStorage): 언어 설정, 무료 이용 횟수, 임시 엽서 보관함 데이터.</p>
+                       <p>• 공개/비공개 엽서 기록: 사용자가 입력한 발신자/수신자 표기명, 소원 내용, 선택 목적지, 결제 상태 정보.</p>
+                       <p>• 암호화폐 결제는 외부 결제 게이트웨이(NOWPayments)에서 처리되며, 서비스는 지갑 개인키나 결제 자격 정보를 저장하지 않습니다.</p>
+                       <p>• 개인정보 문의: [지원 이메일] · [상호/사업자 정보]</p>`
+                    : `<p>WISH-POSTCARD UNIVERSALEON processes only the minimum data needed to operate the service.</p>
+                       <p>• Browser storage (localStorage): language preference, free launch counter, and your saved postcard archive.</p>
+                       <p>• Postcard records: display names, wish text, selected destination, visibility, and payment status.</p>
+                       <p>• Crypto payments are processed by NOWPayments; this site does not store wallet keys or payment credentials.</p>
+                       <p>• Privacy inquiries: [SUPPORT_EMAIL] · [BUSINESS_INFO]</p>`;
+            } else {
+                if (title) title.innerText = isKo ? '환불정책 · WISH-POSTCARD UNIVERSALEON' : 'Refund Policy · WISH-POSTCARD UNIVERSALEON';
+                body.innerHTML = isKo
+                    ? `<p>WISH-POSTCARD UNIVERSALEON은 디지털 즉시 제공 서비스 특성을 고려하여 아래 기준으로 환불을 검토합니다.</p>
+                       <p>• 달 무료 발사(1~3회)는 별도 결제 없이 제공되므로 환불 대상이 아닙니다.</p>
+                       <p>• 유료 항행 결제 후 네트워크 오류 또는 중복 결제가 발생한 경우, 주문번호와 결제 내역을 첨부해 문의해 주세요.</p>
+                       <p>• 환불 문의 이메일: [지원 이메일]<br>• 운영자 정보: [상호/사업자 정보]</p>`
+                    : `<p>Because WISH-POSTCARD UNIVERSALEON provides instant digital experiences, refunds are reviewed under the guidelines below.</p>
+                       <p>• Free Moon launches (1–3) involve no charge and are not eligible for refunds.</p>
+                       <p>• For duplicate charges or payment gateway errors, please contact support with your order ID and transaction reference.</p>
+                       <p>• Refund Support: [SUPPORT_EMAIL]<br>• Business Info: [BUSINESS_INFO]</p>`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closePolicyModal() {
+            const modal = document.getElementById('policyModal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function openGlobalAd() {
@@ -1685,9 +1930,14 @@
         function closeGlobalAd(startNow) {
             const modal = document.getElementById('hp-global-ad-modal');
             if (modal) modal.classList.add('hidden');
-            if (startNow) {
-                const startBtn = document.getElementById('hp-start-now-btn');
-                if (startBtn) startBtn.click();
+            if (typeof window.dismissShowcaseOverlay === 'function') {
+                window.dismissShowcaseOverlay(Boolean(startNow));
+            } else {
+                const showcase = document.getElementById('hp-hero-showcase');
+                const reopenBtn = document.getElementById('hp-floating-reopen');
+                if (showcase) showcase.classList.add('hidden');
+                if (reopenBtn) reopenBtn.classList.add('visible');
+                if (startNow) showStage(2);
             }
         }
 
@@ -1791,29 +2041,7 @@
             }
         }
 
-        function getNowpaymentsUrl() {
-            return localStorage.getItem(NOWPAYMENTS_LINK_KEY) || DEFAULT_NOWPAYMENTS_URL;
-        }
 
-        function customizeNowpaymentsUrl() {
-            const current = getNowpaymentsUrl();
-            const promptMsg = currentLang === 'en'
-                ? 'Enter your NOWPayments Payment Link / Invoice URL:'
-                : 'NOWPayments 결제 링크/인보이스 URL을 입력하세요:';
-            const input = window.prompt(promptMsg, current);
-            if (input && input.trim().startsWith('https://')) {
-                localStorage.setItem(NOWPAYMENTS_LINK_KEY, input.trim());
-                renderGatewayLabel();
-                showToast(currentLang === 'en' ? 'NOWPayments link saved.' : 'NOWPayments 링크가 저장되었습니다.');
-            }
-        }
-
-        function renderGatewayLabel() {
-            const el = document.getElementById('gatewayUrlDisplay');
-            if (!el) return;
-            const clean = getNowpaymentsUrl().replace(/^https?:\/\//, '');
-            el.innerText = clean.length > 26 ? clean.slice(0, 26) + '…' : clean;
-        }
 
         function calculateTaperedPricing(steps) {
             let multiplier = 1.0;
@@ -2091,7 +2319,7 @@
                     : `달 무료 제공 (${getMoonFreeRemaining()}/3회 남음)`;
                 badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
                 ruleEl.innerText = currentLang === 'en' ? 'Free (1–3)' : '무료(1~3회)';
-                payableEl.innerText = currentLang === 'en' ? '$0.00 FREE' : '무료 ($0.00)';
+                payableEl.innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
                 payableEl.className = 'font-mono text-emerald-300';
                 launchBtnText.innerText = currentLang === 'en' ? 'Launch Free to Moon' : '달 무료 발송 시작';
             } else {
@@ -2113,9 +2341,15 @@
                 : `${legDays}일 소요`;
             document.getElementById('metricDepth').innerText = planet.distanceLabel;
 
-            document.getElementById('growthPctDisplay').innerText = `+${eff.pricing.growthPercent}%`;
-            document.getElementById('adjustedBaseDisplay').innerText = `$${eff.pricing.adjustedBase.toFixed(2)} USD`;
-            document.getElementById('fullRouteTotalDisplay').innerText = `$${eff.pricing.fullTotal.toFixed(2)} USDT`;
+            if (eff.isFreeMoon) {
+                document.getElementById('growthPctDisplay').innerText = '+0.0%';
+                document.getElementById('adjustedBaseDisplay').innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
+                document.getElementById('fullRouteTotalDisplay').innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
+            } else {
+                document.getElementById('growthPctDisplay').innerText = `+${eff.pricing.growthPercent}%`;
+                document.getElementById('adjustedBaseDisplay').innerText = `$${eff.pricing.adjustedBase.toFixed(2)} USD`;
+                document.getElementById('fullRouteTotalDisplay').innerText = `$${eff.pricing.fullTotal.toFixed(2)} USDT`;
+            }
 
             const paidRow = document.getElementById('alreadyPaidRow');
             if (totalPaidSoFar > 0 && !eff.isFreeMoon && !planet.isCustomWorld) {
@@ -2155,7 +2389,6 @@
             tag.setAttribute('y', '142');
 
             renderMoonQuotaBadges();
-            renderGatewayLabel();
             renderPlanetDropdownAndMap();
             updatePlanetPricingUI();
             renderPublicWishers();
@@ -2206,7 +2439,7 @@
                             amountUsd: eff.due,
                             planetName,
                             senderName,
-                            orderDescription: `HOPE POSTCARD · ${planetName} · ${senderName}`
+                            orderDescription: `WISH-POSTCARD UNIVERSALEON · ${planetName} · ${senderName}`
                         })
                     });
 
@@ -2466,7 +2699,6 @@
             closeArchiveModal();
             showStage(4);
             renderMoonQuotaBadges();
-            renderGatewayLabel();
             renderPlanetDropdownAndMap();
 
             const nextIdx = Math.min(PLANET_DESTINATIONS.length - 1, savedPlanetId + 1);
@@ -2553,7 +2785,6 @@
                 const dateEl = document.getElementById('postcardDateDisplay');
                 if (dateEl) dateEl.innerText = new Date().toISOString().slice(0, 10);
                 setLanguage(detectBrowserLanguage());
-                renderGatewayLabel();
                 updateArchiveBadge();
                 renderPlanetDropdownAndMap();
                 updatePlanetPricingUI();
@@ -2756,12 +2987,19 @@
                 }
             };
 
-            startBtn.addEventListener('click', () => {
+            function dismissShowcaseOverlay(goToWrite) {
                 stopped = true;
                 clearAll();
                 showcase.classList.add('hidden');
                 reopenBtn.classList.add('visible');
-                showStage(2);
+                if (goToWrite) {
+                    showStage(2);
+                }
+            }
+            window.dismissShowcaseOverlay = dismissShowcaseOverlay;
+
+            startBtn.addEventListener('click', () => {
+                dismissShowcaseOverlay(true);
             });
 
             reopenBtn.addEventListener('click', () => {
