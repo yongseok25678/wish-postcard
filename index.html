@@ -2635,28 +2635,36 @@
                             : 'Creating invoice...';
                     }
 
-                    const res = await fetch('/api/create-payment', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            amountUsd: eff.due,
-                            orderDescription: `${ORDER_BRAND_NAME} · ${planetName} · ${senderName}`,
-                            planetName,
-                            senderName
-                        })"\n문제가 지속되면 고객 지원팀(David: support.wishpostcard@gmail.com)으로 문의해 주세요."
-                    });
+                    const SUPPORT_EMAIL = 'support.wishpostcard@gmail.com';
+            const res = await fetch('/api/create-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    amountUsd: eff.due,
+                    orderDescription: `${ORDER_BRAND_NAME} · ${planetName} · ${senderName}`,
+                    planetName,
+                    senderName
+                })
+            });
 
-                    let data = {};
-                    try {
-                        data = await res.json();
-                    } catch (_) {}
+            let data = {};
+            try {
+                data = await res.json();
+            } catch (_) {
+                data = {};
+            }
 
-                    if (!res.ok || !data.invoice_url) {
-                        throw new Error(
-                            data.error || (isKo
-                                ? '결제 API 응답에 실패했습니다. NOWPayments API 키 설정을 확인해 주세요.'
-                                : 'Failed to create payment invoice. Please verify NOWPayments server configuration.')
-                        );
+            if (!res.ok || !data.invoice_url) {
+                const detail = data.error || data.message || (
+                    isKo
+                        ? '결제 API 응답에 실패했습니다. NOWPayments API 키 설정을 확인해 주세요.'
+                        : 'Failed to create payment invoice. Please verify NOWPayments server configuration.'
+                );
+                const supportMsg = isKo
+                    ? `문제가 지속되면 고객 지원팀(David: ${SUPPORT_EMAIL})으로 문의해 주세요.`
+                    : `If the issue persists, contact support (David: ${SUPPORT_EMAIL}).`;
+                throw new Error(`${detail}\n${supportMsg}`);
+            }
                     }
 
                     if (destPlanet.isCustomWorld) {
