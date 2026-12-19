@@ -32,7 +32,7 @@ export default async function handler(req, res) {
         order_id: orderId,
         order_description:
           orderDescription ||
-          `WISH-POSTCARD UNIVERSAL Xi · ${planetName || 'Cosmic Voyage'} · ${senderName || 'Traveler'}`,
+          `WISH-POSTCARD UNIVERSALEON · ${planetName || 'Cosmic Voyage'} · ${senderName || 'Traveler'}`,
         success_url: `${origin}/?payment=success&order_id=${encodeURIComponent(orderId)}`,
         cancel_url: `${origin}/?payment=cancel&order_id=${encodeURIComponent(orderId)}`
       })
