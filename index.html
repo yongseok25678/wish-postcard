@@ -216,7 +216,7 @@
         }
         .animate-float { animation: floatGentle 3.8s ease-in-out infinite; }
 
-        /* ===== 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 ===== */
+        /* ===== 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 (5-Act Cosmic Hero) ===== */
         #hp-star-bg {
             position: fixed;
             inset: 0;
@@ -227,20 +227,34 @@
             opacity: 0.72;
         }
 
+        /* Ensure footer links are never covered by floating action buttons */
+        footer.hp-site-footer {
+            padding-bottom: 84px !important;
+        }
+        @media (max-width: 768px) {
+            footer.hp-site-footer {
+                padding-bottom: 128px !important;
+            }
+        }
+
         #hp-hero-showcase {
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: radial-gradient(circle at 45% 35%, #221d47 0%, #070612 80%);
+            background:
+                radial-gradient(ellipse at 25% 22%, rgba(99, 102, 241, 0.28) 0%, transparent 52%),
+                radial-gradient(ellipse at 80% 78%, rgba(217, 119, 6, 0.18) 0%, transparent 48%),
+                radial-gradient(circle at 50% 45%, #1d1940 0%, #090817 65%, #04040c 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 76px 22px 24px;
             color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
             transition: opacity 0.45s ease, visibility 0.45s ease;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
         #hp-hero-showcase.hidden {
             opacity: 0;
@@ -249,37 +263,41 @@
         }
 
         .hp-top-bar {
-            position: absolute;
-            top: 16px;
+            position: fixed;
+            top: 14px;
             left: 50%;
             transform: translateX(-50%);
-            width: min(94vw, 960px);
+            width: min(94vw, 1160px);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            z-index: 10;
+            z-index: 15;
         }
 
         .hp-ticker-wrap {
             flex: 1;
             min-width: 0;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 215, 110, 0.32);
+            background: rgba(15, 14, 34, 0.72);
+            border: 1px solid rgba(255, 215, 110, 0.30);
             border-radius: 999px;
             padding: 8px 16px;
             display: flex;
             align-items: center;
             gap: 12px;
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
             overflow: hidden;
         }
         .hp-ticker-label {
             flex-shrink: 0;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
+            letter-spacing: 0.04em;
             color: #ffd966;
             background: rgba(255, 217, 102, 0.14);
+            border: 1px solid rgba(255, 217, 102, 0.25);
             padding: 4px 10px;
             border-radius: 999px;
         }
@@ -294,12 +312,14 @@
             inset: 0;
             display: flex;
             align-items: center;
-            font-size: 13px;
+            font-size: 12.5px;
             color: #f3f1ff;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             opacity: 0;
             transform: translateY(14px);
-            transition: all 0.45s ease;
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
         .hp-ticker-item.active {
             opacity: 1;
@@ -307,252 +327,615 @@
         }
         .hp-ticker-item strong {
             color: #ffe28a;
-            margin-right: 6px;
+            margin-right: 5px;
         }
 
         #hp-hero-lang-select {
             flex-shrink: 0;
-            padding: 8px 12px;
+            padding: 8px 14px;
             border-radius: 999px;
-            background: rgba(28, 25, 45, 0.92);
+            background: rgba(22, 20, 44, 0.9);
             border: 1px solid rgba(255, 215, 110, 0.45);
             color: #ffe9b3;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
         }
 
+        /* Side-by-side desktop hero grid */
         .hp-showcase-layout {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
             align-items: center;
-            justify-content: center;
-            gap: 44px;
-            max-width: 980px;
-            width: 100%;
-            flex-wrap: wrap;
-            margin-top: 38px;
+            gap: 28px;
+            width: min(94vw, 1160px);
+            margin: auto 0;
+            position: relative;
+            z-index: 5;
         }
 
+        /* Left / Main Visual Stage */
         .hp-visual-col {
             display: flex;
             flex-direction: column;
+            align-items: stretch;
+            min-width: 0;
+        }
+
+        .hp-stage-frame {
+            position: relative;
+            width: 100%;
+            height: clamp(320px, 46vh, 430px);
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(67, 56, 202, 0.28) 0%, rgba(12, 10, 30, 0.92) 68%, rgba(5, 5, 15, 0.98) 100%);
+            border: 1px solid rgba(255, 224, 150, 0.26);
+            box-shadow:
+                0 28px 80px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                0 0 60px rgba(99, 102, 241, 0.16);
+            overflow: hidden;
+            display: flex;
             align-items: center;
-            min-width: 330px;
+            justify-content: center;
+        }
+
+        .hp-stage-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hp-nebula-glow {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.42;
+            pointer-events: none;
+            z-index: 1;
+            transition: background 1.2s ease, transform 1.8s ease, opacity 0.8s ease;
+        }
+        .hp-nebula-a {
+            top: -110px;
+            left: -70px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.65), transparent 70%);
+        }
+        .hp-nebula-b {
+            bottom: -120px;
+            right: -60px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.45), transparent 70%);
+        }
+        .hp-stage-frame.mode-voyage .hp-nebula-a {
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.7), transparent 70%);
+            transform: translate(35px, 28px) scale(1.18);
+        }
+        .hp-stage-frame.mode-arrival .hp-nebula-b {
+            background: radial-gradient(circle, rgba(253, 224, 71, 0.68), transparent 70%);
+            opacity: 0.62;
+            transform: translate(-40px, -25px) scale(1.25);
+        }
+
+        /* Subtle act label pill inside stage top-left */
+        .hp-stage-act-pill {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(12, 11, 28, 0.72);
+            border: 1px solid rgba(255, 220, 128, 0.35);
+            backdrop-filter: blur(8px);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #ffe28a;
+        }
+        .hp-stage-act-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ffd447;
+            box-shadow: 0 0 10px rgba(255, 212, 71, 0.9);
+            animation: hpPulseDot 1.6s ease-in-out infinite;
+        }
+        @keyframes hpPulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
         }
 
         .hp-stage {
             position: relative;
-            width: 340px;
-            height: 250px;
+            z-index: 4;
+            width: 100%;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
+            perspective: 1100px;
         }
 
+        /* Act 1 & 2: Glowing Postcard & Sealing Envelope */
         .hp-envelope {
             position: relative;
-            width: 286px;
-            height: 178px;
-            background: linear-gradient(145deg, #fff9ec, #f1e1c1);
-            border-radius: 12px;
-            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
+            width: min(330px, 82%);
+            height: 204px;
+            background: linear-gradient(148deg, #fffbf2 0%, #f7ebd2 55%, #ebd6ae 100%);
+            border-radius: 14px;
+            border: 1px solid rgba(212, 162, 76, 0.55);
+            box-shadow:
+                0 24px 65px rgba(0, 0, 0, 0.6),
+                0 0 38px rgba(255, 214, 102, 0.25);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             color: #3a2d1a;
-            padding: 16px;
+            padding: 20px 22px;
             box-sizing: border-box;
             transform-origin: center;
-            transition: opacity 0.4s ease, transform 0.6s ease;
+            transition: opacity 0.45s ease, transform 0.65s cubic-bezier(.22, 1, .36, 1), box-shadow 0.5s ease;
+            z-index: 5;
+        }
+        .hp-envelope::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px dashed rgba(154, 114, 51, 0.32);
+            border-radius: 9px;
+            pointer-events: none;
         }
         .hp-envelope.hidden-stage {
             opacity: 0;
-            transform: scale(0.8);
+            transform: scale(0.75) translateY(24px);
             pointer-events: none;
         }
-
-        .hp-card-title {
-            font-size: 11px;
-            letter-spacing: 0.16em;
-            color: #8f7142;
-            font-weight: 800;
-            margin-bottom: 8px;
+        .hp-envelope.writing-glow {
+            box-shadow:
+                0 24px 65px rgba(0, 0, 0, 0.6),
+                0 0 46px rgba(255, 215, 115, 0.42);
         }
-        .hp-wish-writing {
-            font-size: 15px;
-            font-weight: 700;
-            line-height: 1.5;
-            color: #2f2414;
-            text-align: center;
-            min-height: 46px;
+
+        .hp-card-header {
             width: 100%;
-            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+        .hp-card-title {
+            font-size: 9.5px;
+            letter-spacing: 0.14em;
+            color: #8b6836;
+            font-weight: 800;
+        }
+        .hp-card-stamp {
+            width: 30px;
+            height: 36px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #312e81, #5b21b6);
+            border: 1.5px dashed #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fde68a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+        }
+
+        .hp-wish-writing {
+            font-family: Georgia, "Times New Roman", "Noto Serif KR", serif;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.55;
+            color: #2b2011;
+            text-align: center;
+            min-height: 54px;
+            width: 100%;
+            padding: 4px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
         }
         .hp-cursor {
             display: inline-block;
             width: 2px;
-            height: 15px;
-            background: #d48c1c;
+            height: 17px;
+            background: #c87b12;
             vertical-align: middle;
             margin-left: 2px;
-            animation: hpBlink 0.7s infinite;
+            animation: hpBlink 0.68s infinite;
         }
         @keyframes hpBlink {
             0%, 50% { opacity: 1; }
             51%, 100% { opacity: 0; }
         }
-
         .hp-pen-icon {
             display: inline-block;
             margin-left: 4px;
-            font-size: 16px;
-            animation: hpPenWrite 0.45s ease-in-out infinite alternate;
+            font-size: 18px;
+            animation: hpPenWrite 0.42s ease-in-out infinite alternate;
+            transform-origin: bottom left;
         }
         @keyframes hpPenWrite {
-            from { transform: translate(0, 0) rotate(-12deg); }
-            to { transform: translate(3px, -3px) rotate(6deg); }
+            from { transform: translate(0, 1px) rotate(-14deg); }
+            to { transform: translate(4px, -4px) rotate(6deg); }
+        }
+
+        .hp-card-lines {
+            width: 82%;
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            opacity: 0.35;
+        }
+        .hp-card-lines span {
+            display: block;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #8b6836, transparent);
         }
 
         .hp-flap {
             position: absolute;
             top: 0;
             left: 0;
-            width: 0;
-            height: 0;
-            border-left: 143px solid transparent;
-            border-right: 143px solid transparent;
-            border-top: 96px solid #e6d2ad;
+            width: 100%;
+            height: 112px;
+            background: linear-gradient(180deg, #e5cea0 0%, #f0dfc0 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
             transform-origin: top center;
             transform: rotateX(180deg);
-            transition: transform 0.7s ease;
+            transition: transform 0.72s cubic-bezier(.22, 1, .36, 1);
             pointer-events: none;
+            z-index: 6;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+            opacity: 0;
         }
         .hp-envelope.sealed .hp-flap {
+            opacity: 1;
             transform: rotateX(0deg);
         }
 
         .hp-wax {
             position: absolute;
-            top: 68px;
-            width: 54px;
-            height: 54px;
+            top: 82px;
+            left: 50%;
+            margin-left: -30px;
+            width: 60px;
+            height: 60px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #ffdf7e, #d48c1c 65%, #9c5b0a 100%);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+            background: radial-gradient(circle at 32% 28%, #fff1a8 0%, #f5b93b 32%, #c97f10 72%, #8c4f06 100%);
+            box-shadow:
+                0 8px 22px rgba(0, 0, 0, 0.48),
+                0 0 26px rgba(255, 205, 76, 0.65),
+                inset 0 2px 7px rgba(255, 255, 255, 0.65);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
+            font-size: 24px;
+            color: #4f2a00;
             opacity: 0;
-            transform: scale(2.2);
-            transition: transform 0.45s cubic-bezier(.22, 1, .36, 1), opacity 0.3s ease;
+            transform: scale(2.4);
+            transition: transform 0.48s cubic-bezier(.22, 1, .36, 1), opacity 0.25s ease;
             pointer-events: none;
+            z-index: 7;
         }
         .hp-envelope.stamped .hp-wax {
             opacity: 1;
             transform: scale(1);
         }
+        .hp-wax-ring {
+            position: absolute;
+            top: 82px;
+            left: 50%;
+            margin-left: -30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 224, 115, 0.85);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 6;
+        }
+        .hp-envelope.stamped .hp-wax-ring {
+            animation: hpWaxShock 0.9s ease-out forwards;
+        }
+        @keyframes hpWaxShock {
+            0% { opacity: 0.95; transform: scale(0.95); }
+            100% { opacity: 0; transform: scale(2.35); }
+        }
 
         .hp-envelope.into-mailbox {
-            animation: hpIntoMailbox 0.9s ease-in forwards;
+            animation: hpIntoMailbox 0.88s cubic-bezier(.42, 0, .58, 1) forwards;
         }
         @keyframes hpIntoMailbox {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(72px) scale(0.28); opacity: 0; }
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            45% { transform: translateY(-22px) scale(0.76) rotate(-4deg); opacity: 1; }
+            100% { transform: translateY(72px) scale(0.24) rotate(0deg); opacity: 0; }
         }
 
+        /* Act 3: Cosmic Red & Gold Mailbox Rocket Launch */
         .hp-mailbox-rocket {
             position: absolute;
-            bottom: 16px;
-            width: 86px;
-            height: 92px;
-            background: linear-gradient(160deg, #ef4444, #991b1b);
-            border: 2px solid #fde68a;
-            border-radius: 44px 44px 12px 12px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(251, 191, 36, 0.35);
+            bottom: 34px;
+            width: 102px;
+            height: 112px;
+            background: linear-gradient(155deg, #f43f5e 0%, #dc2626 35%, #991b1b 82%, #5c0c0c 100%);
+            border: 2.5px solid #fde68a;
+            border-radius: 52px 52px 16px 16px;
+            box-shadow:
+                0 16px 38px rgba(0, 0, 0, 0.65),
+                0 0 32px rgba(251, 191, 36, 0.42),
+                inset 0 4px 12px rgba(255, 255, 255, 0.28);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding-top: 14px;
-            z-index: 5;
+            padding-top: 20px;
+            z-index: 6;
             opacity: 0;
-            transform: translateY(40px) scale(0.85);
-            transition: all 0.55s cubic-bezier(.22, 1, .36, 1);
+            transform: translateY(58px) scale(0.82);
+            transition: opacity 0.45s ease, transform 0.55s cubic-bezier(.22, 1, .36, 1);
             pointer-events: none;
+        }
+        .hp-mailbox-rocket::before,
+        .hp-mailbox-rocket::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            width: 22px;
+            height: 32px;
+            background: linear-gradient(160deg, #fbbf24, #b45309);
+            border: 1.5px solid #fef3c7;
+        }
+        .hp-mailbox-rocket::before {
+            left: -18px;
+            border-radius: 16px 2px 4px 12px;
+            transform: skewY(-18deg);
+        }
+        .hp-mailbox-rocket::after {
+            right: -18px;
+            border-radius: 2px 16px 12px 4px;
+            transform: skewY(18deg);
         }
         .hp-mailbox-rocket.show {
             opacity: 1;
             transform: translateY(0) scale(1);
         }
         .hp-mailbox-slot {
-            width: 56px;
-            height: 10px;
+            width: 66px;
+            height: 11px;
             border-radius: 999px;
-            background: #1c1917;
-            border: 1.5px solid #fcd34d;
-            margin-bottom: 6px;
+            background: #14110f;
+            border: 1.8px solid #fcd34d;
+            box-shadow: inset 0 2px 6px rgba(251, 191, 36, 0.35);
+            margin-bottom: 8px;
         }
         .hp-mailbox-label {
             font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 0.1em;
+            font-weight: 900;
+            letter-spacing: 0.14em;
             color: #fef3c7;
         }
+        .hp-mailbox-flame {
+            position: absolute;
+            bottom: -34px;
+            width: 34px;
+            height: 44px;
+            border-radius: 50% 50% 50% 50% / 20% 20% 80% 80%;
+            background: linear-gradient(to bottom, #ffffff 0%, #fde047 32%, #f97316 72%, transparent 100%);
+            filter: blur(1.5px);
+            opacity: 0;
+            transform-origin: top center;
+        }
+        .hp-mailbox-rocket.blastoff .hp-mailbox-flame {
+            opacity: 1;
+            animation: hpFlameFlicker 0.12s infinite alternate;
+        }
+        @keyframes hpFlameFlicker {
+            from { transform: scaleY(0.9) scaleX(0.92); }
+            to { transform: scaleY(1.35) scaleX(1.08); }
+        }
         .hp-mailbox-rocket.blastoff {
-            animation: hpMailboxBlast 1.35s cubic-bezier(.45, .05, .55, .95) forwards;
+            animation: hpMailboxBlast 1.45s cubic-bezier(.42, .02, .58, 1) forwards;
         }
         @keyframes hpMailboxBlast {
             0% { transform: translateY(0) scale(1); opacity: 1; }
-            20% { transform: translateY(10px) scale(0.96); opacity: 1; }
-            100% { transform: translateY(-300px) scale(0.35); opacity: 0; }
+            14% { transform: translateY(10px) scale(0.97); opacity: 1; }
+            24% { transform: translateY(4px) scale(1.02); opacity: 1; }
+            100% { transform: translateY(-420px) scale(0.32); opacity: 0; }
         }
 
         .hp-trail {
             position: absolute;
-            bottom: 24px;
-            width: 14px;
+            bottom: 36px;
+            left: 50%;
+            margin-left: -10px;
+            width: 20px;
             height: 0;
-            background: linear-gradient(to top, transparent, #ffd56b, #fff);
+            background: linear-gradient(to top, transparent 0%, rgba(251, 146, 60, 0.7) 25%, #fde047 68%, #ffffff 100%);
             border-radius: 999px;
-            filter: blur(2px);
+            filter: blur(3px);
             opacity: 0;
             pointer-events: none;
+            z-index: 4;
         }
         .hp-trail.active {
-            animation: hpTrail 1.35s ease-out forwards;
+            animation: hpTrail 1.45s ease-out forwards;
         }
         @keyframes hpTrail {
             0% { height: 0; opacity: 0; transform: translateY(0); }
-            30% { height: 150px; opacity: 1; transform: translateY(10px); }
-            100% { height: 240px; opacity: 0; transform: translateY(-220px); }
+            24% { height: 190px; opacity: 1; transform: translateY(12px); }
+            100% { height: 340px; opacity: 0; transform: translateY(-290px); }
         }
 
+        /* Act 4: Deep-Space Voyage Scene */
+        .hp-voyage-scene {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.55s ease;
+            overflow: hidden;
+        }
+        .hp-voyage-scene.active {
+            opacity: 1;
+        }
+        .hp-voyage-ring-planet {
+            position: absolute;
+            left: 16%;
+            top: 24%;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fde68a, #b45309 68%, #451a03 100%);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.35), inset -12px -12px 18px rgba(0,0,0,0.48);
+            transform: translateY(0);
+        }
+        .hp-voyage-ring-planet::after {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 24px;
+            width: 120px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid rgba(253, 230, 138, 0.65);
+            border-top-color: rgba(253, 230, 138, 0.18);
+            transform: rotate(-18deg);
+        }
+        .hp-voyage-scene.active .hp-voyage-ring-planet {
+            animation: hpPlanetDrift 2.2s ease-out forwards;
+        }
+        @keyframes hpPlanetDrift {
+            from { transform: translate(-24px, 14px) scale(0.86); opacity: 0.7; }
+            to { transform: translate(18px, -12px) scale(1.06); opacity: 1; }
+        }
+        .hp-voyage-dest-orb {
+            position: absolute;
+            right: 14%;
+            top: 22%;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 32%, #ffffff, #f0abfc 45%, #6366f1 100%);
+            box-shadow: 0 0 42px rgba(232, 121, 249, 0.7), 0 0 90px rgba(99, 102, 241, 0.45);
+        }
+        .hp-voyage-scene.active .hp-voyage-dest-orb {
+            animation: hpDestApproach 2.2s ease-in-out forwards;
+        }
+        @keyframes hpDestApproach {
+            from { transform: scale(0.55); opacity: 0.65; }
+            to { transform: scale(1.25); opacity: 1; }
+        }
+        .hp-voyage-comet {
+            position: absolute;
+            left: 18%;
+            bottom: 24%;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 28px;
+            filter: drop-shadow(0 0 18px rgba(255, 226, 120, 0.95));
+        }
+        .hp-voyage-comet-tail {
+            width: 110px;
+            height: 4px;
+            margin-right: -14px;
+            border-radius: 999px;
+            background: linear-gradient(to left, #fff8d6, rgba(251, 191, 36, 0.7), transparent);
+        }
+        .hp-voyage-scene.active .hp-voyage-comet {
+            animation: hpCometVoyage 2.1s cubic-bezier(.35, .05, .45, 1) forwards;
+        }
+        @keyframes hpCometVoyage {
+            0% { transform: translate(-40px, 30px) rotate(-18deg) scale(0.8); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translate(310px, -110px) rotate(-18deg) scale(1.05); opacity: 0.15; }
+        }
+        .hp-voyage-arc {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .hp-voyage-arc path {
+            stroke-dasharray: 420;
+            stroke-dashoffset: 420;
+        }
+        .hp-voyage-scene.active .hp-voyage-arc path {
+            animation: hpArcDraw 2.0s ease-in-out forwards;
+        }
+        @keyframes hpArcDraw {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Act 5: Arrival & Wish Come True */
         .hp-planet-scene {
             position: absolute;
             inset: 0;
+            z-index: 6;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             opacity: 0;
-            transform: scale(0.88);
-            transition: opacity 0.5s ease, transform 0.6s ease;
+            transform: scale(0.82);
+            transition: opacity 0.55s ease, transform 0.65s cubic-bezier(.22, 1, .36, 1);
             pointer-events: none;
         }
         .hp-planet-scene.active {
             opacity: 1;
             transform: scale(1);
         }
+        .hp-arrival-halo {
+            position: relative;
+            width: 148px;
+            height: 148px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hp-arrival-ring {
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 228, 132, 0.55);
+            opacity: 0;
+        }
+        .hp-planet-scene.active .hp-arrival-ring.r1 {
+            animation: hpArrivalRing 2.1s ease-out infinite;
+        }
+        .hp-planet-scene.active .hp-arrival-ring.r2 {
+            animation: hpArrivalRing 2.1s ease-out 0.7s infinite;
+        }
+        @keyframes hpArrivalRing {
+            0% { transform: scale(0.78); opacity: 0.85; }
+            100% { transform: scale(1.75); opacity: 0; }
+        }
         .hp-planet-orb {
             position: relative;
-            width: 124px;
-            height: 124px;
+            width: 132px;
+            height: 132px;
             border-radius: 50%;
-            box-shadow: 0 0 40px rgba(255, 222, 130, 0.45), inset -18px -18px 28px rgba(0,0,0,0.45);
+            box-shadow: 0 0 48px rgba(255, 222, 130, 0.55), inset -20px -20px 30px rgba(0,0,0,0.45);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -561,49 +944,108 @@
         }
         .hp-arrival-spark {
             position: absolute;
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            background: #fff7c2;
-            box-shadow: 0 0 18px 6px rgba(255, 220, 100, 0.9);
-            animation: hpArrive 1.2s ease-in-out infinite alternate;
+            background: #fff9cc;
+            box-shadow: 0 0 24px 8px rgba(255, 220, 100, 0.95);
+            animation: hpArriveSpark 1.15s ease-in-out infinite alternate;
         }
-        @keyframes hpArrive {
-            from { transform: translate(-42px, 34px) scale(0.8); }
-            to { transform: translate(0, 0) scale(1.25); }
+        @keyframes hpArriveSpark {
+            from { transform: translate(-28px, 24px) scale(0.75); opacity: 0.7; }
+            to { transform: translate(0, 0) scale(1.3); opacity: 1; }
         }
         .hp-planet-name {
-            margin-top: 16px;
-            font-size: 15px;
+            margin-top: 18px;
+            font-size: 16px;
             font-weight: 800;
             color: #ffe28a;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
+            text-align: center;
+            text-shadow: 0 2px 14px rgba(0,0,0,0.65);
+        }
+        .hp-wish-arrived-pill {
+            margin-top: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(255, 220, 115, 0.16);
+            border: 1px solid rgba(255, 220, 115, 0.45);
+            color: #fff3c4;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        /* 5-Act Interactive Step Pills */
+        .hp-act-bar {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .hp-act-pill {
+            appearance: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 12px;
+            padding: 7px 6px;
+            color: rgba(226, 224, 245, 0.65);
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.28s ease;
+        }
+        .hp-act-pill:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        .hp-act-pill.active {
+            background: linear-gradient(135deg, rgba(255, 212, 71, 0.22), rgba(249, 115, 22, 0.18));
+            border-color: rgba(255, 214, 102, 0.65);
+            color: #ffe9b3;
+            box-shadow: 0 0 18px rgba(255, 210, 90, 0.22);
         }
 
         #hp-showcase-caption {
-            margin-top: 14px;
-            font-size: 19px;
-            font-weight: 700;
+            margin-top: 12px;
+            font-size: 17px;
+            font-weight: 800;
             color: #ffe9b3;
             text-align: center;
-            min-height: 28px;
+            min-height: 26px;
         }
         #hp-showcase-sub {
-            margin-top: 6px;
-            font-size: 13px;
-            color: #c2bfe0;
+            margin-top: 3px;
+            font-size: 12.5px;
+            color: #c5c2e6;
             text-align: center;
+            min-height: 18px;
         }
 
+        /* Right Side Glassmorphic Action Panel */
         .hp-cta-col {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            max-width: 360px;
             gap: 14px;
+            padding: 28px 26px;
+            border-radius: 26px;
+            background: linear-gradient(160deg, rgba(31, 27, 64, 0.72) 0%, rgba(15, 13, 34, 0.84) 100%);
+            border: 1px solid rgba(255, 224, 150, 0.28);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow:
+                0 28px 70px rgba(0, 0, 0, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         .hp-badge {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             padding: 5px 12px;
             border-radius: 999px;
             background: rgba(245, 197, 66, 0.16);
@@ -614,46 +1056,95 @@
         }
         .hp-cta-title {
             margin: 0;
-            font-size: 28px;
-            line-height: 1.25;
+            font-size: 29px;
+            line-height: 1.24;
             font-weight: 800;
             letter-spacing: -0.02em;
+            color: #fffaf0;
         }
         .hp-cta-desc {
             margin: 0;
-            font-size: 14px;
-            line-height: 1.6;
-            color: #c8c5e3;
+            font-size: 13.5px;
+            line-height: 1.62;
+            color: #cbc8ea;
+        }
+        .hp-feature-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            width: 100%;
+        }
+        .hp-feature-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e6e3fa;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .hp-cta-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            margin-top: 4px;
         }
         #hp-start-now-btn {
-            background: linear-gradient(135deg, #ffd447, #ff8a3d);
-            color: #141122;
+            width: 100%;
+            background: linear-gradient(135deg, #ffd447 0%, #ff9d3b 55%, #ff7b29 100%);
+            color: #151022;
             border: none;
             border-radius: 14px;
-            padding: 15px 28px;
-            font-size: 16px;
+            padding: 15px 24px;
+            font-size: 15.5px;
             font-weight: 900;
             cursor: pointer;
-            box-shadow: 0 10px 28px rgba(255, 174, 58, 0.42);
+            box-shadow: 0 12px 30px rgba(255, 168, 52, 0.42);
             transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
         #hp-start-now-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(255, 174, 58, 0.6);
+            box-shadow: 0 16px 36px rgba(255, 168, 52, 0.6);
+        }
+        .hp-secondary-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+        .hp-secondary-btn {
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 224, 150, 0.25);
+            color: #fef3c7;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .hp-secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 224, 150, 0.48);
         }
 
+        /* Floating Controls (kept clear of footer links) */
         #hp-floating-reopen {
             position: fixed;
-            right: 18px;
-            bottom: 18px;
+            right: 16px;
+            bottom: 16px;
             z-index: 9990;
             display: none;
             background: linear-gradient(135deg, #ffd447, #ff8a3d);
             color: #141122;
             border: none;
             border-radius: 999px;
-            padding: 11px 18px;
-            font-size: 13px;
+            padding: 10px 16px;
+            font-size: 12.5px;
             font-weight: 800;
             cursor: pointer;
             box-shadow: 0 8px 22px rgba(255, 174, 58, 0.35);
@@ -662,6 +1153,17 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .hp-floating-left-bar {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            z-index: 9989;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: calc(100vw - 190px);
         }
 
         #hp-global-ad-modal {
@@ -677,11 +1179,53 @@
         }
         #hp-global-ad-modal.hidden { display: none; }
 
-        @media (max-width: 768px) {
-            .hp-top-bar { flex-wrap: wrap; }
-            .hp-showcase-layout { gap: 20px; margin-top: 68px; }
-            .hp-cta-col { align-items: center; text-align: center; }
-            .hp-cta-title { font-size: 22px; }
+        @media (max-width: 920px) {
+            #hp-hero-showcase {
+                justify-content: flex-start;
+                padding: 84px 16px 28px;
+            }
+            .hp-showcase-layout {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            .hp-stage-frame {
+                height: 300px;
+            }
+            .hp-cta-col {
+                align-items: center;
+                text-align: center;
+                padding: 22px 18px;
+            }
+            .hp-feature-chips {
+                justify-content: center;
+            }
+            .hp-cta-title {
+                font-size: 23px;
+            }
+            .hp-act-pill {
+                font-size: 9.5px;
+                padding: 6px 3px;
+            }
+        }
+        @media (max-width: 640px) {
+            .hp-top-bar {
+                flex-wrap: wrap;
+                top: 10px;
+            }
+            #hp-hero-showcase {
+                padding-top: 96px;
+            }
+            .hp-floating-left-bar {
+                left: 12px;
+                right: 12px;
+                bottom: 62px;
+                max-width: none;
+                justify-content: center;
+            }
+            #hp-floating-reopen {
+                right: 12px;
+                bottom: 12px;
+            }
         }
     </style>
 </head>
@@ -1084,22 +1628,23 @@
         </div>
     </div>
 
-    <footer class="w-full py-4 px-4 text-center text-xs text-amber-200/60 border-t border-amber-100/10 bg-black/30 space-y-1.5">
-        <div class="font-medium text-amber-100/80">
+    <footer class="hp-site-footer w-full py-5 px-4 text-center text-xs text-amber-200/65 border-t border-amber-100/10 bg-black/35 space-y-2">
+        <div class="font-medium text-amber-100/85">
             WISH-POSTCARD UNIVERSALEON · Up to 3 Free Moon Launches for Newcomers · Multi-Day Galaxy Tracker
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px]">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px]">
             <button type="button" onclick="openFeedbackModal()" id="footerSupportLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Support / Feedback</button>
             <button type="button" onclick="openPolicyModal('terms')" id="footerTermsLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Terms</button>
             <button type="button" onclick="openPolicyModal('privacy')" id="footerPrivacyLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Privacy</button>
             <button type="button" onclick="openPolicyModal('refund')" id="footerRefundLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2 cursor-pointer">Refund</button>
+            <a href="mailto:wishpostcard.support@gmail.com?subject=WISH-POSTCARD%20UNIVERSALEON%20Collaboration" id="footerCollabLink" class="hover:text-amber-300 underline decoration-amber-300/30 underline-offset-2">Collaboration</a>
         </div>
-        <div id="footerLegalMeta" class="text-[10px] text-amber-200/40">
-            [BUSINESS_INFO] · [SUPPORT_EMAIL]
+        <div id="footerLegalMeta" class="text-[10.5px] text-amber-200/55">
+            WISH-POSTCARD UNIVERSALEON Team · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-300/40 underline-offset-2">wishpostcard.support@gmail.com</a>
         </div>
     </footer>
 
-    <!-- 시네마틱 쇼케이스 & 최근 발송자 실시간 전광판 -->
+    <!-- 시네마틱 5막 오프닝 쇼케이스 & 최근 발송자 실시간 전광판 -->
     <canvas id="hp-star-bg"></canvas>
 
     <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="WISH-POSTCARD UNIVERSALEON">
@@ -1122,48 +1667,119 @@
         </div>
 
         <div class="hp-showcase-layout">
+            <!-- Left / Main Visual Stage: 5-Act Animated Wish Journey -->
             <div class="hp-visual-col">
-                <div class="hp-stage">
-                    <div class="hp-trail" id="hp-trail"></div>
+                <div class="hp-stage-frame" id="hp-stage-frame">
+                    <canvas class="hp-stage-canvas" id="hp-stage-canvas"></canvas>
+                    <div class="hp-nebula-glow hp-nebula-a"></div>
+                    <div class="hp-nebula-glow hp-nebula-b"></div>
 
-                    <div class="hp-envelope" id="hp-envelope">
-                        <div class="hp-flap"></div>
-                        <div class="hp-card-title">WISH-POSTCARD UNIVERSALEON</div>
-                        <div class="hp-wish-writing">
-                            <span id="hp-typed-text"></span><span class="hp-cursor" id="hp-cursor"></span><span class="hp-pen-icon" id="hp-pen-icon">✍️</span>
-                        </div>
-                        <div class="hp-wax">✦</div>
+                    <div class="hp-stage-act-pill" id="hp-stage-act-pill">
+                        <span class="hp-stage-act-dot"></span>
+                        <span id="hp-stage-act-text">ACT 1 / 5 · WRITING</span>
                     </div>
 
-                    <div class="hp-mailbox-rocket" id="hp-mailbox-rocket">
-                        <div class="hp-mailbox-slot"></div>
-                        <div class="hp-mailbox-label">COSMIC POST</div>
-                        <div style="font-size:20px;margin-top:4px;">🚀</div>
-                    </div>
+                    <div class="hp-stage">
+                        <div class="hp-trail" id="hp-trail"></div>
 
-                    <div class="hp-planet-scene" id="hp-planet-scene">
-                        <div class="hp-planet-orb" id="hp-planet-orb">
-                            <div class="hp-arrival-spark"></div>
+                        <!-- Act 1 & 2: Glowing Postcard & Sealing -->
+                        <div class="hp-envelope writing-glow" id="hp-envelope">
+                            <div class="hp-flap"></div>
+                            <div class="hp-card-header">
+                                <span class="hp-card-title">WISH-POSTCARD UNIVERSALEON</span>
+                                <span class="hp-card-stamp">✦</span>
+                            </div>
+                            <div class="hp-wish-writing">
+                                <span id="hp-typed-text"></span><span class="hp-cursor" id="hp-cursor"></span><span class="hp-pen-icon" id="hp-pen-icon">✍️</span>
+                            </div>
+                            <div class="hp-card-lines">
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <div class="hp-wax-ring"></div>
+                            <div class="hp-wax">✦</div>
                         </div>
-                        <div class="hp-planet-name" id="hp-planet-name">🌕 Moon · Tranquility Base</div>
+
+                        <!-- Act 3: Cosmic Red & Gold Mailbox Rocket -->
+                        <div class="hp-mailbox-rocket" id="hp-mailbox-rocket">
+                            <div class="hp-mailbox-slot"></div>
+                            <div class="hp-mailbox-label">COSMIC POST</div>
+                            <div style="font-size:22px;margin-top:4px;">✦</div>
+                            <div class="hp-mailbox-flame"></div>
+                        </div>
+
+                        <!-- Act 4: Deep-Space Voyage -->
+                        <div class="hp-voyage-scene" id="hp-voyage-scene">
+                            <svg class="hp-voyage-arc" viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="hpArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="rgba(255,212,71,0.08)" />
+                                        <stop offset="55%" stop-color="rgba(255,226,138,0.65)" />
+                                        <stop offset="100%" stop-color="rgba(240,171,252,0.9)" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 70 290 Q 260 110 495 104" fill="none" stroke="url(#hpArcGrad)" stroke-width="2.5" stroke-linecap="round" />
+                            </svg>
+                            <div class="hp-voyage-ring-planet"></div>
+                            <div class="hp-voyage-dest-orb"></div>
+                            <div class="hp-voyage-comet">
+                                <span class="hp-voyage-comet-tail"></span>
+                                <span>💌</span>
+                            </div>
+                        </div>
+
+                        <!-- Act 5: Arrival & Wish Come True -->
+                        <div class="hp-planet-scene" id="hp-planet-scene">
+                            <div class="hp-arrival-halo">
+                                <div class="hp-arrival-ring r1"></div>
+                                <div class="hp-arrival-ring r2"></div>
+                                <div class="hp-planet-orb" id="hp-planet-orb">
+                                    <div class="hp-arrival-spark"></div>
+                                </div>
+                            </div>
+                            <div class="hp-planet-name" id="hp-planet-name">🌕 Moon · Tranquility Base</div>
+                            <div class="hp-wish-arrived-pill" id="hp-wish-arrived-pill">✨ Wish Arrived · Dream Illuminates</div>
+                        </div>
                     </div>
                 </div>
 
+                <!-- 5-Act Interactive Progress Pills -->
+                <div class="hp-act-bar" role="tablist" aria-label="Wish Journey Acts">
+                    <button type="button" class="hp-act-pill active" data-act="0" id="hp-act-btn-0">1 Write</button>
+                    <button type="button" class="hp-act-pill" data-act="1" id="hp-act-btn-1">2 Seal</button>
+                    <button type="button" class="hp-act-pill" data-act="2" id="hp-act-btn-2">3 Launch</button>
+                    <button type="button" class="hp-act-pill" data-act="3" id="hp-act-btn-3">4 Voyage</button>
+                    <button type="button" class="hp-act-pill" data-act="4" id="hp-act-btn-4">5 Arrival</button>
+                </div>
+
                 <div id="hp-showcase-caption">1. Handwrite your wish on the postcard</div>
-                <div id="hp-showcase-sub">Tap the action button to start anytime</div>
+                <div id="hp-showcase-sub">Tap the action button anytime to begin</div>
             </div>
 
+            <!-- Right Side Action Panel -->
             <div class="hp-cta-col">
                 <span class="hp-badge" id="hp-hero-badge">🌙 3 Free Moon Launches</span>
-                <h2 class="hp-cta-title" id="hp-hero-title">Write, Seal & Launch<br>Your Wish to Space</h2>
+                <h2 class="hp-cta-title" id="hp-hero-title">Write, Seal &amp; Launch<br>Your Wish to Space</h2>
                 <p class="hp-cta-desc" id="hp-hero-desc">
-                    Handwrite your wish, seal it in golden wax, and launch it via the cosmic postbox. Custom worlds get 50% off every 2nd launch.
+                    Handwrite your wish, seal it in golden wax, and watch it travel across planets toward your destination. Custom worlds get 50% off every 2nd launch.
                 </p>
-                <div class="flex flex-wrap items-center gap-2.5">
+
+                <div class="hp-feature-chips">
+                    <span class="hp-feature-chip" id="hp-chip-1">🌙 $0.00 Free Moon ×3</span>
+                    <span class="hp-feature-chip" id="hp-chip-2">🛰️ Multi-Day Tracker</span>
+                    <span class="hp-feature-chip" id="hp-chip-3">🌌 50% Off 2nd Custom</span>
+                </div>
+
+                <div class="hp-cta-actions">
                     <button id="hp-start-now-btn" type="button">✉️ Write Wish Postcard</button>
-                    <button id="hp-hero-ad-btn" type="button" onclick="openGlobalAd()" class="px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100 text-xs font-bold cursor-pointer">
-                        🌍 Global Info
-                    </button>
+                    <div class="hp-secondary-row">
+                        <button id="hp-hero-archive-btn" type="button" onclick="openArchiveFromShowcase()" class="hp-secondary-btn">
+                            📦 Cosmic Archive
+                        </button>
+                        <button id="hp-hero-ad-btn" type="button" onclick="openGlobalAd()" class="hp-secondary-btn">
+                            🌍 Global Info
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1172,22 +1788,22 @@
     <button id="hp-floating-reopen" type="button">🚀 Replay Launch</button>
 
     <!-- 나만의 상상의 세계 / 의견 제안 플로팅 버튼 -->
-    <div style="position:fixed;left:18px;bottom:18px;z-index:9990;display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" onclick="openCustomWorldModal()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg border border-purple-300/40">
+    <div class="hp-floating-left-bar">
+        <button type="button" onclick="openCustomWorldModal()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[11.5px] font-bold shadow-lg border border-purple-300/40 cursor-pointer">
             🌌 상상의 세계 추가 (2회마다 50% 할인)
         </button>
-        <button type="button" onclick="openFeedbackModal()" class="px-3.5 py-2.5 rounded-full bg-stone-900/90 hover:bg-stone-800 text-amber-200 text-xs font-semibold shadow-lg border border-amber-300/35">
+        <button type="button" onclick="openFeedbackModal()" class="px-3 py-2 rounded-full bg-stone-900/92 hover:bg-stone-800 text-amber-200 text-[11.5px] font-semibold shadow-lg border border-amber-300/35 cursor-pointer">
             💡 개선·목적지 제안
         </button>
     </div>
 
-    <!-- 글로벌 광고 팝업 (버튼 클릭 시에만 표시) -->
+    <!-- 글로벌 안내 모달 (버튼 클릭 시에만 표시) -->
     <div id="hp-global-ad-modal" class="hidden" role="dialog" aria-modal="true" onclick="if (event.target === this) closeGlobalAd(false)">
         <div class="w-full max-w-md rounded-3xl bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 border border-amber-300/45 p-6 text-center shadow-2xl text-amber-50 relative">
             <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold mb-3">
-                🌍 GLOBAL LAUNCH · KOREA & WORLDWIDE
+                🌍 GLOBAL LAUNCH · KOREA &amp; WORLDWIDE
             </div>
-            <h3 class="text-xl sm:text-2xl font-display font-bold mb-2">Send Your Wish Anywhere<br>In Space & Imagination</h3>
+            <h3 class="text-xl sm:text-2xl font-display font-bold mb-2">Send Your Wish Anywhere<br>In Space &amp; Imagination</h3>
             <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed mb-4">
                 Write, seal, and launch your wish postcard from anywhere on Earth.<br>
                 <strong class="text-amber-300">50% off every 2nd Custom World!</strong>
@@ -1340,7 +1956,17 @@
                     '🔴 화성 · 올림푸스 정거장 도달!',
                     '🪐 목성 · 유로파 궤도 도달!',
                     '🌌 상상의 세계 · Imagination Rim 도달!'
-                ]
+                ],
+                heroArchiveBtn: "📦 Cosmic 보관함",
+                chip1: "🌙 달 $0.00 무료 ×3",
+                chip2: "🛰️ 다일 항행 트래커",
+                chip3: "🌌 상상의 세계 50% 교차할인",
+                actPills: ["1 작성", "2 봉인", "3 발사", "4 항행", "5 도착"],
+                actTags: ["ACT 1 / 5 · WRITING", "ACT 2 / 5 · SEALING", "ACT 3 / 5 · LAUNCH", "ACT 4 / 5 · DEEP-SPACE VOYAGE", "ACT 5 / 5 · WISH ARRIVED"],
+                arrivedPill: "✨ 소원 도착 · 꿈이 빛납니다",
+                stepVoyage: "4. 별빛과 행성 고리를 지나 목적지로 깊은 우주 항행 중…",
+                stepVoyageSub: "당신의 소원이 은하를 건너 빛으로 날아갑니다",
+                stepArrival: "5. 목적지 도착! 소원의 빛이 행성 주변에 퍼집니다 ✨"
             },
             en: {
                 headerSubtitle: '3 free Moon launches for newcomers · Paid ($5.00+ min) from the 4th launch onward',
@@ -1386,7 +2012,17 @@
                     '🔴 Mars · Olympus Station Reached!',
                     '🪐 Jupiter · Europa Orbit Reached!',
                     '🌌 Custom World · Imagination Rim Reached!'
-                ]
+                ],
+                heroArchiveBtn: "📦 Cosmic Archive",
+                chip1: "🌙 $0.00 Free Moon ×3",
+                chip2: "🛰️ Multi-Day Tracker",
+                chip3: "🌌 50% Off 2nd Custom",
+                actPills: ["1 Write", "2 Seal", "3 Launch", "4 Voyage", "5 Arrival"],
+                actTags: ["ACT 1 / 5 · WRITING", "ACT 2 / 5 · SEALING", "ACT 3 / 5 · LAUNCH", "ACT 4 / 5 · DEEP-SPACE VOYAGE", "ACT 5 / 5 · WISH ARRIVED"],
+                arrivedPill: "✨ Wish Arrived · Dream Illuminates",
+                stepVoyage: "4. Voyaging past twinkling stars & ringed planets…",
+                stepVoyageSub: "Your wish glides across the nebula toward its world",
+                stepArrival: "5. Arrived! Golden light illuminates your dream ✨"
             },
             ja: {
                 headerSubtitle: '初回3回まで月へ無料発送 · 4回目以降は有料($5.00以上)',
@@ -1432,7 +2068,17 @@
                     '🔴 火星 · オリンポス基地に到着！',
                     '🪐 木星 · エウロパ軌道に到着！',
                     '🌌 想像の世界 · 境界に到着！'
-                ]
+                ],
+                heroArchiveBtn: "📦 アーカイブ",
+                chip1: "🌙 月 $0.00 無料 ×3",
+                chip2: "🛰️ マルチデイ追跡",
+                chip3: "🌌 想像世界 2回目50%オフ",
+                actPills: ["1 書く", "2 封印", "3 発射", "4 航行", "5 到着"],
+                actTags: ["ACT 1 / 5 · WRITING", "ACT 2 / 5 · SEALING", "ACT 3 / 5 · LAUNCH", "ACT 4 / 5 · DEEP-SPACE VOYAGE", "ACT 5 / 5 · WISH ARRIVED"],
+                arrivedPill: "✨ 願い到着 · 夢が輝きます",
+                stepVoyage: "4. 環のある惑星と星雲を越えて深宇宙を航行中…",
+                stepVoyageSub: "あなたの願いが光となって銀河を渡ります",
+                stepArrival: "5. 目的地到着！黄金の光が夢を照らします ✨"
             },
             zh: {
                 headerSubtitle: '新用户享3次免费月球发射 · 第4次起收费($5.00起)',
@@ -1478,7 +2124,17 @@
                     '🔴 火星 · 奥林匹斯站已抵达！',
                     '🪐 木星 · 欧罗巴轨道已抵达！',
                     '🌌 想象世界 · 边缘已抵达！'
-                ]
+                ],
+                heroArchiveBtn: "📦 宇宙档案馆",
+                chip1: "🌙 月球 $0.00 免费 ×3",
+                chip2: "🛰️ 多日航行追踪",
+                chip3: "🌌 想象世界第2次5折",
+                actPills: ["1 书写", "2 封存", "3 发射", "4 航行", "5 抵达"],
+                actTags: ["ACT 1 / 5 · WRITING", "ACT 2 / 5 · SEALING", "ACT 3 / 5 · LAUNCH", "ACT 4 / 5 · DEEP-SPACE VOYAGE", "ACT 5 / 5 · WISH ARRIVED"],
+                arrivedPill: "✨ 心愿已抵达 · 梦想点亮",
+                stepVoyage: "4. 穿越璀璨星河与光环行星，向深空航行…",
+                stepVoyageSub: "你的心愿正化作星光飞向目标星球",
+                stepArrival: "5. 成功抵达！金色光芒照亮你的梦想 ✨"
             },
             es: {
                 headerSubtitle: '3 envíos gratis a la Luna · De pago ($5.00+ mín.) desde el 4.º',
@@ -1524,7 +2180,17 @@
                     '🔴 Marte · Estación Olimpo alcanzada!',
                     '🪐 Júpiter · Órbita Europa alcanzada!',
                     '🌌 Mundo Imaginario · Borde alcanzado!'
-                ]
+                ],
+                heroArchiveBtn: "📦 Archivo",
+                chip1: "🌙 Luna $0.00 Gratis ×3",
+                chip2: "🛰️ Rastreador Multidía",
+                chip3: "🌌 50% en el 2.º Mundo",
+                actPills: ["1 Escribir", "2 Sellar", "3 Lanzar", "4 Viaje", "5 Llegada"],
+                actTags: ["ACT 1 / 5 · WRITING", "ACT 2 / 5 · SEALING", "ACT 3 / 5 · LAUNCH", "ACT 4 / 5 · DEEP-SPACE VOYAGE", "ACT 5 / 5 · WISH ARRIVED"],
+                arrivedPill: "✨ Deseo Llegado · El Sueño Brilla",
+                stepVoyage: "4. Viajando entre estrellas y planetas con anillos…",
+                stepVoyageSub: "Tu deseo cruza la nebulosa hacia su destino",
+                stepArrival: "5. ¡Llegada! Una luz dorada ilumina tu sueño ✨"
             },
             fr: {
                 headerSubtitle: '3 lancements gratuits vers la Lune · Payant ($5.00+ min.) dès le 4e',
@@ -1570,7 +2236,17 @@
                     '🔴 Mars · Station Olympe atteinte !',
                     '🪐 Jupiter · Orbite Europe atteinte !',
                     '🌌 Monde Imaginaire · Bord atteint !'
-                ]
+                ],
+                heroArchiveBtn: "📦 Archives",
+                chip1: "🌙 Lune $0.00 Gratuit ×3",
+                chip2: "🛰️ Suivi Multi-Jours",
+                chip3: "🌌 -50% au 2e Monde",
+                actPills: ["1 Écrire", "2 Sceller", "3 Lancer", "4 Voyage", "5 Arrivée"],
+                actTags: ["ACT 1 / 5 · WRITING", "ACT 2 / 5 · SEALING", "ACT 3 / 5 · LAUNCH", "ACT 4 / 5 · DEEP-SPACE VOYAGE", "ACT 5 / 5 · WISH ARRIVED"],
+                arrivedPill: "✨ Vœu Arrivé · Le Rêve S’illumine",
+                stepVoyage: "4. Traversée entre étoiles et planètes à anneaux…",
+                stepVoyageSub: "Votre vœu glisse à travers la nébuleuse",
+                stepArrival: "5. Arrivée ! Une lumière dorée illumine votre rêve ✨"
             }
         };
 
@@ -1645,6 +2321,14 @@
             setText('hp-hero-desc', t.heroDesc);
             setText('hp-start-now-btn', t.heroStartBtn);
             setText('hp-hero-ad-btn', t.heroAdBtn);
+            setText('hp-hero-archive-btn', t.heroArchiveBtn);
+            setText('hp-chip-1', t.chip1);
+            setText('hp-chip-2', t.chip2);
+            setText('hp-chip-3', t.chip3);
+            setText('hp-wish-arrived-pill', t.arrivedPill);
+            if (Array.isArray(t.actPills)) {
+                t.actPills.forEach((lbl, idx) => setText(`hp-act-btn-${idx}`, lbl));
+            }
             setText('hp-floating-reopen', t.heroReopenBtn);
 
             const customBtn = document.querySelector('button[onclick="openCustomWorldModal()"]');
@@ -1675,7 +2359,13 @@
             setText('footerTermsLink', isKo ? '이용약관' : 'Terms');
             setText('footerPrivacyLink', isKo ? '개인정보처리방침' : 'Privacy');
             setText('footerRefundLink', isKo ? '환불정책' : 'Refund');
-            setText('footerLegalMeta', isKo ? '[상호/사업자 정보] · [지원 이메일]' : '[BUSINESS_INFO] · [SUPPORT_EMAIL]');
+            const footerMetaEl = document.getElementById('footerLegalMeta');
+            if (footerMetaEl) {
+                footerMetaEl.innerHTML = isKo
+                    ? 'WISH-POSTCARD UNIVERSALEON 운영팀 · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>'
+                    : 'WISH-POSTCARD UNIVERSALEON Team · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>';
+            }
+            setText('footerCollabLink', isKo ? '제휴·협업' : 'Collaboration');
             setText('gatewayStatusText', isKo ? '서버 결제 연동: POST /api/create-payment' : 'Server-side Checkout: POST /api/create-payment');
 
             if (typeof window.onShowcaseLanguageChanged === 'function') {
@@ -1800,9 +2490,9 @@
             msgInput.placeholder = isKo ? '의견이나 문의 내용을 입력해주세요.' : 'Write your suggestion or support inquiry...';
             msgInput.value = '';
             if (contactMeta) {
-                contactMeta.innerText = isKo
-                    ? '직접 문의: [지원 이메일] · [상호/사업자 정보]'
-                    : 'Direct Contact: [SUPPORT_EMAIL] · [BUSINESS_INFO]';
+                contactMeta.innerHTML = isKo
+                    ? '직접 문의: WISH-POSTCARD UNIVERSALEON 운영팀 · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>'
+                    : 'Direct Contact: WISH-POSTCARD UNIVERSALEON Team · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>';
             }
             if (cancelBtn) cancelBtn.innerText = isKo ? '취소' : 'Cancel';
             if (submitBtn) submitBtn.innerText = isKo ? '보내기' : 'Submit';
@@ -1883,11 +2573,11 @@
                     ? `<p>WISH-POSTCARD UNIVERSALEON은 온라인에서 소망 엽서를 작성하고 가상의 우주 항행을 체험하는 디지털 엔터테인먼트 서비스입니다.</p>
                        <p>• 첫 방문자에게 달 목적지 무료 발사 3회가 제공되며, 이후 추가 발사 및 상위 목적지는 최소 $5.00 USD 이상의 유료 결제로 이용됩니다.</p>
                        <p>• 불법·유해·타인의 권리를 침해하는 공개 소원 게시물은 사전 통보 없이 비공개 또는 삭제될 수 있습니다.</p>
-                       <p>• 운영자 정보: [상호/사업자 정보]<br>• 고객지원 이메일: [지원 이메일]</p>`
+                       <p>• 운영팀: WISH-POSTCARD UNIVERSALEON 운영팀<br>• 고객지원 이메일: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a></p>`
                     : `<p>WISH-POSTCARD UNIVERSALEON is a digital wish-postcard and simulated cosmic voyage experience.</p>
                        <p>• Newcomers receive up to 3 free Moon launches; additional launches and deeper destinations start at $5.00 USD via NOWPayments.</p>
                        <p>• Public wishes containing unlawful, harmful, or infringing content may be hidden or removed without notice.</p>
-                       <p>• Business Info: [BUSINESS_INFO]<br>• Support Email: [SUPPORT_EMAIL]</p>`;
+                       <p>• Team: WISH-POSTCARD UNIVERSALEON Team<br>• Support Email: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a></p>`;
             } else if (activeTab === 'privacy') {
                 if (title) title.innerText = isKo ? '개인정보처리방침 · WISH-POSTCARD UNIVERSALEON' : 'Privacy Policy · WISH-POSTCARD UNIVERSALEON';
                 body.innerHTML = isKo
@@ -1895,23 +2585,23 @@
                        <p>• 브라우저 저장소(localStorage): 언어 설정, 무료 이용 횟수, 임시 엽서 보관함 데이터.</p>
                        <p>• 공개/비공개 엽서 기록: 사용자가 입력한 발신자/수신자 표기명, 소원 내용, 선택 목적지, 결제 상태 정보.</p>
                        <p>• 암호화폐 결제는 외부 결제 게이트웨이(NOWPayments)에서 처리되며, 서비스는 지갑 개인키나 결제 자격 정보를 저장하지 않습니다.</p>
-                       <p>• 개인정보 문의: [지원 이메일] · [상호/사업자 정보]</p>`
+                       <p>• 개인정보 문의: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a> · WISH-POSTCARD UNIVERSALEON 운영팀</p>`
                     : `<p>WISH-POSTCARD UNIVERSALEON processes only the minimum data needed to operate the service.</p>
                        <p>• Browser storage (localStorage): language preference, free launch counter, and your saved postcard archive.</p>
                        <p>• Postcard records: display names, wish text, selected destination, visibility, and payment status.</p>
                        <p>• Crypto payments are processed by NOWPayments; this site does not store wallet keys or payment credentials.</p>
-                       <p>• Privacy inquiries: [SUPPORT_EMAIL] · [BUSINESS_INFO]</p>`;
+                       <p>• Privacy inquiries: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a> · WISH-POSTCARD UNIVERSALEON Team</p>`;
             } else {
                 if (title) title.innerText = isKo ? '환불정책 · WISH-POSTCARD UNIVERSALEON' : 'Refund Policy · WISH-POSTCARD UNIVERSALEON';
                 body.innerHTML = isKo
                     ? `<p>WISH-POSTCARD UNIVERSALEON은 디지털 즉시 제공 서비스 특성을 고려하여 아래 기준으로 환불을 검토합니다.</p>
                        <p>• 달 무료 발사(1~3회)는 별도 결제 없이 제공되므로 환불 대상이 아닙니다.</p>
                        <p>• 유료 항행 결제 후 네트워크 오류 또는 중복 결제가 발생한 경우, 주문번호와 결제 내역을 첨부해 문의해 주세요.</p>
-                       <p>• 환불 문의 이메일: [지원 이메일]<br>• 운영자 정보: [상호/사업자 정보]</p>`
+                       <p>• 환불 문의 이메일: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a><br>• 운영팀: WISH-POSTCARD UNIVERSALEON 운영팀</p>`
                     : `<p>Because WISH-POSTCARD UNIVERSALEON provides instant digital experiences, refunds are reviewed under the guidelines below.</p>
                        <p>• Free Moon launches (1–3) involve no charge and are not eligible for refunds.</p>
                        <p>• For duplicate charges or payment gateway errors, please contact support with your order ID and transaction reference.</p>
-                       <p>• Refund Support: [SUPPORT_EMAIL]<br>• Business Info: [BUSINESS_INFO]</p>`;
+                       <p>• Refund Support: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a><br>• Team: WISH-POSTCARD UNIVERSALEON Team</p>`;
             }
 
             modal.classList.remove('hidden');
@@ -1920,6 +2610,15 @@
         function closePolicyModal() {
             const modal = document.getElementById('policyModal');
             if (modal) modal.classList.add('hidden');
+        }
+
+        function openArchiveFromShowcase() {
+            const modal = document.getElementById('hp-global-ad-modal');
+            if (modal) modal.classList.add('hidden');
+            if (typeof window.dismissShowcaseOverlay === 'function') {
+                window.dismissShowcaseOverlay(false);
+            }
+            openArchiveModal();
         }
 
         function openGlobalAd() {
@@ -2443,9 +3142,15 @@
                         })
                     });
 
-                    const data = await res.json();
+                    const rawText = await res.text();
+                    let data = {};
+                    try {
+                        data = rawText ? JSON.parse(rawText) : {};
+                    } catch {
+                        throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120) || 'Non-JSON server response'}`);
+                    }
                     if (!res.ok || !data.invoice_url) {
-                        throw new Error(data.error || 'Failed to create payment invoice');
+                        throw new Error(data.error || `Failed to create payment invoice (HTTP ${res.status})`);
                     }
 
                     if (destPlanet.isCustomWorld) {
@@ -2794,7 +3499,7 @@
             }
         })();
 
-        // ===== 시네마틱 쇼케이스 & 100% 실제 Supabase DB 전광판 =====
+        // ===== 시네마틱 5막 오프닝 쇼케이스 & 100% 실제 Supabase DB 전광판 =====
         (function () {
             const canvas = document.getElementById('hp-star-bg');
             const ctx = canvas.getContext('2d');
@@ -2802,7 +3507,7 @@
             function resize() {
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
-                stars = Array.from({ length: 95 }, () => ({
+                stars = Array.from({ length: 110 }, () => ({
                     x: Math.random() * canvas.width,
                     y: Math.random() * canvas.height,
                     r: Math.random() * 1.6 + 0.3,
@@ -2816,7 +3521,7 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 for (const st of stars) {
                     st.a += st.s;
-                    ctx.fillStyle = `rgba(255, 245, 220, ${0.25 + Math.abs(Math.sin(st.a)) * 0.75})`;
+                    ctx.fillStyle = `rgba(255, 245, 220, ${0.22 + Math.abs(Math.sin(st.a)) * 0.78})`;
                     ctx.beginPath();
                     ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
                     ctx.fill();
@@ -2825,6 +3530,114 @@
             }
             drawStars();
 
+            // Stage-local particle canvas (twinkling stars, launch sparks, warp streaks, arrival burst)
+            const stageCanvas = document.getElementById('hp-stage-canvas');
+            const sctx = stageCanvas.getContext('2d');
+            const stageFrame = document.getElementById('hp-stage-frame');
+            let stageW = 600, stageH = 380;
+            let stageMode = 'writing'; // 'writing' | 'sealing' | 'launch' | 'voyage' | 'arrival'
+            let stageRafId = null;
+            let stageParticles = [];
+            let stageStars = [];
+
+            function resizeStageCanvas() {
+                const rect = stageFrame.getBoundingClientRect();
+                stageW = Math.max(300, Math.round(rect.width));
+                stageH = Math.max(260, Math.round(rect.height));
+                stageCanvas.width = stageW;
+                stageCanvas.height = stageH;
+                stageStars = Array.from({ length: 65 }, () => ({
+                    x: Math.random() * stageW,
+                    y: Math.random() * stageH,
+                    r: Math.random() * 1.8 + 0.4,
+                    speed: Math.random() * 1.8 + 0.6,
+                    phase: Math.random() * Math.PI * 2
+                }));
+            }
+            window.addEventListener('resize', resizeStageCanvas);
+
+            function spawnBurst(cx, cy, count, palette, speedMin, speedMax) {
+                for (let k = 0; k < count; k++) {
+                    const angle = (Math.PI * 2 * k) / count + (Math.random() - 0.5) * 0.35;
+                    const speed = speedMin + Math.random() * (speedMax - speedMin);
+                    stageParticles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        r: Math.random() * 3 + 1.2,
+                        life: 1,
+                        decay: 0.012 + Math.random() * 0.014,
+                        color: palette[k % palette.length]
+                    });
+                }
+            }
+
+            function renderStageCanvas() {
+                if (stopped) {
+                    stageRafId = null;
+                    return;
+                }
+                sctx.clearRect(0, 0, stageW, stageH);
+
+                // Stars / warp streaks
+                const isVoyage = stageMode === 'voyage';
+                const isLaunch = stageMode === 'launch';
+                for (const st of stageStars) {
+                    st.phase += 0.04;
+                    if (isVoyage) {
+                        st.x -= st.speed * 5.2;
+                        st.y += st.speed * 1.8;
+                        if (st.x < -30) { st.x = stageW + 20; st.y = Math.random() * stageH; }
+                        if (st.y > stageH + 30) { st.y = -20; st.x = Math.random() * stageW; }
+                        sctx.strokeStyle = 'rgba(255, 244, 200, 0.55)';
+                        sctx.lineWidth = Math.max(1, st.r * 0.85);
+                        sctx.beginPath();
+                        sctx.moveTo(st.x, st.y);
+                        sctx.lineTo(st.x + st.speed * 12, st.y - st.speed * 4);
+                        sctx.stroke();
+                    } else if (isLaunch) {
+                        st.y += st.speed * 4.5;
+                        if (st.y > stageH + 10) { st.y = -10; st.x = Math.random() * stageW; }
+                        sctx.strokeStyle = 'rgba(255, 232, 165, 0.45)';
+                        sctx.lineWidth = 1.2;
+                        sctx.beginPath();
+                        sctx.moveTo(st.x, st.y);
+                        sctx.lineTo(st.x, st.y - 16);
+                        sctx.stroke();
+                    } else {
+                        const alpha = 0.25 + Math.abs(Math.sin(st.phase)) * 0.72;
+                        sctx.fillStyle = `rgba(255, 246, 214, ${alpha})`;
+                        sctx.beginPath();
+                        sctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                        sctx.fill();
+                    }
+                }
+
+                // Burst & glow particles
+                for (let p = stageParticles.length - 1; p >= 0; p--) {
+                    const pt = stageParticles[p];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.vx *= 0.985;
+                    pt.vy *= 0.985;
+                    pt.life -= pt.decay;
+                    if (pt.life <= 0) {
+                        stageParticles.splice(p, 1);
+                        continue;
+                    }
+                    sctx.globalAlpha = pt.life;
+                    sctx.fillStyle = pt.color;
+                    sctx.beginPath();
+                    sctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                    sctx.fill();
+                }
+                sctx.globalAlpha = 1;
+
+                stageRafId = requestAnimationFrame(renderStageCanvas);
+            }
+
+            // Live Supabase Ticker
             const tickerBox = document.getElementById('hp-ticker-viewport');
             let tickerEls = [];
             let tickerInterval = null;
@@ -2882,17 +3695,20 @@
             const trail = document.getElementById('hp-trail');
             const typed = document.getElementById('hp-typed-text');
             const cursor = document.getElementById('hp-cursor');
+            const voyageScene = document.getElementById('hp-voyage-scene');
             const planetScene = document.getElementById('hp-planet-scene');
             const planetOrb = document.getElementById('hp-planet-orb');
             const planetName = document.getElementById('hp-planet-name');
+            const actTextEl = document.getElementById('hp-stage-act-text');
             const cap = document.getElementById('hp-showcase-caption');
             const sub = document.getElementById('hp-showcase-sub');
+            const actButtons = Array.from(document.querySelectorAll('.hp-act-pill'));
 
             const planetVisuals = [
-                { bg: 'radial-gradient(circle at 30% 30%, #f5f3e8, #9e9c93 70%, #52514d)', glow: 'rgba(245,243,232,0.55)' },
-                { bg: 'radial-gradient(circle at 30% 30%, #ff9b70, #c24b27 70%, #5e1f0e)', glow: 'rgba(255,130,85,0.55)' },
-                { bg: 'radial-gradient(circle at 30% 30%, #f7d9a8, #c48e54 65%, #6e4823)', glow: 'rgba(247,217,168,0.55)' },
-                { bg: 'radial-gradient(circle at 30% 30%, #f0abfc, #9333ea 65%, #3b0764)', glow: 'rgba(216,180,254,0.65)' }
+                { bg: 'radial-gradient(circle at 30% 30%, #f9f7ee, #a8a59b 68%, #4d4c48)', glow: 'rgba(249,247,238,0.62)' },
+                { bg: 'radial-gradient(circle at 30% 30%, #ffa880, #c24b27 68%, #5e1f0e)', glow: 'rgba(255,140,92,0.65)' },
+                { bg: 'radial-gradient(circle at 30% 30%, #fae2b8, #c48e54 64%, #6e4823)', glow: 'rgba(250,226,184,0.62)' },
+                { bg: 'radial-gradient(circle at 30% 30%, #f5d0fe, #9333ea 64%, #3b0764)', glow: 'rgba(232,121,249,0.72)' }
             ];
 
             let timers = [];
@@ -2903,93 +3719,195 @@
             function clearAll() {
                 timers.forEach(clearTimeout);
                 timers = [];
-                if (typeTimer) clearInterval(typeTimer);
+                if (typeTimer) {
+                    clearInterval(typeTimer);
+                    typeTimer = null;
+                }
             }
 
-            function runLoop() {
+            function setActIndicator(actIdx) {
+                const t = I18N_DICT[activeLangCode] || I18N_DICT.en;
+                actButtons.forEach((btn, i) => btn.classList.toggle('active', i === actIdx));
+                if (actTextEl && Array.isArray(t.actTags) && t.actTags[actIdx]) {
+                    actTextEl.textContent = t.actTags[actIdx];
+                }
+                const modes = ['writing', 'sealing', 'launch', 'voyage', 'arrival'];
+                stageMode = modes[actIdx] || 'writing';
+                stageFrame.classList.remove('mode-voyage', 'mode-arrival');
+                if (stageMode === 'voyage') stageFrame.classList.add('mode-voyage');
+                if (stageMode === 'arrival') stageFrame.classList.add('mode-arrival');
+            }
+
+            function resetSceneElements() {
+                env.className = 'hp-envelope';
+                mailbox.className = 'hp-mailbox-rocket';
+                trail.className = 'hp-trail';
+                voyageScene.classList.remove('active');
+                planetScene.classList.remove('active');
+            }
+
+            function runAct(startActIdx) {
                 if (stopped) return;
                 clearAll();
+                if (!stageRafId) {
+                    resizeStageCanvas();
+                    stageRafId = requestAnimationFrame(renderStageCanvas);
+                }
 
                 const t = I18N_DICT[activeLangCode] || I18N_DICT.en;
                 const pIdx = cycle % planetVisuals.length;
                 const wishText = t.sampleWishes[cycle % t.sampleWishes.length];
                 const pVisual = planetVisuals[pIdx];
                 const pLabel = t.samplePlanets[pIdx];
-                cycle++;
 
-                env.className = 'hp-envelope';
-                mailbox.className = 'hp-mailbox-rocket';
-                trail.className = 'hp-trail';
-                planetScene.classList.remove('active');
-                typed.textContent = '';
-                cursor.style.display = 'inline-block';
-                if (pen) pen.style.display = 'inline-block';
-                cap.textContent = t.step1;
-                sub.textContent = t.stepSubStart;
+                const schedule = (fn, delay) => timers.push(setTimeout(() => { if (!stopped) fn(); }, delay));
 
-                let i = 0;
-                typeTimer = setInterval(() => {
-                    if (i < wishText.length) {
-                        typed.textContent += wishText[i++];
-                    } else {
-                        clearInterval(typeTimer);
-                    }
-                }, 65);
+                const playAct1 = (offset) => {
+                    schedule(() => {
+                        resetSceneElements();
+                        env.classList.add('writing-glow');
+                        setActIndicator(0);
+                        typed.textContent = '';
+                        cursor.style.display = 'inline-block';
+                        if (pen) pen.style.display = 'inline-block';
+                        cap.textContent = t.step1;
+                        sub.textContent = t.stepSubStart;
 
-                timers.push(setTimeout(() => {
-                    cursor.style.display = 'none';
-                    if (pen) pen.style.display = 'none';
-                    env.classList.add('sealed');
-                    cap.textContent = t.step2;
-                    sub.textContent = t.stepSubSeal;
-                }, 2700));
+                        let i = 0;
+                        typeTimer = setInterval(() => {
+                            if (i < wishText.length) {
+                                typed.textContent += wishText[i++];
+                            } else {
+                                clearInterval(typeTimer);
+                                typeTimer = null;
+                            }
+                        }, 58);
+                    }, offset);
+                };
 
-                timers.push(setTimeout(() => {
-                    env.classList.add('stamped');
-                    mailbox.classList.add('show');
-                    cap.textContent = t.step3;
-                    sub.textContent = t.stepSubBox;
-                }, 3700));
+                const playAct2 = (offset) => {
+                    schedule(() => {
+                        if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+                        typed.textContent = wishText;
+                        cursor.style.display = 'none';
+                        if (pen) pen.style.display = 'none';
+                        resetSceneElements();
+                        env.classList.add('sealed');
+                        setActIndicator(1);
+                        cap.textContent = t.step2;
+                        sub.textContent = t.stepSubSeal;
+                    }, offset);
 
-                timers.push(setTimeout(() => {
-                    env.classList.add('into-mailbox');
-                    cap.textContent = t.step4;
-                    sub.textContent = t.stepSubOrbit;
-                }, 4700));
+                    schedule(() => {
+                        env.classList.add('stamped');
+                        cap.textContent = t.step3;
+                        spawnBurst(stageW / 2, stageH / 2 + 12, 20, ['#fde047', '#fbbf24', '#fff8d6'], 1.2, 3.6);
+                    }, offset + 950);
+                };
 
-                timers.push(setTimeout(() => {
-                    env.classList.add('hidden-stage');
-                    mailbox.classList.add('blastoff');
-                    trail.classList.add('active');
-                    cap.textContent = t.step5;
-                    sub.textContent = `${pLabel.split(' ')[0]} ${pLabel.split(' ')[1] || ''}${t.stepSubFly}`;
-                }, 5550));
+                const playAct3 = (offset) => {
+                    schedule(() => {
+                        resetSceneElements();
+                        env.classList.add('sealed', 'stamped');
+                        mailbox.classList.add('show');
+                        setActIndicator(2);
+                        cap.textContent = t.step4;
+                        sub.textContent = t.stepSubBox;
+                    }, offset);
 
-                timers.push(setTimeout(() => {
-                    planetOrb.style.background = pVisual.bg;
-                    planetOrb.style.boxShadow = `0 0 42px ${pVisual.glow}, inset -18px -18px 28px rgba(0,0,0,0.45)`;
-                    planetName.textContent = pLabel;
-                    planetScene.classList.add('active');
-                    cap.textContent = t.step6;
-                    sub.textContent = t.stepSubDone;
-                }, 6850));
+                    schedule(() => {
+                        env.classList.add('into-mailbox');
+                        sub.textContent = t.stepSubOrbit;
+                    }, offset + 550);
 
-                timers.push(setTimeout(() => {
-                    runLoop();
-                }, 9200));
+                    schedule(() => {
+                        env.classList.add('hidden-stage');
+                        mailbox.classList.add('blastoff');
+                        trail.classList.add('active');
+                        cap.textContent = t.step5;
+                        sub.textContent = `${pLabel.split(' ')[0]} ${pLabel.split(' ')[1] || ''}${t.stepSubFly}`;
+                        spawnBurst(stageW / 2, stageH - 58, 28, ['#ffffff', '#fde047', '#f97316', '#fbbf24'], 1.4, 4.4);
+                    }, offset + 1350);
+                };
+
+                const playAct4 = (offset) => {
+                    schedule(() => {
+                        resetSceneElements();
+                        env.classList.add('hidden-stage');
+                        voyageScene.classList.add('active');
+                        setActIndicator(3);
+                        cap.textContent = t.stepVoyage || t.step5;
+                        sub.textContent = t.stepVoyageSub || t.stepSubOrbit;
+                    }, offset);
+                };
+
+                const playAct5 = (offset) => {
+                    schedule(() => {
+                        resetSceneElements();
+                        env.classList.add('hidden-stage');
+                        planetOrb.style.background = pVisual.bg;
+                        planetOrb.style.boxShadow = `0 0 56px ${pVisual.glow}, inset -20px -20px 30px rgba(0,0,0,0.45)`;
+                        planetName.textContent = pLabel;
+                        planetScene.classList.add('active');
+                        setActIndicator(4);
+                        cap.textContent = t.stepArrival || t.step6;
+                        sub.textContent = t.stepSubDone;
+                        spawnBurst(stageW / 2, stageH / 2 - 20, 38, ['#fff8c5', '#fde047', '#f59e0b', '#f0abfc', '#ffffff'], 1.5, 5.2);
+                    }, offset);
+                };
+
+                if (startActIdx === 0) {
+                    playAct1(0);
+                    playAct2(2750);
+                    playAct3(4750);
+                    playAct4(7450);
+                    playAct5(9850);
+                    schedule(() => { cycle++; runAct(0); }, 12850);
+                } else if (startActIdx === 1) {
+                    playAct2(0);
+                    playAct3(2100);
+                    playAct4(4800);
+                    playAct5(7200);
+                    schedule(() => { cycle++; runAct(0); }, 10200);
+                } else if (startActIdx === 2) {
+                    playAct3(0);
+                    playAct4(2800);
+                    playAct5(5200);
+                    schedule(() => { cycle++; runAct(0); }, 8200);
+                } else if (startActIdx === 3) {
+                    playAct4(0);
+                    playAct5(2500);
+                    schedule(() => { cycle++; runAct(0); }, 5500);
+                } else {
+                    playAct5(0);
+                    schedule(() => { cycle++; runAct(0); }, 3400);
+                }
             }
+
+            actButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.act || 0);
+                    stopped = false;
+                    runAct(idx);
+                });
+            });
 
             window.onShowcaseLanguageChanged = function () {
                 refreshLiveTicker();
                 if (!stopped) {
-                    cycle = Math.max(0, cycle - 1);
-                    runLoop();
+                    runAct(0);
                 }
             };
 
             function dismissShowcaseOverlay(goToWrite) {
                 stopped = true;
                 clearAll();
+                if (stageRafId) {
+                    cancelAnimationFrame(stageRafId);
+                    stageRafId = null;
+                }
+                const adModal = document.getElementById('hp-global-ad-modal');
+                if (adModal) adModal.classList.add('hidden');
                 showcase.classList.add('hidden');
                 reopenBtn.classList.add('visible');
                 if (goToWrite) {
@@ -3007,10 +3925,12 @@
                 reopenBtn.classList.remove('visible');
                 showcase.classList.remove('hidden');
                 refreshLiveTicker();
-                runLoop();
+                resizeStageCanvas();
+                runAct(0);
             });
 
-            runLoop();
+            resizeStageCanvas();
+            runAct(0);
         })();
     </script>
 </body>
