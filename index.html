@@ -99,7 +99,16 @@
             border: 1px solid #e6dccf;
         }
 
-        .envelope-wrapper.open .envelope-inner-card { transform: translateY(-62%) scale(1.03); }
+        .envelope-wrapper.open .envelope-inner-card { transform: translateY(-50%) scale(1.01); }
+        .stage3-envelope-stage {
+            padding-top: 98px;
+            padding-bottom: 10px;
+            transition: padding-top 0.5s ease;
+        }
+        @media (min-width: 640px) {
+            .stage3-envelope-stage { padding-top: 126px; }
+        }
+        .stage3-envelope-stage.is-sealed-view { padding-top: 24px; }
 
         .envelope-front {
             position: absolute;
@@ -1227,6 +1236,79 @@
                 bottom: 12px;
             }
         }
+
+        /* Stage 4 Planet Target Highlight */
+        @keyframes planetHaloPulse {
+            0%, 100% { r: 9.5; opacity: 0.95; stroke-width: 2; }
+            50% { r: 13; opacity: 0.35; stroke-width: 1.5; }
+        }
+        .planet-target-halo {
+            animation: planetHaloPulse 1.8s ease-in-out infinite;
+            transform-origin: center;
+        }
+        /* Top Step Bar active transition */
+        .step-circle {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #stepBarProgress {
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Cosmic Sanctuary (내 우주 기지) Phase 1 */
+        @keyframes sanctuaryFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes sanctuaryGlowPulse {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+        @keyframes sanctuaryBeaconSweep {
+            0%, 100% { opacity: 0.22; transform: rotate(-16deg); }
+            50% { opacity: 0.62; transform: rotate(16deg); }
+        }
+        @keyframes sanctuaryCelebrate {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+        }
+        .sanctuary-flag-group {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .sanctuary-flag-group:hover {
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+        }
+        .sanctuary-struct-group {
+            cursor: pointer;
+            transition: filter 0.25s ease;
+        }
+        .sanctuary-struct-group:hover {
+            filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.85));
+        }
+        .sanctuary-struct-selected {
+            filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.95));
+        }
+        .sanctuary-flag-float {
+            animation: sanctuaryFloat 3.6s ease-in-out infinite;
+        }
+        .sanctuary-glow {
+            animation: sanctuaryGlowPulse 2.8s ease-in-out infinite;
+        }
+        .sanctuary-beacon-beam {
+            transform-origin: 486px 128px;
+            animation: sanctuaryBeaconSweep 4.8s ease-in-out infinite;
+        }
+        .sanctuary-particle {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: sanctuaryCelebrate 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 40;
+        }
+        .sanctuary-panel-scroll::-webkit-scrollbar { width: 6px; }
+        .sanctuary-panel-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.28); border-radius: 999px; }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
@@ -1258,6 +1340,12 @@
                 <option value="fr">🇫🇷 Français</option>
             </select>
 
+            <button type="button" onclick="openSanctuaryModal()" id="sanctuaryNavBtn" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-indigo-500/25 hover:bg-indigo-500/40 border border-cyan-300/40 text-cyan-50 transition text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-landmark-dome text-cyan-300"></i>
+                <span id="sanctuaryBtnText">내 우주 기지</span>
+                <span id="sanctuaryCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-cyan-500 text-slate-950 font-bold">0/4</span>
+            </button>
+
             <button onclick="openArchiveModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 transition text-xs sm:text-sm font-medium flex items-center gap-1.5">
                 <i class="fa-solid fa-box-archive text-amber-300"></i>
                 <span id="archiveBtnText">Archive</span>
@@ -1269,22 +1357,24 @@
     <!-- Step Bar -->
     <div class="w-full max-w-2xl mx-auto px-4 pt-4 pb-1">
         <div class="flex items-center justify-between relative text-xs">
-            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-amber-200/15 -z-10"></div>
-            <div id="step-1-badge" class="flex flex-col items-center gap-1">
-                <div class="w-7 h-7 rounded-full bg-amber-500 text-stone-950 font-bold flex items-center justify-center">1</div>
-                <span id="step1Label">Postcard</span>
+            <div class="absolute left-4 right-4 top-3.5 h-0.5 bg-amber-200/15 -z-10 overflow-hidden rounded-full">
+                <div id="stepBarProgress" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-amber-500" style="width: 0%;"></div>
             </div>
-            <div id="step-2-badge" class="flex flex-col items-center gap-1 opacity-50">
-                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">2</div>
-                <span id="step2Label">Write</span>
+            <div id="step-1-badge" class="flex flex-col items-center gap-1 transition-opacity duration-300">
+                <div id="step-1-circle" class="step-circle w-7 h-7 rounded-full bg-amber-500 text-stone-950 ring-2 ring-amber-300/70 shadow-lg shadow-amber-500/30 font-bold flex items-center justify-center">1</div>
+                <span id="step1Label" class="text-amber-200 font-semibold transition-colors">Postcard</span>
             </div>
-            <div id="step-3-badge" class="flex flex-col items-center gap-1 opacity-50">
-                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">3</div>
-                <span id="step3Label">Seal</span>
+            <div id="step-2-badge" class="flex flex-col items-center gap-1 opacity-45 transition-opacity duration-300">
+                <div id="step-2-circle" class="step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center">2</div>
+                <span id="step2Label" class="text-amber-100/60 transition-colors">Write</span>
             </div>
-            <div id="step-4-badge" class="flex flex-col items-center gap-1 opacity-50">
-                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">4</div>
-                <span id="step4Label">Planets & Voyage</span>
+            <div id="step-3-badge" class="flex flex-col items-center gap-1 opacity-45 transition-opacity duration-300">
+                <div id="step-3-circle" class="step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center">3</div>
+                <span id="step3Label" class="text-amber-100/60 transition-colors">Seal</span>
+            </div>
+            <div id="step-4-badge" class="flex flex-col items-center gap-1 opacity-45 transition-opacity duration-300">
+                <div id="step-4-circle" class="step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center">4</div>
+                <span id="step4Label" class="text-amber-100/60 transition-colors">Planets & Voyage</span>
             </div>
         </div>
     </div>
@@ -1307,6 +1397,10 @@
                     <span id="freeOfferBannerBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 text-xs font-bold border border-emerald-300/45 shadow">
                         <i class="fa-solid fa-gift text-emerald-300 mr-1"></i>Up to 3 Free Moon Launches Included!
                     </span>
+                    <button type="button" onclick="openSanctuaryModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 text-xs font-semibold border border-cyan-300/40 transition cursor-pointer">
+                        <i class="fa-solid fa-seedling text-cyan-300"></i>
+                        <span id="stage1SanctuaryPill">내 우주 기지 체험 (무료)</span>
+                    </button>
                 </div>
 
                 <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1.5">Click the Wish Postcard to Begin</h2>
@@ -1447,14 +1541,14 @@
                 <p id="sealStageSubtitle" class="text-sm text-amber-100/80">Click the center of the envelope to stamp your seal, or go back to edit.</p>
             </div>
 
-            <div class="flex items-center gap-3 bg-stone-900/75 px-4 py-2 rounded-full border border-amber-200/20 mb-5">
-                <span class="text-xs text-amber-200/80">Wax:</span>
-                <button onclick="selectWaxColor('burgundy')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-red-600 to-red-950 ring-2 ring-amber-300"></button>
-                <button onclick="selectWaxColor('gold')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-700"></button>
-                <button onclick="selectWaxColor('forest')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-950"></button>
+            <div class="relative z-20 flex items-center gap-3 bg-stone-900/90 backdrop-blur px-4 py-2 rounded-full border border-amber-200/25 shadow-lg mb-3">
+                <span class="text-xs text-amber-200/85 font-medium">Wax:</span>
+                <button type="button" data-wax="burgundy" aria-label="Burgundy wax" onclick="selectWaxColor('burgundy')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-red-600 to-red-950 ring-2 ring-amber-300 ring-offset-1 ring-offset-stone-900 transition cursor-pointer"></button>
+                <button type="button" data-wax="gold" aria-label="Gold wax" onclick="selectWaxColor('gold')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 transition cursor-pointer"></button>
+                <button type="button" data-wax="forest" aria-label="Forest wax" onclick="selectWaxColor('forest')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-950 transition cursor-pointer"></button>
             </div>
 
-            <div class="perspective-container my-2">
+            <div id="stage3EnvelopeStage" class="perspective-container stage3-envelope-stage relative z-10 w-full flex justify-center">
                 <div id="sealingEnvelope" onclick="stampWaxSeal()" class="envelope-wrapper open cursor-pointer">
                     <div class="envelope-back"></div>
                     <div class="envelope-inner-card paper-texture">
@@ -1500,7 +1594,7 @@
                             <span id="voyageModeBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">FREE MOON ELIGIBLE</span>
                         </div>
 
-                        <select id="planetSelect" onchange="updatePlanetPricingUI()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
+                        <select id="planetSelect" onchange="onPlanetSelectChange()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
 
                         <div id="planetQuickList" class="mt-2.5 max-h-28 overflow-y-auto space-y-1 pr-1"></div>
 
@@ -1625,6 +1719,251 @@
                 <button onclick="closeArchiveModal()" class="w-8 h-8 rounded-full bg-stone-800 text-amber-100"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="archiveListContainer" class="flex-1 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Phase 1: My Cosmic Sanctuary (내 우주 기지) Modal / Panel -->
+    <div id="sanctuaryModal" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="sanctuaryModalTitle">
+        <div class="relative w-full max-w-5xl max-h-[92vh] bg-gradient-to-b from-slate-950 via-indigo-950/90 to-slate-950 border border-cyan-300/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <!-- Celebration Particle Layer -->
+            <div id="sanctuaryBurstLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-40"></div>
+
+            <!-- Modal Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b border-cyan-200/15 bg-black/35">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-300/40 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-landmark-dome text-cyan-300 text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="sanctuaryModalTitle" class="font-display font-bold text-base sm:text-lg text-amber-50 truncate">내 우주 기지 · My Cosmic Sanctuary</h3>
+                        <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">소원 별빛 깃발을 심고, 소원을 이룰 때마다 기지 건축물이 하나씩 깨어납니다.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="sanctuaryStatsPill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200 text-[11px] font-mono">0 달성 · 0/4 건물</span>
+                    <button type="button" onclick="toggleSanctuaryAddForm()" class="px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span id="sanctuaryAddBtnLabel">무료 체험 소원 추가</span>
+                    </button>
+                    <button type="button" onclick="closeSanctuaryModal()" aria-label="Close Sanctuary" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-100 border border-amber-200/20 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="flex-1 overflow-y-auto sanctuary-panel-scroll p-3 sm:p-5 space-y-4">
+
+                <!-- Collapsible Free Trial Wish Form -->
+                <div id="sanctuaryAddForm" class="hidden rounded-2xl bg-slate-900/90 border border-amber-300/35 p-3.5 sm:p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span id="sanctuaryFormHeading" class="text-xs sm:text-sm font-bold text-amber-200"><i class="fa-solid fa-seedling text-emerald-300 mr-1.5"></i>무료 체험 소원 씨앗 심기 (로그인 불필요)</span>
+                        <button type="button" onclick="toggleSanctuaryAddForm(false)" class="text-xs text-slate-400 hover:text-amber-200 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input id="sanctuaryTitleInput" type="text" maxlength="40" placeholder="소원 제목 (예: 올해 첫 마라톤 완주하기)" class="sm:col-span-5 bg-slate-800 border border-amber-200/25 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-amber-300" />
+                        <select id="sanctuaryDestSelect" class="sm:col-span-4 bg-slate-800 border border-amber-200/25 rounded-xl px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-300"></select>
+                        <button type="button" onclick="submitFreeTrialWish()" class="sm:col-span-3 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                            <i class="fa-solid fa-flag mr-1"></i><span id="sanctuarySubmitWishLabel">깃발 심기</span>
+                        </button>
+                    </div>
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span id="sanctuaryQuickLabel" class="text-slate-400 mr-1">빠른 예시:</span>
+                        <button type="button" onclick="fillTrialWishPreset('건강한 매일 30분 산책 습관 만들기', 0)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">🌙 산책 습관</button>
+                        <button type="button" onclick="fillTrialWishPreset('나만의 작은 창작 프로젝트 완결하기', 1)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">🔴 프로젝트 완결</button>
+                        <button type="button" onclick="fillTrialWishPreset('사랑하는 가족과 별 보러 여행 가기', 3)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">🪐 가족 여행</button>
+                        <button type="button" onclick="fillTrialWishPreset('마음의 여유를 찾고 감사 일기 쓰기', 5)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">✨ 감사 일기</button>
+                    </div>
+                </div>
+
+                <!-- Main Grid: SVG Plot + Side Wish List -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <!-- Left: Interactive Cosmic Sanctuary Land Plot -->
+                    <div class="lg:col-span-8 space-y-3">
+                        <div class="relative rounded-2xl border border-cyan-300/25 bg-[#070b1a] overflow-hidden shadow-inner">
+                            <svg id="sanctuarySvgPlot" viewBox="0 0 680 340" class="w-full h-auto block select-none" aria-label="My Cosmic Sanctuary Land Plot">
+                                <defs>
+                                    <radialGradient id="scSkyGrad" cx="50%" cy="22%" r="75%">
+                                        <stop offset="0%" stop-color="#1e1b4b"/>
+                                        <stop offset="55%" stop-color="#0b1026"/>
+                                        <stop offset="100%" stop-color="#050814"/>
+                                    </radialGradient>
+                                    <linearGradient id="scGroundTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#1e293b"/>
+                                        <stop offset="50%" stop-color="#172038"/>
+                                        <stop offset="100%" stop-color="#0f172a"/>
+                                    </linearGradient>
+                                    <linearGradient id="scBaseRim" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.85"/>
+                                        <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.9"/>
+                                        <stop offset="100%" stop-color="#34d399" stop-opacity="0.85"/>
+                                    </linearGradient>
+                                    <radialGradient id="scDomeGlass" cx="35%" cy="25%" r="75%">
+                                        <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+                                        <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                                        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.14"/>
+                                    </radialGradient>
+                                    <linearGradient id="scBeaconBeam" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#fde68a" stop-opacity="0.65"/>
+                                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                    </linearGradient>
+                                    <radialGradient id="scPlotAura" cx="50%" cy="55%" r="50%">
+                                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/>
+                                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+
+                                <!-- Sky backdrop -->
+                                <rect x="0" y="0" width="680" height="340" fill="url(#scSkyGrad)"/>
+                                <!-- Subtle starfield -->
+                                <g opacity="0.85">
+                                    <circle cx="48" cy="36" r="1.4" fill="#fef08a"/>
+                                    <circle cx="112" cy="72" r="1" fill="#e0f2fe"/>
+                                    <circle cx="176" cy="28" r="1.6" fill="#ffffff"/>
+                                    <circle cx="244" cy="60" r="1.1" fill="#c7d2fe"/>
+                                    <circle cx="318" cy="22" r="1.3" fill="#fde68a"/>
+                                    <circle cx="394" cy="48" r="1.5" fill="#e0f2fe"/>
+                                    <circle cx="458" cy="26" r="1" fill="#ffffff"/>
+                                    <circle cx="536" cy="62" r="1.7" fill="#bae6fd"/>
+                                    <circle cx="604" cy="32" r="1.3" fill="#fef08a"/>
+                                    <circle cx="642" cy="86" r="1.2" fill="#e0f2fe"/>
+                                    <circle cx="72" cy="118" r="1.1" fill="#c7d2fe"/>
+                                    <circle cx="584" cy="128" r="1" fill="#fef08a"/>
+                                </g>
+                                <!-- Distant ringed planet -->
+                                <g opacity="0.55" transform="translate(106, 62)">
+                                    <ellipse cx="0" cy="2" rx="34" ry="8" fill="none" stroke="#93c5fd" stroke-width="1.6" transform="rotate(-14)"/>
+                                    <circle cx="0" cy="0" r="17" fill="#312e81"/>
+                                    <path d="M -14 -4 Q 0 -14 14 -4" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.6"/>
+                                </g>
+
+                                <!-- Cosmic Horizon & Aura -->
+                                <ellipse cx="340" cy="238" rx="305" ry="92" fill="url(#scPlotAura)"/>
+                                <!-- Base floating island underside -->
+                                <polygon points="78,225 340,322 602,225 568,262 340,334 112,262" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+                                <!-- Base land plot polygon (always visible raw terrain) -->
+                                <polygon points="340,148 602,225 340,312 78,225" fill="url(#scGroundTop)" stroke="#334155" stroke-width="1.5"/>
+                                <polygon points="340,158 584,225 340,300 96,225" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="4 5" opacity="0.65"/>
+
+                                <!-- Layer 1: Unlocked Base Land Plot (1+ achieved) -->
+                                <g id="scStructBasePlot" class="sanctuary-struct-group" onclick="selectSanctuaryStructure(1)" style="display:none;">
+                                    <polygon points="340,152 596,225 340,308 84,225" fill="#13223e" fill-opacity="0.72" stroke="url(#scBaseRim)" stroke-width="2.6"/>
+                                    <!-- Glowing grid pathways -->
+                                    <path d="M 192 225 L 488 225 M 340 164 L 340 296" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.6"/>
+                                    <ellipse cx="340" cy="225" rx="92" ry="30" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.5"/>
+                                    <!-- Corner beacon lights -->
+                                    <circle class="sanctuary-glow" cx="340" cy="152" r="4" fill="#fde68a"/>
+                                    <circle class="sanctuary-glow" cx="596" cy="225" r="4" fill="#22d3ee"/>
+                                    <circle class="sanctuary-glow" cx="340" cy="308" r="4" fill="#34d399"/>
+                                    <circle class="sanctuary-glow" cx="84" cy="225" r="4" fill="#22d3ee"/>
+                                    <text x="340" y="294" text-anchor="middle" fill="#a5f3fc" font-size="9.5" font-weight="600">기지 부지</text>
+                                </g>
+
+                                <!-- Layer 2: Glass Dome House (2+ achieved) -->
+                                <g id="scStructDome" class="sanctuary-struct-group" onclick="selectSanctuaryStructure(2)" style="display:none;">
+                                    <ellipse cx="268" cy="206" rx="56" ry="18" fill="#0f172a" opacity="0.65"/>
+                                    <ellipse cx="268" cy="202" rx="52" ry="16" fill="#1e293b" stroke="#67e8f9" stroke-width="1.8"/>
+                                    <!-- Warm interior floor & cozy house glow -->
+                                    <rect x="242" y="176" width="52" height="24" rx="4" fill="#fbbf24" fill-opacity="0.28"/>
+                                    <circle cx="268" cy="184" r="14" fill="#fde68a" opacity="0.38" class="sanctuary-glow"/>
+                                    <rect x="258" y="182" width="20" height="19" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                                    <!-- Geodesic Glass Dome -->
+                                    <path d="M 218 202 A 50 48 0 0 1 318 202 Z" fill="url(#scDomeGlass)" stroke="#a5f3fc" stroke-width="2"/>
+                                    <path d="M 244 202 A 24 48 0 0 1 292 202" fill="none" stroke="#bae6fd" stroke-width="1" opacity="0.6"/>
+                                    <path d="M 268 154 L 268 202" fill="none" stroke="#bae6fd" stroke-width="1" opacity="0.55"/>
+                                    <path d="M 226 178 Q 268 164 310 178" fill="none" stroke="#bae68a" stroke-width="0.9" opacity="0.5"/>
+                                    <path d="M 226 178 Q 268 164 310 178" fill="none" stroke="#e0f2fe" stroke-width="1" opacity="0.55"/>
+                                    <!-- Specular highlight -->
+                                    <path d="M 234 180 A 38 36 0 0 1 258 159" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+                                    <text x="268" y="232" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="600">유리 돔 하우스</text>
+                                </g>
+
+                                <!-- Layer 3: Starlight Garden (3+ achieved) -->
+                                <g id="scStructGarden" class="sanctuary-struct-group" onclick="selectSanctuaryStructure(3)" style="display:none;">
+                                    <ellipse cx="382" cy="240" rx="58" ry="20" fill="#064e3b" fill-opacity="0.72" stroke="#34d399" stroke-width="1.6"/>
+                                    <!-- Stepping stones -->
+                                    <ellipse cx="348" cy="245" rx="7" ry="3.2" fill="#cbd5e1" opacity="0.75"/>
+                                    <ellipse cx="366" cy="242" rx="6" ry="2.8" fill="#cbd5e1" opacity="0.75"/>
+                                    <ellipse cx="384" cy="239" rx="6" ry="2.8" fill="#cbd5e1" opacity="0.75"/>
+                                    <!-- Crystal flowers & luminous plants -->
+                                    <g class="sanctuary-glow">
+                                        <path d="M 358 238 L 358 220" stroke="#6ee7b7" stroke-width="1.6"/>
+                                        <polygon points="358,210 352,222 364,222" fill="#6ee7b7"/>
+                                        <circle cx="358" cy="212" r="2.8" fill="#fef08a"/>
+                                    </g>
+                                    <g class="sanctuary-glow" style="animation-delay:0.8s;">
+                                        <path d="M 382 232 L 382 208" stroke="#67e8f9" stroke-width="1.8"/>
+                                        <polygon points="382,197 375,212 389,212" fill="#67e8f9"/>
+                                        <circle cx="382" cy="199" r="3.2" fill="#f9a8d4"/>
+                                    </g>
+                                    <g class="sanctuary-glow" style="animation-delay:1.4s;">
+                                        <path d="M 408 238 L 408 218" stroke="#a7f3d0" stroke-width="1.6"/>
+                                        <polygon points="408,209 402,221 414,221" fill="#c4b5fd"/>
+                                        <circle cx="408" cy="210" r="2.8" fill="#fde68a"/>
+                                    </g>
+                                    <!-- Floating firefly motes -->
+                                    <circle cx="368" cy="204" r="1.8" fill="#fef08a" class="sanctuary-glow"/>
+                                    <circle cx="398" cy="202" r="1.6" fill="#a5f3fc" class="sanctuary-glow"/>
+                                    <circle cx="422" cy="224" r="1.5" fill="#6ee7b7" class="sanctuary-glow"/>
+                                    <text x="382" y="272" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="600">별빛 정원</text>
+                                </g>
+
+                                <!-- Layer 4: Cosmic Beacon & Antenna (4+ achieved) -->
+                                <g id="scStructBeacon" class="sanctuary-struct-group" onclick="selectSanctuaryStructure(4)" style="display:none;">
+                                    <!-- Rotating light beam -->
+                                    <polygon class="sanctuary-beacon-beam" points="486,128 575,40 618,86" fill="url(#scBeaconBeam)"/>
+                                    <ellipse cx="486" cy="206" rx="34" ry="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.6"/>
+                                    <!-- Spire Tower -->
+                                    <polygon points="472,206 480,142 492,142 500,206" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                                    <polygon points="476,184 496,184 494,170 478,170" fill="#0ea5e9" opacity="0.85"/>
+                                    <polygon points="479,158 493,158 492,148 480,148" fill="#f59e0b" opacity="0.9"/>
+                                    <!-- Lantern crown & Antenna dish -->
+                                    <rect x="477" y="130" width="18" height="12" rx="3" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/>
+                                    <circle cx="486" cy="136" r="5" fill="#fef08a" class="sanctuary-glow"/>
+                                    <line x1="486" y1="130" x2="486" y2="96" stroke="#e2e8f0" stroke-width="2"/>
+                                    <circle cx="486" cy="94" r="3.5" fill="#38bdf8" class="sanctuary-glow"/>
+                                    <path d="M 498 118 Q 514 114 510 130" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+                                    <line x1="486" y1="122" x2="504" y2="122" stroke="#cbd5e1" stroke-width="1.5"/>
+                                    <!-- Signal ripples -->
+                                    <circle cx="486" cy="94" r="10" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.5" class="sanctuary-glow"/>
+                                    <circle cx="486" cy="94" r="19" fill="none" stroke="#fde68a" stroke-width="0.9" opacity="0.35" class="sanctuary-glow"/>
+                                    <text x="486" y="232" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="600">우주 등대·안테나</text>
+                                </g>
+
+                                <!-- Dynamic Wish Flags Layer -->
+                                <g id="sanctuaryFlagsLayer"></g>
+
+                                <!-- Hint when plot has 0 wishes -->
+                                <g id="sanctuaryEmptyPlotHint" style="display:none;">
+                                    <text x="340" y="220" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">아직 심어진 별빛 깃발이 없어요</text>
+                                    <text x="340" y="240" text-anchor="middle" fill="#94a3b8" font-size="10.5">상단의 '무료 체험 소원 추가'를 누르거나 엽서를 발송해 보세요 ✨</text>
+                                </g>
+                            </svg>
+                            <div class="px-3 py-1.5 bg-slate-950/80 border-t border-cyan-200/10 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-cyan-100/70">
+                                <span id="sanctuaryPlotHint"><i class="fa-regular fa-hand-pointer text-amber-300 mr-1"></i>별빛 깃발이나 건물을 클릭/탭하면 연결된 소원 기억을 볼 수 있어요.</span>
+                                <span class="font-mono text-emerald-300/85"><i class="fa-solid fa-hard-drive mr-1"></i>localStorage · 무료 체험</span>
+                            </div>
+                        </div>
+
+                        <!-- 4-Tier Unlock Milestone Track -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="sanctuaryMilestonesGrid"></div>
+
+                        <!-- Linked Wish Memory Inspector -->
+                        <div id="sanctuaryMemoryCard" class="rounded-2xl bg-slate-900/90 border border-amber-200/25 p-3.5 sm:p-4 text-xs">
+                            <p class="text-slate-300">깃발 또는 해금된 건물을 선택하면 이곳에 연결된 소원 기억이 펼쳐집니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: My Wish Flags List -->
+                    <div class="lg:col-span-4 rounded-2xl bg-slate-900/85 border border-cyan-200/20 p-3.5 flex flex-col max-h-[510px]">
+                        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-cyan-200/10">
+                            <h4 id="sanctuaryListTitle" class="text-xs sm:text-sm font-bold text-amber-100"><i class="fa-solid fa-flag text-amber-300 mr-1.5"></i>나의 별빛 깃발 목록</h4>
+                            <span id="sanctuaryTotalFlagsCount" class="text-[11px] font-mono text-cyan-300">0</span>
+                        </div>
+                        <div id="sanctuaryWishList" class="flex-1 overflow-y-auto sanctuary-panel-scroll space-y-2.5 pr-1"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1886,6 +2225,28 @@
         const FEEDBACK_STORAGE_KEY = 'hope_postcard_feedback_v1';
         const LANG_STORAGE_KEY = 'hope_postcard_lang_v1';
         const NOWPAYMENTS_LINK_KEY = 'hope_postcard_nowpayments_url';
+        const SANCTUARY_STORAGE_KEY = 'wish_postcard_sanctuary_v1';
+        let sanctuaryState = { wishes: [], selectedType: null, selectedId: null };
+
+        const SANCTUARY_MILESTONES = [
+            { tier: 1, key: 'base_plot',   icon: 'fa-border-all',    nameKo: '기지 부지',        nameEn: 'Base Land Plot',   svgId: 'scStructBasePlot' },
+            { tier: 2, key: 'glass_dome',  icon: 'fa-house-chimney', nameKo: '유리 돔 하우스',    nameEn: 'Glass Dome House', svgId: 'scStructDome' },
+            { tier: 3, key: 'star_garden', icon: 'fa-seedling',      nameKo: '별빛 정원',        nameEn: 'Starlight Garden', svgId: 'scStructGarden' },
+            { tier: 4, key: 'beacon',      icon: 'fa-tower-cell',    nameKo: '우주 등대·안테나', nameEn: 'Cosmic Beacon',    svgId: 'scStructBeacon' }
+        ];
+
+        const SANCTUARY_FLAG_COORDS = [
+            { x: 162, y: 222 },
+            { x: 204, y: 248 },
+            { x: 256, y: 266 },
+            { x: 312, y: 274 },
+            { x: 446, y: 258 },
+            { x: 504, y: 240 },
+            { x: 540, y: 220 },
+            { x: 422, y: 184 },
+            { x: 356, y: 174 },
+            { x: 196, y: 198 }
+        ];
         const FREE_MOON_LIMIT = 3;
         const BASE_FEE_USD = 5.00;
         const MIN_PAYMENT_USD = 5.00;
@@ -2376,6 +2737,9 @@
             renderPlanetDropdownAndMap();
             updatePlanetPricingUI();
             renderPublicWishers();
+            if (typeof refreshSanctuaryLanguage === 'function') {
+                refreshSanctuaryLanguage();
+            }
             if (!document.getElementById('archiveModal').classList.contains('hidden')) {
                 openArchiveModal();
             }
@@ -2805,10 +3169,34 @@
         }
 
         function showStage(stepNum) {
+            const progress = document.getElementById('stepBarProgress');
+            if (progress) {
+                const pct = Math.max(0, Math.min(100, ((stepNum - 1) / 3) * 100));
+                progress.style.width = `${pct}%`;
+            }
             [1, 2, 3, 4].forEach(n => {
-                document.getElementById(`stage-${n}`).classList.toggle('hidden', n !== stepNum);
+                const stageEl = document.getElementById(`stage-${n}`);
+                if (stageEl) stageEl.classList.toggle('hidden', n !== stepNum);
+
                 const badge = document.getElementById(`step-${n}-badge`);
-                badge.classList.toggle('opacity-50', n > stepNum);
+                const circle = document.getElementById(`step-${n}-circle`);
+                const label = document.getElementById(`step${n}Label`);
+                if (!badge || !circle || !label) return;
+
+                if (n === stepNum) {
+                    badge.classList.remove('opacity-45', 'opacity-50');
+                    circle.className = 'step-circle w-7 h-7 rounded-full bg-amber-500 text-stone-950 ring-2 ring-amber-300/70 shadow-lg shadow-amber-500/30 scale-105 font-bold flex items-center justify-center';
+                    label.className = 'text-amber-200 font-semibold transition-colors';
+                } else if (n < stepNum) {
+                    badge.classList.remove('opacity-45', 'opacity-50');
+                    circle.className = 'step-circle w-7 h-7 rounded-full bg-emerald-500/90 text-stone-950 font-bold flex items-center justify-center';
+                    label.className = 'text-emerald-200/90 transition-colors';
+                } else {
+                    badge.classList.add('opacity-45');
+                    badge.classList.remove('opacity-50');
+                    circle.className = 'step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center';
+                    label.className = 'text-amber-100/60 transition-colors';
+                }
             });
         }
 
@@ -2892,6 +3280,8 @@
             isSealed = false;
             document.getElementById('waxSealStamp').classList.remove('stamped');
             document.getElementById('sealingEnvelope').classList.add('open');
+            const s3Stage = document.getElementById('stage3EnvelopeStage');
+            if (s3Stage) s3Stage.classList.remove('is-sealed-view');
 
             const btn = document.getElementById('goToVoyageBtn');
             btn.disabled = true;
@@ -2903,10 +3293,19 @@
         function selectWaxColor(colorKey) {
             selectedWaxColor = colorKey;
             document.getElementById('waxSealStamp').style.background = waxStyles[colorKey];
+            document.querySelectorAll('.wax-color-btn').forEach(btn => {
+                const active = btn.dataset.wax === colorKey;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-amber-300', active);
+                btn.classList.toggle('ring-offset-1', active);
+                btn.classList.toggle('ring-offset-stone-900', active);
+            });
         }
 
         function stampWaxSeal() {
             document.getElementById('sealingEnvelope').classList.remove('open');
+            const s3Stage = document.getElementById('stage3EnvelopeStage');
+            if (s3Stage) s3Stage.classList.add('is-sealed-view');
             const seal = document.getElementById('waxSealStamp');
             seal.style.background = waxStyles[selectedWaxColor];
             setTimeout(() => {
@@ -2979,16 +3378,30 @@
             const nodesLayer = document.getElementById('planetNodesLayer');
             nodesLayer.innerHTML = PLANET_DESTINATIONS.map(p => {
                 const isVisited = p.id <= currentPlanetIndex;
-                const fill = isVisited ? '#34d399' : '#fb7185';
+                const isSelected = p.id === activeTargetId;
+                const fill = isSelected ? '#fbbf24' : (isVisited ? '#34d399' : '#fb7185');
+                const stroke = isSelected ? (isVisited ? '#34d399' : '#fef08a') : '#0f172a';
+                const r = isSelected ? 7 : 5.5;
                 const shortLabel = (currentLang === 'en' ? p.nameEn : p.nameKo).split('·')[0].trim();
-                const labelY = p.id % 2 === 0 ? p.y + 14 : p.y - 8;
+                const labelY = p.id % 2 === 0 ? p.y + 15 : p.y - 10;
+                const labelFill = isSelected ? '#fde68a' : (isVisited ? '#6ee7b7' : '#e2e8f0');
+                const labelWeight = isSelected ? 'bold' : 'normal';
+                const halo = isSelected
+                    ? `<circle class="planet-target-halo" cx="${p.x}" cy="${p.y}" r="10.5" fill="none" stroke="#fbbf24" stroke-width="2"/>`
+                    : '';
                 return `
                     <g class="cursor-pointer" onclick="selectPlanetFromMap(${p.id})">
-                        <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${fill}" stroke="#0f172a" stroke-width="1.5"/>
-                        <text x="${p.x - 14}" y="${labelY}" fill="#e2e8f0" font-size="8">${shortLabel}</text>
+                        ${halo}
+                        <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 2 : 1.5}"/>
+                        <text x="${p.x - 14}" y="${labelY}" fill="${labelFill}" font-size="${isSelected ? 8.8 : 8}" font-weight="${labelWeight}">${shortLabel}</text>
                     </g>
                 `;
             }).join('');
+        }
+
+        function onPlanetSelectChange() {
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
         }
 
         function selectPlanetFromMap(planetId) {
@@ -3378,6 +3791,9 @@
             if (existingIdx >= 0) list[existingIdx] = entry;
             else list.unshift(entry);
             saveArchiveList(list);
+            if (typeof syncArchiveWishToSanctuary === 'function') {
+                syncArchiveWishToSanctuary(entry);
+            }
         }
 
         function resumeFromArchive(id) {
@@ -3932,6 +4348,455 @@
             resizeStageCanvas();
             runAct(0);
         })();
+
+        // ============================================================
+        // Phase 1: My Cosmic Sanctuary (내 우주 기지 — Free Habit & Growth Loop)
+        // Stored in localStorage under SANCTUARY_STORAGE_KEY (try/catch safe)
+        // ============================================================
+        // (Sanctuary state & constants hoisted to top of script to prevent TDZ on init)
+
+        function loadSanctuaryState() {
+            try {
+                const raw = localStorage.getItem(SANCTUARY_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.wishes)) {
+                        sanctuaryState.wishes = parsed.wishes;
+                    }
+                }
+            } catch (_) {
+                sanctuaryState.wishes = [];
+            }
+            // Merge any existing postcards from Archive that aren't synced yet
+            try {
+                const arch = typeof getArchiveList === 'function' ? getArchiveList() : [];
+                let changed = false;
+                arch.forEach(item => {
+                    if (!sanctuaryState.wishes.some(w => w.sourceArchiveId === item.id)) {
+                        sanctuaryState.wishes.push({
+                            id: 'arch_' + item.id,
+                            sourceArchiveId: item.id,
+                            title: (item.wish || '나의 소원').slice(0, 40),
+                            fullText: item.wish || '',
+                            destination: item.currentPlanet || '달 · 고요의 바다 기지',
+                            planetId: Number(item.planetId || 0),
+                            createdAt: item.date || new Date().toISOString().slice(0, 10),
+                            achieved: false,
+                            achievedAt: null,
+                            achievedOrder: null,
+                            source: 'postcard'
+                        });
+                        changed = true;
+                    }
+                });
+                if (changed) saveSanctuaryState();
+            } catch (_) {}
+            updateSanctuaryBadge();
+        }
+
+        function saveSanctuaryState() {
+            try {
+                localStorage.setItem(SANCTUARY_STORAGE_KEY, JSON.stringify({ wishes: sanctuaryState.wishes }));
+            } catch (_) {}
+            updateSanctuaryBadge();
+        }
+
+        function getAchievedWishesSorted() {
+            return sanctuaryState.wishes
+                .filter(w => w.achieved)
+                .sort((a, b) => (a.achievedOrder || 0) - (b.achievedOrder || 0));
+        }
+
+        function getUnlockedTierCount() {
+            return Math.min(4, getAchievedWishesSorted().length);
+        }
+
+        function updateSanctuaryBadge() {
+            const unlocked = getUnlockedTierCount();
+            const achievedCount = getAchievedWishesSorted().length;
+            const badge = document.getElementById('sanctuaryCountBadge');
+            if (badge) badge.innerText = `${unlocked}/4`;
+            const pill = document.getElementById('sanctuaryStatsPill');
+            if (pill) {
+                pill.innerText = currentLang === 'en'
+                    ? `${achievedCount} Achieved · ${unlocked}/4 Built`
+                    : `${achievedCount} 달성 · ${unlocked}/4 건물`;
+            }
+            const totalEl = document.getElementById('sanctuaryTotalFlagsCount');
+            if (totalEl) totalEl.innerText = String(sanctuaryState.wishes.length);
+        }
+
+        function syncArchiveWishToSanctuary(entry) {
+            if (!entry || !entry.id) return;
+            const existing = sanctuaryState.wishes.find(w => w.sourceArchiveId === entry.id);
+            if (existing) {
+                existing.destination = entry.currentPlanet || existing.destination;
+                existing.planetId = Number(entry.planetId ?? existing.planetId);
+                existing.fullText = entry.wish || existing.fullText;
+                existing.title = (entry.wish || existing.title).slice(0, 40);
+            } else {
+                sanctuaryState.wishes.unshift({
+                    id: 'arch_' + entry.id,
+                    sourceArchiveId: entry.id,
+                    title: (entry.wish || '나의 우주 소원').slice(0, 40),
+                    fullText: entry.wish || '',
+                    destination: entry.currentPlanet || '달 · 고요의 바다 기지',
+                    planetId: Number(entry.planetId || 0),
+                    createdAt: (entry.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+                    achieved: false,
+                    achievedAt: null,
+                    achievedOrder: null,
+                    source: 'postcard'
+                });
+            }
+            saveSanctuaryState();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                renderSanctuary();
+            }
+        }
+
+        function populateSanctuaryDestOptions() {
+            const sel = document.getElementById('sanctuaryDestSelect');
+            if (!sel) return;
+            sel.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const name = currentLang === 'en' ? p.nameEn : p.nameKo;
+                return `<option value="${p.id}">${escapeHtml(name)}</option>`;
+            }).join('');
+        }
+
+        function refreshSanctuaryLanguage() {
+            const isEn = currentLang === 'en';
+            const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+            setT('sanctuaryBtnText', isEn ? 'My Sanctuary' : '내 우주 기지');
+            setT('stage1SanctuaryPill', isEn ? 'Try My Sanctuary (Free)' : '내 우주 기지 체험 (무료)');
+            setT('sanctuaryModalTitle', isEn ? 'My Cosmic Sanctuary · 내 우주 기지' : '내 우주 기지 · My Cosmic Sanctuary');
+            setT('sanctuarySubtitle', isEn
+                ? 'Plant wish flags and unlock glowing structures as your wishes come true.'
+                : '소원 별빛 깃발을 심고, 소원을 이룰 때마다 기지 건축물이 하나씩 깨어납니다.');
+            setT('sanctuaryAddBtnLabel', isEn ? 'Add Free Trial Wish' : '무료 체험 소원 추가');
+            setT('sanctuarySubmitWishLabel', isEn ? 'Plant Flag' : '깃발 심기');
+            setT('sanctuaryListTitle', isEn ? 'My Wish Flags' : '나의 별빛 깃발 목록');
+            populateSanctuaryDestOptions();
+            updateSanctuaryBadge();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal && !modal.classList.contains('hidden')) renderSanctuary();
+        }
+
+        function openSanctuaryModal() {
+            loadSanctuaryState();
+            populateSanctuaryDestOptions();
+            refreshSanctuaryLanguage();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal) modal.classList.remove('hidden');
+            renderSanctuary();
+        }
+
+        function closeSanctuaryModal() {
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleSanctuaryAddForm(forceState) {
+            const form = document.getElementById('sanctuaryAddForm');
+            if (!form) return;
+            const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+            form.classList.toggle('hidden', !show);
+            if (show) {
+                const inp = document.getElementById('sanctuaryTitleInput');
+                if (inp) inp.focus();
+            }
+        }
+
+        function fillTrialWishPreset(text, planetId) {
+            const inp = document.getElementById('sanctuaryTitleInput');
+            const sel = document.getElementById('sanctuaryDestSelect');
+            if (inp) inp.value = text;
+            if (sel) sel.value = String(planetId);
+        }
+
+        function submitFreeTrialWish() {
+            const inp = document.getElementById('sanctuaryTitleInput');
+            const sel = document.getElementById('sanctuaryDestSelect');
+            const title = (inp?.value || '').trim();
+            if (!title) {
+                showToast(currentLang === 'en' ? 'Please enter a wish title first.' : '소원 제목을 먼저 입력해 주세요.');
+                inp?.focus();
+                return;
+            }
+            const planetId = Number(sel?.value || 0);
+            const planet = PLANET_DESTINATIONS[planetId] || PLANET_DESTINATIONS[0];
+            const destName = currentLang === 'en' ? planet.nameEn : planet.nameKo;
+            const newWish = {
+                id: 'trial_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                sourceArchiveId: null,
+                title: title.slice(0, 40),
+                fullText: title,
+                destination: destName,
+                planetId: planet.id,
+                createdAt: new Date().toISOString().slice(0, 10),
+                achieved: false,
+                achievedAt: null,
+                achievedOrder: null,
+                source: 'trial'
+            };
+            sanctuaryState.wishes.unshift(newWish);
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = newWish.id;
+            saveSanctuaryState();
+            if (inp) inp.value = '';
+            toggleSanctuaryAddForm(false);
+            renderSanctuary();
+            triggerSanctuaryBurst(false);
+            showToast(currentLang === 'en' ? 'Wish flag planted on your plot!' : '별빛 깃발이 우주 기지에 심어졌습니다! ✨');
+        }
+
+        function markWishAchieved(wishId) {
+            const w = sanctuaryState.wishes.find(item => item.id === wishId);
+            if (!w || w.achieved) return;
+            const prevUnlocked = getUnlockedTierCount();
+            const currentAchieved = getAchievedWishesSorted().length;
+            w.achieved = true;
+            w.achievedAt = new Date().toISOString().slice(0, 10);
+            w.achievedOrder = currentAchieved + 1;
+            const newUnlocked = getUnlockedTierCount();
+
+            sanctuaryState.selectedType = newUnlocked > prevUnlocked ? 'structure' : 'flag';
+            sanctuaryState.selectedId = newUnlocked > prevUnlocked ? newUnlocked : w.id;
+            saveSanctuaryState();
+            renderSanctuary();
+            triggerSanctuaryBurst(newUnlocked > prevUnlocked);
+
+            if (newUnlocked > prevUnlocked) {
+                const m = SANCTUARY_MILESTONES[newUnlocked - 1];
+                const mName = currentLang === 'en' ? m.nameEn : m.nameKo;
+                showToast(currentLang === 'en'
+                    ? `🎉 Wish Achieved! Unlocked: ${mName}`
+                    : `🎉 소원 달성! '${mName}' 건축물이 해금되었습니다!`);
+            } else {
+                showToast(currentLang === 'en'
+                    ? '🎉 Wish Achieved! Your sanctuary shines brighter.'
+                    : '🎉 소원 달성 완료! 우주 기지가 더욱 빛납니다.');
+            }
+        }
+
+        function deleteSanctuaryWish(wishId) {
+            sanctuaryState.wishes = sanctuaryState.wishes.filter(item => item.id !== wishId);
+            if (sanctuaryState.selectedType === 'flag' && sanctuaryState.selectedId === wishId) {
+                sanctuaryState.selectedType = null;
+                sanctuaryState.selectedId = null;
+            }
+            saveSanctuaryState();
+            renderSanctuary();
+        }
+
+        function selectSanctuaryFlag(wishId) {
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = wishId;
+            renderSanctuary();
+        }
+
+        function selectSanctuaryStructure(tier) {
+            const unlocked = getUnlockedTierCount();
+            if (tier > unlocked) return;
+            sanctuaryState.selectedType = 'structure';
+            sanctuaryState.selectedId = tier;
+            renderSanctuary();
+        }
+
+        function triggerSanctuaryBurst(big) {
+            const layer = document.getElementById('sanctuaryBurstLayer');
+            if (!layer) return;
+            const colors = ['#fde68a', '#38bdf8', '#34d399', '#f472b6', '#c4b5fd', '#ffffff'];
+            const count = big ? 36 : 18;
+            const cx = layer.clientWidth / 2 || 320;
+            const cy = layer.clientHeight * 0.42 || 180;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'sanctuary-particle';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist = (big ? 90 : 55) + Math.random() * (big ? 140 : 80);
+                p.style.left = `${cx}px`;
+                p.style.top = `${cy}px`;
+                p.style.background = colors[i % colors.length];
+                p.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist - 20}px`);
+                layer.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function renderSanctuary() {
+            const isEn = currentLang === 'en';
+            const unlocked = getUnlockedTierCount();
+            const achievedSorted = getAchievedWishesSorted();
+            updateSanctuaryBadge();
+
+            // 1. Toggle unlocked SVG structures
+            SANCTUARY_MILESTONES.forEach(m => {
+                const el = document.getElementById(m.svgId);
+                if (!el) return;
+                el.style.display = unlocked >= m.tier ? 'inline' : 'none';
+                el.classList.toggle('sanctuary-struct-selected',
+                    sanctuaryState.selectedType === 'structure' && sanctuaryState.selectedId === m.tier);
+            });
+
+            // 2. Empty plot hint
+            const emptyHint = document.getElementById('sanctuaryEmptyPlotHint');
+            if (emptyHint) emptyHint.style.display = sanctuaryState.wishes.length === 0 ? 'inline' : 'none';
+
+            // 3. Render wish flags on plot (cap visual pins cleanly up to 10 slots)
+            const flagsLayer = document.getElementById('sanctuaryFlagsLayer');
+            if (flagsLayer) {
+                flagsLayer.innerHTML = sanctuaryState.wishes.slice(0, SANCTUARY_FLAG_COORDS.length).map((w, idx) => {
+                    const pos = SANCTUARY_FLAG_COORDS[idx];
+                    const isSel = sanctuaryState.selectedType === 'flag' && sanctuaryState.selectedId === w.id;
+                    const poleColor = w.achieved ? '#34d399' : '#fde68a';
+                    const flagFill = w.achieved ? '#10b981' : '#f59e0b';
+                    const shortTitle = escapeHtml((w.title || '').slice(0, 7) + ((w.title || '').length > 7 ? '…' : ''));
+                    const delay = (idx * 0.35).toFixed(2);
+                    return `
+                        <g class="sanctuary-flag-group" transform="translate(${pos.x}, ${pos.y})" onclick="selectSanctuaryFlag('${w.id}')">
+                            <ellipse cx="0" cy="2" rx="${isSel ? 11 : 7}" ry="3.2" fill="${poleColor}" opacity="${isSel ? 0.65 : 0.32}"/>
+                            <g class="sanctuary-flag-float" style="animation-delay:${delay}s;">
+                                <line x1="0" y1="2" x2="0" y2="-28" stroke="${poleColor}" stroke-width="${isSel ? 2.6 : 2}" stroke-linecap="round"/>
+                                <polygon points="0,-27 22,-21 0,-14" fill="${flagFill}" stroke="${isSel ? '#ffffff' : 'none'}" stroke-width="${isSel ? 1.2 : 0}"/>
+                                <circle cx="0" cy="-29" r="3" fill="#ffffff"/>
+                                ${w.achieved ? '<text x="7" y="-17.5" fill="#052e16" font-size="8" font-weight="bold">✓</text>' : ''}
+                            </g>
+                            <text x="0" y="13" text-anchor="middle" fill="${isSel ? '#fde68a' : '#e2e8f0'}" font-size="7.8" font-weight="${isSel ? 'bold' : 'normal'}">${shortTitle}</text>
+                        </g>
+                    `;
+                }).join('');
+            }
+
+            // 4. Render 4-tier milestones grid
+            const mg = document.getElementById('sanctuaryMilestonesGrid');
+            if (mg) {
+                mg.innerHTML = SANCTUARY_MILESTONES.map(m => {
+                    const isUnlocked = unlocked >= m.tier;
+                    const isSel = sanctuaryState.selectedType === 'structure' && sanctuaryState.selectedId === m.tier;
+                    const name = isEn ? m.nameEn : m.nameKo;
+                    const reqText = isUnlocked
+                        ? (isEn ? 'Unlocked ✨' : '해금됨 ✨')
+                        : (isEn ? `Unlock at ${m.tier}` : `${m.tier}개 달성 시`);
+                    return `
+                        <button type="button" onclick="selectSanctuaryStructure(${m.tier})"
+                            ${isUnlocked ? '' : 'disabled'}
+                            class="p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${
+                                isUnlocked
+                                    ? (isSel
+                                        ? 'bg-amber-500/25 border-amber-300 text-amber-50 cursor-pointer shadow'
+                                        : 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-300/35 text-cyan-50 cursor-pointer')
+                                    : 'bg-slate-900/60 border-slate-700/70 text-slate-400 opacity-65 cursor-not-allowed'
+                            }">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isUnlocked ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+                                <i class="fa-solid ${isUnlocked ? m.icon : 'fa-lock'} text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold truncate">${escapeHtml(name)}</div>
+                                <div class="text-[10px] ${isUnlocked ? 'text-emerald-300' : 'text-slate-400'}">${reqText}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 5. Render Memory Inspector Card
+            const mem = document.getElementById('sanctuaryMemoryCard');
+            if (mem) {
+                if (sanctuaryState.selectedType === 'structure') {
+                    const tier = sanctuaryState.selectedId;
+                    const m = SANCTUARY_MILESTONES[tier - 1];
+                    const linkedWish = achievedSorted[tier - 1] || achievedSorted[achievedSorted.length - 1];
+                    if (m && linkedWish) {
+                        const mName = isEn ? m.nameEn : m.nameKo;
+                        mem.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold"><i class="fa-solid ${m.icon} mr-1"></i>${escapeHtml(mName)}</span>
+                                    <span class="text-[10.5px] text-amber-200/80">${isEn ? 'Unlocked by Wish #' + tier : tier + '번째 달성 소원으로 해금됨'}</span>
+                                </div>
+                                <span class="text-[10.5px] font-mono text-slate-400">${escapeHtml(linkedWish.achievedAt || linkedWish.createdAt)}</span>
+                            </div>
+                            <p class="text-sm font-bold text-amber-50 mb-1">"${escapeHtml(linkedWish.fullText || linkedWish.title)}"</p>
+                            <div class="text-[11px] text-cyan-200/85"><i class="fa-solid fa-location-dot mr-1 text-amber-300"></i>${escapeHtml(linkedWish.destination)}</div>
+                        `;
+                    }
+                } else if (sanctuaryState.selectedType === 'flag') {
+                    const w = sanctuaryState.wishes.find(item => item.id === sanctuaryState.selectedId);
+                    if (w) {
+                        mem.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full ${w.achieved ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-300/40' : 'bg-amber-500/20 text-amber-200 border border-amber-300/35'} text-[10px] font-bold">
+                                        ${w.achieved ? (isEn ? '✓ Achieved' : '✓ 달성 완료') : (isEn ? '⚑ Wish Seed' : '⚑ 별빛 깃발')}
+                                    </span>
+                                    <span class="text-[10.5px] text-slate-400">${escapeHtml(w.createdAt)}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    ${!w.achieved ? `<button type="button" onclick="markWishAchieved('${w.id}')" class="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-[11px] cursor-pointer"><i class="fa-solid fa-sparkles mr-1"></i>${isEn ? 'Mark Achieved!' : '소원 달성!'}</button>` : ''}
+                                    <button type="button" onclick="deleteSanctuaryWish('${w.id}')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10px] cursor-pointer" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-sm font-bold text-amber-50 mb-1">"${escapeHtml(w.fullText || w.title)}"</p>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-cyan-200/85">
+                                <span><i class="fa-solid fa-planet-ringed mr-1 text-amber-300"></i>${escapeHtml(w.destination)}</span>
+                                ${w.achievedAt ? `<span class="text-emerald-300"><i class="fa-solid fa-trophy mr-1"></i>${isEn ? 'Achieved' : '달성일'}: ${escapeHtml(w.achievedAt)}</span>` : ''}
+                            </div>
+                        `;
+                    }
+                } else {
+                    mem.innerHTML = `<p class="text-slate-300">${isEn ? 'Click or tap any glowing flag or unlocked structure on your land plot to view its linked wish memory.' : '깃발 또는 해금된 건물을 클릭/탭하면 이곳에 연결된 소원 기억이 펼쳐집니다.'}</p>`;
+                }
+            }
+
+            // 6. Render Wish List on Right Column
+            const listEl = document.getElementById('sanctuaryWishList');
+            if (listEl) {
+                if (sanctuaryState.wishes.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="text-center py-8 px-3 rounded-xl border border-dashed border-cyan-300/25 text-slate-300 text-xs space-y-2.5">
+                            <div class="text-2xl">🌱</div>
+                            <p>${isEn ? 'No wish flags yet. Add a free trial wish to start building your sanctuary!' : '아직 심어진 별빛 깃발이 없어요. 무료 체험 소원을 추가해 나만의 우주 기지를 키워보세요!'}</p>
+                            <button type="button" onclick="toggleSanctuaryAddForm(true)" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs cursor-pointer">
+                                <i class="fa-solid fa-plus mr-1"></i>${isEn ? 'Add First Wish' : '첫 무료 체험 소원 추가'}
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    listEl.innerHTML = sanctuaryState.wishes.map(w => {
+                        const isSel = sanctuaryState.selectedType === 'flag' && sanctuaryState.selectedId === w.id;
+                        return `
+                            <div onclick="selectSanctuaryFlag('${w.id}')" class="p-2.5 rounded-xl border transition cursor-pointer ${
+                                isSel
+                                    ? 'bg-amber-500/20 border-amber-300/65'
+                                    : (w.achieved ? 'bg-emerald-950/35 border-emerald-400/30 hover:border-emerald-300/60' : 'bg-slate-800/75 border-cyan-200/15 hover:border-amber-200/40')
+                            }">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 mb-0.5">
+                                            <span class="text-[10px]">${w.achieved ? '✅' : '🚩'}</span>
+                                            <p class="text-xs font-bold text-amber-50 truncate">${escapeHtml(w.title)}</p>
+                                        </div>
+                                        <div class="text-[10.5px] text-cyan-200/75 truncate">${escapeHtml(w.destination)} · ${escapeHtml(w.createdAt)}</div>
+                                    </div>
+                                    ${!w.achieved
+                                        ? `<button type="button" onclick="event.stopPropagation(); markWishAchieved('${w.id}')" class="px-2 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-[10px] whitespace-nowrap shrink-0 cursor-pointer">${isEn ? 'Achieved!' : '소원 달성!'}</button>`
+                                        : `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0">${isEn ? 'Done' : '달성'}</span>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Initialize Sanctuary badge & sync step bar highlight on load
+        loadSanctuaryState();
+        showStage(1);
     </script>
 </body>
 </html>
