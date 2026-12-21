@@ -99,7 +99,16 @@
             border: 1px solid #e6dccf;
         }
 
-        .envelope-wrapper.open .envelope-inner-card { transform: translateY(-62%) scale(1.03); }
+        .envelope-wrapper.open .envelope-inner-card { transform: translateY(-50%) scale(1.01); }
+        .stage3-envelope-stage {
+            padding-top: 98px;
+            padding-bottom: 10px;
+            transition: padding-top 0.5s ease;
+        }
+        @media (min-width: 640px) {
+            .stage3-envelope-stage { padding-top: 126px; }
+        }
+        .stage3-envelope-stage.is-sealed-view { padding-top: 24px; }
 
         .envelope-front {
             position: absolute;
@@ -1227,6 +1236,106 @@
                 bottom: 12px;
             }
         }
+
+        /* Stage 4 Planet Target Highlight */
+        @keyframes planetHaloPulse {
+            0%, 100% { r: 9.5; opacity: 0.95; stroke-width: 2; }
+            50% { r: 13; opacity: 0.35; stroke-width: 1.5; }
+        }
+        .planet-target-halo {
+            animation: planetHaloPulse 1.8s ease-in-out infinite;
+            transform-origin: center;
+        }
+        /* Top Step Bar active transition */
+        .step-circle {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #stepBarProgress {
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Cosmic Sanctuary (내 우주 기지) v2 */
+        @keyframes sanctuaryFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes sanctuaryGlowPulse {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+        @keyframes sanctuaryBeaconSweep {
+            0%, 100% { opacity: 0.2; transform: rotate(-16deg); }
+            50% { opacity: 0.62; transform: rotate(16deg); }
+        }
+        @keyframes sanctuaryCelebrate {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+        }
+        @keyframes sanctuarySlotPulse {
+            0%, 100% { opacity: 0.48; stroke-width: 1.5; }
+            50% { opacity: 0.95; stroke-width: 2.2; }
+        }
+        @keyframes sanctuaryPopIn {
+            0% { transform: scale(0.45) translateY(8px); opacity: 0; }
+            70% { transform: scale(1.08) translateY(-2px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .sanctuary-flag-group {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .sanctuary-flag-group:hover {
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+        }
+        .sanctuary-struct-group {
+            cursor: pointer;
+            transition: filter 0.25s ease;
+        }
+        .sanctuary-struct-group:hover {
+            filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.85));
+        }
+        .sanctuary-struct-selected {
+            filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.98));
+        }
+        .sanctuary-struct-pop {
+            animation: sanctuaryPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+        .sanctuary-flag-float {
+            animation: sanctuaryFloat 3.6s ease-in-out infinite;
+        }
+        .sanctuary-glow {
+            animation: sanctuaryGlowPulse 2.8s ease-in-out infinite;
+        }
+        .sanctuary-beacon-beam {
+            transform-origin: 0px -66px;
+            animation: sanctuaryBeaconSweep 4.8s ease-in-out infinite;
+        }
+        .sanctuary-slot-pad {
+            cursor: pointer;
+            transition: fill-opacity 0.2s ease, stroke-opacity 0.2s ease, filter 0.2s ease;
+        }
+        .sanctuary-slot-pad:hover {
+            fill-opacity: 0.45 !important;
+            filter: drop-shadow(0 0 7px rgba(253, 224, 71, 0.75));
+        }
+        .sanctuary-slot-active {
+            animation: sanctuarySlotPulse 1.6s ease-in-out infinite;
+        }
+        .sanctuary-particle {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: sanctuaryCelebrate 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 40;
+        }
+        .sanctuary-planet-bar::-webkit-scrollbar { height: 4px; }
+        .sanctuary-planet-bar::-webkit-scrollbar-thumb { background: rgba(103, 232, 249, 0.3); border-radius: 999px; }
+        .sanctuary-panel-scroll::-webkit-scrollbar { width: 6px; }
+        .sanctuary-panel-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.28); border-radius: 999px; }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
@@ -1258,6 +1367,12 @@
                 <option value="fr">🇫🇷 Français</option>
             </select>
 
+            <button type="button" onclick="openSanctuaryModal()" id="sanctuaryNavBtn" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-indigo-500/25 hover:bg-indigo-500/40 border border-cyan-300/40 text-cyan-50 transition text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-landmark-dome text-cyan-300"></i>
+                <span id="sanctuaryBtnText">내 우주 기지</span>
+                <span id="sanctuaryCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-cyan-500 text-slate-950 font-bold">0/4</span>
+            </button>
+
             <button onclick="openArchiveModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 transition text-xs sm:text-sm font-medium flex items-center gap-1.5">
                 <i class="fa-solid fa-box-archive text-amber-300"></i>
                 <span id="archiveBtnText">Archive</span>
@@ -1269,22 +1384,24 @@
     <!-- Step Bar -->
     <div class="w-full max-w-2xl mx-auto px-4 pt-4 pb-1">
         <div class="flex items-center justify-between relative text-xs">
-            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-amber-200/15 -z-10"></div>
-            <div id="step-1-badge" class="flex flex-col items-center gap-1">
-                <div class="w-7 h-7 rounded-full bg-amber-500 text-stone-950 font-bold flex items-center justify-center">1</div>
-                <span id="step1Label">Postcard</span>
+            <div class="absolute left-4 right-4 top-3.5 h-0.5 bg-amber-200/15 -z-10 overflow-hidden rounded-full">
+                <div id="stepBarProgress" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-amber-500" style="width: 0%;"></div>
             </div>
-            <div id="step-2-badge" class="flex flex-col items-center gap-1 opacity-50">
-                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">2</div>
-                <span id="step2Label">Write</span>
+            <div id="step-1-badge" class="flex flex-col items-center gap-1 transition-opacity duration-300">
+                <div id="step-1-circle" class="step-circle w-7 h-7 rounded-full bg-amber-500 text-stone-950 ring-2 ring-amber-300/70 shadow-lg shadow-amber-500/30 font-bold flex items-center justify-center">1</div>
+                <span id="step1Label" class="text-amber-200 font-semibold transition-colors">Postcard</span>
             </div>
-            <div id="step-3-badge" class="flex flex-col items-center gap-1 opacity-50">
-                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">3</div>
-                <span id="step3Label">Seal</span>
+            <div id="step-2-badge" class="flex flex-col items-center gap-1 opacity-45 transition-opacity duration-300">
+                <div id="step-2-circle" class="step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center">2</div>
+                <span id="step2Label" class="text-amber-100/60 transition-colors">Write</span>
             </div>
-            <div id="step-4-badge" class="flex flex-col items-center gap-1 opacity-50">
-                <div class="w-7 h-7 rounded-full bg-stone-800 text-amber-200 border border-amber-200/30 font-bold flex items-center justify-center">4</div>
-                <span id="step4Label">Planets & Voyage</span>
+            <div id="step-3-badge" class="flex flex-col items-center gap-1 opacity-45 transition-opacity duration-300">
+                <div id="step-3-circle" class="step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center">3</div>
+                <span id="step3Label" class="text-amber-100/60 transition-colors">Seal</span>
+            </div>
+            <div id="step-4-badge" class="flex flex-col items-center gap-1 opacity-45 transition-opacity duration-300">
+                <div id="step-4-circle" class="step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center">4</div>
+                <span id="step4Label" class="text-amber-100/60 transition-colors">Planets & Voyage</span>
             </div>
         </div>
     </div>
@@ -1307,6 +1424,10 @@
                     <span id="freeOfferBannerBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 text-xs font-bold border border-emerald-300/45 shadow">
                         <i class="fa-solid fa-gift text-emerald-300 mr-1"></i>Up to 3 Free Moon Launches Included!
                     </span>
+                    <button type="button" onclick="openSanctuaryModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 text-xs font-semibold border border-cyan-300/40 transition cursor-pointer">
+                        <i class="fa-solid fa-seedling text-cyan-300"></i>
+                        <span id="stage1SanctuaryPill">내 우주 기지 체험 (무료)</span>
+                    </button>
                 </div>
 
                 <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1.5">Click the Wish Postcard to Begin</h2>
@@ -1447,14 +1568,14 @@
                 <p id="sealStageSubtitle" class="text-sm text-amber-100/80">Click the center of the envelope to stamp your seal, or go back to edit.</p>
             </div>
 
-            <div class="flex items-center gap-3 bg-stone-900/75 px-4 py-2 rounded-full border border-amber-200/20 mb-5">
-                <span class="text-xs text-amber-200/80">Wax:</span>
-                <button onclick="selectWaxColor('burgundy')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-red-600 to-red-950 ring-2 ring-amber-300"></button>
-                <button onclick="selectWaxColor('gold')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-700"></button>
-                <button onclick="selectWaxColor('forest')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-950"></button>
+            <div class="relative z-20 flex items-center gap-3 bg-stone-900/90 backdrop-blur px-4 py-2 rounded-full border border-amber-200/25 shadow-lg mb-3">
+                <span class="text-xs text-amber-200/85 font-medium">Wax:</span>
+                <button type="button" data-wax="burgundy" aria-label="Burgundy wax" onclick="selectWaxColor('burgundy')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-red-600 to-red-950 ring-2 ring-amber-300 ring-offset-1 ring-offset-stone-900 transition cursor-pointer"></button>
+                <button type="button" data-wax="gold" aria-label="Gold wax" onclick="selectWaxColor('gold')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 transition cursor-pointer"></button>
+                <button type="button" data-wax="forest" aria-label="Forest wax" onclick="selectWaxColor('forest')" class="wax-color-btn w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-950 transition cursor-pointer"></button>
             </div>
 
-            <div class="perspective-container my-2">
+            <div id="stage3EnvelopeStage" class="perspective-container stage3-envelope-stage relative z-10 w-full flex justify-center">
                 <div id="sealingEnvelope" onclick="stampWaxSeal()" class="envelope-wrapper open cursor-pointer">
                     <div class="envelope-back"></div>
                     <div class="envelope-inner-card paper-texture">
@@ -1500,7 +1621,24 @@
                             <span id="voyageModeBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">FREE MOON ELIGIBLE</span>
                         </div>
 
-                        <select id="planetSelect" onchange="updatePlanetPricingUI()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
+                        <select id="planetSelect" onchange="onPlanetSelectChange()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
+
+                        <!-- Custom Destination Creator (Stage 4) -->
+                        <div class="mt-2">
+                            <button type="button" id="stage4AddCustomDestBtn" onclick="toggleCustomDestForm('stage4')" class="w-full px-3 py-1.5 rounded-xl bg-indigo-950/75 hover:bg-indigo-900/80 border border-cyan-300/35 text-cyan-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                <span id="stage4AddCustomDestBtnText">나만의 목적지 추가</span>
+                            </button>
+                            <div id="stage4CustomDestForm" class="hidden mt-2 p-2.5 rounded-xl bg-slate-900/95 border border-cyan-300/35 space-y-2">
+                                <input id="stage4CustomDestInput" type="text" maxlength="36" placeholder="예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕"
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDestFrom('stage4');}"
+                                    class="w-full bg-slate-800 border border-cyan-200/25 rounded-lg px-2.5 py-1.5 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" onclick="toggleCustomDestForm('stage4', false)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer" id="stage4CustomDestCancelBtn">취소</button>
+                                    <button type="button" onclick="submitCustomDestFrom('stage4')" class="px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-[11px] cursor-pointer" id="stage4CustomDestSaveBtn">목적지 만들기</button>
+                                </div>
+                            </div>
+                        </div>
 
                         <div id="planetQuickList" class="mt-2.5 max-h-28 overflow-y-auto space-y-1 pr-1"></div>
 
@@ -1544,16 +1682,27 @@
                         </div>
                     </div>
 
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <button onclick="backToSealStep()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20">
-                            <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back</span>
+                    <div class="mt-4 space-y-2">
+                        <button type="button" id="launchFreeBaseBtn" onclick="launchFreeAndOpenSanctuary()" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 hover:from-emerald-300 hover:via-cyan-300 hover:to-amber-200 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span id="launchFreeBaseBtnText">무료로 보내고 내 우주 기지 짓기</span>
                         </button>
-                        <button onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20">
-                            <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
-                        </button>
-                        <button id="launchVoyageBtn" onclick="requestPaymentAndLaunch()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
-                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Launch / Pay & Go</span>
-                        </button>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="backToSealStep()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20 cursor-pointer">
+                                <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back</span>
+                            </button>
+                            <button type="button" onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20 cursor-pointer">
+                                <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
+                            </button>
+                            <button type="button" id="launchVoyageBtn" onclick="requestPaymentAndLaunch()" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-indigo-200 font-semibold text-[11px] sm:text-xs border border-indigo-300/35 transition cursor-pointer">
+                                <i class="fa-regular fa-credit-card mr-1 text-amber-300"></i><span id="launchVoyageBtnText">결제 요청하기 / 영구 발송 (선택)</span>
+                            </button>
+                        </div>
+
+                        <p id="freeFirstReassuranceNote" class="text-[10.5px] leading-relaxed text-emerald-200/85 bg-emerald-950/35 border border-emerald-400/20 rounded-lg px-2.5 py-1.5 text-center">
+                            ✨ 현재 모든 행성과 기지 건설·탐험은 100% 무료입니다. 결제는 원하실 때만 선택적으로 요청하실 수 있어요.
+                        </p>
                     </div>
                 </div>
 
@@ -1625,6 +1774,242 @@
                 <button onclick="closeArchiveModal()" class="w-8 h-8 rounded-full bg-stone-800 text-amber-100"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="archiveListContainer" class="flex-1 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- My Cosmic Sanctuary v2 (내 우주 기지 v2) Modal / Panel -->
+    <div id="sanctuaryModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="sanctuaryModalTitle">
+        <div class="relative w-full max-w-6xl max-h-[94vh] bg-gradient-to-b from-slate-950 via-indigo-950/90 to-slate-950 border border-cyan-300/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <!-- Celebration Particle Layer -->
+            <div id="sanctuaryBurstLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-40"></div>
+
+            <!-- Modal Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-cyan-200/15 bg-black/40">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-300/40 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-landmark-dome text-cyan-300 text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-base sm:text-lg text-amber-50 truncate">내 우주 기지 v2 · My Cosmic Sanctuary</h3>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/35 text-cyan-200 text-[9.5px] font-bold tracking-wide">FREE</span>
+                        </div>
+                        <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 기지에 소원 깃발을 심고, 별빛 크레딧으로 나만의 우주 기지를 자유롭게 꾸며 보세요.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span id="sanctuaryCreditsPill" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-300/45 text-amber-200 text-[11px] font-bold font-mono flex items-center gap-1">
+                        <span>✨</span><span id="sanctuaryCreditsValue">0</span>
+                    </span>
+                    <span id="sanctuaryStatsPill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200 text-[11px] font-mono">0 달성 · 0/4 배지</span>
+                    <button type="button" onclick="shareSanctuarySummary()" id="sanctuaryShareBtn" class="px-2.5 py-1.5 rounded-full bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-300/45 text-indigo-100 font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-share-nodes text-[10px]"></i>
+                        <span id="sanctuaryShareBtnLabel">자랑하기 (요약 복사)</span>
+                    </button>
+                    <button type="button" onclick="toggleSanctuaryAddForm()" class="px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span id="sanctuaryAddBtnLabel">무료 소원 추가 (+10✨)</span>
+                    </button>
+                    <button type="button" onclick="closeSanctuaryModal()" aria-label="Close Sanctuary" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-100 border border-amber-200/20 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Planetary Plot Switcher Strip -->
+            <div class="px-3 sm:px-5 py-2 bg-slate-950/75 border-b border-cyan-200/10 flex items-center gap-2">
+                <span id="sanctuaryPlanetLabel" class="text-[10.5px] font-bold text-cyan-200/80 whitespace-nowrap shrink-0">
+                    <i class="fa-solid fa-globe mr-1 text-amber-300"></i>행성 기지:
+                </span>
+                <div id="sanctuaryPlanetSwitcher" class="flex-1 flex items-center gap-1.5 overflow-x-auto sanctuary-planet-bar pb-0.5"></div>
+                <button type="button" id="sanctuaryAddCustomDestBtn" onclick="toggleCustomDestForm('sanctuary')" class="px-2.5 py-1 rounded-full bg-indigo-500/30 hover:bg-indigo-500/50 border border-cyan-300/45 text-cyan-100 text-[10.5px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-plus text-[9px]"></i>
+                    <span id="sanctuaryAddCustomDestBtnText">나만의 목적지 추가</span>
+                </button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="flex-1 overflow-y-auto sanctuary-panel-scroll p-3 sm:p-5 space-y-3.5">
+
+                <!-- Collapsible Custom Destination Creator (Sanctuary) -->
+                <div id="sanctuaryCustomDestForm" class="hidden rounded-2xl bg-indigo-950/85 border border-cyan-300/40 p-3.5 sm:p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="sanctuaryCustomDestHeading" class="text-xs sm:text-sm font-bold text-cyan-100"><i class="fa-solid fa-sparkles text-amber-300 mr-1.5"></i>원하는 목적지 직접 만들기 (무료 우주 기지 테마 자동 생성)</span>
+                        <button type="button" onclick="toggleCustomDestForm('sanctuary', false)" class="text-xs text-slate-300 hover:text-amber-200 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input id="sanctuaryCustomDestInput" type="text" maxlength="36" placeholder="예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDestFrom('sanctuary');}"
+                            class="sm:col-span-9 bg-slate-900/90 border border-cyan-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                        <button type="button" onclick="submitCustomDestFrom('sanctuary')" class="sm:col-span-3 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1"></i><span id="sanctuaryCustomDestSaveBtn">목적지 만들기</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Collapsible Free Trial Wish Form -->
+                <div id="sanctuaryAddForm" class="hidden rounded-2xl bg-slate-900/90 border border-amber-300/35 p-3.5 sm:p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span id="sanctuaryFormHeading" class="text-xs sm:text-sm font-bold text-amber-200"><i class="fa-solid fa-seedling text-emerald-300 mr-1.5"></i>무료 체험 소원 씨앗 심기 (+10 ✨ 별빛 크레딧 지급)</span>
+                        <button type="button" onclick="toggleSanctuaryAddForm(false)" class="text-xs text-slate-400 hover:text-amber-200 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input id="sanctuaryTitleInput" type="text" maxlength="40" placeholder="소원 제목 (예: 올해 첫 마라톤 완주하기)" class="sm:col-span-5 bg-slate-800 border border-amber-200/25 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-amber-300" />
+                        <select id="sanctuaryDestSelect" class="sm:col-span-4 bg-slate-800 border border-amber-200/25 rounded-xl px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-300"></select>
+                        <button type="button" onclick="submitFreeTrialWish()" class="sm:col-span-3 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                            <i class="fa-solid fa-flag mr-1"></i><span id="sanctuarySubmitWishLabel">깃발 심기</span>
+                        </button>
+                    </div>
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span id="sanctuaryQuickLabel" class="text-slate-400 mr-1">빠른 예시:</span>
+                        <button type="button" onclick="fillTrialWishPreset('건강한 매일 30분 산책 습관 만들기', 0)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">🌙 산책 습관</button>
+                        <button type="button" onclick="fillTrialWishPreset('나만의 작은 창작 프로젝트 완결하기', 1)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">🔴 프로젝트 완결</button>
+                        <button type="button" onclick="fillTrialWishPreset('사랑하는 가족과 별 보러 여행 가기', 3)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">🪐 가족 여행</button>
+                        <button type="button" onclick="fillTrialWishPreset('마음의 여유를 찾고 감사 일기 쓰기', 5)" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-indigo-900 border border-cyan-300/25 text-cyan-100 cursor-pointer">✨ 감사 일기</button>
+                    </div>
+                </div>
+
+                <!-- Main Grid: SVG Plot + Reward Dock | Side Wish List -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <!-- Left: Interactive Cosmic Sanctuary Land Plot & Reward Dock -->
+                    <div class="lg:col-span-8 space-y-3">
+                        <!-- Mode banner when placing/moving -->
+                        <div id="sanctuaryModeBanner" class="hidden rounded-xl bg-amber-500/20 border border-amber-300/55 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100">
+                            <span id="sanctuaryModeBannerText"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-300"></i>배치 모드</span>
+                            <button type="button" onclick="cancelSanctuaryTool()" class="px-2.5 py-0.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-amber-200/35 text-[11px] font-semibold cursor-pointer">취소</button>
+                        </div>
+
+                        <div class="relative rounded-2xl border border-cyan-300/25 bg-[#070b1a] overflow-hidden shadow-inner">
+                            <svg id="sanctuarySvgPlot" viewBox="0 0 680 340" class="w-full h-auto block select-none" aria-label="My Cosmic Sanctuary Land Plot">
+                                <defs>
+                                    <radialGradient id="scSkyGrad" cx="50%" cy="22%" r="75%">
+                                        <stop id="scSkyStop0" offset="0%" stop-color="#1e1b4b"/>
+                                        <stop id="scSkyStop1" offset="55%" stop-color="#0b1026"/>
+                                        <stop id="scSkyStop2" offset="100%" stop-color="#050814"/>
+                                    </radialGradient>
+                                    <linearGradient id="scGroundTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop id="scGroundStop0" offset="0%" stop-color="#1e293b"/>
+                                        <stop id="scGroundStop1" offset="50%" stop-color="#172038"/>
+                                        <stop id="scGroundStop2" offset="100%" stop-color="#0f172a"/>
+                                    </linearGradient>
+                                    <linearGradient id="scBaseRim" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop id="scRimStop0" offset="0%" stop-color="#22d3ee" stop-opacity="0.88"/>
+                                        <stop id="scRimStop1" offset="50%" stop-color="#fbbf24" stop-opacity="0.92"/>
+                                        <stop id="scRimStop2" offset="100%" stop-color="#34d399" stop-opacity="0.88"/>
+                                    </linearGradient>
+                                    <radialGradient id="scDomeGlass" cx="35%" cy="25%" r="75%">
+                                        <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.78"/>
+                                        <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.30"/>
+                                        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.14"/>
+                                    </radialGradient>
+                                    <linearGradient id="scBeaconBeam" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#fde68a" stop-opacity="0.68"/>
+                                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                    </linearGradient>
+                                    <radialGradient id="scPlotAura" cx="50%" cy="55%" r="50%">
+                                        <stop id="scAuraStop0" offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+
+                                <!-- Sky backdrop -->
+                                <rect x="0" y="0" width="680" height="340" fill="url(#scSkyGrad)"/>
+                                <!-- Subtle starfield -->
+                                <g opacity="0.88">
+                                    <circle cx="48" cy="36" r="1.4" fill="#fef08a"/>
+                                    <circle cx="112" cy="72" r="1" fill="#e0f2fe"/>
+                                    <circle cx="176" cy="28" r="1.6" fill="#ffffff"/>
+                                    <circle cx="244" cy="60" r="1.1" fill="#c7d2fe"/>
+                                    <circle cx="318" cy="22" r="1.3" fill="#fde68a"/>
+                                    <circle cx="394" cy="48" r="1.5" fill="#e0f2fe"/>
+                                    <circle cx="458" cy="26" r="1" fill="#ffffff"/>
+                                    <circle cx="536" cy="62" r="1.7" fill="#bae6fd"/>
+                                    <circle cx="604" cy="32" r="1.3" fill="#fef08a"/>
+                                    <circle cx="642" cy="86" r="1.2" fill="#e0f2fe"/>
+                                    <circle cx="72" cy="118" r="1.1" fill="#c7d2fe"/>
+                                    <circle cx="584" cy="128" r="1" fill="#fef08a"/>
+                                </g>
+                                <!-- Distant themed planet orb -->
+                                <g opacity="0.72" transform="translate(106, 62)">
+                                    <ellipse id="scDistantRing" cx="0" cy="2" rx="34" ry="8" fill="none" stroke="#93c5fd" stroke-width="1.6" transform="rotate(-14)"/>
+                                    <circle id="scDistantOrb" cx="0" cy="0" r="17" fill="#312e81"/>
+                                    <path id="scDistantArc" d="M -14 -4 Q 0 -14 14 -4" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.65"/>
+                                </g>
+
+                                <!-- Active Planet Badge on SVG Sky -->
+                                <g transform="translate(656, 28)">
+                                    <text id="scActivePlanetTag" x="0" y="0" text-anchor="end" fill="#e0f2fe" font-size="11" font-weight="700" opacity="0.9">🌙 달 · 고요의 바다 기지</text>
+                                </g>
+
+                                <!-- Cosmic Horizon & Aura -->
+                                <ellipse cx="340" cy="238" rx="305" ry="92" fill="url(#scPlotAura)"/>
+                                <!-- Base floating island underside -->
+                                <polygon id="scIslandUnderside" points="78,225 340,322 602,225 568,262 340,334 112,262" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+                                <!-- Base land plot polygon -->
+                                <polygon points="340,148 602,225 340,312 78,225" fill="url(#scGroundTop)" stroke="url(#scBaseRim)" stroke-width="2"/>
+                                <polygon points="340,158 584,225 340,300 96,225" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="4 5" opacity="0.55"/>
+
+                                <!-- Subtle Isometric Guide Lines -->
+                                <path d="M 192 225 L 488 225 M 340 164 L 340 296" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="4 4" opacity="0.28"/>
+
+                                <!-- Dynamic Interactive Grid Slots Layer (click to place/move) -->
+                                <g id="sanctuarySlotsLayer"></g>
+
+                                <!-- Dynamic Placed Structures Layer (depth-sorted) -->
+                                <g id="sanctuaryStructuresLayer"></g>
+
+                                <!-- Dynamic Wish Flags Layer -->
+                                <g id="sanctuaryFlagsLayer"></g>
+
+                                <!-- Hint when plot has 0 wishes & 0 placed items -->
+                                <g id="sanctuaryEmptyPlotHint" style="display:none; pointer-events:none;">
+                                    <text id="scEmptyHintLine1" x="340" y="216" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">아직 이 행성에 심어진 소원이 없어요</text>
+                                    <text id="scEmptyHintLine2" x="340" y="236" text-anchor="middle" fill="#94a3b8" font-size="10.5">소원을 추가(+10✨)하거나 아래 보상함에서 건물을 배치해 보세요!</text>
+                                </g>
+                            </svg>
+                            <div class="px-3 py-1.5 bg-slate-950/85 border-t border-cyan-200/10 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-cyan-100/75">
+                                <span id="sanctuaryPlotHint"><i class="fa-regular fa-hand-pointer text-amber-300 mr-1"></i>보상함 아이템을 선택해 슬롯을 누르면 바로 배치돼요! 깃발·건물을 탭해 기억과 메모를 확인하세요.</span>
+                                <span class="font-mono text-emerald-300/85"><i class="fa-solid fa-hard-drive mr-1"></i>localStorage · 무료 저장</span>
+                            </div>
+                        </div>
+
+                        <!-- Reward Catalog & Build Dock (소원 별빛 상점/보상함) -->
+                        <div class="rounded-2xl bg-slate-900/90 border border-cyan-300/25 p-3 sm:p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <h4 id="sanctuaryShopTitle" class="text-xs sm:text-sm font-bold text-amber-100">
+                                        <i class="fa-solid fa-store text-amber-300 mr-1.5"></i>소원 별빛 상점 · 꾸미기 보상함
+                                    </h4>
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9.5px] font-bold">결제 없음 · 100% 무료</span>
+                                </div>
+                                <span id="sanctuaryShopHint" class="text-[10.5px] text-cyan-200/75">소원 추가 +10✨ · 소원 달성 +50✨</span>
+                            </div>
+                            <div id="sanctuaryRewardDock" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
+                        </div>
+
+                        <!-- 4-Tier Achievement Milestone Badges -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="sanctuaryMilestonesGrid"></div>
+
+                        <!-- Linked Wish Memory / Structure Label Inspector -->
+                        <div id="sanctuaryMemoryCard" class="rounded-2xl bg-slate-900/90 border border-amber-200/25 p-3.5 sm:p-4 text-xs">
+                            <p class="text-slate-300">깃발 또는 배치된 건물을 선택하면 이곳에 연결된 소원 기억이나 메모가 펼쳐집니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Wish Flags List (filterable by plot or all) -->
+                    <div class="lg:col-span-4 rounded-2xl bg-slate-900/85 border border-cyan-200/20 p-3.5 flex flex-col max-h-[640px]">
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-cyan-200/10">
+                            <h4 id="sanctuaryListTitle" class="text-xs sm:text-sm font-bold text-amber-100 truncate"><i class="fa-solid fa-flag text-amber-300 mr-1.5"></i>별빛 깃발 목록</h4>
+                            <span id="sanctuaryTotalFlagsCount" class="text-[11px] font-mono text-cyan-300 shrink-0">0</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mb-2.5">
+                            <button type="button" id="sanctuaryFilterPlanetBtn" onclick="setSanctuaryListFilter('planet')" class="flex-1 py-1 px-2 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer">이 행성만</button>
+                            <button type="button" id="sanctuaryFilterAllBtn" onclick="setSanctuaryListFilter('all')" class="flex-1 py-1 px-2 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer">전체 보기</button>
+                        </div>
+                        <div id="sanctuaryWishList" class="flex-1 overflow-y-auto sanctuary-panel-scroll space-y-2.5 pr-1"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1886,6 +2271,94 @@
         const FEEDBACK_STORAGE_KEY = 'hope_postcard_feedback_v1';
         const LANG_STORAGE_KEY = 'hope_postcard_lang_v1';
         const NOWPAYMENTS_LINK_KEY = 'hope_postcard_nowpayments_url';
+        const SANCTUARY_STORAGE_KEY = 'wish_postcard_sanctuary_v1';
+        const CUSTOM_DESTINATIONS_STORAGE_KEY = 'wish_postcard_custom_destinations_v1';
+        const SANCTUARY_REWARD_ADD_WISH = 10;
+        const SANCTUARY_REWARD_ACHIEVE_WISH = 50;
+
+        let sanctuaryState = {
+            wishes: [],
+            credits: 0,
+            unlockedItems: [],
+            plots: {},
+            customDestinations: [],
+            activePlanetId: 0,
+            listFilter: 'all',
+            selectedType: null,
+            selectedId: null,
+            activeTool: null,
+            movingFromSlot: null,
+            rewardedWishIds: [],
+            achievedRewardedIds: []
+        };
+
+        const CUSTOM_DESTINATION_PALETTES = [
+            { emoji: '🌠', sky: ['#1a1040', '#0d1b3d', '#050814'], ground: ['#2e2063', '#1e293b', '#0f172a'], rim: ['#38bdf8', '#f472b6', '#fde68a'], aura: '#a855f7', orb: '#ec4899', ring: '#7dd3fc', arc: '#fef08a', under: '#110c2b' },
+            { emoji: '🌈', sky: ['#0c3547', '#1a1f4b', '#070a18'], ground: ['#154a5a', '#1e2f5c', '#0e172c'], rim: ['#34d399', '#38bdf8', '#fbbf24'], aura: '#2dd4bf', orb: '#38bdf8', ring: '#fde68a', arc: '#f9a8d4', under: '#0b1929' },
+            { emoji: '🦋', sky: ['#241145', '#12224d', '#060a18'], ground: ['#35205c', '#1c3266', '#0e1633'], rim: ['#c084fc', '#67e8f9', '#f9a8d4'], aura: '#c084fc', orb: '#6366f1', ring: '#f5d0fe', arc: '#bae6fd', under: '#100c2e' },
+            { emoji: '🌸', sky: ['#42142f', '#1f1136', '#090614'], ground: ['#591f44', '#2e1a4a', '#140c24'], rim: ['#f9a8d4', '#fde68a', '#c4b5fd'], aura: '#f472b6', orb: '#db2777', ring: '#fce7f3', arc: '#fef3c7', under: '#1c0b1e' },
+            { emoji: '🛸', sky: ['#063d35', '#0f1c33', '#040914'], ground: ['#0f4f45', '#162b42', '#091521'], rim: ['#34d399', '#67e8f9', '#fde68a'], aura: '#10b981', orb: '#059669', ring: '#6ee7b7', arc: '#a5f3fc', under: '#061c1a' },
+            { emoji: '💎', sky: ['#0b2e52', '#171747', '#050814'], ground: ['#13426e', '#22225e', '#0d102b'], rim: ['#38bdf8', '#a5f3fc', '#c084fc'], aura: '#38bdf8', orb: '#0284c7', ring: '#e0f2fe', arc: '#f5d0fe', under: '#081529' },
+            { emoji: '🕊️', sky: ['#2e2442', '#15233d', '#070b17'], ground: ['#42355c', '#203352', '#10192b'], rim: ['#fde68a', '#bae6fd', '#f9a8d4'], aura: '#fde68a', orb: '#e0f2fe', ring: '#fef08a', arc: '#ffffff', under: '#141226' },
+            { emoji: '🔥', sky: ['#451812', '#26112e', '#0a0510'], ground: ['#662418', '#381940', '#180a1c'], rim: ['#fb923c', '#fde68a', '#f472b6'], aura: '#fb923c', orb: '#ea580c', ring: '#fed7aa', arc: '#fef08a', under: '#240b0e' }
+        ];
+
+        const SANCTUARY_MILESTONES = [
+            { tier: 1, key: 'land_tile',   icon: 'fa-border-all',    nameKo: '기지 부지',        nameEn: 'Base Land Plot' },
+            { tier: 2, key: 'glass_dome',  icon: 'fa-house-chimney', nameKo: '유리 돔 하우스',    nameEn: 'Glass Dome House' },
+            { tier: 3, key: 'star_garden', icon: 'fa-seedling',      nameKo: '별빛 정원',        nameEn: 'Starlight Garden' },
+            { tier: 4, key: 'beacon',      icon: 'fa-tower-cell',    nameKo: '우주 등대·안테나', nameEn: 'Cosmic Beacon' }
+        ];
+
+        const SANCTUARY_CATALOG = [
+            { key: 'land_tile',       cost: 10,  icon: 'fa-layer-group',   nameKo: '땅 확장 타일',     nameEn: 'Land Tile' },
+            { key: 'glass_dome',      cost: 30,  icon: 'fa-landmark-dome', nameKo: '유리 돔 하우스',   nameEn: 'Glass Dome House' },
+            { key: 'star_garden',     cost: 50,  icon: 'fa-seedling',      nameKo: '별빛 정원',        nameEn: 'Starlight Garden' },
+            { key: 'beacon',          cost: 80,  icon: 'fa-tower-cell',    nameKo: '우주 등대·안테나', nameEn: 'Cosmic Beacon' },
+            { key: 'crystal_obs',     cost: 120, icon: 'fa-gem',           nameKo: '수정 전망대',      nameEn: 'Crystal Observatory' },
+            { key: 'golden_monument', cost: 160, icon: 'fa-monument',      nameKo: '황금 기념비',      nameEn: 'Golden Monument' }
+        ];
+
+        const SANCTUARY_GRID_SLOTS = [
+            { id: 'slot_0', x: 340, y: 176 },
+            { id: 'slot_1', x: 256, y: 196 },
+            { id: 'slot_2', x: 424, y: 196 },
+            { id: 'slot_3', x: 174, y: 222 },
+            { id: 'slot_4', x: 340, y: 222 },
+            { id: 'slot_5', x: 506, y: 222 },
+            { id: 'slot_6', x: 256, y: 252 },
+            { id: 'slot_7', x: 424, y: 252 },
+            { id: 'slot_8', x: 298, y: 278 },
+            { id: 'slot_9', x: 382, y: 278 }
+        ];
+
+        const SANCTUARY_FLAG_COORDS = [
+            { x: 126, y: 224 },
+            { x: 196, y: 250 },
+            { x: 238, y: 274 },
+            { x: 340, y: 296 },
+            { x: 446, y: 272 },
+            { x: 492, y: 248 },
+            { x: 554, y: 224 },
+            { x: 468, y: 186 },
+            { x: 214, y: 186 },
+            { x: 340, y: 158 }
+        ];
+
+        const SANCTUARY_PLANET_THEMES = {
+            0: { emoji: '🌙', sky: ['#1e1b4b', '#0b1026', '#050814'], ground: ['#334155', '#1e293b', '#0f172a'], rim: ['#94a3b8', '#e0f2fe', '#38bdf8'], aura: '#38bdf8', orb: '#64748b', ring: '#cbd5e1', arc: '#f1f5f9', under: '#0f172a' },
+            1: { emoji: '🔴', sky: ['#451a14', '#1f0b09', '#0c0505'], ground: ['#7c2d12', '#5c1f0e', '#3b1109'], rim: ['#fb923c', '#fde68a', '#f97316'], aura: '#f97316', orb: '#b45309', ring: '#fdba74', arc: '#fed7aa', under: '#290d07' },
+            2: { emoji: '🪐', sky: ['#1e293b', '#172554', '#080d1a'], ground: ['#385273', '#1e3a5f', '#102138'], rim: ['#38bdf8', '#fbbf24', '#7dd3fc'], aura: '#38bdf8', orb: '#d97706', ring: '#fde68a', arc: '#fed7aa', under: '#0d192b' },
+            3: { emoji: '💫', sky: ['#2e1a47', '#1a102a', '#090612'], ground: ['#574636', '#3d3024', '#241c14'], rim: ['#fbbf24', '#fde68a', '#c084fc'], aura: '#fbbf24', orb: '#ca8a04', ring: '#fef08a', arc: '#fde68a', under: '#1b140f' },
+            4: { emoji: '🔵', sky: ['#0c2461', '#071438', '#030816'], ground: ['#1e40af', '#1e3a8a', '#0f1e4f'], rim: ['#22d3ee', '#67e8f9', '#818cf8'], aura: '#22d3ee', orb: '#0284c7', ring: '#67e8f9', arc: '#bae6fd', under: '#081233' },
+            5: { emoji: '✨', sky: ['#3b0d2c', '#180c2e', '#080512'], ground: ['#4c1d3d', '#2e1033', '#17081c'], rim: ['#f472b6', '#fbbf24', '#38bdf8'], aura: '#f472b6', orb: '#db2777', ring: '#fbcfe8', arc: '#fce7f3', under: '#140717' },
+            6: { emoji: '⭐', sky: ['#0f2942', '#09192b', '#040a14'], ground: ['#1e3a5f', '#162c4a', '#0b182c'], rim: ['#7dd3fc', '#ffffff', '#38bdf8'], aura: '#7dd3fc', orb: '#e0f2fe', ring: '#bae6fd', arc: '#ffffff', under: '#081221' },
+            7: { emoji: '🌌', sky: ['#3b1d5a', '#162040', '#070a18'], ground: ['#312e81', '#1e1b4b', '#0f172a'], rim: ['#c084fc', '#22d3ee', '#f472b6'], aura: '#a855f7', orb: '#7e22ce', ring: '#e879f9', arc: '#f5d0fe', under: '#0e0c29' },
+            8: { emoji: '🌸', sky: ['#3f1d38', '#1e1b4b', '#0c081a'], ground: ['#4a2545', '#2d1e42', '#171029'], rim: ['#f9a8d4', '#fef08a', '#c4b5fd'], aura: '#f9a8d4', orb: '#f472b6', ring: '#fce7f3', arc: '#ffffff', under: '#150e24' },
+            9: { emoji: '🌠', sky: ['#064e3b', '#0b192c', '#030712'], ground: ['#0f3d3e', '#0c2735', '#071521'], rim: ['#34d399', '#fde68a', '#38bdf8'], aura: '#34d399', orb: '#10b981', ring: '#6ee7b7', arc: '#d1fae5', under: '#06131c' }
+        };
+        const SANCTUARY_DEFAULT_THEME = { emoji: '🪐', sky: ['#1e1b4b', '#0b1026', '#050814'], ground: ['#1e293b', '#172038', '#0f172a'], rim: ['#22d3ee', '#fbbf24', '#34d399'], aura: '#38bdf8', orb: '#312e81', ring: '#93c5fd', arc: '#818cf8', under: '#0f172a' };
+
         const FREE_MOON_LIMIT = 3;
         const BASE_FEE_USD = 5.00;
         const MIN_PAYMENT_USD = 5.00;
@@ -2366,7 +2839,20 @@
                     : 'WISH-POSTCARD UNIVERSALEON Team · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>';
             }
             setText('footerCollabLink', isKo ? '제휴·협업' : 'Collaboration');
-            setText('gatewayStatusText', isKo ? '서버 결제 연동: POST /api/create-payment' : 'Server-side Checkout: POST /api/create-payment');
+            setText('gatewayStatusText', isKo ? '선택형 결제 연동: POST /api/create-payment' : 'Optional Checkout: POST /api/create-payment');
+            setText('launchFreeBaseBtnText', isKo ? '무료로 보내고 내 우주 기지 짓기' : 'Launch Free & Build My Base');
+            setText('freeFirstReassuranceNote', isKo
+                ? '✨ 현재 모든 행성과 기지 건설·탐험은 100% 무료입니다. 결제는 원하실 때만 선택적으로 요청하실 수 있어요.'
+                : '✨ Everything is currently 100% free to build and explore. Payment is completely optional and only when explicitly requested later.');
+            setText('stage4AddCustomDestBtnText', isKo ? '나만의 목적지 추가' : 'Add Custom Destination');
+            setText('stage4CustomDestCancelBtn', isKo ? '취소' : 'Cancel');
+            setText('stage4CustomDestSaveBtn', isKo ? '목적지 만들기' : 'Create Destination');
+            const s4cInp = document.getElementById('stage4CustomDestInput');
+            if (s4cInp) {
+                s4cInp.placeholder = isKo
+                    ? '예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕'
+                    : 'e.g., Me in 2030, Family Star, Milky Way Hill';
+            }
 
             if (typeof window.onShowcaseLanguageChanged === 'function') {
                 window.onShowcaseLanguageChanged(target);
@@ -2376,6 +2862,9 @@
             renderPlanetDropdownAndMap();
             updatePlanetPricingUI();
             renderPublicWishers();
+            if (typeof refreshSanctuaryLanguage === 'function') {
+                refreshSanctuaryLanguage();
+            }
             if (!document.getElementById('archiveModal').classList.contains('hidden')) {
                 openArchiveModal();
             }
@@ -2805,10 +3294,34 @@
         }
 
         function showStage(stepNum) {
+            const progress = document.getElementById('stepBarProgress');
+            if (progress) {
+                const pct = Math.max(0, Math.min(100, ((stepNum - 1) / 3) * 100));
+                progress.style.width = `${pct}%`;
+            }
             [1, 2, 3, 4].forEach(n => {
-                document.getElementById(`stage-${n}`).classList.toggle('hidden', n !== stepNum);
+                const stageEl = document.getElementById(`stage-${n}`);
+                if (stageEl) stageEl.classList.toggle('hidden', n !== stepNum);
+
                 const badge = document.getElementById(`step-${n}-badge`);
-                badge.classList.toggle('opacity-50', n > stepNum);
+                const circle = document.getElementById(`step-${n}-circle`);
+                const label = document.getElementById(`step${n}Label`);
+                if (!badge || !circle || !label) return;
+
+                if (n === stepNum) {
+                    badge.classList.remove('opacity-45', 'opacity-50');
+                    circle.className = 'step-circle w-7 h-7 rounded-full bg-amber-500 text-stone-950 ring-2 ring-amber-300/70 shadow-lg shadow-amber-500/30 scale-105 font-bold flex items-center justify-center';
+                    label.className = 'text-amber-200 font-semibold transition-colors';
+                } else if (n < stepNum) {
+                    badge.classList.remove('opacity-45', 'opacity-50');
+                    circle.className = 'step-circle w-7 h-7 rounded-full bg-emerald-500/90 text-stone-950 font-bold flex items-center justify-center';
+                    label.className = 'text-emerald-200/90 transition-colors';
+                } else {
+                    badge.classList.add('opacity-45');
+                    badge.classList.remove('opacity-50');
+                    circle.className = 'step-circle w-7 h-7 rounded-full bg-stone-800 text-amber-200/80 border border-amber-200/30 font-bold flex items-center justify-center';
+                    label.className = 'text-amber-100/60 transition-colors';
+                }
             });
         }
 
@@ -2892,6 +3405,8 @@
             isSealed = false;
             document.getElementById('waxSealStamp').classList.remove('stamped');
             document.getElementById('sealingEnvelope').classList.add('open');
+            const s3Stage = document.getElementById('stage3EnvelopeStage');
+            if (s3Stage) s3Stage.classList.remove('is-sealed-view');
 
             const btn = document.getElementById('goToVoyageBtn');
             btn.disabled = true;
@@ -2903,10 +3418,19 @@
         function selectWaxColor(colorKey) {
             selectedWaxColor = colorKey;
             document.getElementById('waxSealStamp').style.background = waxStyles[colorKey];
+            document.querySelectorAll('.wax-color-btn').forEach(btn => {
+                const active = btn.dataset.wax === colorKey;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-amber-300', active);
+                btn.classList.toggle('ring-offset-1', active);
+                btn.classList.toggle('ring-offset-stone-900', active);
+            });
         }
 
         function stampWaxSeal() {
             document.getElementById('sealingEnvelope').classList.remove('open');
+            const s3Stage = document.getElementById('stage3EnvelopeStage');
+            if (s3Stage) s3Stage.classList.add('is-sealed-view');
             const seal = document.getElementById('waxSealStamp');
             seal.style.background = waxStyles[selectedWaxColor];
             setTimeout(() => {
@@ -2942,26 +3466,25 @@
             const selectedId = Number(select.value || '0');
 
             select.innerHTML = PLANET_DESTINATIONS.map(p => {
-                const eff = getEffectiveLegDue(p);
+                const theme = getSanctuaryTheme(p.id);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
-                const priceText = eff.isFreeMoon
-                    ? (currentLang === 'en' ? `FREE (${getMoonFreeRemaining()}/3 left)` : `무료 (${getMoonFreeRemaining()}/3회 남음)`)
-                    : `$${eff.due.toFixed(2)} USDT${eff.isHalfOffCustom ? ' (50% OFF)' : ''}`;
-                return `<option value="${p.id}">${pName} (${p.days}d · ${p.distanceLabel} · ${priceText})</option>`;
+                const prefix = p.isUserCustomDest ? `${theme.emoji} ` : '';
+                const priceText = currentLang === 'en' ? 'FREE' : '무료';
+                return `<option value="${p.id}">${prefix}${escapeHtml(pName)} (${p.days}d · ${p.distanceLabel} · ${priceText})</option>`;
             }).join('');
 
-            if (selectedId >= 0 && selectedId < PLANET_DESTINATIONS.length) {
+            if (PLANET_DESTINATIONS.some(p => p.id === selectedId)) {
                 select.value = String(selectedId);
             }
 
             const activeTargetId = Number(select.value);
             quickList.innerHTML = PLANET_DESTINATIONS.map(p => {
-                const eff = getEffectiveLegDue(p);
+                const theme = getSanctuaryTheme(p.id);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
                 const isSelected = p.id === activeTargetId;
-                const badge = eff.isFreeMoon
-                    ? (currentLang === 'en' ? 'FREE' : '무료')
-                    : `$${eff.due.toFixed(2)}${eff.isHalfOffCustom ? '·50%' : ''}`;
+                const prefix = p.isUserCustomDest ? `${theme.emoji} ` : `${p.id + 1}. `;
+                const badge = currentLang === 'en' ? 'FREE' : '무료';
+                const eff = getEffectiveLegDue(p);
 
                 return `
                     <button type="button" onclick="selectPlanetFromMap(${p.id})"
@@ -2970,8 +3493,8 @@
                                 ? 'bg-amber-500/25 border border-amber-400/60 text-amber-100 font-semibold'
                                 : 'bg-stone-800/70 hover:bg-stone-700/80 text-amber-100/80'
                         }">
-                        <span class="truncate pr-2">${p.id + 1}. ${pName} (${p.days}d)</span>
-                        <span class="font-mono shrink-0 ${eff.isFreeMoon ? 'text-emerald-300' : 'text-amber-300'}">${badge}</span>
+                        <span class="truncate pr-2">${prefix}${escapeHtml(pName)} (${p.days}d)</span>
+                        <span class="font-mono shrink-0 text-emerald-300" title="${eff.isFreeMoon ? 'Free' : '$' + eff.due.toFixed(2) + ' optional'}">${badge}</span>
                     </button>
                 `;
             }).join('');
@@ -2979,16 +3502,30 @@
             const nodesLayer = document.getElementById('planetNodesLayer');
             nodesLayer.innerHTML = PLANET_DESTINATIONS.map(p => {
                 const isVisited = p.id <= currentPlanetIndex;
-                const fill = isVisited ? '#34d399' : '#fb7185';
+                const isSelected = p.id === activeTargetId;
+                const fill = isSelected ? '#fbbf24' : (isVisited ? '#34d399' : '#fb7185');
+                const stroke = isSelected ? (isVisited ? '#34d399' : '#fef08a') : '#0f172a';
+                const r = isSelected ? 7 : 5.5;
                 const shortLabel = (currentLang === 'en' ? p.nameEn : p.nameKo).split('·')[0].trim();
-                const labelY = p.id % 2 === 0 ? p.y + 14 : p.y - 8;
+                const labelY = p.id % 2 === 0 ? p.y + 15 : p.y - 10;
+                const labelFill = isSelected ? '#fde68a' : (isVisited ? '#6ee7b7' : '#e2e8f0');
+                const labelWeight = isSelected ? 'bold' : 'normal';
+                const halo = isSelected
+                    ? `<circle class="planet-target-halo" cx="${p.x}" cy="${p.y}" r="10.5" fill="none" stroke="#fbbf24" stroke-width="2"/>`
+                    : '';
                 return `
                     <g class="cursor-pointer" onclick="selectPlanetFromMap(${p.id})">
-                        <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${fill}" stroke="#0f172a" stroke-width="1.5"/>
-                        <text x="${p.x - 14}" y="${labelY}" fill="#e2e8f0" font-size="8">${shortLabel}</text>
+                        ${halo}
+                        <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 2 : 1.5}"/>
+                        <text x="${p.x - 14}" y="${labelY}" fill="${labelFill}" font-size="${isSelected ? 8.8 : 8}" font-weight="${labelWeight}">${shortLabel}</text>
                     </g>
                 `;
             }).join('');
+        }
+
+        function onPlanetSelectChange() {
+            renderPlanetDropdownAndMap();
+            updatePlanetPricingUI();
         }
 
         function selectPlanetFromMap(planetId) {
@@ -2999,40 +3536,67 @@
 
         function updatePlanetPricingUI() {
             const targetId = Number(document.getElementById('planetSelect').value);
-            const planet = PLANET_DESTINATIONS[targetId];
+            const planet = PLANET_DESTINATIONS.find(p => p.id === targetId);
             if (!planet) return;
 
             const eff = getEffectiveLegDue(planet);
-            const legDays = (currentPlanetIndex >= 0 && targetId > currentPlanetIndex)
-                ? Math.max(1, planet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
+            const currentPlanet = currentPlanetIndex >= 0 ? PLANET_DESTINATIONS.find(p => p.id === currentPlanetIndex) : null;
+            const legDays = (currentPlanet && targetId > currentPlanetIndex)
+                ? Math.max(1, planet.days - currentPlanet.days)
                 : planet.days;
 
             const badgeEl = document.getElementById('voyageModeBadge');
             const ruleEl = document.getElementById('metricRateBracket');
             const payableEl = document.getElementById('payableNowDisplay');
             const launchBtnText = document.getElementById('launchVoyageBtnText');
+            const freeBtnText = document.getElementById('launchFreeBaseBtnText');
 
-            if (eff.isFreeMoon) {
+            if (freeBtnText) {
+                freeBtnText.innerText = currentLang === 'en'
+                    ? 'Launch Free & Build My Base'
+                    : '무료로 보내고 내 우주 기지 짓기';
+            }
+
+            if (planet.isUserCustomDest) {
+                badgeEl.innerText = currentLang === 'en' ? 'CUSTOM PLOT · FREE' : '나만의 목적지 · 무료';
+                badgeEl.className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[10px] font-bold';
+                ruleEl.innerText = currentLang === 'en' ? 'Free-First' : '무료 우선';
+                payableEl.innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
+                payableEl.className = 'font-mono text-emerald-300';
+                if (launchBtnText) {
+                    launchBtnText.innerText = currentLang === 'en'
+                        ? 'Optional: Support / Permanent Launch Payment'
+                        : '결제 요청하기 / 영구 발송 (선택)';
+                }
+            } else if (eff.isFreeMoon) {
                 badgeEl.innerText = currentLang === 'en'
-                    ? `FREE MOON (${getMoonFreeRemaining()}/3 LEFT)`
-                    : `달 무료 제공 (${getMoonFreeRemaining()}/3회 남음)`;
+                    ? `FREE-FIRST · MOON (${getMoonFreeRemaining()}/3 LEFT)`
+                    : `무료 기지 · 달 (${getMoonFreeRemaining()}/3회 남음)`;
                 badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
                 ruleEl.innerText = currentLang === 'en' ? 'Free (1–3)' : '무료(1~3회)';
                 payableEl.innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
                 payableEl.className = 'font-mono text-emerald-300';
-                launchBtnText.innerText = currentLang === 'en' ? 'Launch Free to Moon' : '달 무료 발송 시작';
+                if (launchBtnText) {
+                    launchBtnText.innerText = currentLang === 'en'
+                        ? 'Optional: Support / Permanent Launch Payment'
+                        : '결제 요청하기 / 영구 발송 (선택)';
+                }
             } else {
                 const usedCount = getMoonFreeUsed();
                 badgeEl.innerText = eff.isHalfOffCustom
-                    ? '50% OFF CUSTOM WORLD'
+                    ? 'FREE-FIRST · OPT 50% OFF'
                     : (planet.id === 0
-                        ? (currentLang === 'en' ? `PAID MOON (#${usedCount + 1})` : `유료 달 신청 (${usedCount + 1}번째)`)
-                        : (currentLang === 'en' ? 'PAID VOYAGE' : '유료 항행 결제'));
-                badgeEl.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold';
+                        ? (currentLang === 'en' ? `FREE-FIRST · OPT PAID (#${usedCount + 1})` : `무료 우선 · 선택 결제 (${usedCount + 1}회)`)
+                        : (currentLang === 'en' ? 'FREE-FIRST · OPTIONAL PAY' : '무료 우선 · 선택 결제'));
+                badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
                 ruleEl.innerText = eff.pricing.bracketLabel;
-                payableEl.innerText = `$${eff.due.toFixed(2)} USDT`;
+                payableEl.innerText = `$${eff.due.toFixed(2)} USDT (${currentLang === 'en' ? 'Opt' : '선택'})`;
                 payableEl.className = 'font-mono text-amber-300';
-                launchBtnText.innerText = currentLang === 'en' ? 'Pay via NOWPayments & Go' : 'NOWPayments 결제 및 이동';
+                if (launchBtnText) {
+                    launchBtnText.innerText = currentLang === 'en'
+                        ? 'Optional: Support / Permanent Launch Payment'
+                        : '결제 요청하기 / 영구 발송 (선택)';
+                }
             }
 
             document.getElementById('metricDays').innerText = currentLang === 'en'
@@ -3094,14 +3658,100 @@
             showStage(4);
         }
 
+        function launchFreeAndOpenSanctuary() {
+            const targetId = Number(document.getElementById('planetSelect').value || 0);
+            const destPlanet = PLANET_DESTINATIONS.find(p => p.id === targetId) || PLANET_DESTINATIONS[0];
+            if (!destPlanet) return;
+
+            const isEn = currentLang === 'en';
+            const senderName = (document.getElementById('senderInput')?.value || '').trim() || (isEn ? 'Traveler' : '우주 여행자');
+            const recipientName = (document.getElementById('recipientInput')?.value || '').trim() || (isEn ? 'Cosmic Traveler' : '미래의 나');
+            const wishText = (document.getElementById('wishTextarea')?.value || '').trim() || (isEn ? 'My cosmic wish' : '나의 우주 소원');
+            const visibility = document.getElementById('visibilitySelect')?.value || 'public';
+            const planetName = isEn ? destPlanet.nameEn : destPlanet.nameKo;
+
+            // Ensure unique wish ID for this launch so every free launch grants +10 Star Credits cleanly
+            if (!activeWishId) activeWishId = Date.now();
+            const currentLaunchId = activeWishId;
+
+            currentPlanetIndex = destPlanet.id;
+            activeLegTarget = destPlanet;
+            activeLegDays = destPlanet.days;
+            activeLegElapsedDays = 0;
+            activeLegPaid = 0;
+            isVoyaging = false;
+
+            // 1. Log wish postcard in archive + sync directly into localStorage ('wish_postcard_sanctuary_v1') with +10 ✨ Star Credits
+            upsertWishArchive(destPlanet, 0, 'Free Sanctuary Launch');
+
+            // 2. Also ensure the wish exists in sanctuaryState & Star Credits (+10 ✨) were granted
+            const archWishId = 'arch_' + currentLaunchId;
+            if (!sanctuaryState.wishes.some(w => w.id === archWishId)) {
+                sanctuaryState.wishes.unshift({
+                    id: archWishId,
+                    sourceArchiveId: currentLaunchId,
+                    title: wishText.slice(0, 40),
+                    fullText: wishText,
+                    destination: planetName,
+                    planetId: destPlanet.id,
+                    createdAt: new Date().toISOString().slice(0, 10),
+                    achieved: false,
+                    achievedAt: null,
+                    achievedOrder: null,
+                    source: 'postcard'
+                });
+            }
+            if (!sanctuaryState.rewardedWishIds.includes(archWishId)) {
+                sanctuaryState.credits = (Number(sanctuaryState.credits) || 0) + SANCTUARY_REWARD_ADD_WISH;
+                sanctuaryState.rewardedWishIds.push(archWishId);
+            }
+
+            // 3. Switch Sanctuary active plot to this destination & select the newly planted wish flag
+            sanctuaryState.activePlanetId = destPlanet.id;
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = archWishId;
+            sanctuaryState.listFilter = 'planet';
+            saveSanctuaryState();
+
+            // 4. Optional Supabase persistence (non-blocking, keeps existing behavior intact)
+            try {
+                if (typeof savePostcardToSupabase === 'function') {
+                    savePostcardToSupabase({
+                        sender_name: senderName,
+                        recipient_name: recipientName,
+                        wish_text: wishText,
+                        visibility,
+                        planet_id: destPlanet.id,
+                        planet_name: planetName,
+                        distance_label: destPlanet.distanceLabel,
+                        fee_label: 'FREE',
+                        payment_status: 'free',
+                        payment_id: null
+                    });
+                }
+            } catch (_) {}
+
+            // 5. Advance activeWishId for any subsequent free launch
+            activeWishId = Date.now() + Math.floor(Math.random() * 1000);
+
+            // 6. Open My Cosmic Sanctuary v2 right away & celebrate!
+            renderPlanetDropdownAndMap();
+            openSanctuaryModal();
+            triggerSanctuaryBurst(false);
+            showToast(isEn
+                ? `🎉 Launched free to ${planetName}! +${SANCTUARY_REWARD_ADD_WISH} ✨ Star Credits granted.`
+                : `🎉 '${planetName}'에 무료 발송 완료! +${SANCTUARY_REWARD_ADD_WISH} ✨ 크레딧 지급, 기지를 자유롭게 꾸며보세요!`);
+        }
+
         async function requestPaymentAndLaunch() {
             const targetId = Number(document.getElementById('planetSelect').value);
-            const destPlanet = PLANET_DESTINATIONS[targetId];
+            const destPlanet = PLANET_DESTINATIONS.find(p => p.id === targetId);
             if (!destPlanet) return;
 
             const eff = getEffectiveLegDue(destPlanet);
-            const legDays = (currentPlanetIndex >= 0 && targetId > currentPlanetIndex)
-                ? Math.max(1, destPlanet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
+            const currentPlanetObj = currentPlanetIndex >= 0 ? PLANET_DESTINATIONS.find(p => p.id === currentPlanetIndex) : null;
+            const legDays = (currentPlanetObj && targetId > currentPlanetIndex)
+                ? Math.max(1, destPlanet.days - currentPlanetObj.days)
                 : destPlanet.days;
 
             const senderName = document.getElementById('senderInput').value.trim() || 'Traveler';
@@ -3378,6 +4028,9 @@
             if (existingIdx >= 0) list[existingIdx] = entry;
             else list.unshift(entry);
             saveArchiveList(list);
+            if (typeof syncArchiveWishToSanctuary === 'function') {
+                syncArchiveWishToSanctuary(entry);
+            }
         }
 
         function resumeFromArchive(id) {
@@ -3932,6 +4585,1265 @@
             resizeStageCanvas();
             runAct(0);
         })();
+
+        // ============================================================
+        // My Cosmic Sanctuary v2 (내 우주 기지 v2 — Free Habit, Credits & Decorating)
+        // Stored in localStorage under SANCTUARY_STORAGE_KEY (backward compatible with v1)
+        // ============================================================
+
+        function getSanctuaryTheme(planetId) {
+            return SANCTUARY_PLANET_THEMES[planetId] || SANCTUARY_DEFAULT_THEME;
+        }
+
+        function getCatalogItem(key) {
+            return SANCTUARY_CATALOG.find(item => item.key === key) || null;
+        }
+
+        function getActivePlotPlacements() {
+            const key = String(sanctuaryState.activePlanetId ?? 0);
+            if (!sanctuaryState.plots[key] || typeof sanctuaryState.plots[key] !== 'object') {
+                sanctuaryState.plots[key] = {};
+            }
+            return sanctuaryState.plots[key];
+        }
+
+        function getTotalPlacedCount() {
+            let total = 0;
+            Object.values(sanctuaryState.plots || {}).forEach(plot => {
+                if (plot && typeof plot === 'object') {
+                    total += Object.keys(plot).length;
+                }
+            });
+            return total;
+        }
+
+        function ensureMilestoneUnlocks() {
+            const unlockedTier = getUnlockedTierCount();
+            SANCTUARY_MILESTONES.forEach(m => {
+                if (unlockedTier >= m.tier && !sanctuaryState.unlockedItems.includes(m.key)) {
+                    sanctuaryState.unlockedItems.push(m.key);
+                }
+            });
+        }
+
+        function renderStructureSvgMarkup(itemKey) {
+            switch (itemKey) {
+                case 'land_tile':
+                    return `
+                        <polygon points="0,-16 32,-3 0,10 -32,-3" fill="#0f172a" opacity="0.5"/>
+                        <polygon points="0,-20 30,-6 0,8 -30,-6" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.6"/>
+                        <polygon points="0,-16 23,-6 0,4 -23,-6" fill="#0f2942" stroke="#67e8f9" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.85"/>
+                        <circle cx="0" cy="-20" r="2.2" fill="#fde68a" class="sanctuary-glow"/>
+                        <circle cx="30" cy="-6" r="2.2" fill="#22d3ee" class="sanctuary-glow"/>
+                        <circle cx="0" cy="8" r="2.2" fill="#34d399" class="sanctuary-glow"/>
+                        <circle cx="-30" cy="-6" r="2.2" fill="#22d3ee" class="sanctuary-glow"/>
+                    `;
+                case 'glass_dome':
+                    return `
+                        <ellipse cx="0" cy="2" rx="34" ry="12" fill="#0f172a" opacity="0.62"/>
+                        <ellipse cx="0" cy="-1" rx="31" ry="10.5" fill="#1e293b" stroke="#67e8f9" stroke-width="1.5"/>
+                        <rect x="-15" y="-18" width="30" height="16" rx="3" fill="#fbbf24" fill-opacity="0.26"/>
+                        <circle cx="0" cy="-11" r="9.5" fill="#fde68a" opacity="0.42" class="sanctuary-glow"/>
+                        <rect x="-7" y="-13" width="14" height="12" rx="2" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.9"/>
+                        <path d="M -29 -1 A 29 29 0 0 1 29 -1 Z" fill="url(#scDomeGlass)" stroke="#a5f3fc" stroke-width="1.7"/>
+                        <path d="M -14 -1 A 14 29 0 0 1 14 -1" fill="none" stroke="#bae6fd" stroke-width="0.9" opacity="0.62"/>
+                        <path d="M 0 -30 L 0 -1" fill="none" stroke="#bae6fd" stroke-width="0.9" opacity="0.55"/>
+                        <path d="M -20 -15 A 22 22 0 0 1 -6 -27" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                    `;
+                case 'star_garden':
+                    return `
+                        <ellipse cx="0" cy="1" rx="33" ry="12" fill="#064e3b" fill-opacity="0.82" stroke="#34d399" stroke-width="1.4"/>
+                        <ellipse cx="-14" cy="4" rx="4.5" ry="2" fill="#cbd5e1" opacity="0.72"/>
+                        <ellipse cx="0" cy="2" rx="4" ry="1.8" fill="#cbd5e1" opacity="0.72"/>
+                        <ellipse cx="14" cy="4" rx="4" ry="1.8" fill="#cbd5e1" opacity="0.72"/>
+                        <g class="sanctuary-glow">
+                            <path d="M -15 -1 L -15 -16" stroke="#6ee7b7" stroke-width="1.4"/>
+                            <polygon points="-15,-24 -20,-14 -10,-14" fill="#6ee7b7"/>
+                            <circle cx="-15" cy="-22" r="2.2" fill="#fef08a"/>
+                        </g>
+                        <g class="sanctuary-glow" style="animation-delay:0.8s;">
+                            <path d="M 0 -2 L 0 -22" stroke="#67e8f9" stroke-width="1.6"/>
+                            <polygon points="0,-31 -6,-19 6,-19" fill="#67e8f9"/>
+                            <circle cx="0" cy="-29" r="2.5" fill="#f9a8d4"/>
+                        </g>
+                        <g class="sanctuary-glow" style="animation-delay:1.4s;">
+                            <path d="M 15 -1 L 15 -16" stroke="#a7f3d0" stroke-width="1.4"/>
+                            <polygon points="15,-24 10,-14 20,-14" fill="#c4b5fd"/>
+                            <circle cx="15" cy="-22" r="2.2" fill="#fde68a"/>
+                        </g>
+                        <circle cx="-8" cy="-26" r="1.4" fill="#fef08a" class="sanctuary-glow"/>
+                        <circle cx="10" cy="-28" r="1.3" fill="#a5f3fc" class="sanctuary-glow"/>
+                    `;
+                case 'beacon':
+                    return `
+                        <polygon class="sanctuary-beacon-beam" points="0,-66 64,-118 92,-86" fill="url(#scBeaconBeam)"/>
+                        <ellipse cx="0" cy="2" rx="22" ry="8.5" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+                        <polygon points="-10,1 -5,-48 5,-48 10,1" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.9"/>
+                        <polygon points="-7,-15 7,-15 6,-26 -6,-26" fill="#0ea5e9" opacity="0.88"/>
+                        <polygon points="-6,-36 6,-36 5,-43 -5,-43" fill="#f59e0b" opacity="0.9"/>
+                        <rect x="-7" y="-58" width="14" height="10" rx="2.5" fill="#0f172a" stroke="#fde68a" stroke-width="1.2"/>
+                        <circle cx="0" cy="-53" r="4" fill="#fef08a" class="sanctuary-glow"/>
+                        <line x1="0" y1="-58" x2="0" y2="-76" stroke="#e2e8f0" stroke-width="1.6"/>
+                        <circle cx="0" cy="-78" r="2.8" fill="#38bdf8" class="sanctuary-glow"/>
+                        <circle cx="0" cy="-78" r="8" fill="none" stroke="#38bdf8" stroke-width="0.9" opacity="0.5" class="sanctuary-glow"/>
+                        <circle cx="0" cy="-78" r="14" fill="none" stroke="#fde68a" stroke-width="0.8" opacity="0.35" class="sanctuary-glow"/>
+                    `;
+                case 'crystal_obs':
+                    return `
+                        <ellipse cx="0" cy="2" rx="27" ry="10" fill="#0f172a" opacity="0.62"/>
+                        <ellipse cx="0" cy="-1" rx="24" ry="8.5" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.4"/>
+                        <polygon points="-16,-2 -12,-24 12,-24 16,-2" fill="#312e81" stroke="#a78bfa" stroke-width="1.2"/>
+                        <polygon points="0,-54 -14,-24 0,-18 14,-24" fill="#a855f7" fill-opacity="0.72" stroke="#e9d5ff" stroke-width="1.2"/>
+                        <polygon points="0,-54 0,-18 14,-24" fill="#67e8f9" fill-opacity="0.55"/>
+                        <line x1="8" y1="-34" x2="24" y2="-45" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+                        <circle cx="25" cy="-46" r="2.5" fill="#67e8f9" class="sanctuary-glow"/>
+                        <polygon points="0,-66 -4,-59 0,-55 4,-59" fill="#fef08a" class="sanctuary-glow"/>
+                    `;
+                case 'golden_monument':
+                    return `
+                        <ellipse cx="0" cy="3" rx="29" ry="11" fill="#0f172a" opacity="0.68"/>
+                        <polygon points="0,-8 25,1 0,10 -25,1" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+                        <polygon points="0,-13 18,-5 0,3 -18,-5" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
+                        <polygon points="-9,-4 0,-60 9,-4" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
+                        <polygon points="0,-60 0,-4 9,-4" fill="#fde68a" opacity="0.78"/>
+                        <line x1="0" y1="-54" x2="0" y2="-10" stroke="#fffbeb" stroke-width="1" opacity="0.75"/>
+                        <g class="sanctuary-glow" transform="translate(0, -68)">
+                            <polygon points="0,-9 2.5,-2.5 9,0 2.5,2.5 0,9 -2.5,2.5 -9,0 -2.5,-2.5" fill="#fef08a" stroke="#ffffff" stroke-width="0.7"/>
+                        </g>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        function pickCustomDestinationTheme(seedIndex) {
+            const idx = Math.abs(Number(seedIndex) || 0) % CUSTOM_DESTINATION_PALETTES.length;
+            return JSON.parse(JSON.stringify(CUSTOM_DESTINATION_PALETTES[idx]));
+        }
+
+        function registerCustomDestinationObject(dest) {
+            if (!dest || !Number.isInteger(dest.id)) return false;
+            const theme = dest.theme || pickCustomDestinationTheme(dest.id);
+            SANCTUARY_PLANET_THEMES[dest.id] = theme;
+            if (!PLANET_DESTINATIONS.some(p => p.id === dest.id)) {
+                PLANET_DESTINATIONS.push({
+                    id: dest.id,
+                    steps: dest.steps || 55,
+                    nameEn: dest.nameEn || dest.name || `Custom #${dest.id}`,
+                    nameKo: dest.nameKo || dest.name || `나만의 목적지 #${dest.id}`,
+                    days: dest.days || 30,
+                    distanceLabel: dest.distanceLabel || 'CUSTOM ∞',
+                    x: Number.isFinite(dest.x) ? dest.x : (42 + ((dest.id * 37) % 420)),
+                    y: Number.isFinite(dest.y) ? dest.y : (22 + ((dest.id * 19) % 110)),
+                    isCustomWorld: true,
+                    isUserCustomDest: true,
+                    theme
+                });
+                return true;
+            }
+            return false;
+        }
+
+        function saveCustomDestinationsToStorage(list) {
+            const safeList = Array.isArray(list) ? list : [];
+            sanctuaryState.customDestinations = safeList;
+            try {
+                localStorage.setItem(CUSTOM_DESTINATIONS_STORAGE_KEY, JSON.stringify(safeList));
+            } catch (_) {}
+        }
+
+        function loadCustomDestinations() {
+            let loaded = [];
+            try {
+                const rawDedicated = localStorage.getItem(CUSTOM_DESTINATIONS_STORAGE_KEY);
+                if (rawDedicated) {
+                    const arr = JSON.parse(rawDedicated);
+                    if (Array.isArray(arr)) loaded = arr;
+                }
+            } catch (_) {}
+
+            if (Array.isArray(sanctuaryState.customDestinations)) {
+                sanctuaryState.customDestinations.forEach(d => {
+                    if (d && Number.isInteger(d.id) && !loaded.some(x => x.id === d.id)) {
+                        loaded.push(d);
+                    }
+                });
+            }
+
+            loaded.forEach(d => registerCustomDestinationObject(d));
+            sanctuaryState.customDestinations = loaded;
+        }
+
+        function createCustomDestination(rawName) {
+            const name = String(rawName || '').trim().slice(0, 36);
+            if (!name) return null;
+
+            const existing = PLANET_DESTINATIONS.find(p =>
+                p.isUserCustomDest && (p.nameKo === name || p.nameEn === name)
+            );
+            if (existing) {
+                return { dest: existing, created: false };
+            }
+
+            const maxId = PLANET_DESTINATIONS.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 9);
+            const newId = maxId + 1;
+            const customCount = (sanctuaryState.customDestinations || []).length;
+            const theme = pickCustomDestinationTheme(customCount + newId);
+
+            const newDest = {
+                id: newId,
+                steps: 55,
+                nameEn: name,
+                nameKo: name,
+                days: 30,
+                distanceLabel: 'CUSTOM ∞',
+                x: 42 + ((newId * 37) % 420),
+                y: 22 + ((newId * 19) % 110),
+                isCustomWorld: true,
+                isUserCustomDest: true,
+                theme
+            };
+
+            registerCustomDestinationObject(newDest);
+            const nextList = Array.isArray(sanctuaryState.customDestinations) ? [...sanctuaryState.customDestinations] : [];
+            nextList.push(newDest);
+            saveCustomDestinationsToStorage(nextList);
+            saveSanctuaryState();
+            return { dest: newDest, created: true };
+        }
+
+        function toggleCustomDestForm(context, forceState) {
+            const formId = context === 'sanctuary' ? 'sanctuaryCustomDestForm' : 'stage4CustomDestForm';
+            const inputId = context === 'sanctuary' ? 'sanctuaryCustomDestInput' : 'stage4CustomDestInput';
+            const form = document.getElementById(formId);
+            if (!form) return;
+            const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+            form.classList.toggle('hidden', !show);
+            if (show) {
+                const inp = document.getElementById(inputId);
+                if (inp) {
+                    setTimeout(() => inp.focus(), 20);
+                }
+            }
+        }
+
+        function submitCustomDestFrom(context) {
+            const isSanctuary = context === 'sanctuary';
+            const inputId = isSanctuary ? 'sanctuaryCustomDestInput' : 'stage4CustomDestInput';
+            const inp = document.getElementById(inputId);
+            const rawName = (inp?.value || '').trim();
+            const isEn = currentLang === 'en';
+
+            if (!rawName) {
+                showToast(isEn ? 'Please enter a destination name.' : '만들고 싶은 목적지 이름을 입력해 주세요.');
+                inp?.focus();
+                return;
+            }
+
+            const result = createCustomDestination(rawName);
+            if (!result || !result.dest) return;
+
+            const dest = result.dest;
+            const theme = getSanctuaryTheme(dest.id);
+            if (inp) inp.value = '';
+            toggleCustomDestForm(context, false);
+
+            // Sync Stage 4 selector & map
+            const stage4Sel = document.getElementById('planetSelect');
+            if (typeof renderPlanetDropdownAndMap === 'function') renderPlanetDropdownAndMap();
+            if (stage4Sel) stage4Sel.value = String(dest.id);
+            if (typeof renderPlanetDropdownAndMap === 'function') renderPlanetDropdownAndMap();
+            if (typeof updatePlanetPricingUI === 'function') updatePlanetPricingUI();
+
+            // Sync Sanctuary selector & switch active plot
+            populateSanctuaryDestOptions();
+            if (isSanctuary) {
+                sanctuaryState.activePlanetId = dest.id;
+                sanctuaryState.movingFromSlot = null;
+                sanctuaryState.selectedType = null;
+                sanctuaryState.selectedId = null;
+                saveSanctuaryState();
+                renderSanctuary();
+                triggerSanctuaryBurst(false);
+            } else {
+                sanctuaryState.activePlanetId = dest.id;
+                saveSanctuaryState();
+            }
+
+            showToast(result.created
+                ? (isEn
+                    ? `${theme.emoji} Created "${dest.nameEn}"! Free plot ready.`
+                    : `${theme.emoji} '${dest.nameKo}' 목적지가 추가되었어요! 무료 기지가 준비됐습니다.`)
+                : (isEn
+                    ? `${theme.emoji} Selected existing "${dest.nameEn}".`
+                    : `${theme.emoji} 이미 있는 '${dest.nameKo}' 목적지로 이동했어요.`));
+        }
+
+        function loadSanctuaryState() {
+            try {
+                const raw = localStorage.getItem(SANCTUARY_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        sanctuaryState.wishes = Array.isArray(parsed.wishes) ? parsed.wishes : [];
+                        sanctuaryState.credits = Number.isFinite(parsed.credits) ? Math.max(0, Number(parsed.credits)) : null;
+                        sanctuaryState.unlockedItems = Array.isArray(parsed.unlockedItems) ? parsed.unlockedItems : [];
+                        sanctuaryState.plots = (parsed.plots && typeof parsed.plots === 'object') ? parsed.plots : {};
+                        sanctuaryState.customDestinations = Array.isArray(parsed.customDestinations) ? parsed.customDestinations : [];
+                        sanctuaryState.activePlanetId = Number.isInteger(parsed.activePlanetId) ? parsed.activePlanetId : 0;
+                        sanctuaryState.rewardedWishIds = Array.isArray(parsed.rewardedWishIds) ? parsed.rewardedWishIds : [];
+                        sanctuaryState.achievedRewardedIds = Array.isArray(parsed.achievedRewardedIds) ? parsed.achievedRewardedIds : [];
+                    }
+                }
+            } catch (_) {
+                sanctuaryState.wishes = [];
+                sanctuaryState.credits = 0;
+                sanctuaryState.unlockedItems = [];
+                sanctuaryState.plots = {};
+                sanctuaryState.customDestinations = [];
+                sanctuaryState.rewardedWishIds = [];
+                sanctuaryState.achievedRewardedIds = [];
+            }
+
+            // Load & register any user-created custom destinations immediately
+            loadCustomDestinations();
+
+            // Backward compatibility: migrate v1 data cleanly (grant earned credits retroactively once)
+            let migrated = false;
+            if (sanctuaryState.credits === null) {
+                const achievedCnt = sanctuaryState.wishes.filter(w => w.achieved).length;
+                sanctuaryState.credits = (sanctuaryState.wishes.length * SANCTUARY_REWARD_ADD_WISH) + (achievedCnt * SANCTUARY_REWARD_ACHIEVE_WISH);
+                sanctuaryState.rewardedWishIds = sanctuaryState.wishes.map(w => w.id);
+                sanctuaryState.achievedRewardedIds = sanctuaryState.wishes.filter(w => w.achieved).map(w => w.id);
+                // Place starter milestone structures automatically on active plot if v1 user had achieved wishes
+                if (achievedCnt > 0 && getTotalPlacedCount() === 0) {
+                    const activeKey = String(sanctuaryState.activePlanetId || 0);
+                    sanctuaryState.plots[activeKey] = {};
+                    const autoSlots = ['slot_4', 'slot_1', 'slot_7', 'slot_2'];
+                    const achievedSorted = getAchievedWishesSorted();
+                    SANCTUARY_MILESTONES.forEach((m, idx) => {
+                        if (achievedCnt >= m.tier && autoSlots[idx]) {
+                            const lw = achievedSorted[idx];
+                            sanctuaryState.plots[activeKey][autoSlots[idx]] = {
+                                itemKey: m.key,
+                                label: lw ? lw.title : m.nameKo,
+                                linkedWishId: lw ? lw.id : null,
+                                placedAt: new Date().toISOString().slice(0, 10)
+                            };
+                        }
+                    });
+                }
+                migrated = true;
+            }
+
+            // Merge any existing postcards from Archive that aren't synced yet
+            try {
+                const arch = typeof getArchiveList === 'function' ? getArchiveList() : [];
+                arch.forEach(item => {
+                    if (!sanctuaryState.wishes.some(w => w.sourceArchiveId === item.id)) {
+                        const newId = 'arch_' + item.id;
+                        sanctuaryState.wishes.push({
+                            id: newId,
+                            sourceArchiveId: item.id,
+                            title: (item.wish || '나의 소원').slice(0, 40),
+                            fullText: item.wish || '',
+                            destination: item.currentPlanet || '달 · 고요의 바다 기지',
+                            planetId: Number(item.planetId || 0),
+                            createdAt: item.date || new Date().toISOString().slice(0, 10),
+                            achieved: false,
+                            achievedAt: null,
+                            achievedOrder: null,
+                            source: 'postcard'
+                        });
+                        if (!sanctuaryState.rewardedWishIds.includes(newId)) {
+                            sanctuaryState.credits += SANCTUARY_REWARD_ADD_WISH;
+                            sanctuaryState.rewardedWishIds.push(newId);
+                        }
+                        migrated = true;
+                    }
+                });
+            } catch (_) {}
+
+            ensureMilestoneUnlocks();
+            if (migrated) saveSanctuaryState();
+            updateSanctuaryBadge();
+        }
+
+        function saveSanctuaryState() {
+            try {
+                localStorage.setItem(SANCTUARY_STORAGE_KEY, JSON.stringify({
+                    version: 2,
+                    wishes: sanctuaryState.wishes,
+                    credits: sanctuaryState.credits,
+                    unlockedItems: sanctuaryState.unlockedItems,
+                    plots: sanctuaryState.plots,
+                    customDestinations: sanctuaryState.customDestinations || [],
+                    activePlanetId: sanctuaryState.activePlanetId,
+                    rewardedWishIds: sanctuaryState.rewardedWishIds,
+                    achievedRewardedIds: sanctuaryState.achievedRewardedIds
+                }));
+            } catch (_) {}
+            updateSanctuaryBadge();
+        }
+
+        function getAchievedWishesSorted() {
+            return sanctuaryState.wishes
+                .filter(w => w.achieved)
+                .sort((a, b) => (a.achievedOrder || 0) - (b.achievedOrder || 0));
+        }
+
+        function getUnlockedTierCount() {
+            return Math.min(4, getAchievedWishesSorted().length);
+        }
+
+        function updateSanctuaryBadge() {
+            const unlocked = getUnlockedTierCount();
+            const achievedCount = getAchievedWishesSorted().length;
+            const badge = document.getElementById('sanctuaryCountBadge');
+            if (badge) badge.innerText = `${unlocked}/4`;
+            const pill = document.getElementById('sanctuaryStatsPill');
+            if (pill) {
+                pill.innerText = currentLang === 'en'
+                    ? `${achievedCount} Achieved · ${unlocked}/4 Badges`
+                    : `${achievedCount} 달성 · ${unlocked}/4 배지`;
+            }
+            const credEl = document.getElementById('sanctuaryCreditsValue');
+            if (credEl) credEl.innerText = String(sanctuaryState.credits || 0);
+            const totalEl = document.getElementById('sanctuaryTotalFlagsCount');
+            if (totalEl) {
+                const shown = sanctuaryState.listFilter === 'planet'
+                    ? sanctuaryState.wishes.filter(w => Number(w.planetId || 0) === sanctuaryState.activePlanetId).length
+                    : sanctuaryState.wishes.length;
+                totalEl.innerText = String(shown);
+            }
+        }
+
+        function syncArchiveWishToSanctuary(entry) {
+            if (!entry || !entry.id) return;
+            const existing = sanctuaryState.wishes.find(w => w.sourceArchiveId === entry.id);
+            if (existing) {
+                existing.destination = entry.currentPlanet || existing.destination;
+                existing.planetId = Number(entry.planetId ?? existing.planetId);
+                existing.fullText = entry.wish || existing.fullText;
+                existing.title = (entry.wish || existing.title).slice(0, 40);
+            } else {
+                const newId = 'arch_' + entry.id;
+                sanctuaryState.wishes.unshift({
+                    id: newId,
+                    sourceArchiveId: entry.id,
+                    title: (entry.wish || '나의 우주 소원').slice(0, 40),
+                    fullText: entry.wish || '',
+                    destination: entry.currentPlanet || '달 · 고요의 바다 기지',
+                    planetId: Number(entry.planetId || 0),
+                    createdAt: (entry.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+                    achieved: false,
+                    achievedAt: null,
+                    achievedOrder: null,
+                    source: 'postcard'
+                });
+                if (!sanctuaryState.rewardedWishIds.includes(newId)) {
+                    sanctuaryState.credits += SANCTUARY_REWARD_ADD_WISH;
+                    sanctuaryState.rewardedWishIds.push(newId);
+                }
+            }
+            saveSanctuaryState();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                renderSanctuary();
+            }
+        }
+
+        function populateSanctuaryDestOptions() {
+            const sel = document.getElementById('sanctuaryDestSelect');
+            if (!sel) return;
+            sel.innerHTML = PLANET_DESTINATIONS.map(p => {
+                const name = currentLang === 'en' ? p.nameEn : p.nameKo;
+                const theme = getSanctuaryTheme(p.id);
+                const prefix = p.isUserCustomDest ? `${theme.emoji} ` : '';
+                return `<option value="${p.id}">${prefix}${escapeHtml(name)}</option>`;
+            }).join('');
+            if (PLANET_DESTINATIONS.some(p => p.id === sanctuaryState.activePlanetId)) {
+                sel.value = String(sanctuaryState.activePlanetId);
+            }
+        }
+
+        function refreshSanctuaryLanguage() {
+            const isEn = currentLang === 'en';
+            const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+            setT('sanctuaryBtnText', isEn ? 'My Sanctuary' : '내 우주 기지');
+            setT('stage1SanctuaryPill', isEn ? 'Try My Sanctuary (Free)' : '내 우주 기지 체험 (무료)');
+            setT('sanctuaryModalTitle', isEn ? 'My Cosmic Sanctuary v2 · 내 우주 기지' : '내 우주 기지 v2 · My Cosmic Sanctuary');
+            setT('sanctuarySubtitle', isEn
+                ? 'Switch planetary plots, earn Star Credits, and freely decorate your own cosmic sanctuary.'
+                : '행성별 기지에 소원 깃발을 심고, 별빛 크레딧으로 나만의 우주 기지를 자유롭게 꾸며 보세요.');
+            setT('sanctuaryAddBtnLabel', isEn ? 'Add Wish (+10✨)' : '무료 소원 추가 (+10✨)');
+            setT('sanctuarySubmitWishLabel', isEn ? 'Plant Flag' : '깃발 심기');
+            setT('sanctuaryShareBtnLabel', isEn ? 'Share Summary' : '자랑하기 (요약 복사)');
+            setT('sanctuaryShopTitle', isEn ? 'Starlight Reward Catalog (Free)' : '소원 별빛 상점 · 꾸미기 보상함');
+            setT('sanctuaryShopHint', isEn ? 'Add Wish +10✨ · Achieve +50✨' : '소원 추가 +10✨ · 소원 달성 +50✨');
+            setT('sanctuaryListTitle', isEn ? 'My Wish Flags' : '별빛 깃발 목록');
+            setT('sanctuaryFilterPlanetBtn', isEn ? 'This Planet' : '이 행성만');
+            setT('sanctuaryFilterAllBtn', isEn ? 'All Planets' : '전체 보기');
+            setT('sanctuaryPlanetLabel', isEn ? 'Planet Plot:' : '행성 기지:');
+            setT('sanctuaryAddCustomDestBtnText', isEn ? 'Add Custom Destination' : '나만의 목적지 추가');
+            setT('sanctuaryCustomDestHeading', isEn
+                ? 'Create Your Own Destination (Free Auto-Themed Plot)'
+                : '원하는 목적지 직접 만들기 (무료 우주 기지 테마 자동 생성)');
+            setT('sanctuaryCustomDestSaveBtn', isEn ? 'Create Plot' : '목적지 만들기');
+            const scCustomInp = document.getElementById('sanctuaryCustomDestInput');
+            if (scCustomInp) {
+                scCustomInp.placeholder = isEn
+                    ? 'e.g., Me in 2030, Family Star, Milky Way Hill'
+                    : '예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕';
+            }
+            populateSanctuaryDestOptions();
+            updateSanctuaryBadge();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal && !modal.classList.contains('hidden')) renderSanctuary();
+        }
+
+        function openSanctuaryModal() {
+            loadSanctuaryState();
+            populateSanctuaryDestOptions();
+            refreshSanctuaryLanguage();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal) modal.classList.remove('hidden');
+            renderSanctuary();
+        }
+
+        function closeSanctuaryModal() {
+            cancelSanctuaryTool(true);
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function switchSanctuaryPlanet(planetId) {
+            const pId = Number(planetId);
+            if (!PLANET_DESTINATIONS.some(p => p.id === pId)) return;
+            sanctuaryState.activePlanetId = pId;
+            sanctuaryState.movingFromSlot = null;
+            sanctuaryState.selectedType = null;
+            sanctuaryState.selectedId = null;
+            const sel = document.getElementById('sanctuaryDestSelect');
+            if (sel) sel.value = String(pId);
+            saveSanctuaryState();
+            renderSanctuary();
+        }
+
+        function setSanctuaryListFilter(mode) {
+            sanctuaryState.listFilter = mode === 'planet' ? 'planet' : 'all';
+            renderSanctuary();
+        }
+
+        function toggleSanctuaryAddForm(forceState) {
+            const form = document.getElementById('sanctuaryAddForm');
+            if (!form) return;
+            const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+            form.classList.toggle('hidden', !show);
+            if (show) {
+                populateSanctuaryDestOptions();
+                const inp = document.getElementById('sanctuaryTitleInput');
+                if (inp) inp.focus();
+            }
+        }
+
+        function fillTrialWishPreset(text, planetId) {
+            const inp = document.getElementById('sanctuaryTitleInput');
+            const sel = document.getElementById('sanctuaryDestSelect');
+            if (inp) inp.value = text;
+            if (sel) sel.value = String(planetId);
+        }
+
+        function submitFreeTrialWish() {
+            const inp = document.getElementById('sanctuaryTitleInput');
+            const sel = document.getElementById('sanctuaryDestSelect');
+            const title = (inp?.value || '').trim();
+            if (!title) {
+                showToast(currentLang === 'en' ? 'Please enter a wish title first.' : '소원 제목을 먼저 입력해 주세요.');
+                inp?.focus();
+                return;
+            }
+            const planetId = Number(sel?.value ?? sanctuaryState.activePlanetId ?? 0);
+            const planet = PLANET_DESTINATIONS.find(p => p.id === planetId) || PLANET_DESTINATIONS[0];
+            const destName = currentLang === 'en' ? planet.nameEn : planet.nameKo;
+            const newWish = {
+                id: 'trial_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                sourceArchiveId: null,
+                title: title.slice(0, 40),
+                fullText: title,
+                destination: destName,
+                planetId: planet.id,
+                createdAt: new Date().toISOString().slice(0, 10),
+                achieved: false,
+                achievedAt: null,
+                achievedOrder: null,
+                source: 'trial'
+            };
+            sanctuaryState.wishes.unshift(newWish);
+            sanctuaryState.activePlanetId = planet.id;
+            sanctuaryState.credits += SANCTUARY_REWARD_ADD_WISH;
+            sanctuaryState.rewardedWishIds.push(newWish.id);
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = newWish.id;
+            saveSanctuaryState();
+            if (inp) inp.value = '';
+            toggleSanctuaryAddForm(false);
+            renderSanctuary();
+            triggerSanctuaryBurst(false);
+            showToast(currentLang === 'en'
+                ? `Wish flag planted! +${SANCTUARY_REWARD_ADD_WISH} ✨ Star Credits`
+                : `별빛 깃발이 심어졌어요! +${SANCTUARY_REWARD_ADD_WISH} ✨ 크레딧 지급`);
+        }
+
+        function markWishAchieved(wishId) {
+            const w = sanctuaryState.wishes.find(item => item.id === wishId);
+            if (!w || w.achieved) return;
+            const prevUnlocked = getUnlockedTierCount();
+            const currentAchieved = getAchievedWishesSorted().length;
+            w.achieved = true;
+            w.achievedAt = new Date().toISOString().slice(0, 10);
+            w.achievedOrder = currentAchieved + 1;
+            const newUnlocked = getUnlockedTierCount();
+
+            if (!sanctuaryState.achievedRewardedIds.includes(w.id)) {
+                sanctuaryState.credits += SANCTUARY_REWARD_ACHIEVE_WISH;
+                sanctuaryState.achievedRewardedIds.push(w.id);
+            }
+            ensureMilestoneUnlocks();
+
+            sanctuaryState.activePlanetId = Number(w.planetId || 0);
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = w.id;
+            saveSanctuaryState();
+            renderSanctuary();
+            triggerSanctuaryBurst(true);
+
+            if (newUnlocked > prevUnlocked) {
+                const m = SANCTUARY_MILESTONES[newUnlocked - 1];
+                const mName = currentLang === 'en' ? m.nameEn : m.nameKo;
+                showToast(currentLang === 'en'
+                    ? `🎉 Wish Achieved! +${SANCTUARY_REWARD_ACHIEVE_WISH}✨ & Badge Unlocked: ${mName}`
+                    : `🎉 소원 달성! +${SANCTUARY_REWARD_ACHIEVE_WISH}✨ & '${mName}' 배지·아이템 해금!`);
+            } else {
+                showToast(currentLang === 'en'
+                    ? `🎉 Wish Achieved! +${SANCTUARY_REWARD_ACHIEVE_WISH} ✨ Star Credits`
+                    : `🎉 소원 달성! +${SANCTUARY_REWARD_ACHIEVE_WISH} ✨ 크레딧 획득!`);
+            }
+        }
+
+        function deleteSanctuaryWish(wishId) {
+            sanctuaryState.wishes = sanctuaryState.wishes.filter(item => item.id !== wishId);
+            if (sanctuaryState.selectedType === 'flag' && sanctuaryState.selectedId === wishId) {
+                sanctuaryState.selectedType = null;
+                sanctuaryState.selectedId = null;
+            }
+            saveSanctuaryState();
+            renderSanctuary();
+        }
+
+        function selectSanctuaryFlag(wishId) {
+            const w = sanctuaryState.wishes.find(item => item.id === wishId);
+            if (w && Number.isInteger(w.planetId) && w.planetId !== sanctuaryState.activePlanetId) {
+                sanctuaryState.activePlanetId = w.planetId;
+            }
+            sanctuaryState.activeTool = null;
+            sanctuaryState.movingFromSlot = null;
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = wishId;
+            renderSanctuary();
+        }
+
+        function selectSanctuaryMilestone(tier) {
+            const unlocked = getUnlockedTierCount();
+            if (tier > unlocked) return;
+            sanctuaryState.selectedType = 'milestone';
+            sanctuaryState.selectedId = tier;
+            renderSanctuary();
+        }
+
+        function selectRewardItem(itemKey) {
+            const item = getCatalogItem(itemKey);
+            if (!item) return;
+            const isEn = currentLang === 'en';
+            const itemName = isEn ? item.nameEn : item.nameKo;
+            const isUnlocked = sanctuaryState.unlockedItems.includes(itemKey);
+
+            if (!isUnlocked) {
+                if (sanctuaryState.credits < item.cost) {
+                    showToast(isEn
+                        ? `Need ${item.cost - sanctuaryState.credits} more ✨ credits! Add or achieve wishes.`
+                        : `별빛 크레딧이 ${item.cost - sanctuaryState.credits}✨ 부족해요. 소원을 추가·달성해 모아보세요!`);
+                    return;
+                }
+                sanctuaryState.credits -= item.cost;
+                sanctuaryState.unlockedItems.push(itemKey);
+                sanctuaryState.activeTool = itemKey;
+                sanctuaryState.movingFromSlot = null;
+                saveSanctuaryState();
+                triggerSanctuaryBurst(false);
+                showToast(isEn
+                    ? `Unlocked ${itemName}! Click any plot slot to place it.`
+                    : `✨ '${itemName}' 해금 완료! 원하는 슬롯을 클릭해 배치하세요.`);
+                renderSanctuary();
+                return;
+            }
+
+            if (sanctuaryState.activeTool === itemKey) {
+                sanctuaryState.activeTool = null;
+            } else {
+                sanctuaryState.activeTool = itemKey;
+                sanctuaryState.movingFromSlot = null;
+            }
+            renderSanctuary();
+        }
+
+        function startMoveSanctuarySlot(slotId) {
+            const plot = getActivePlotPlacements();
+            if (!plot[slotId]) return;
+            sanctuaryState.activeTool = null;
+            sanctuaryState.movingFromSlot = slotId;
+            renderSanctuary();
+        }
+
+        function removeSanctuarySlot(slotId) {
+            const plot = getActivePlotPlacements();
+            if (!plot[slotId]) return;
+            delete plot[slotId];
+            if (sanctuaryState.selectedType === 'slot' && sanctuaryState.selectedId === slotId) {
+                sanctuaryState.selectedType = null;
+                sanctuaryState.selectedId = null;
+            }
+            sanctuaryState.movingFromSlot = null;
+            saveSanctuaryState();
+            renderSanctuary();
+            showToast(currentLang === 'en' ? 'Structure removed from plot.' : '건물을 철거했어요. 언제든 다시 배치할 수 있어요!');
+        }
+
+        function cancelSanctuaryTool(silent) {
+            sanctuaryState.activeTool = null;
+            sanctuaryState.movingFromSlot = null;
+            if (!silent) renderSanctuary();
+        }
+
+        function handleSanctuarySlotClick(slotId) {
+            const plot = getActivePlotPlacements();
+            const isEn = currentLang === 'en';
+
+            // 1. Move mode active
+            if (sanctuaryState.movingFromSlot) {
+                const fromId = sanctuaryState.movingFromSlot;
+                if (fromId === slotId) {
+                    sanctuaryState.movingFromSlot = null;
+                    renderSanctuary();
+                    return;
+                }
+                const movingData = plot[fromId];
+                const targetData = plot[slotId] || null;
+                if (targetData) {
+                    plot[fromId] = targetData;
+                } else {
+                    delete plot[fromId];
+                }
+                plot[slotId] = movingData;
+                sanctuaryState.movingFromSlot = null;
+                sanctuaryState.selectedType = 'slot';
+                sanctuaryState.selectedId = slotId;
+                saveSanctuaryState();
+                renderSanctuary();
+                showToast(isEn ? 'Moved!' : '위치를 이동했어요! ✨');
+                return;
+            }
+
+            // 2. Placement mode active
+            if (sanctuaryState.activeTool) {
+                const item = getCatalogItem(sanctuaryState.activeTool);
+                if (!item) return;
+                const itemName = isEn ? item.nameEn : item.nameKo;
+                plot[slotId] = {
+                    itemKey: item.key,
+                    label: itemName,
+                    linkedWishId: null,
+                    placedAt: new Date().toISOString().slice(0, 10)
+                };
+                sanctuaryState.selectedType = 'slot';
+                sanctuaryState.selectedId = slotId;
+                sanctuaryState.activeTool = null;
+                saveSanctuaryState();
+                renderSanctuary();
+                triggerSanctuaryBurst(false);
+                showToast(isEn ? `Placed ${itemName}!` : `'${itemName}' 배치 완료! ✨`);
+                return;
+            }
+
+            // 3. Normal inspect mode
+            if (plot[slotId]) {
+                sanctuaryState.selectedType = 'slot';
+                sanctuaryState.selectedId = slotId;
+                renderSanctuary();
+            }
+        }
+
+        function saveSanctuarySlotLabel(slotId) {
+            const inp = document.getElementById('sanctuarySlotLabelInput');
+            if (!inp) return;
+            const plot = getActivePlotPlacements();
+            if (!plot[slotId]) return;
+            const val = inp.value.trim().slice(0, 32);
+            plot[slotId].label = val || (currentLang === 'en' ? 'My Structure' : '나의 건물');
+            saveSanctuaryState();
+            renderSanctuary();
+            showToast(currentLang === 'en' ? 'Label saved!' : '라벨이 저장되었어요! ✨');
+        }
+
+        function shareSanctuarySummary() {
+            const isEn = currentLang === 'en';
+            const planet = PLANET_DESTINATIONS.find(p => p.id === sanctuaryState.activePlanetId) || PLANET_DESTINATIONS[0];
+            const theme = getSanctuaryTheme(planet.id);
+            const pName = isEn ? planet.nameEn : planet.nameKo;
+            const achievedCount = getAchievedWishesSorted().length;
+            const totalWishes = sanctuaryState.wishes.length;
+            const badges = getUnlockedTierCount();
+            const plot = getActivePlotPlacements();
+
+            const counts = {};
+            Object.values(plot).forEach(p => {
+                if (p && p.itemKey) counts[p.itemKey] = (counts[p.itemKey] || 0) + 1;
+            });
+            const structSummary = Object.keys(counts).map(k => {
+                const it = getCatalogItem(k);
+                const nm = it ? (isEn ? it.nameEn : it.nameKo) : k;
+                return `${nm} ×${counts[k]}`;
+            }).join(', ') || (isEn ? 'None placed yet' : '배치 예정');
+
+            const text = isEn
+                ? [
+                    `🌌 My Cosmic Sanctuary · WISH-POSTCARD UNIVERSALEON`,
+                    `${theme.emoji} Active Plot: ${pName}`,
+                    `✅ Wishes Achieved: ${achievedCount} / ${totalWishes}`,
+                    `🏅 Milestone Badges: ${badges}/4`,
+                    `✨ Star Credits: ${sanctuaryState.credits}✨`,
+                    `🏗️ Placed Structures: ${structSummary}`,
+                    `🚀 Try yours free: https://wish-postcard.vercel.app/`
+                ].join('\n')
+                : [
+                    `🌌 내 우주 기지 자랑하기 · WISH-POSTCARD UNIVERSALEON`,
+                    `${theme.emoji} 현재 행성 기지: ${pName}`,
+                    `✅ 달성 소원: ${achievedCount}개 / 전체 ${totalWishes}개`,
+                    `🏅 달성 배지: ${badges}/4`,
+                    `✨ 보유 별빛 크레딧: ${sanctuaryState.credits}✨`,
+                    `🏗️ 배치한 건물: ${structSummary}`,
+                    `🚀 무료 체험하기: https://wish-postcard.vercel.app/`
+                ].join('\n');
+
+            const onSuccess = () => showToast(isEn ? 'Sanctuary summary copied! Share it anywhere ✨' : '내 우주 기지 요약이 복사되었어요! 어디든 자랑해 보세요 ✨');
+            const fallbackCopy = () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    onSuccess();
+                } catch (_) {
+                    showToast(isEn ? 'Could not copy automatically.' : '복사에 실패했어요. 다시 시도해 주세요.');
+                }
+            };
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(onSuccess).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function triggerSanctuaryBurst(big) {
+            const layer = document.getElementById('sanctuaryBurstLayer');
+            if (!layer) return;
+            const colors = ['#fde68a', '#38bdf8', '#34d399', '#f472b6', '#c4b5fd', '#ffffff'];
+            const count = big ? 40 : 18;
+            const cx = layer.clientWidth / 2 || 340;
+            const cy = layer.clientHeight * 0.42 || 180;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'sanctuary-particle';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist = (big ? 95 : 55) + Math.random() * (big ? 145 : 80);
+                p.style.left = `${cx}px`;
+                p.style.top = `${cy}px`;
+                p.style.background = colors[i % colors.length];
+                p.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist - 20}px`);
+                layer.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function applySanctuaryPlanetTheme(planetId) {
+            const theme = getSanctuaryTheme(planetId);
+            const setAttr = (id, attr, val) => { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); };
+            setAttr('scSkyStop0', 'stop-color', theme.sky[0]);
+            setAttr('scSkyStop1', 'stop-color', theme.sky[1]);
+            setAttr('scSkyStop2', 'stop-color', theme.sky[2]);
+            setAttr('scGroundStop0', 'stop-color', theme.ground[0]);
+            setAttr('scGroundStop1', 'stop-color', theme.ground[1]);
+            setAttr('scGroundStop2', 'stop-color', theme.ground[2]);
+            setAttr('scRimStop0', 'stop-color', theme.rim[0]);
+            setAttr('scRimStop1', 'stop-color', theme.rim[1]);
+            setAttr('scRimStop2', 'stop-color', theme.rim[2]);
+            setAttr('scAuraStop0', 'stop-color', theme.aura);
+            setAttr('scDistantOrb', 'fill', theme.orb);
+            setAttr('scDistantRing', 'stroke', theme.ring);
+            setAttr('scDistantArc', 'stroke', theme.arc);
+            setAttr('scIslandUnderside', 'fill', theme.under);
+
+            const planet = PLANET_DESTINATIONS.find(p => p.id === planetId) || PLANET_DESTINATIONS[0];
+            const tagEl = document.getElementById('scActivePlanetTag');
+            if (tagEl) {
+                const nm = currentLang === 'en' ? planet.nameEn : planet.nameKo;
+                tagEl.textContent = `${theme.emoji} ${nm}`;
+            }
+        }
+
+        function renderSanctuary() {
+            const isEn = currentLang === 'en';
+            const unlocked = getUnlockedTierCount();
+            const achievedSorted = getAchievedWishesSorted();
+            const activeId = sanctuaryState.activePlanetId;
+            const plot = getActivePlotPlacements();
+            const isPlaceMode = Boolean(sanctuaryState.activeTool);
+            const isMoveMode = Boolean(sanctuaryState.movingFromSlot);
+
+            ensureMilestoneUnlocks();
+            updateSanctuaryBadge();
+            applySanctuaryPlanetTheme(activeId);
+
+            // 1. Render Planet Plot Switcher
+            const switcher = document.getElementById('sanctuaryPlanetSwitcher');
+            if (switcher) {
+                switcher.innerHTML = PLANET_DESTINATIONS.map(p => {
+                    const isAct = p.id === activeId;
+                    const theme = getSanctuaryTheme(p.id);
+                    const wCount = sanctuaryState.wishes.filter(w => Number(w.planetId || 0) === p.id).length;
+                    const sCount = Object.keys(sanctuaryState.plots[String(p.id)] || {}).length;
+                    const shortName = (isEn ? p.nameEn : p.nameKo).split('·')[0].trim();
+                    const dot = (wCount > 0 || sCount > 0)
+                        ? `<span class="px-1 rounded-full bg-amber-400/25 text-amber-200 text-[9px] font-mono">${wCount + sCount}</span>`
+                        : '';
+                    return `
+                        <button type="button" onclick="switchSanctuaryPlanet(${p.id})"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition flex items-center gap-1 cursor-pointer ${
+                                isAct
+                                    ? 'bg-cyan-500/30 border-cyan-300 text-cyan-50 shadow-sm'
+                                    : 'bg-slate-900/80 hover:bg-slate-800 border-slate-700/70 text-slate-300'
+                            }">
+                            <span>${theme.emoji}</span>
+                            <span>${escapeHtml(shortName)}</span>
+                            ${dot}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 2. Render Mode Banner
+            const banner = document.getElementById('sanctuaryModeBanner');
+            const bannerTxt = document.getElementById('sanctuaryModeBannerText');
+            if (banner && bannerTxt) {
+                if (isPlaceMode) {
+                    const item = getCatalogItem(sanctuaryState.activeTool);
+                    const nm = item ? (isEn ? item.nameEn : item.nameKo) : '';
+                    banner.classList.remove('hidden');
+                    bannerTxt.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-300"></i>${isEn ? `Placement Mode: ${escapeHtml(nm)} — Click any slot on the plot to place!` : `배치 모드: ${escapeHtml(nm)} · 원하는 슬롯을 클릭해 배치하세요!`}`;
+                } else if (isMoveMode) {
+                    banner.classList.remove('hidden');
+                    bannerTxt.innerHTML = `<i class="fa-solid fa-arrows-up-down-left-right mr-1.5 text-cyan-300"></i>${isEn ? 'Move Mode: Click another slot to move or swap.' : '이동 모드: 이동하거나 맞바꿀 다른 슬롯을 클릭하세요.'}`;
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            // 3. Render Interactive Grid Slots Layer
+            const slotsLayer = document.getElementById('sanctuarySlotsLayer');
+            if (slotsLayer) {
+                slotsLayer.innerHTML = SANCTUARY_GRID_SLOTS.map(slot => {
+                    const occupied = Boolean(plot[slot.id]);
+                    const isMoveSrc = sanctuaryState.movingFromSlot === slot.id;
+                    const highlight = isPlaceMode || isMoveMode;
+                    const strokeColor = isMoveSrc ? '#38bdf8' : (highlight ? '#fde68a' : '#64748b');
+                    const fillOpacity = isMoveSrc ? 0.35 : (highlight ? 0.2 : (occupied ? 0 : 0.08));
+                    const strokeOpacity = highlight ? 0.9 : (occupied ? 0.12 : 0.35);
+                    return `
+                        <g onclick="handleSanctuarySlotClick('${slot.id}')" class="sanctuary-slot-pad">
+                            <ellipse cx="${slot.x}" cy="${slot.y}" rx="28" ry="10.5"
+                                fill="${highlight ? '#fde68a' : '#94a3b8'}" fill-opacity="${fillOpacity}"
+                                stroke="${strokeColor}" stroke-opacity="${strokeOpacity}"
+                                stroke-width="${highlight ? 1.8 : 1}"
+                                stroke-dasharray="${highlight && !occupied ? '4 3' : (occupied ? 'none' : '3 3')}"
+                                class="${highlight ? 'sanctuary-slot-active' : ''}"/>
+                            ${highlight && !occupied ? `<text x="${slot.x}" y="${slot.y + 3.5}" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold" opacity="0.9">+</text>` : ''}
+                        </g>
+                    `;
+                }).join('');
+            }
+
+            // 4. Render Placed Structures (depth-sorted by slot.y)
+            const structLayer = document.getElementById('sanctuaryStructuresLayer');
+            if (structLayer) {
+                const ordered = SANCTUARY_GRID_SLOTS
+                    .filter(slot => plot[slot.id])
+                    .sort((a, b) => a.y - b.y);
+                structLayer.innerHTML = ordered.map(slot => {
+                    const data = plot[slot.id];
+                    const isSel = sanctuaryState.selectedType === 'slot' && sanctuaryState.selectedId === slot.id;
+                    const shortLabel = escapeHtml((data.label || '').slice(0, 8) + ((data.label || '').length > 8 ? '…' : ''));
+                    return `
+                        <g class="sanctuary-struct-group sanctuary-struct-pop ${isSel ? 'sanctuary-struct-selected' : ''}"
+                           transform="translate(${slot.x}, ${slot.y})"
+                           onclick="handleSanctuarySlotClick('${slot.id}')">
+                            ${renderStructureSvgMarkup(data.itemKey)}
+                            ${shortLabel ? `<text x="0" y="18" text-anchor="middle" fill="${isSel ? '#fde68a' : '#e2e8f0'}" font-size="8.2" font-weight="${isSel ? 'bold' : '600'}" style="text-shadow:0 1px 3px rgba(0,0,0,0.9);">${shortLabel}</text>` : ''}
+                        </g>
+                    `;
+                }).join('');
+            }
+
+            // 5. Render Wish Flags for active planet
+            const planetWishes = sanctuaryState.wishes.filter(w => Number(w.planetId || 0) === activeId);
+            const flagsLayer = document.getElementById('sanctuaryFlagsLayer');
+            if (flagsLayer) {
+                flagsLayer.innerHTML = planetWishes.slice(0, SANCTUARY_FLAG_COORDS.length).map((w, idx) => {
+                    const pos = SANCTUARY_FLAG_COORDS[idx];
+                    const isSel = sanctuaryState.selectedType === 'flag' && sanctuaryState.selectedId === w.id;
+                    const poleColor = w.achieved ? '#34d399' : '#fde68a';
+                    const flagFill = w.achieved ? '#10b981' : '#f59e0b';
+                    const shortTitle = escapeHtml((w.title || '').slice(0, 7) + ((w.title || '').length > 7 ? '…' : ''));
+                    const delay = (idx * 0.35).toFixed(2);
+                    return `
+                        <g class="sanctuary-flag-group" transform="translate(${pos.x}, ${pos.y})" onclick="selectSanctuaryFlag('${w.id}')">
+                            <ellipse cx="0" cy="2" rx="${isSel ? 11 : 7}" ry="3.2" fill="${poleColor}" opacity="${isSel ? 0.65 : 0.32}"/>
+                            <g class="sanctuary-flag-float" style="animation-delay:${delay}s;">
+                                <line x1="0" y1="2" x2="0" y2="-28" stroke="${poleColor}" stroke-width="${isSel ? 2.6 : 2}" stroke-linecap="round"/>
+                                <polygon points="0,-27 22,-21 0,-14" fill="${flagFill}" stroke="${isSel ? '#ffffff' : 'none'}" stroke-width="${isSel ? 1.2 : 0}"/>
+                                <circle cx="0" cy="-29" r="3" fill="#ffffff"/>
+                                ${w.achieved ? '<text x="7" y="-17.5" fill="#052e16" font-size="8" font-weight="bold">✓</text>' : ''}
+                            </g>
+                            <text x="0" y="13" text-anchor="middle" fill="${isSel ? '#fde68a' : '#e2e8f0'}" font-size="7.8" font-weight="${isSel ? 'bold' : 'normal'}">${shortTitle}</text>
+                        </g>
+                    `;
+                }).join('');
+            }
+
+            // 6. Empty Plot Hint
+            const emptyHint = document.getElementById('sanctuaryEmptyPlotHint');
+            const hasAnything = planetWishes.length > 0 || Object.keys(plot).length > 0 || isPlaceMode;
+            if (emptyHint) {
+                emptyHint.style.display = hasAnything ? 'none' : 'inline';
+                const l1 = document.getElementById('scEmptyHintLine1');
+                const l2 = document.getElementById('scEmptyHintLine2');
+                if (l1) l1.textContent = isEn ? 'No wishes or structures on this planet yet' : '아직 이 행성에 심어진 소원이 없어요';
+                if (l2) l2.textContent = isEn ? 'Add a wish (+10✨) or unlock & place items below!' : '소원을 추가(+10✨)하거나 아래 보상함에서 건물을 배치해 보세요!';
+            }
+
+            // 7. Render Starlight Reward Dock (6 items)
+            const dock = document.getElementById('sanctuaryRewardDock');
+            if (dock) {
+                dock.innerHTML = SANCTUARY_CATALOG.map(item => {
+                    const isUnlocked = sanctuaryState.unlockedItems.includes(item.key);
+                    const isActive = sanctuaryState.activeTool === item.key;
+                    const canAfford = sanctuaryState.credits >= item.cost;
+                    const nm = isEn ? item.nameEn : item.nameKo;
+                    const statusBadge = isUnlocked
+                        ? (isActive ? (isEn ? 'Placing...' : '배치 중') : (isEn ? 'Place Free' : '무료 배치'))
+                        : `✨ ${item.cost}`;
+                    return `
+                        <button type="button" onclick="selectRewardItem('${item.key}')"
+                            class="p-2 rounded-xl border text-center transition flex flex-col items-center gap-1 cursor-pointer ${
+                                isActive
+                                    ? 'bg-amber-500/30 border-amber-300 text-amber-50 shadow-lg ring-1 ring-amber-300/60'
+                                    : (isUnlocked
+                                        ? 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-300/40 text-cyan-50'
+                                        : (canAfford
+                                            ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-300/40 text-emerald-50'
+                                            : 'bg-slate-950/60 border-slate-700/70 text-slate-400 opacity-75 hover:opacity-95'))
+                            }">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center ${
+                                isActive ? 'bg-amber-400/30 text-amber-200' : (isUnlocked ? 'bg-cyan-500/25 text-cyan-200' : (canAfford ? 'bg-emerald-500/25 text-emerald-200' : 'bg-slate-800 text-slate-500'))
+                            }">
+                                <i class="fa-solid ${item.icon} text-sm"></i>
+                            </div>
+                            <div class="text-[10.5px] font-bold leading-tight truncate w-full">${escapeHtml(nm)}</div>
+                            <div class="text-[10px] font-mono ${isUnlocked ? 'text-cyan-200' : (canAfford ? 'text-amber-300' : 'text-slate-400')}">${statusBadge}</div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 8. Render 4-Tier Achievement Milestone Badges
+            const mg = document.getElementById('sanctuaryMilestonesGrid');
+            if (mg) {
+                mg.innerHTML = SANCTUARY_MILESTONES.map(m => {
+                    const isUnlocked = unlocked >= m.tier;
+                    const isSel = sanctuaryState.selectedType === 'milestone' && sanctuaryState.selectedId === m.tier;
+                    const name = isEn ? m.nameEn : m.nameKo;
+                    const reqText = isUnlocked
+                        ? (isEn ? 'Badge Unlocked 🏅' : '배지 해금 🏅')
+                        : (isEn ? `At ${m.tier} achieved` : `${m.tier}개 달성 배지`);
+                    return `
+                        <button type="button" onclick="selectSanctuaryMilestone(${m.tier})"
+                            ${isUnlocked ? '' : 'disabled'}
+                            class="p-2 rounded-xl border text-left transition flex items-center gap-2 ${
+                                isUnlocked
+                                    ? (isSel
+                                        ? 'bg-amber-500/25 border-amber-300 text-amber-50 cursor-pointer shadow'
+                                        : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-300/35 text-emerald-50 cursor-pointer')
+                                    : 'bg-slate-900/60 border-slate-700/70 text-slate-400 opacity-65 cursor-not-allowed'
+                            }">
+                            <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isUnlocked ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+                                <i class="fa-solid ${isUnlocked ? m.icon : 'fa-lock'} text-[11px]"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[10.5px] font-bold truncate">${escapeHtml(name)}</div>
+                                <div class="text-[9.5px] ${isUnlocked ? 'text-emerald-300' : 'text-slate-400'}">${reqText}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 9. Render Memory & Structure Label Inspector
+            const mem = document.getElementById('sanctuaryMemoryCard');
+            if (mem) {
+                if (sanctuaryState.selectedType === 'slot') {
+                    const slotId = sanctuaryState.selectedId;
+                    const data = plot[slotId];
+                    if (data) {
+                        const item = getCatalogItem(data.itemKey);
+                        const itemName = item ? (isEn ? item.nameEn : item.nameKo) : data.itemKey;
+                        const linked = data.linkedWishId ? sanctuaryState.wishes.find(w => w.id === data.linkedWishId) : null;
+                        mem.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full bg-cyan-500/25 border border-cyan-300/40 text-cyan-200 text-[10px] font-bold"><i class="fa-solid ${item ? item.icon : 'fa-cube'} mr-1"></i>${escapeHtml(itemName)}</span>
+                                    <span class="text-[10.5px] font-mono text-slate-400">${escapeHtml(data.placedAt || '')}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="startMoveSanctuarySlot('${slotId}')" class="px-2.5 py-1 rounded-full bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-300/40 text-indigo-100 text-[10.5px] font-semibold cursor-pointer"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>${isEn ? 'Move' : '이동'}</button>
+                                    <button type="button" onclick="removeSanctuarySlot('${slotId}')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10.5px] cursor-pointer"><i class="fa-regular fa-trash-can mr-1"></i>${isEn ? 'Remove' : '철거'}</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input id="sanctuarySlotLabelInput" type="text" maxlength="32" value="${escapeHtml(data.label || '')}" placeholder="${isEn ? 'Custom label or wish memo...' : '나만의 라벨/메모를 적어보세요'}"
+                                    class="flex-1 bg-slate-800 border border-amber-200/25 rounded-lg px-2.5 py-1.5 text-xs text-amber-50 focus:outline-none focus:border-amber-300" />
+                                <button type="button" onclick="saveSanctuarySlotLabel('${slotId}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs cursor-pointer">${isEn ? 'Save' : '라벨 저장'}</button>
+                            </div>
+                            ${linked ? `<div class="mt-2 text-[11px] text-emerald-200/90"><i class="fa-solid fa-heart mr-1 text-emerald-300"></i>${isEn ? 'Linked wish:' : '연결된 소원:'} "${escapeHtml(linked.fullText || linked.title)}"</div>` : ''}
+                        `;
+                    }
+                } else if (sanctuaryState.selectedType === 'milestone') {
+                    const tier = sanctuaryState.selectedId;
+                    const m = SANCTUARY_MILESTONES[tier - 1];
+                    const linkedWish = achievedSorted[tier - 1] || achievedSorted[achievedSorted.length - 1];
+                    if (m && linkedWish) {
+                        const mName = isEn ? m.nameEn : m.nameKo;
+                        mem.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold"><i class="fa-solid ${m.icon} mr-1"></i>${escapeHtml(mName)}</span>
+                                    <span class="text-[10.5px] text-amber-200/80">${isEn ? 'Milestone #' + tier : tier + '번째 달성 배지'}</span>
+                                </div>
+                                <span class="text-[10.5px] font-mono text-slate-400">${escapeHtml(linkedWish.achievedAt || linkedWish.createdAt)}</span>
+                            </div>
+                            <p class="text-sm font-bold text-amber-50 mb-1">"${escapeHtml(linkedWish.fullText || linkedWish.title)}"</p>
+                            <div class="text-[11px] text-cyan-200/85"><i class="fa-solid fa-location-dot mr-1 text-amber-300"></i>${escapeHtml(linkedWish.destination)}</div>
+                        `;
+                    }
+                } else if (sanctuaryState.selectedType === 'flag') {
+                    const w = sanctuaryState.wishes.find(item => item.id === sanctuaryState.selectedId);
+                    if (w) {
+                        mem.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full ${w.achieved ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-300/40' : 'bg-amber-500/20 text-amber-200 border border-amber-300/35'} text-[10px] font-bold">
+                                        ${w.achieved ? (isEn ? '✓ Achieved' : '✓ 달성 완료') : (isEn ? '⚑ Wish Seed' : '⚑ 별빛 깃발')}
+                                    </span>
+                                    <span class="text-[10.5px] text-slate-400">${escapeHtml(w.createdAt)}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    ${!w.achieved ? `<button type="button" onclick="markWishAchieved('${w.id}')" class="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-[11px] cursor-pointer"><i class="fa-solid fa-sparkles mr-1"></i>${isEn ? 'Achieved! (+50✨)' : '소원 달성! (+50✨)'}</button>` : ''}
+                                    <button type="button" onclick="deleteSanctuaryWish('${w.id}')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10px] cursor-pointer" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-sm font-bold text-amber-50 mb-1">"${escapeHtml(w.fullText || w.title)}"</p>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-cyan-200/85">
+                                <span><i class="fa-solid fa-planet-ringed mr-1 text-amber-300"></i>${escapeHtml(w.destination)}</span>
+                                ${w.achievedAt ? `<span class="text-emerald-300"><i class="fa-solid fa-trophy mr-1"></i>${isEn ? 'Achieved' : '달성일'}: ${escapeHtml(w.achievedAt)}</span>` : ''}
+                            </div>
+                        `;
+                    }
+                } else {
+                    mem.innerHTML = `<p class="text-slate-300">${isEn ? 'Select a flag or placed structure to view its linked wish memory, rename its label, or move it.' : '깃발 또는 배치된 건물을 선택하면 이곳에 연결된 소원 기억이나 라벨 편집기가 열립니다.'}</p>`;
+                }
+            }
+
+            // 10. Render Filter Pills & Wish List on Right Column
+            const fpBtn = document.getElementById('sanctuaryFilterPlanetBtn');
+            const faBtn = document.getElementById('sanctuaryFilterAllBtn');
+            if (fpBtn && faBtn) {
+                const isPlanet = sanctuaryState.listFilter === 'planet';
+                fpBtn.className = `flex-1 py-1 px-2 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer ${isPlanet ? 'bg-cyan-500/25 border-cyan-300/60 text-cyan-50' : 'bg-slate-800/70 border-slate-700 text-slate-400 hover:text-slate-200'}`;
+                faBtn.className = `flex-1 py-1 px-2 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer ${!isPlanet ? 'bg-cyan-500/25 border-cyan-300/60 text-cyan-50' : 'bg-slate-800/70 border-slate-700 text-slate-400 hover:text-slate-200'}`;
+            }
+
+            const listWishes = sanctuaryState.listFilter === 'planet' ? planetWishes : sanctuaryState.wishes;
+            const listEl = document.getElementById('sanctuaryWishList');
+            if (listEl) {
+                if (listWishes.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="text-center py-8 px-3 rounded-xl border border-dashed border-cyan-300/25 text-slate-300 text-xs space-y-2.5">
+                            <div class="text-2xl">🌱</div>
+                            <p>${isEn ? 'No wish flags here yet. Add a free wish (+10✨) to grow your sanctuary!' : '아직 심어진 별빛 깃발이 없어요. 무료 소원을 추가(+10✨)해 우주 기지를 키워보세요!'}</p>
+                            <button type="button" onclick="toggleSanctuaryAddForm(true)" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs cursor-pointer">
+                                <i class="fa-solid fa-plus mr-1"></i>${isEn ? 'Add Wish (+10✨)' : '무료 소원 추가 (+10✨)'}
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    listEl.innerHTML = listWishes.map(w => {
+                        const isSel = sanctuaryState.selectedType === 'flag' && sanctuaryState.selectedId === w.id;
+                        const theme = getSanctuaryTheme(Number(w.planetId || 0));
+                        return `
+                            <div onclick="selectSanctuaryFlag('${w.id}')" class="p-2.5 rounded-xl border transition cursor-pointer ${
+                                isSel
+                                    ? 'bg-amber-500/20 border-amber-300/65'
+                                    : (w.achieved ? 'bg-emerald-950/35 border-emerald-400/30 hover:border-emerald-300/60' : 'bg-slate-800/75 border-cyan-200/15 hover:border-amber-200/40')
+                            }">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 mb-0.5">
+                                            <span class="text-[10px]">${w.achieved ? '✅' : '🚩'}</span>
+                                            <p class="text-xs font-bold text-amber-50 truncate">${escapeHtml(w.title)}</p>
+                                        </div>
+                                        <div class="text-[10.5px] text-cyan-200/75 truncate">${theme.emoji} ${escapeHtml(w.destination)} · ${escapeHtml(w.createdAt)}</div>
+                                    </div>
+                                    ${!w.achieved
+                                        ? `<button type="button" onclick="event.stopPropagation(); markWishAchieved('${w.id}')" class="px-2 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-[10px] whitespace-nowrap shrink-0 cursor-pointer">${isEn ? '+50✨' : '달성 +50✨'}</button>`
+                                        : `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0">${isEn ? 'Done' : '달성'}</span>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Initialize Sanctuary badge & sync step bar highlight on load
+        loadSanctuaryState();
+        showStage(1);
     </script>
 </body>
 </html>
