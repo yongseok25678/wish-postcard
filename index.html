@@ -1623,6 +1623,23 @@
 
                         <select id="planetSelect" onchange="onPlanetSelectChange()" class="w-full bg-stone-800 text-amber-50 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs focus:outline-none"></select>
 
+                        <!-- Custom Destination Creator (Stage 4) -->
+                        <div class="mt-2">
+                            <button type="button" id="stage4AddCustomDestBtn" onclick="toggleCustomDestForm('stage4')" class="w-full px-3 py-1.5 rounded-xl bg-indigo-950/75 hover:bg-indigo-900/80 border border-cyan-300/35 text-cyan-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                <span id="stage4AddCustomDestBtnText">나만의 목적지 추가</span>
+                            </button>
+                            <div id="stage4CustomDestForm" class="hidden mt-2 p-2.5 rounded-xl bg-slate-900/95 border border-cyan-300/35 space-y-2">
+                                <input id="stage4CustomDestInput" type="text" maxlength="36" placeholder="예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕"
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDestFrom('stage4');}"
+                                    class="w-full bg-slate-800 border border-cyan-200/25 rounded-lg px-2.5 py-1.5 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" onclick="toggleCustomDestForm('stage4', false)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer" id="stage4CustomDestCancelBtn">취소</button>
+                                    <button type="button" onclick="submitCustomDestFrom('stage4')" class="px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-[11px] cursor-pointer" id="stage4CustomDestSaveBtn">목적지 만들기</button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="planetQuickList" class="mt-2.5 max-h-28 overflow-y-auto space-y-1 pr-1"></div>
 
                         <div class="grid grid-cols-3 gap-2 mt-3 text-center">
@@ -1665,16 +1682,27 @@
                         </div>
                     </div>
 
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <button onclick="backToSealStep()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20">
-                            <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back</span>
+                    <div class="mt-4 space-y-2">
+                        <button type="button" id="launchFreeBaseBtn" onclick="launchFreeAndOpenSanctuary()" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 hover:from-emerald-300 hover:via-cyan-300 hover:to-amber-200 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span id="launchFreeBaseBtnText">무료로 보내고 내 우주 기지 짓기</span>
                         </button>
-                        <button onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20">
-                            <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
-                        </button>
-                        <button id="launchVoyageBtn" onclick="requestPaymentAndLaunch()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-xs sm:text-sm shadow-lg">
-                            <i class="fa-solid fa-rocket mr-1"></i><span id="launchVoyageBtnText">Launch / Pay & Go</span>
-                        </button>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="backToSealStep()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs border border-amber-200/20 cursor-pointer">
+                                <i class="fa-solid fa-arrow-left mr-1"></i><span id="backSealBtnText">Back</span>
+                            </button>
+                            <button type="button" onclick="cancelAndResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-100 text-xs border border-rose-300/20 cursor-pointer">
+                                <i class="fa-solid fa-xmark mr-1"></i><span id="voyageCancelBtnText">Cancel</span>
+                            </button>
+                            <button type="button" id="launchVoyageBtn" onclick="requestPaymentAndLaunch()" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-indigo-200 font-semibold text-[11px] sm:text-xs border border-indigo-300/35 transition cursor-pointer">
+                                <i class="fa-regular fa-credit-card mr-1 text-amber-300"></i><span id="launchVoyageBtnText">결제 요청하기 / 영구 발송 (선택)</span>
+                            </button>
+                        </div>
+
+                        <p id="freeFirstReassuranceNote" class="text-[10.5px] leading-relaxed text-emerald-200/85 bg-emerald-950/35 border border-emerald-400/20 rounded-lg px-2.5 py-1.5 text-center">
+                            ✨ 현재 모든 행성과 기지 건설·탐험은 100% 무료입니다. 결제는 원하실 때만 선택적으로 요청하실 수 있어요.
+                        </p>
                     </div>
                 </div>
 
@@ -1794,10 +1822,30 @@
                     <i class="fa-solid fa-globe mr-1 text-amber-300"></i>행성 기지:
                 </span>
                 <div id="sanctuaryPlanetSwitcher" class="flex-1 flex items-center gap-1.5 overflow-x-auto sanctuary-planet-bar pb-0.5"></div>
+                <button type="button" id="sanctuaryAddCustomDestBtn" onclick="toggleCustomDestForm('sanctuary')" class="px-2.5 py-1 rounded-full bg-indigo-500/30 hover:bg-indigo-500/50 border border-cyan-300/45 text-cyan-100 text-[10.5px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-plus text-[9px]"></i>
+                    <span id="sanctuaryAddCustomDestBtnText">나만의 목적지 추가</span>
+                </button>
             </div>
 
             <!-- Scrollable Content -->
             <div class="flex-1 overflow-y-auto sanctuary-panel-scroll p-3 sm:p-5 space-y-3.5">
+
+                <!-- Collapsible Custom Destination Creator (Sanctuary) -->
+                <div id="sanctuaryCustomDestForm" class="hidden rounded-2xl bg-indigo-950/85 border border-cyan-300/40 p-3.5 sm:p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="sanctuaryCustomDestHeading" class="text-xs sm:text-sm font-bold text-cyan-100"><i class="fa-solid fa-sparkles text-amber-300 mr-1.5"></i>원하는 목적지 직접 만들기 (무료 우주 기지 테마 자동 생성)</span>
+                        <button type="button" onclick="toggleCustomDestForm('sanctuary', false)" class="text-xs text-slate-300 hover:text-amber-200 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input id="sanctuaryCustomDestInput" type="text" maxlength="36" placeholder="예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDestFrom('sanctuary');}"
+                            class="sm:col-span-9 bg-slate-900/90 border border-cyan-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                        <button type="button" onclick="submitCustomDestFrom('sanctuary')" class="sm:col-span-3 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1"></i><span id="sanctuaryCustomDestSaveBtn">목적지 만들기</span>
+                        </button>
+                    </div>
+                </div>
 
                 <!-- Collapsible Free Trial Wish Form -->
                 <div id="sanctuaryAddForm" class="hidden rounded-2xl bg-slate-900/90 border border-amber-300/35 p-3.5 sm:p-4 shadow-lg">
@@ -2224,6 +2272,7 @@
         const LANG_STORAGE_KEY = 'hope_postcard_lang_v1';
         const NOWPAYMENTS_LINK_KEY = 'hope_postcard_nowpayments_url';
         const SANCTUARY_STORAGE_KEY = 'wish_postcard_sanctuary_v1';
+        const CUSTOM_DESTINATIONS_STORAGE_KEY = 'wish_postcard_custom_destinations_v1';
         const SANCTUARY_REWARD_ADD_WISH = 10;
         const SANCTUARY_REWARD_ACHIEVE_WISH = 50;
 
@@ -2232,6 +2281,7 @@
             credits: 0,
             unlockedItems: [],
             plots: {},
+            customDestinations: [],
             activePlanetId: 0,
             listFilter: 'all',
             selectedType: null,
@@ -2241,6 +2291,17 @@
             rewardedWishIds: [],
             achievedRewardedIds: []
         };
+
+        const CUSTOM_DESTINATION_PALETTES = [
+            { emoji: '🌠', sky: ['#1a1040', '#0d1b3d', '#050814'], ground: ['#2e2063', '#1e293b', '#0f172a'], rim: ['#38bdf8', '#f472b6', '#fde68a'], aura: '#a855f7', orb: '#ec4899', ring: '#7dd3fc', arc: '#fef08a', under: '#110c2b' },
+            { emoji: '🌈', sky: ['#0c3547', '#1a1f4b', '#070a18'], ground: ['#154a5a', '#1e2f5c', '#0e172c'], rim: ['#34d399', '#38bdf8', '#fbbf24'], aura: '#2dd4bf', orb: '#38bdf8', ring: '#fde68a', arc: '#f9a8d4', under: '#0b1929' },
+            { emoji: '🦋', sky: ['#241145', '#12224d', '#060a18'], ground: ['#35205c', '#1c3266', '#0e1633'], rim: ['#c084fc', '#67e8f9', '#f9a8d4'], aura: '#c084fc', orb: '#6366f1', ring: '#f5d0fe', arc: '#bae6fd', under: '#100c2e' },
+            { emoji: '🌸', sky: ['#42142f', '#1f1136', '#090614'], ground: ['#591f44', '#2e1a4a', '#140c24'], rim: ['#f9a8d4', '#fde68a', '#c4b5fd'], aura: '#f472b6', orb: '#db2777', ring: '#fce7f3', arc: '#fef3c7', under: '#1c0b1e' },
+            { emoji: '🛸', sky: ['#063d35', '#0f1c33', '#040914'], ground: ['#0f4f45', '#162b42', '#091521'], rim: ['#34d399', '#67e8f9', '#fde68a'], aura: '#10b981', orb: '#059669', ring: '#6ee7b7', arc: '#a5f3fc', under: '#061c1a' },
+            { emoji: '💎', sky: ['#0b2e52', '#171747', '#050814'], ground: ['#13426e', '#22225e', '#0d102b'], rim: ['#38bdf8', '#a5f3fc', '#c084fc'], aura: '#38bdf8', orb: '#0284c7', ring: '#e0f2fe', arc: '#f5d0fe', under: '#081529' },
+            { emoji: '🕊️', sky: ['#2e2442', '#15233d', '#070b17'], ground: ['#42355c', '#203352', '#10192b'], rim: ['#fde68a', '#bae6fd', '#f9a8d4'], aura: '#fde68a', orb: '#e0f2fe', ring: '#fef08a', arc: '#ffffff', under: '#141226' },
+            { emoji: '🔥', sky: ['#451812', '#26112e', '#0a0510'], ground: ['#662418', '#381940', '#180a1c'], rim: ['#fb923c', '#fde68a', '#f472b6'], aura: '#fb923c', orb: '#ea580c', ring: '#fed7aa', arc: '#fef08a', under: '#240b0e' }
+        ];
 
         const SANCTUARY_MILESTONES = [
             { tier: 1, key: 'land_tile',   icon: 'fa-border-all',    nameKo: '기지 부지',        nameEn: 'Base Land Plot' },
@@ -2778,7 +2839,20 @@
                     : 'WISH-POSTCARD UNIVERSALEON Team · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>';
             }
             setText('footerCollabLink', isKo ? '제휴·협업' : 'Collaboration');
-            setText('gatewayStatusText', isKo ? '서버 결제 연동: POST /api/create-payment' : 'Server-side Checkout: POST /api/create-payment');
+            setText('gatewayStatusText', isKo ? '선택형 결제 연동: POST /api/create-payment' : 'Optional Checkout: POST /api/create-payment');
+            setText('launchFreeBaseBtnText', isKo ? '무료로 보내고 내 우주 기지 짓기' : 'Launch Free & Build My Base');
+            setText('freeFirstReassuranceNote', isKo
+                ? '✨ 현재 모든 행성과 기지 건설·탐험은 100% 무료입니다. 결제는 원하실 때만 선택적으로 요청하실 수 있어요.'
+                : '✨ Everything is currently 100% free to build and explore. Payment is completely optional and only when explicitly requested later.');
+            setText('stage4AddCustomDestBtnText', isKo ? '나만의 목적지 추가' : 'Add Custom Destination');
+            setText('stage4CustomDestCancelBtn', isKo ? '취소' : 'Cancel');
+            setText('stage4CustomDestSaveBtn', isKo ? '목적지 만들기' : 'Create Destination');
+            const s4cInp = document.getElementById('stage4CustomDestInput');
+            if (s4cInp) {
+                s4cInp.placeholder = isKo
+                    ? '예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕'
+                    : 'e.g., Me in 2030, Family Star, Milky Way Hill';
+            }
 
             if (typeof window.onShowcaseLanguageChanged === 'function') {
                 window.onShowcaseLanguageChanged(target);
@@ -3392,26 +3466,25 @@
             const selectedId = Number(select.value || '0');
 
             select.innerHTML = PLANET_DESTINATIONS.map(p => {
-                const eff = getEffectiveLegDue(p);
+                const theme = getSanctuaryTheme(p.id);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
-                const priceText = eff.isFreeMoon
-                    ? (currentLang === 'en' ? `FREE (${getMoonFreeRemaining()}/3 left)` : `무료 (${getMoonFreeRemaining()}/3회 남음)`)
-                    : `$${eff.due.toFixed(2)} USDT${eff.isHalfOffCustom ? ' (50% OFF)' : ''}`;
-                return `<option value="${p.id}">${pName} (${p.days}d · ${p.distanceLabel} · ${priceText})</option>`;
+                const prefix = p.isUserCustomDest ? `${theme.emoji} ` : '';
+                const priceText = currentLang === 'en' ? 'FREE' : '무료';
+                return `<option value="${p.id}">${prefix}${escapeHtml(pName)} (${p.days}d · ${p.distanceLabel} · ${priceText})</option>`;
             }).join('');
 
-            if (selectedId >= 0 && selectedId < PLANET_DESTINATIONS.length) {
+            if (PLANET_DESTINATIONS.some(p => p.id === selectedId)) {
                 select.value = String(selectedId);
             }
 
             const activeTargetId = Number(select.value);
             quickList.innerHTML = PLANET_DESTINATIONS.map(p => {
-                const eff = getEffectiveLegDue(p);
+                const theme = getSanctuaryTheme(p.id);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
                 const isSelected = p.id === activeTargetId;
-                const badge = eff.isFreeMoon
-                    ? (currentLang === 'en' ? 'FREE' : '무료')
-                    : `$${eff.due.toFixed(2)}${eff.isHalfOffCustom ? '·50%' : ''}`;
+                const prefix = p.isUserCustomDest ? `${theme.emoji} ` : `${p.id + 1}. `;
+                const badge = currentLang === 'en' ? 'FREE' : '무료';
+                const eff = getEffectiveLegDue(p);
 
                 return `
                     <button type="button" onclick="selectPlanetFromMap(${p.id})"
@@ -3420,8 +3493,8 @@
                                 ? 'bg-amber-500/25 border border-amber-400/60 text-amber-100 font-semibold'
                                 : 'bg-stone-800/70 hover:bg-stone-700/80 text-amber-100/80'
                         }">
-                        <span class="truncate pr-2">${p.id + 1}. ${pName} (${p.days}d)</span>
-                        <span class="font-mono shrink-0 ${eff.isFreeMoon ? 'text-emerald-300' : 'text-amber-300'}">${badge}</span>
+                        <span class="truncate pr-2">${prefix}${escapeHtml(pName)} (${p.days}d)</span>
+                        <span class="font-mono shrink-0 text-emerald-300" title="${eff.isFreeMoon ? 'Free' : '$' + eff.due.toFixed(2) + ' optional'}">${badge}</span>
                     </button>
                 `;
             }).join('');
@@ -3463,40 +3536,67 @@
 
         function updatePlanetPricingUI() {
             const targetId = Number(document.getElementById('planetSelect').value);
-            const planet = PLANET_DESTINATIONS[targetId];
+            const planet = PLANET_DESTINATIONS.find(p => p.id === targetId);
             if (!planet) return;
 
             const eff = getEffectiveLegDue(planet);
-            const legDays = (currentPlanetIndex >= 0 && targetId > currentPlanetIndex)
-                ? Math.max(1, planet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
+            const currentPlanet = currentPlanetIndex >= 0 ? PLANET_DESTINATIONS.find(p => p.id === currentPlanetIndex) : null;
+            const legDays = (currentPlanet && targetId > currentPlanetIndex)
+                ? Math.max(1, planet.days - currentPlanet.days)
                 : planet.days;
 
             const badgeEl = document.getElementById('voyageModeBadge');
             const ruleEl = document.getElementById('metricRateBracket');
             const payableEl = document.getElementById('payableNowDisplay');
             const launchBtnText = document.getElementById('launchVoyageBtnText');
+            const freeBtnText = document.getElementById('launchFreeBaseBtnText');
 
-            if (eff.isFreeMoon) {
+            if (freeBtnText) {
+                freeBtnText.innerText = currentLang === 'en'
+                    ? 'Launch Free & Build My Base'
+                    : '무료로 보내고 내 우주 기지 짓기';
+            }
+
+            if (planet.isUserCustomDest) {
+                badgeEl.innerText = currentLang === 'en' ? 'CUSTOM PLOT · FREE' : '나만의 목적지 · 무료';
+                badgeEl.className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[10px] font-bold';
+                ruleEl.innerText = currentLang === 'en' ? 'Free-First' : '무료 우선';
+                payableEl.innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
+                payableEl.className = 'font-mono text-emerald-300';
+                if (launchBtnText) {
+                    launchBtnText.innerText = currentLang === 'en'
+                        ? 'Optional: Support / Permanent Launch Payment'
+                        : '결제 요청하기 / 영구 발송 (선택)';
+                }
+            } else if (eff.isFreeMoon) {
                 badgeEl.innerText = currentLang === 'en'
-                    ? `FREE MOON (${getMoonFreeRemaining()}/3 LEFT)`
-                    : `달 무료 제공 (${getMoonFreeRemaining()}/3회 남음)`;
+                    ? `FREE-FIRST · MOON (${getMoonFreeRemaining()}/3 LEFT)`
+                    : `무료 기지 · 달 (${getMoonFreeRemaining()}/3회 남음)`;
                 badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
                 ruleEl.innerText = currentLang === 'en' ? 'Free (1–3)' : '무료(1~3회)';
                 payableEl.innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
                 payableEl.className = 'font-mono text-emerald-300';
-                launchBtnText.innerText = currentLang === 'en' ? 'Launch Free to Moon' : '달 무료 발송 시작';
+                if (launchBtnText) {
+                    launchBtnText.innerText = currentLang === 'en'
+                        ? 'Optional: Support / Permanent Launch Payment'
+                        : '결제 요청하기 / 영구 발송 (선택)';
+                }
             } else {
                 const usedCount = getMoonFreeUsed();
                 badgeEl.innerText = eff.isHalfOffCustom
-                    ? '50% OFF CUSTOM WORLD'
+                    ? 'FREE-FIRST · OPT 50% OFF'
                     : (planet.id === 0
-                        ? (currentLang === 'en' ? `PAID MOON (#${usedCount + 1})` : `유료 달 신청 (${usedCount + 1}번째)`)
-                        : (currentLang === 'en' ? 'PAID VOYAGE' : '유료 항행 결제'));
-                badgeEl.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold';
+                        ? (currentLang === 'en' ? `FREE-FIRST · OPT PAID (#${usedCount + 1})` : `무료 우선 · 선택 결제 (${usedCount + 1}회)`)
+                        : (currentLang === 'en' ? 'FREE-FIRST · OPTIONAL PAY' : '무료 우선 · 선택 결제'));
+                badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
                 ruleEl.innerText = eff.pricing.bracketLabel;
-                payableEl.innerText = `$${eff.due.toFixed(2)} USDT`;
+                payableEl.innerText = `$${eff.due.toFixed(2)} USDT (${currentLang === 'en' ? 'Opt' : '선택'})`;
                 payableEl.className = 'font-mono text-amber-300';
-                launchBtnText.innerText = currentLang === 'en' ? 'Pay via NOWPayments & Go' : 'NOWPayments 결제 및 이동';
+                if (launchBtnText) {
+                    launchBtnText.innerText = currentLang === 'en'
+                        ? 'Optional: Support / Permanent Launch Payment'
+                        : '결제 요청하기 / 영구 발송 (선택)';
+                }
             }
 
             document.getElementById('metricDays').innerText = currentLang === 'en'
@@ -3558,14 +3658,100 @@
             showStage(4);
         }
 
+        function launchFreeAndOpenSanctuary() {
+            const targetId = Number(document.getElementById('planetSelect').value || 0);
+            const destPlanet = PLANET_DESTINATIONS.find(p => p.id === targetId) || PLANET_DESTINATIONS[0];
+            if (!destPlanet) return;
+
+            const isEn = currentLang === 'en';
+            const senderName = (document.getElementById('senderInput')?.value || '').trim() || (isEn ? 'Traveler' : '우주 여행자');
+            const recipientName = (document.getElementById('recipientInput')?.value || '').trim() || (isEn ? 'Cosmic Traveler' : '미래의 나');
+            const wishText = (document.getElementById('wishTextarea')?.value || '').trim() || (isEn ? 'My cosmic wish' : '나의 우주 소원');
+            const visibility = document.getElementById('visibilitySelect')?.value || 'public';
+            const planetName = isEn ? destPlanet.nameEn : destPlanet.nameKo;
+
+            // Ensure unique wish ID for this launch so every free launch grants +10 Star Credits cleanly
+            if (!activeWishId) activeWishId = Date.now();
+            const currentLaunchId = activeWishId;
+
+            currentPlanetIndex = destPlanet.id;
+            activeLegTarget = destPlanet;
+            activeLegDays = destPlanet.days;
+            activeLegElapsedDays = 0;
+            activeLegPaid = 0;
+            isVoyaging = false;
+
+            // 1. Log wish postcard in archive + sync directly into localStorage ('wish_postcard_sanctuary_v1') with +10 ✨ Star Credits
+            upsertWishArchive(destPlanet, 0, 'Free Sanctuary Launch');
+
+            // 2. Also ensure the wish exists in sanctuaryState & Star Credits (+10 ✨) were granted
+            const archWishId = 'arch_' + currentLaunchId;
+            if (!sanctuaryState.wishes.some(w => w.id === archWishId)) {
+                sanctuaryState.wishes.unshift({
+                    id: archWishId,
+                    sourceArchiveId: currentLaunchId,
+                    title: wishText.slice(0, 40),
+                    fullText: wishText,
+                    destination: planetName,
+                    planetId: destPlanet.id,
+                    createdAt: new Date().toISOString().slice(0, 10),
+                    achieved: false,
+                    achievedAt: null,
+                    achievedOrder: null,
+                    source: 'postcard'
+                });
+            }
+            if (!sanctuaryState.rewardedWishIds.includes(archWishId)) {
+                sanctuaryState.credits = (Number(sanctuaryState.credits) || 0) + SANCTUARY_REWARD_ADD_WISH;
+                sanctuaryState.rewardedWishIds.push(archWishId);
+            }
+
+            // 3. Switch Sanctuary active plot to this destination & select the newly planted wish flag
+            sanctuaryState.activePlanetId = destPlanet.id;
+            sanctuaryState.selectedType = 'flag';
+            sanctuaryState.selectedId = archWishId;
+            sanctuaryState.listFilter = 'planet';
+            saveSanctuaryState();
+
+            // 4. Optional Supabase persistence (non-blocking, keeps existing behavior intact)
+            try {
+                if (typeof savePostcardToSupabase === 'function') {
+                    savePostcardToSupabase({
+                        sender_name: senderName,
+                        recipient_name: recipientName,
+                        wish_text: wishText,
+                        visibility,
+                        planet_id: destPlanet.id,
+                        planet_name: planetName,
+                        distance_label: destPlanet.distanceLabel,
+                        fee_label: 'FREE',
+                        payment_status: 'free',
+                        payment_id: null
+                    });
+                }
+            } catch (_) {}
+
+            // 5. Advance activeWishId for any subsequent free launch
+            activeWishId = Date.now() + Math.floor(Math.random() * 1000);
+
+            // 6. Open My Cosmic Sanctuary v2 right away & celebrate!
+            renderPlanetDropdownAndMap();
+            openSanctuaryModal();
+            triggerSanctuaryBurst(false);
+            showToast(isEn
+                ? `🎉 Launched free to ${planetName}! +${SANCTUARY_REWARD_ADD_WISH} ✨ Star Credits granted.`
+                : `🎉 '${planetName}'에 무료 발송 완료! +${SANCTUARY_REWARD_ADD_WISH} ✨ 크레딧 지급, 기지를 자유롭게 꾸며보세요!`);
+        }
+
         async function requestPaymentAndLaunch() {
             const targetId = Number(document.getElementById('planetSelect').value);
-            const destPlanet = PLANET_DESTINATIONS[targetId];
+            const destPlanet = PLANET_DESTINATIONS.find(p => p.id === targetId);
             if (!destPlanet) return;
 
             const eff = getEffectiveLegDue(destPlanet);
-            const legDays = (currentPlanetIndex >= 0 && targetId > currentPlanetIndex)
-                ? Math.max(1, destPlanet.days - PLANET_DESTINATIONS[currentPlanetIndex].days)
+            const currentPlanetObj = currentPlanetIndex >= 0 ? PLANET_DESTINATIONS.find(p => p.id === currentPlanetIndex) : null;
+            const legDays = (currentPlanetObj && targetId > currentPlanetIndex)
+                ? Math.max(1, destPlanet.days - currentPlanetObj.days)
                 : destPlanet.days;
 
             const senderName = document.getElementById('senderInput').value.trim() || 'Traveler';
@@ -4530,6 +4716,169 @@
             }
         }
 
+        function pickCustomDestinationTheme(seedIndex) {
+            const idx = Math.abs(Number(seedIndex) || 0) % CUSTOM_DESTINATION_PALETTES.length;
+            return JSON.parse(JSON.stringify(CUSTOM_DESTINATION_PALETTES[idx]));
+        }
+
+        function registerCustomDestinationObject(dest) {
+            if (!dest || !Number.isInteger(dest.id)) return false;
+            const theme = dest.theme || pickCustomDestinationTheme(dest.id);
+            SANCTUARY_PLANET_THEMES[dest.id] = theme;
+            if (!PLANET_DESTINATIONS.some(p => p.id === dest.id)) {
+                PLANET_DESTINATIONS.push({
+                    id: dest.id,
+                    steps: dest.steps || 55,
+                    nameEn: dest.nameEn || dest.name || `Custom #${dest.id}`,
+                    nameKo: dest.nameKo || dest.name || `나만의 목적지 #${dest.id}`,
+                    days: dest.days || 30,
+                    distanceLabel: dest.distanceLabel || 'CUSTOM ∞',
+                    x: Number.isFinite(dest.x) ? dest.x : (42 + ((dest.id * 37) % 420)),
+                    y: Number.isFinite(dest.y) ? dest.y : (22 + ((dest.id * 19) % 110)),
+                    isCustomWorld: true,
+                    isUserCustomDest: true,
+                    theme
+                });
+                return true;
+            }
+            return false;
+        }
+
+        function saveCustomDestinationsToStorage(list) {
+            const safeList = Array.isArray(list) ? list : [];
+            sanctuaryState.customDestinations = safeList;
+            try {
+                localStorage.setItem(CUSTOM_DESTINATIONS_STORAGE_KEY, JSON.stringify(safeList));
+            } catch (_) {}
+        }
+
+        function loadCustomDestinations() {
+            let loaded = [];
+            try {
+                const rawDedicated = localStorage.getItem(CUSTOM_DESTINATIONS_STORAGE_KEY);
+                if (rawDedicated) {
+                    const arr = JSON.parse(rawDedicated);
+                    if (Array.isArray(arr)) loaded = arr;
+                }
+            } catch (_) {}
+
+            if (Array.isArray(sanctuaryState.customDestinations)) {
+                sanctuaryState.customDestinations.forEach(d => {
+                    if (d && Number.isInteger(d.id) && !loaded.some(x => x.id === d.id)) {
+                        loaded.push(d);
+                    }
+                });
+            }
+
+            loaded.forEach(d => registerCustomDestinationObject(d));
+            sanctuaryState.customDestinations = loaded;
+        }
+
+        function createCustomDestination(rawName) {
+            const name = String(rawName || '').trim().slice(0, 36);
+            if (!name) return null;
+
+            const existing = PLANET_DESTINATIONS.find(p =>
+                p.isUserCustomDest && (p.nameKo === name || p.nameEn === name)
+            );
+            if (existing) {
+                return { dest: existing, created: false };
+            }
+
+            const maxId = PLANET_DESTINATIONS.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 9);
+            const newId = maxId + 1;
+            const customCount = (sanctuaryState.customDestinations || []).length;
+            const theme = pickCustomDestinationTheme(customCount + newId);
+
+            const newDest = {
+                id: newId,
+                steps: 55,
+                nameEn: name,
+                nameKo: name,
+                days: 30,
+                distanceLabel: 'CUSTOM ∞',
+                x: 42 + ((newId * 37) % 420),
+                y: 22 + ((newId * 19) % 110),
+                isCustomWorld: true,
+                isUserCustomDest: true,
+                theme
+            };
+
+            registerCustomDestinationObject(newDest);
+            const nextList = Array.isArray(sanctuaryState.customDestinations) ? [...sanctuaryState.customDestinations] : [];
+            nextList.push(newDest);
+            saveCustomDestinationsToStorage(nextList);
+            saveSanctuaryState();
+            return { dest: newDest, created: true };
+        }
+
+        function toggleCustomDestForm(context, forceState) {
+            const formId = context === 'sanctuary' ? 'sanctuaryCustomDestForm' : 'stage4CustomDestForm';
+            const inputId = context === 'sanctuary' ? 'sanctuaryCustomDestInput' : 'stage4CustomDestInput';
+            const form = document.getElementById(formId);
+            if (!form) return;
+            const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+            form.classList.toggle('hidden', !show);
+            if (show) {
+                const inp = document.getElementById(inputId);
+                if (inp) {
+                    setTimeout(() => inp.focus(), 20);
+                }
+            }
+        }
+
+        function submitCustomDestFrom(context) {
+            const isSanctuary = context === 'sanctuary';
+            const inputId = isSanctuary ? 'sanctuaryCustomDestInput' : 'stage4CustomDestInput';
+            const inp = document.getElementById(inputId);
+            const rawName = (inp?.value || '').trim();
+            const isEn = currentLang === 'en';
+
+            if (!rawName) {
+                showToast(isEn ? 'Please enter a destination name.' : '만들고 싶은 목적지 이름을 입력해 주세요.');
+                inp?.focus();
+                return;
+            }
+
+            const result = createCustomDestination(rawName);
+            if (!result || !result.dest) return;
+
+            const dest = result.dest;
+            const theme = getSanctuaryTheme(dest.id);
+            if (inp) inp.value = '';
+            toggleCustomDestForm(context, false);
+
+            // Sync Stage 4 selector & map
+            const stage4Sel = document.getElementById('planetSelect');
+            if (typeof renderPlanetDropdownAndMap === 'function') renderPlanetDropdownAndMap();
+            if (stage4Sel) stage4Sel.value = String(dest.id);
+            if (typeof renderPlanetDropdownAndMap === 'function') renderPlanetDropdownAndMap();
+            if (typeof updatePlanetPricingUI === 'function') updatePlanetPricingUI();
+
+            // Sync Sanctuary selector & switch active plot
+            populateSanctuaryDestOptions();
+            if (isSanctuary) {
+                sanctuaryState.activePlanetId = dest.id;
+                sanctuaryState.movingFromSlot = null;
+                sanctuaryState.selectedType = null;
+                sanctuaryState.selectedId = null;
+                saveSanctuaryState();
+                renderSanctuary();
+                triggerSanctuaryBurst(false);
+            } else {
+                sanctuaryState.activePlanetId = dest.id;
+                saveSanctuaryState();
+            }
+
+            showToast(result.created
+                ? (isEn
+                    ? `${theme.emoji} Created "${dest.nameEn}"! Free plot ready.`
+                    : `${theme.emoji} '${dest.nameKo}' 목적지가 추가되었어요! 무료 기지가 준비됐습니다.`)
+                : (isEn
+                    ? `${theme.emoji} Selected existing "${dest.nameEn}".`
+                    : `${theme.emoji} 이미 있는 '${dest.nameKo}' 목적지로 이동했어요.`));
+        }
+
         function loadSanctuaryState() {
             try {
                 const raw = localStorage.getItem(SANCTUARY_STORAGE_KEY);
@@ -4540,6 +4889,7 @@
                         sanctuaryState.credits = Number.isFinite(parsed.credits) ? Math.max(0, Number(parsed.credits)) : null;
                         sanctuaryState.unlockedItems = Array.isArray(parsed.unlockedItems) ? parsed.unlockedItems : [];
                         sanctuaryState.plots = (parsed.plots && typeof parsed.plots === 'object') ? parsed.plots : {};
+                        sanctuaryState.customDestinations = Array.isArray(parsed.customDestinations) ? parsed.customDestinations : [];
                         sanctuaryState.activePlanetId = Number.isInteger(parsed.activePlanetId) ? parsed.activePlanetId : 0;
                         sanctuaryState.rewardedWishIds = Array.isArray(parsed.rewardedWishIds) ? parsed.rewardedWishIds : [];
                         sanctuaryState.achievedRewardedIds = Array.isArray(parsed.achievedRewardedIds) ? parsed.achievedRewardedIds : [];
@@ -4550,9 +4900,13 @@
                 sanctuaryState.credits = 0;
                 sanctuaryState.unlockedItems = [];
                 sanctuaryState.plots = {};
+                sanctuaryState.customDestinations = [];
                 sanctuaryState.rewardedWishIds = [];
                 sanctuaryState.achievedRewardedIds = [];
             }
+
+            // Load & register any user-created custom destinations immediately
+            loadCustomDestinations();
 
             // Backward compatibility: migrate v1 data cleanly (grant earned credits retroactively once)
             let migrated = false;
@@ -4623,6 +4977,7 @@
                     credits: sanctuaryState.credits,
                     unlockedItems: sanctuaryState.unlockedItems,
                     plots: sanctuaryState.plots,
+                    customDestinations: sanctuaryState.customDestinations || [],
                     activePlanetId: sanctuaryState.activePlanetId,
                     rewardedWishIds: sanctuaryState.rewardedWishIds,
                     achievedRewardedIds: sanctuaryState.achievedRewardedIds
@@ -4703,7 +5058,9 @@
             if (!sel) return;
             sel.innerHTML = PLANET_DESTINATIONS.map(p => {
                 const name = currentLang === 'en' ? p.nameEn : p.nameKo;
-                return `<option value="${p.id}">${escapeHtml(name)}</option>`;
+                const theme = getSanctuaryTheme(p.id);
+                const prefix = p.isUserCustomDest ? `${theme.emoji} ` : '';
+                return `<option value="${p.id}">${prefix}${escapeHtml(name)}</option>`;
             }).join('');
             if (PLANET_DESTINATIONS.some(p => p.id === sanctuaryState.activePlanetId)) {
                 sel.value = String(sanctuaryState.activePlanetId);
@@ -4728,6 +5085,17 @@
             setT('sanctuaryFilterPlanetBtn', isEn ? 'This Planet' : '이 행성만');
             setT('sanctuaryFilterAllBtn', isEn ? 'All Planets' : '전체 보기');
             setT('sanctuaryPlanetLabel', isEn ? 'Planet Plot:' : '행성 기지:');
+            setT('sanctuaryAddCustomDestBtnText', isEn ? 'Add Custom Destination' : '나만의 목적지 추가');
+            setT('sanctuaryCustomDestHeading', isEn
+                ? 'Create Your Own Destination (Free Auto-Themed Plot)'
+                : '원하는 목적지 직접 만들기 (무료 우주 기지 테마 자동 생성)');
+            setT('sanctuaryCustomDestSaveBtn', isEn ? 'Create Plot' : '목적지 만들기');
+            const scCustomInp = document.getElementById('sanctuaryCustomDestInput');
+            if (scCustomInp) {
+                scCustomInp.placeholder = isEn
+                    ? 'e.g., Me in 2030, Family Star, Milky Way Hill'
+                    : '예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕';
+            }
             populateSanctuaryDestOptions();
             updateSanctuaryBadge();
             const modal = document.getElementById('sanctuaryModal');
@@ -4796,7 +5164,7 @@
                 return;
             }
             const planetId = Number(sel?.value ?? sanctuaryState.activePlanetId ?? 0);
-            const planet = PLANET_DESTINATIONS[planetId] || PLANET_DESTINATIONS[0];
+            const planet = PLANET_DESTINATIONS.find(p => p.id === planetId) || PLANET_DESTINATIONS[0];
             const destName = currentLang === 'en' ? planet.nameEn : planet.nameKo;
             const newWish = {
                 id: 'trial_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
