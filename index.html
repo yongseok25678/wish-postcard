@@ -1703,7 +1703,45 @@
             background: linear-gradient(90deg, #38bdf8, #fde68a, #f472b6);
             transition: width 0.08s linear;
         }
+
+        /* ===== Sanctuary v6: Vortex Portal Suction Transition & Mobile Polish ===== */
+        @keyframes v6PortalPulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(56, 189, 248, 0.35), 0 0 80px rgba(251, 191, 36, 0.18); }
+            50% { box-shadow: 0 0 60px rgba(56, 189, 248, 0.6), 0 0 110px rgba(251, 191, 36, 0.32); }
+        }
+        .vortex-portal-card {
+            animation: v6PortalPulse 2.4s ease-in-out infinite;
+        }
+        @media (max-width: 640px) {
+            .hero-flight-shell {
+                aspect-ratio: 4 / 3;
+                min-height: 260px;
+                border-radius: 1rem;
+            }
+            .hero-act-chip {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.5rem;
+            }
+            .hero-planet-chip {
+                font-size: 0.6rem;
+                padding: 0.18rem 0.45rem;
+            }
+            .sc-360-viewport {
+                aspect-ratio: 4 / 3;
+                min-height: 240px;
+            }
+            .sc-360-btn {
+                font-size: 0.62rem;
+                padding: 0.24rem 0.5rem;
+            }
+            #floatingWritePostcardBtn {
+                bottom: 0.85rem;
+                right: 0.85rem;
+                padding: 0.5rem 0.85rem;
+            }
+        }
     </style>
+
 
 
 </head>
@@ -2207,8 +2245,8 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v5 · My Cosmic Sanctuary</h3>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-cyan-500/35 to-amber-500/30 border border-cyan-300/50 text-cyan-50 text-[9.5px] font-bold tracking-wide">V5 · 3D + 360°</span>
+                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v6 · My Cosmic Sanctuary</h3>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-cyan-500/40 via-amber-400/30 to-sky-500/35 border border-amber-200/55 text-amber-50 text-[9.5px] font-bold tracking-wide">V6 · PORTAL</span>
                         </div>
                         <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 360° 실사풍 로드뷰를 둘러보고, 나만의 목적지·의견을 남기며 소원이 각인된 다이아를 금고에 모아보세요.</p>
                     </div>
@@ -2628,6 +2666,27 @@
         </div>
     </div>
 
+    <!-- Vortex Portal Delivery Modal (Stage 4 Free-Send Signature Transition) -->
+    <div id="vortexPortalModal" class="hidden fixed inset-0 z-[75] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vortexPortalStatusText">
+        <div class="vortex-portal-card relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-slate-950 via-indigo-950/90 to-slate-950 border border-amber-200/45 p-4 sm:p-5 space-y-3 text-center overflow-hidden">
+            <div class="flex items-center justify-between gap-2 text-left">
+                <div>
+                    <div class="text-[10px] font-mono tracking-[0.2em] text-cyan-300/90 uppercase">PORTAL DELIVERY SEQUENCE</div>
+                    <h4 id="vortexPortalDestTitle" class="font-display text-sm sm:text-base font-bold text-amber-50 truncate">소망 엽서 포털 전송 중…</h4>
+                </div>
+                <button type="button" onclick="finishVortexPortalNow()" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-cyan-300/35 text-cyan-100 text-[11px] font-bold cursor-pointer shrink-0">
+                    바로 입장하기 →
+                </button>
+            </div>
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-300/30 bg-slate-950">
+                <canvas id="vortexPortalCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div id="vortexPortalStatusText" class="text-xs sm:text-sm font-bold text-amber-100 min-h-[1.4rem] transition-all">
+                소망 엽서가 황금·시안 소용돌이 포털로 빨려 들어가고 있습니다…
+            </div>
+        </div>
+    </div>
+
     <!-- Engraved Diamond Certificate Modal (다이아 각인 인증서 모달) -->
     <div id="diamondCertModal" class="hidden fixed inset-0 z-[70] bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="diamondCertTitle" onclick="if(event.target===this)closeDiamondCertModal()">
         <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-900 via-sky-950/80 to-slate-950 border border-sky-300/55 p-6 shadow-2xl text-center space-y-4 overflow-hidden">
@@ -2986,6 +3045,7 @@
             particles: []
         };
         let activeDiamondCertWishId = null;
+        const vortexPortalState = { rafId: null, startTs: 0, durationMs: 2250, onDone: null, destName: "" };
         const SC_FEEDBACK_V4_STORAGE_KEY = 'wish_postcard_sanctuary_feedback_v4';
         const SC_VIBE_META = {
             island:   { labelKo: '섬·바다',     labelEn: 'Island & Sea',      emoji: '🌊', descKo: '해안 섬 · 물결 반사 · 등불' },
@@ -4480,9 +4540,11 @@
             // 5. Advance activeWishId for any subsequent free launch
             activeWishId = Date.now() + Math.floor(Math.random() * 1000);
 
-            // 6. Open My Cosmic Sanctuary v2 right away & celebrate!
+            // 6. Play Signature Vortex Portal Suction Transition, then open Sanctuary & celebrate!
             renderPlanetDropdownAndMap();
-            openSanctuaryModal();
+            openVortexPortalTransition(planetName, () => {
+                openSanctuaryModal();
+            });
             triggerSanctuaryBurst(false);
             showToast(isEn
                 ? `🎉 Launched free to ${planetName}! +${SANCTUARY_REWARD_ADD_WISH} ✨ Star Credits granted.`
@@ -8611,6 +8673,49 @@
             ctx.restore();
         }
 
+        // Shared Signature Multi-Ring Rotating Golden-Cyan Vortex Portal Aperture
+        function drawVortexPortalRings(ctx, cx, cy, baseRadius, time, intensity) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const g = ctx.createRadialGradient(0, 0, 2, 0, 0, baseRadius * 2.1);
+            g.addColorStop(0, `rgba(255, 251, 235, ${0.95 * intensity})`);
+            g.addColorStop(0.24, `rgba(103, 232, 249, ${0.72 * intensity})`);
+            g.addColorStop(0.55, `rgba(251, 191, 36, ${0.34 * intensity})`);
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, baseRadius * 2.1, 0, Math.PI * 2); ctx.fill();
+
+            // 3 counter-rotating holographic rings
+            for (let r = 0; r < 3; r++) {
+                ctx.save();
+                ctx.rotate(time * (r % 2 === 0 ? 2.4 : -3.1) + r * 1.1);
+                ctx.strokeStyle = r === 1 ? `rgba(253, 230, 138, ${0.88 * intensity})` : `rgba(56, 189, 248, ${0.92 * intensity})`;
+                ctx.lineWidth = 2.6 - r * 0.5;
+                ctx.setLineDash([baseRadius * (0.45 + r * 0.12), baseRadius * 0.22]);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, baseRadius * (1.28 - r * 0.26), baseRadius * (0.72 - r * 0.14), 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Curved luminous suction energy ribbons spiraling toward the portal core
+            ctx.setLineDash([]);
+            for (let i = 0; i < 6; i++) {
+                const ang = time * 3.4 + (i / 6) * Math.PI * 2;
+                ctx.strokeStyle = i % 2 === 0 ? `rgba(125, 211, 252, ${0.65 * intensity})` : `rgba(253, 230, 138, ${0.65 * intensity})`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                const sx = Math.cos(ang) * baseRadius * 2.2;
+                const sy = Math.sin(ang) * baseRadius * 1.4;
+                const cx1 = Math.cos(ang + 0.85) * baseRadius * 1.1;
+                const cy1 = Math.sin(ang + 0.85) * baseRadius * 0.65;
+                ctx.moveTo(sx, sy);
+                ctx.quadraticCurveTo(cx1, cy1, 0, 0);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         // Sleek Futuristic AI-era Crystalline Wish & Hope Postbox (NO old red mailbox)
         function drawCrystallinePostbox(ctx, x, y, scale, glowStrength, time) {
             ctx.save();
@@ -8968,12 +9073,36 @@
                 // Sleek Futuristic Crystalline Wish & Hope Postbox
                 drawCrystallinePostbox(ctx, mx, my, 1.15, t > 0.5 ? 1 : t * 0.8, time);
 
-                // Postcard descending smoothly into the holographic slot
-                if (t < 0.62) {
-                    const dtNorm = easeInOutQuad(t / 0.62);
-                    const pyCard = craftY + 42 + dtNorm * (my - 14 - (craftY + 42));
-                    const scCard = 0.66 * (1 - dtNorm * 0.58);
-                    drawHeroPostcard(ctx, mx, pyCard, scCard, 0, 1);
+                // Multi-ring rotating golden-cyan holographic vortex portal aperture right at mailbox mouth
+                const portalY = my - 12;
+                const portalIntensity = t < 0.72 ? 1 : Math.max(0.42, 1 - (t - 0.72) * 1.6);
+                drawVortexPortalRings(ctx, mx, portalY, 26, time, portalIntensity);
+
+                // Postcard spiraling & scaling gracefully into the center of the vortex portal
+                if (t < 0.66) {
+                    const u = t / 0.66;
+                    const spiralR = (1 - easeOutCubic(u)) * 34;
+                    const spiralAng = u * Math.PI * 3.2;
+                    const cardX = mx + Math.cos(spiralAng) * spiralR;
+                    const cardY = (craftY + 42) + easeInOutQuad(u) * (portalY - (craftY + 42)) + Math.sin(spiralAng) * spiralR * 0.35;
+                    const scCard = Math.max(0.06, 0.72 * (1 - easeInOutQuad(u) * 0.92));
+                    drawHeroPostcard(ctx, cardX, cardY, scCard, spiralAng * 0.35, 1);
+                } else {
+                    // Status pulse banner once sucked through portal
+                    const pulseAl = Math.min(1, (t - 0.66) / 0.14);
+                    ctx.save();
+                    ctx.globalAlpha = pulseAl;
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                    ctx.strokeStyle = 'rgba(253, 230, 138, 0.75)';
+                    ctx.lineWidth = 1.4;
+                    const bw = Math.min(W - 40, 390), bh = 30;
+                    ctx.beginPath(); ctx.roundRect(mx - bw / 2, H * 0.11, bw, bh, 999); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.font = 'bold 11.5px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('✨ 소망이 우체통 포털을 통과해 목적지 기지에 보관되었습니다', mx, H * 0.11 + bh / 2);
+                    ctx.restore();
                 }
 
                 // Autonomous carrier hovering overhead
@@ -9009,6 +9138,114 @@
             if (!heroFlightState.rafId) {
                 heroFlightState.rafId = requestAnimationFrame(renderHeroFlightFrame);
             }
+        }
+
+
+        // =========================================================================
+        // SANCTUARY V6: STAGE 4 SIGNATURE VORTEX PORTAL SUCTION TRANSITION
+        // =========================================================================
+        function finishVortexPortalNow() {
+            if (vortexPortalState.rafId) {
+                cancelAnimationFrame(vortexPortalState.rafId);
+                vortexPortalState.rafId = null;
+            }
+            const modal = document.getElementById('vortexPortalModal');
+            if (modal) modal.classList.add('hidden');
+            const cb = vortexPortalState.onDone;
+            vortexPortalState.onDone = null;
+            if (typeof cb === 'function') cb();
+        }
+
+        function renderVortexPortalFrame(ts) {
+            const canvas = document.getElementById('vortexPortalCanvas');
+            if (!canvas) { finishVortexPortalNow(); return; }
+            if (!vortexPortalState.startTs) vortexPortalState.startTs = ts;
+            const elapsed = ts - vortexPortalState.startTs;
+            const p = Math.min(1, elapsed / vortexPortalState.durationMs);
+            const time = ts / 1000;
+
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const cw = Math.max(280, Math.round(rect.width * dpr));
+            const ch = Math.max(180, Math.round(rect.height * dpr));
+            if (canvas.width !== cw || canvas.height !== ch) {
+                canvas.width = cw;
+                canvas.height = ch;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = rect.width || 460;
+            const H = rect.height || 290;
+
+            // Deep cosmic courtyard backdrop
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#030612');
+            bg.addColorStop(0.62, '#13163b');
+            bg.addColorStop(1, '#050814');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // Twinkling stars
+            for (let i = 0; i < 60; i++) {
+                const sx = ((i * 73) % 100) / 100 * W;
+                const sy = ((i * 41) % 72) / 100 * H;
+                ctx.fillStyle = i % 3 === 0 ? '#fde68a' : '#e0f2fe';
+                ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(time * 2 + i));
+                ctx.beginPath(); ctx.arc(sx, sy, 0.8 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            const mx = W * 0.5;
+            const my = H * 0.6;
+            const portalY = my - 12;
+
+            // Obsidian-gold monumental mailbox
+            drawCrystallinePostbox(ctx, mx, my, 1.15, p > 0.5 ? 1 : p * 1.4, time);
+            // Multi-ring rotating golden-cyan vortex portal
+            drawVortexPortalRings(ctx, mx, portalY, 34 + Math.sin(time * 5) * 2, time, 1);
+
+            const statusEl = document.getElementById('vortexPortalStatusText');
+            if (p < 0.62) {
+                const u = p / 0.62;
+                const spiralR = (1 - easeOutCubic(u)) * 120;
+                const spiralAng = u * Math.PI * 3.6;
+                const cardX = mx + Math.cos(spiralAng) * spiralR;
+                const cardY = portalY - (1 - easeInOutQuad(u)) * 88 + Math.sin(spiralAng) * spiralR * 0.32;
+                const sc = Math.max(0.06, 0.96 * (1 - easeInOutQuad(u) * 0.92));
+                drawHeroPostcard(ctx, cardX, cardY, sc, spiralAng * 0.4, 1);
+                if (statusEl) statusEl.innerText = '소망 엽서가 황금·시안 소용돌이 포털로 빨려 들어가고 있습니다…';
+            } else {
+                const rt = (p - 0.62) / 0.38;
+                // Starlight shockwave burst
+                ctx.strokeStyle = `rgba(253, 230, 138, ${1 - rt})`;
+                ctx.lineWidth = 4 * (1 - rt * 0.5);
+                ctx.beginPath(); ctx.arc(mx, portalY, 18 + rt * 170, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - rt) * 0.9})`;
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(mx, my + 56, 26 + rt * 180, 10 + rt * 44, 0, 0, Math.PI * 2); ctx.stroke();
+                if (statusEl) {
+                    statusEl.innerHTML = `<span class="text-emerald-300">✨ 소망이 우체통 포털을 통과해 목적지 기지(${escapeHtml(vortexPortalState.destName)})에 보관되었습니다!</span>`;
+                }
+            }
+            ctx.restore();
+
+            if (p >= 1) {
+                finishVortexPortalNow();
+            } else {
+                vortexPortalState.rafId = requestAnimationFrame(renderVortexPortalFrame);
+            }
+        }
+
+        function openVortexPortalTransition(destName, onComplete) {
+            const modal = document.getElementById('vortexPortalModal');
+            const titleEl = document.getElementById('vortexPortalDestTitle');
+            if (titleEl) titleEl.innerText = `${destName} 포털로 소망 전송 중…`;
+            vortexPortalState.destName = destName || '우주 기지';
+            vortexPortalState.onDone = typeof onComplete === 'function' ? onComplete : null;
+            vortexPortalState.startTs = 0;
+            if (modal) modal.classList.remove('hidden');
+            if (vortexPortalState.rafId) cancelAnimationFrame(vortexPortalState.rafId);
+            vortexPortalState.rafId = requestAnimationFrame(renderVortexPortalFrame);
         }
 
         // Initialize Sanctuary badge & sync step bar highlight on load
