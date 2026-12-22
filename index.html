@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <style>
         body {
@@ -1393,7 +1394,318 @@
         @media (max-width: 640px) {
             #floatingWritePostcardBtn { right: 0.75rem; bottom: 0.75rem; }
         }
+
+        /* ===== Sanctuary v4: 360° Road-View & Engraved Diamond Vault ===== */
+        .sc-360-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 280px;
+            max-height: 460px;
+            border-radius: 1.1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 40%, #1e293b 0%, #050814 100%);
+            border: 1px solid rgba(103, 232, 249, 0.35);
+            box-shadow: 0 22px 50px -20px rgba(8, 145, 178, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            touch-action: none;
+            cursor: grab;
+        }
+        .sc-360-viewport:active { cursor: grabbing; }
+        .sc-360-viewport:fullscreen,
+        .sc-360-viewport:-webkit-full-screen {
+            max-height: none;
+            height: 100vh;
+            width: 100vw;
+            border-radius: 0;
+            border: none;
+        }
+        .sc-360-three {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .sc-360-three canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .sc-360-fallback {
+            position: absolute;
+            inset: 0;
+            background-repeat: repeat-x;
+            background-size: auto 120%;
+            background-position: 0% 50%;
+            will-change: background-position, transform;
+            filter: saturate(1.08) contrast(1.03);
+        }
+        .sc-360-hud-top {
+            position: absolute;
+            top: 0.65rem;
+            left: 0.65rem;
+            right: 0.65rem;
+            z-index: 12;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            pointer-events: none;
+        }
+        .sc-360-hud-top > * { pointer-events: auto; }
+        .sc-360-hud-bottom {
+            position: absolute;
+            bottom: 0.65rem;
+            left: 0.65rem;
+            right: 0.65rem;
+            z-index: 12;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            pointer-events: none;
+        }
+        .sc-360-hud-bottom > * { pointer-events: auto; }
+        .sc-360-pill {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(2, 6, 23, 0.68);
+            border: 1px solid rgba(186, 230, 253, 0.32);
+            color: #f8fafc;
+            border-radius: 9999px;
+            padding: 0.28rem 0.72rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+        .sc-360-btn {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.76);
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            color: #f1f5f9;
+            border-radius: 9999px;
+            padding: 0.3rem 0.62rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .sc-360-btn:hover {
+            background: rgba(30, 41, 59, 0.94);
+            border-color: rgba(103, 232, 249, 0.75);
+            color: #e0f2fe;
+        }
+        .sc-360-btn.is-active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.42), rgba(99, 102, 241, 0.42));
+            border-color: rgba(103, 232, 249, 0.9);
+            color: #ecfeff;
+        }
+        .sc-360-loading {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: rgba(5, 8, 20, 0.82);
+            color: #e0f2fe;
+            font-size: 0.78rem;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+        .sc-360-loading.is-hidden { opacity: 0; }
+
+        /* Engraved 3D Diamond Vault Cards */
+        @keyframes scDiamondFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(1.5deg); }
+        }
+        @keyframes scDiamondShimmer {
+            0% { transform: translateX(-140%) skewX(-22deg); }
+            100% { transform: translateX(240%) skewX(-22deg); }
+        }
+        .diamond-vault-card {
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.20) 0%, rgba(15, 23, 42, 0.94) 55%, rgba(2, 6, 23, 0.98) 100%);
+            border: 1px solid rgba(125, 211, 252, 0.42);
+            box-shadow: 0 14px 32px -12px rgba(14, 165, 233, 0.35), inset 0 1px 0 rgba(224, 242, 254, 0.28);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .diamond-vault-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(186, 230, 253, 0.85);
+            box-shadow: 0 20px 38px -12px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+        }
+        .diamond-vault-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.14), transparent);
+            transform: translateX(-140%) skewX(-22deg);
+            pointer-events: none;
+        }
+        .diamond-vault-card:hover::after {
+            animation: scDiamondShimmer 0.9s ease forwards;
+        }
+        .diamond-3d-gem {
+            position: relative;
+            width: 66px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scDiamondFloat 4.2s ease-in-out infinite;
+            filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.72));
+        }
+        .diamond-cert-gem {
+            position: relative;
+            width: 120px;
+            height: 110px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scDiamondFloat 3.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.9));
+        }
+        .diamond-etch-plaque {
+            background: linear-gradient(145deg, rgba(14, 116, 144, 0.2), rgba(30, 41, 59, 0.65));
+            border: 1px solid rgba(186, 230, 253, 0.28);
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
+        .sc-guide-strip {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.14), rgba(244, 63, 94, 0.12));
+            border-bottom: 1px solid rgba(253, 230, 138, 0.22);
+        }
+
+        /* ===== Sanctuary v5: Hero Real-Time 3D Sky-to-Space Flight Showcase ===== */
+        .hero-flight-shell {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 290px;
+            max-height: 460px;
+            border-radius: 1.35rem;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 42%, #0f1c3f 0%, #050814 100%);
+            border: 1px solid rgba(125, 211, 252, 0.38);
+            box-shadow: 0 28px 70px -24px rgba(56, 189, 248, 0.42), 0 0 0 1px rgba(253, 230, 138, 0.12) inset;
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .hero-flight-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .hero-flight-overlay-top {
+            position: absolute;
+            top: 0.7rem;
+            left: 0.7rem;
+            right: 0.7rem;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            pointer-events: none;
+        }
+        .hero-flight-overlay-top > * { pointer-events: auto; }
+        .hero-flight-overlay-bottom {
+            position: absolute;
+            bottom: 0.7rem;
+            left: 0.7rem;
+            right: 0.7rem;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            pointer-events: none;
+        }
+        .hero-flight-overlay-bottom > * { pointer-events: auto; }
+        .hero-act-chip {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(2, 6, 23, 0.62);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: rgba(226, 232, 240, 0.85);
+            border-radius: 9999px;
+            padding: 0.24rem 0.62rem;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .hero-act-chip:hover {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(125, 211, 252, 0.7);
+            color: #f8fafc;
+        }
+        .hero-act-chip.is-active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(251, 191, 36, 0.28));
+            border-color: rgba(253, 230, 138, 0.88);
+            color: #fefce8;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+        }
+        .hero-planet-chip {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(2, 6, 23, 0.66);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            color: #e2e8f0;
+            border-radius: 9999px;
+            padding: 0.22rem 0.56rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .hero-planet-chip:hover { border-color: rgba(125, 211, 252, 0.75); }
+        .hero-planet-chip.is-active {
+            background: rgba(14, 165, 233, 0.32);
+            border-color: rgba(125, 211, 252, 0.95);
+            color: #ecfeff;
+        }
+        .hero-cta-primary {
+            background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #f59e0b 100%);
+            box-shadow: 0 14px 32px -10px rgba(251, 191, 36, 0.68), 0 0 0 1px rgba(255, 251, 235, 0.55) inset;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .hero-cta-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 18px 38px -10px rgba(251, 191, 36, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.75) inset;
+        }
+        .hero-flight-progress {
+            height: 2.5px;
+            width: 100%;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.24);
+            overflow: hidden;
+        }
+        .hero-flight-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #fde68a, #f472b6);
+            transition: width 0.08s linear;
+        }
     </style>
+
+
 </head>
 <body class="flex flex-col justify-between min-h-screen">
 
@@ -1471,72 +1783,104 @@
 
     <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-4 py-5">
 
-        <!-- STEP 1 -->
-        <section id="stage-1" class="w-full max-w-2xl flex flex-col items-center text-center">
-            <div class="mb-4">
+        <!-- STEP 1 · Sanctuary v5 Real-Time 3D Sky-to-Space Flight Hero -->
+        <section id="stage-1" class="w-full max-w-5xl flex flex-col items-center text-center">
+            <div class="mb-3.5">
                 <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
                     <span id="stage1Tag" class="inline-block px-3 py-1 rounded-full bg-indigo-400/15 text-amber-200 text-xs border border-amber-200/25">
-                        <i class="fa-solid fa-sparkles text-amber-300 mr-1"></i>Cosmos & Wish Sanctuary
+                        <i class="fa-solid fa-sparkles text-amber-300 mr-1"></i>AI 자율 비행체 · 미래형 우주 우체통
                     </span>
                     <span id="freeOfferBannerBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 text-xs font-bold border border-emerald-300/45 shadow">
-                        <i class="fa-solid fa-gift text-emerald-300 mr-1"></i>Up to 3 Free Moon Launches Included!
+                        <i class="fa-solid fa-gift text-emerald-300 mr-1"></i>달 발사 3회 무료 · 360° 기지 무료 체험
                     </span>
                     <button type="button" onclick="openSanctuaryModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 text-xs font-semibold border border-cyan-300/40 transition cursor-pointer">
-                        <i class="fa-solid fa-seedling text-cyan-300"></i>
-                        <span id="stage1SanctuaryPill">내 우주 기지 체험 (무료)</span>
+                        <i class="fa-solid fa-globe text-cyan-300"></i>
+                        <span id="stage1SanctuaryPill">360° 내 우주 기지 체험 (무료)</span>
                     </button>
                 </div>
 
-                <h2 id="stage1Title" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1.5">Click the Wish Postcard to Begin</h2>
-                <p id="stage1Sub" class="text-xs sm:text-sm text-amber-100/85 max-w-xl mx-auto">
-                    First-time contact includes up to 3 free Moon launches; from the 4th launch onward, paid voyages ($5.00+ min) unlock farther planets and galaxies.
+                <h2 id="stage1Title" class="text-2xl sm:text-4xl font-display font-bold text-amber-50 mb-1.5 tracking-tight">당신의 소망이 자율 비행체를 타고 우주로 떠납니다</h2>
+                <p id="stage1Sub" class="text-xs sm:text-sm text-amber-100/85 max-w-2xl mx-auto">
+                    금빛으로 봉인된 엽서가 AI 자율 비행체에 탑승해 대기권을 넘어 원하는 행성의 미래형 크리스탈 우체통에 도착하는 순간을 실시간 3D로 만나보세요.
                 </p>
             </div>
 
-            <div class="w-full max-w-xl rounded-3xl p-4 sm:p-6 bg-slate-950/75 border border-indigo-400/25 shadow-2xl relative overflow-hidden">
-                <svg viewBox="0 0 520 110" class="w-full h-20 mb-2">
-                    <defs>
-                        <radialGradient id="nebulaGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
-                            <stop offset="55%" stop-color="#818cf8" stop-opacity="0.22"/>
-                            <stop offset="100%" stop-color="#090c18" stop-opacity="0"/>
-                        </radialGradient>
-                    </defs>
-                    <ellipse cx="260" cy="55" rx="230" ry="46" fill="url(#nebulaGlow)"/>
-                    <circle cx="58" cy="28" r="2" fill="#fef08a"/>
-                    <circle cx="115" cy="76" r="1.5" fill="#c7d2fe"/>
-                    <circle cx="410" cy="26" r="2" fill="#fef08a"/>
-                    <circle cx="465" cy="72" r="1.8" fill="#f9a8d4"/>
-                    <circle cx="88" cy="56" r="12" fill="#fbbf24" opacity="0.85"/>
-                    <ellipse cx="88" cy="56" rx="22" ry="5" fill="none" stroke="#fde68a" stroke-width="1.5" transform="rotate(-18 88 56)"/>
-                    <path d="M 140 72 Q 260 15, 385 68" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.6" stroke-dasharray="4 4"/>
-                </svg>
+            <!-- Live Cinematic 3D Flight Showcase Card -->
+            <div class="w-full rounded-3xl p-3 sm:p-4 bg-slate-950/75 border border-cyan-300/25 shadow-2xl space-y-3.5" style="perspective: 1400px;">
+                <div id="heroFlightStage" class="hero-flight-shell" aria-label="실시간 3D 하늘-우주-목적지 비행 연출">
+                    <canvas id="heroFlightCanvas" class="hero-flight-canvas"></canvas>
 
-                <div class="perspective-container flex justify-center my-1">
-                    <div id="openingPostcard" onclick="handleClickStartPostcard()" class="hero-postcard-card animate-float cursor-pointer p-5 flex flex-col justify-between text-left">
-                        <div class="flex items-start justify-between border-b border-amber-200/25 pb-2.5">
-                            <div>
-                                <span class="text-[10px] tracking-[0.22em] uppercase text-amber-300 font-bold">COSMIC WISH POSTCARD</span>
-                                <div class="text-base sm:text-lg font-serif-editorial font-bold text-amber-50 mt-0.5">To the Moon & Beyond</div>
-                            </div>
-                            <div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-300/45 flex flex-col items-center justify-center text-emerald-200 text-[10px] font-bold">
-                                <i class="fa-solid fa-moon text-amber-300 text-sm mb-0.5"></i>
-                                <span id="postcardFreeStampLabel">3 FREE</span>
-                            </div>
-                        </div>
-
-                        <div class="my-auto py-2">
-                            <p class="font-serif-editorial italic text-sm sm:text-base text-amber-100/95 leading-snug">
-                                "A quiet wish carried across starlight — up to 3 free Moon launches for first-timers, then paid voyages into deep space."
-                            </p>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-2 border-t border-amber-200/20 gap-2">
-                            <span id="openPostcardHintText" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-stone-950 font-bold text-xs flex items-center gap-1.5 shadow-md">
-                                <i class="fa-solid fa-hand-pointer"></i>
-                                <span>Click Postcard to Write Wish</span>
+                    <!-- Top Overlay: Live Act Badge & Planet Preview Switcher -->
+                    <div class="hero-flight-overlay-top">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="heroActBadge" class="px-2.5 py-1 rounded-full bg-slate-950/75 border border-amber-300/50 text-amber-100 text-[10.5px] font-bold backdrop-blur-md">
+                                ACT 1 · 소망 봉인 (하늘 도약)
                             </span>
-                            <span id="quotaStatusMini" class="text-[11px] font-mono text-emerald-300">Free Left: 3/3</span>
+                            <span id="heroActSubtitle" class="hidden md:inline-flex px-2.5 py-1 rounded-full bg-slate-950/65 border border-cyan-300/30 text-cyan-100/95 text-[10.5px] backdrop-blur-md">
+                                빛나는 밀랍 봉인 엽서가 대기권 구름을 뚫고 떠오릅니다
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button type="button" onclick="setHeroFlightPlanet('moon')" data-hero-planet="moon" class="hero-planet-chip is-active">🌙 달</button>
+                            <button type="button" onclick="setHeroFlightPlanet('mars')" data-hero-planet="mars" class="hero-planet-chip">🔴 화성</button>
+                            <button type="button" onclick="setHeroFlightPlanet('saturn')" data-hero-planet="saturn" class="hero-planet-chip">🪐 토성</button>
+                            <button type="button" onclick="setHeroFlightPlanet('aurora')" data-hero-planet="aurora" class="hero-planet-chip">🌌 오로라</button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Overlay: Interactive 5-Act Stepper + Playback Controls -->
+                    <div class="hero-flight-overlay-bottom">
+                        <div class="hero-flight-progress">
+                            <div id="heroFlightProgressBar" class="hero-flight-progress-bar"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1">
+                                <button type="button" onclick="setHeroFlightAct(0)" data-hero-act="0" class="hero-act-chip is-active">1 소망 봉인</button>
+                                <button type="button" onclick="setHeroFlightAct(1)" data-hero-act="1" class="hero-act-chip">2 비행체 탑승</button>
+                                <button type="button" onclick="setHeroFlightAct(2)" data-hero-act="2" class="hero-act-chip">3 우주 항해</button>
+                                <button type="button" onclick="setHeroFlightAct(3)" data-hero-act="3" class="hero-act-chip">4 목적지 강하</button>
+                                <button type="button" onclick="setHeroFlightAct(4)" data-hero-act="4" class="hero-act-chip">5 우체통 도착</button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" id="heroFlightPlayBtn" onclick="toggleHeroFlightPlay()" class="hero-act-chip" title="재생/일시정지">
+                                    <i class="fa-solid fa-pause mr-1"></i>일시정지
+                                </button>
+                                <button type="button" onclick="replayHeroFlight()" class="hero-act-chip" title="처음부터 다시 보기">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>다시 보기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Immediate Primary & Secondary CTA Impulse Bar -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-0.5">
+                    <div class="lg:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <button type="button" onclick="handleClickStartPostcard()" class="hero-cta-primary flex-1 px-6 py-3.5 rounded-2xl text-stone-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                            <span>✉️</span>
+                            <span>소망 엽서 쓰기</span>
+                            <span class="px-2 py-0.5 rounded-full bg-stone-950/15 text-[10.5px] font-bold">지금 무료 시작</span>
+                        </button>
+                        <button type="button" onclick="openSanctuaryModal()" class="px-5 py-3.5 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-300/50 text-cyan-50 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg">
+                            <span>🌐</span>
+                            <span>360° 내 우주 기지 체험 (무료)</span>
+                        </button>
+                    </div>
+
+                    <!-- Interactive Mini Postcard Trigger (Preserves #openingPostcard & quota badges) -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div id="openingPostcard" onclick="handleClickStartPostcard()" class="w-full max-w-md rounded-2xl bg-gradient-to-r from-amber-950/75 via-slate-900/90 to-indigo-950/80 border border-amber-200/35 hover:border-amber-300/75 cursor-pointer px-4 py-2.5 flex items-center justify-between gap-3 text-left transition shadow-lg">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9.5px] tracking-[0.18em] uppercase text-amber-300 font-bold">COSMIC WISH POSTCARD</span>
+                                    <span id="postcardFreeStampLabel" class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-300/45 text-emerald-200 text-[9px] font-bold">3 FREE</span>
+                                </div>
+                                <span id="openPostcardHintText" class="text-xs font-bold text-amber-50 flex items-center gap-1.5 mt-0.5 truncate">
+                                    <i class="fa-solid fa-hand-pointer text-amber-300"></i>
+                                    <span>눌러서 소원 엽서 작성 시작하기</span>
+                                </span>
+                            </div>
+                            <span id="quotaStatusMini" class="text-[11px] font-mono text-emerald-300 shrink-0">Free Left: 3/3</span>
                         </div>
                     </div>
                 </div>
@@ -1545,6 +1889,21 @@
 
         <!-- STEP 2 -->
         <section id="stage-2" class="hidden w-full max-w-3xl flex flex-col items-center">
+            <div id="stage2EditWishBanner" class="hidden w-full max-w-[620px] mb-3 rounded-2xl bg-gradient-to-r from-cyan-950/90 via-indigo-950/90 to-amber-950/80 border border-cyan-300/50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-50 shadow-lg">
+                <div class="min-w-0">
+                    <div class="font-bold text-cyan-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span id="stage2EditWishTitle">보낸 소망 내용 수정 중</span>
+                    </div>
+                    <p id="stage2EditWishMeta" class="text-[11px] text-amber-100/80 truncate mt-0.5">수정 후 바로 저장하거나 새 엽서로 다시 발송할 수 있습니다.</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="saveEditedWishFromComposer()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-[11px] cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i>수정 내용 바로 저장
+                    </button>
+                    <button type="button" onclick="cancelEditSanctuaryWish()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[11px] cursor-pointer">취소</button>
+                </div>
+            </div>
             <div class="w-full max-w-[620px] bg-stone-900/80 border border-amber-200/20 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <button onclick="setPaperTheme('hanji')" data-theme="hanji" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-100 text-stone-900 ring-2 ring-amber-400">Korean Hanji</button>
@@ -1848,10 +2207,10 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v3 · My Cosmic Sanctuary</h3>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/35 text-cyan-200 text-[9.5px] font-bold tracking-wide">V3</span>
+                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v5 · My Cosmic Sanctuary</h3>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-cyan-500/35 to-amber-500/30 border border-cyan-300/50 text-cyan-50 text-[9.5px] font-bold tracking-wide">V5 · 3D + 360°</span>
                         </div>
-                        <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 판타지 영토를 넓히고, 소원의 집 안팎을 꾸미며 달성 금고에 다이아를 모아보세요.</p>
+                        <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 360° 실사풍 로드뷰를 둘러보고, 나만의 목적지·의견을 남기며 소원이 각인된 다이아를 금고에 모아보세요.</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -1901,8 +2260,16 @@
                         <span>🏠</span><span id="scTabIndoorLabel">집 안 (소망 보관실)</span>
                     </button>
                     <button type="button" id="scTabVault" onclick="setSanctuaryViewMode('vault')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer">
-                        <span>🏛️</span><span id="scTabVaultLabel">달성 금고</span>
-                        <span id="scVaultCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-500/30 text-emerald-200 text-[10px] font-mono">0</span>
+                        <span>💎</span><span id="scTabVaultLabel">달성 금고</span>
+                        <span id="scVaultCountBadge" class="px-1.5 py-0.2 rounded-full bg-sky-500/30 text-sky-200 text-[10px] font-mono">0</span>
+                    </button>
+                    <button type="button" id="scTabSentPlaces" onclick="setSanctuaryViewMode('places')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📍</span><span id="scTabSentPlacesLabel">내가 보낸 곳</span>
+                        <span id="scSentPlacesCountBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500/25 text-amber-200 text-[10px] font-mono">0</span>
+                    </button>
+                    <button type="button" id="scTabFeedback" onclick="setSanctuaryViewMode('feedback')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer">
+                        <span>💬</span><span id="scTabFeedbackLabel">의견 남기기</span>
+                        <span id="scFeedbackCountBadge" class="px-1.5 py-0.2 rounded-full bg-indigo-500/30 text-indigo-200 text-[10px] font-mono">0</span>
                     </button>
                     <button type="button" id="scTabTrash" onclick="setSanctuaryViewMode('trash')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer">
                         <span>🗑️</span><span id="scTabTrashLabel">휴지통</span>
@@ -1914,23 +2281,49 @@
                 </div>
             </div>
 
+            <!-- Persistent Always-Accessible Write/Edit Guide Bar -->
+            <div id="sanctuaryPersistentGuideBar" class="sc-guide-strip px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-[11px] text-amber-100/95">
+                    <span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[10px] font-bold shrink-0">안내</span>
+                    <span id="sanctuaryPersistentGuideText">언제든 다시 작성하거나 내용을 고칠 수 있습니다.</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="setSanctuaryViewMode('places')" class="px-2.5 py-1 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-cyan-300/35 text-cyan-100 text-[10.5px] font-semibold transition cursor-pointer">
+                        📍 내가 보낸 곳 전체 보기
+                    </button>
+                    <button type="button" onclick="jumpToWritePostcard()" class="px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-stone-950 font-bold text-[10.5px] shadow transition cursor-pointer flex items-center gap-1">
+                        <span>✉️</span><span id="sanctuaryGuideCtaText">새 엽서 쓰기 / 내용 수정하러 가기</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Scrollable Content -->
             <div class="flex-1 overflow-y-auto sanctuary-panel-scroll p-3 sm:p-4 space-y-3 pb-20 sm:pb-5">
 
-                <!-- Collapsible Custom Destination Creator (Sanctuary) -->
-                <div id="sanctuaryCustomDestForm" class="hidden rounded-2xl bg-indigo-950/85 border border-cyan-300/40 p-3.5 shadow-lg">
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="sanctuaryCustomDestHeading" class="text-xs sm:text-sm font-bold text-cyan-100"><i class="fa-solid fa-sparkles text-amber-300 mr-1.5"></i>원하는 목적지 직접 만들기 (무료 고유 세계관 자동 생성)</span>
+                <!-- Collapsible Custom Destination Creator (Sanctuary v4) -->
+                <div id="sanctuaryCustomDestForm" class="hidden rounded-2xl bg-indigo-950/90 border border-cyan-300/45 p-3.5 shadow-lg space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span id="sanctuaryCustomDestHeading" class="text-xs sm:text-sm font-bold text-cyan-100"><i class="fa-solid fa-sparkles text-amber-300 mr-1.5"></i>나만의 목적지 추가 (원하는 풍경의 360° 로드뷰 즉시 생성)</span>
                         <button type="button" onclick="toggleCustomDestForm('sanctuary', false)" class="text-xs text-slate-300 hover:text-amber-200 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <input id="sanctuaryCustomDestInput" type="text" maxlength="36" placeholder="예: 2030년의 나, 우리 가족 별, 제주 은하수 언덕"
+                        <input id="sanctuaryCustomDestInput" type="text" maxlength="36" placeholder="목적지 이름 (예: 2030년의 나, 제주 은하수 언덕)"
                             onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDestFrom('sanctuary');}"
-                            class="sm:col-span-9 bg-slate-900/90 border border-cyan-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                            class="sm:col-span-5 bg-slate-900/90 border border-cyan-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                        <select id="sanctuaryCustomDestVibe" class="sm:col-span-4 bg-slate-900/90 border border-cyan-200/30 rounded-xl px-3 py-2 text-xs text-cyan-50 focus:outline-none focus:border-cyan-300">
+                            <option value="island">🌊 섬·바다 (해안·등불·물결 반사)</option>
+                            <option value="mountain">🏰 산·성곽 (설산·안개 성채·별하늘)</option>
+                            <option value="forest">🌲 숲·정원 (비밀 정원·반딧불·달빛)</option>
+                            <option value="cosmos">🌌 우주·오로라 (오로라·부유섬·고리 행성)</option>
+                            <option value="city">🌃 도시·야경 (강변 스카이라인·빛 반사)</option>
+                        </select>
                         <button type="button" onclick="submitCustomDestFrom('sanctuary')" class="sm:col-span-3 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-xs shadow cursor-pointer">
                             <i class="fa-solid fa-plus mr-1"></i><span id="sanctuaryCustomDestSaveBtn">목적지 만들기</span>
                         </button>
                     </div>
+                    <input id="sanctuaryCustomDestNote" type="text" maxlength="100" placeholder="나만의 메모 (선택: 예) 가족과 언젠가 꼭 함께 가고 싶은 조용한 별빛 언덕)"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDestFrom('sanctuary');}"
+                        class="w-full bg-slate-900/80 border border-cyan-200/25 rounded-xl px-3 py-1.5 text-[11.5px] text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
                 </div>
 
                 <!-- Collapsible Free Trial Wish Form -->
@@ -1964,7 +2357,52 @@
                             <button type="button" onclick="cancelSanctuaryTool()" class="px-2.5 py-0.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-amber-200/35 text-[11px] font-semibold cursor-pointer">취소</button>
                         </div>
 
-                        <div class="sc-world-frame">
+                        <!-- 360° Road-View vs Territory Builder Toggle -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-cyan-300/30">
+                                <button type="button" id="scWorldSub360Btn" onclick="setSanctuaryWorldSubMode('360')" class="px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5">
+                                    <span>🌐</span><span>360° 실사풍 로드뷰</span>
+                                </button>
+                                <button type="button" id="scWorldSubMapBtn" onclick="setSanctuaryWorldSubMode('map')" class="px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5">
+                                    <span>🗺️</span><span>기지 영토 배치맵 (슬롯·깃발)</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="setSanctuaryViewMode('feedback')" class="px-2.5 py-1 rounded-full bg-indigo-500/25 hover:bg-indigo-500/45 border border-indigo-300/40 text-indigo-100 text-[10.5px] font-semibold transition cursor-pointer">
+                                💬 목적지·화면 의견 남기기 (즉시 반영)
+                            </button>
+                        </div>
+
+                        <!-- 360° Interactive Panoramic Road-View Viewport -->
+                        <div id="sc360ViewerWrap" class="sc-360-viewport" aria-label="360 degree planet panorama viewer">
+                            <div id="sc360ThreeContainer" class="sc-360-three"></div>
+                            <div id="sc360FallbackLayer" class="sc-360-fallback hidden"></div>
+                            <div id="sc360Loading" class="sc-360-loading">
+                                <i class="fa-solid fa-compass fa-spin text-xl text-cyan-300"></i>
+                                <span>행성 360° 실사풍 파노라마 생성 중…</span>
+                            </div>
+                            <div class="sc-360-hud-top">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span id="sc360PlanetBadge" class="sc-360-pill flex items-center gap-1.5">🌙 달 · 고요의 바다 기지</span>
+                                    <span id="sc360SceneDesc" class="hidden sm:inline-flex sc-360-pill text-cyan-200/90">어스라이즈 · 유리 돔 전망대</span>
+                                </div>
+                                <span id="sc360EngineTag" class="sc-360-pill text-emerald-200/95 font-mono text-[10px]">Three.js 360°</span>
+                            </div>
+                            <div class="sc-360-hud-bottom">
+                                <span id="sc360Hint" class="sc-360-pill text-amber-100/95">마우스나 손가락으로 끌어 360° 둘러보세요</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="sc360Zoom(-8)" class="sc-360-btn" title="확대" aria-label="확대"><i class="fa-solid fa-plus"></i></button>
+                                    <button type="button" onclick="sc360Zoom(8)" class="sc-360-btn" title="축소" aria-label="축소"><i class="fa-solid fa-minus"></i></button>
+                                    <button type="button" id="sc360AutoBtn" onclick="toggleSc360AutoOrbit()" class="sc-360-btn is-active" title="자동 둘러보기">
+                                        <i class="fa-solid fa-rotate"></i><span>자동 둘러보기</span>
+                                    </button>
+                                    <button type="button" id="sc360FsBtn" onclick="toggleSc360Fullscreen()" class="sc-360-btn" title="전체화면">
+                                        <i class="fa-solid fa-expand"></i><span class="hidden sm:inline">전체화면</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="scTerritoryMapWrap" class="hidden sc-world-frame">
                             <canvas id="sanctuaryAmbientCanvas" class="sc-ambient-canvas"></canvas>
                             <svg id="sanctuarySvgPlot" viewBox="0 0 800 420" class="relative z-[3] w-full h-auto block select-none" aria-label="My Cosmic Sanctuary Expansive World">
                                 <defs>
@@ -2108,10 +2546,10 @@
                 <div id="sanctuaryVaultView" class="hidden space-y-3">
                     <div class="rounded-2xl bg-gradient-to-r from-emerald-950/70 via-slate-900/90 to-sky-950/70 border border-emerald-300/35 p-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h4 id="sanctuaryVaultTitle" class="text-sm sm:text-base font-bold text-emerald-100 flex items-center gap-2">
-                                <span>🏛️</span><span>달성 금고 · Achieved Wish Vault</span>
+                            <h4 id="sanctuaryVaultTitle" class="text-sm sm:text-base font-bold text-sky-100 flex items-center gap-2">
+                                <span>💎</span><span>다이아 각인 달성 금고 · Engraved Diamond Vault</span>
                             </h4>
-                            <p id="sanctuaryVaultDesc" class="text-xs text-emerald-100/75 mt-0.5">소원을 달성하면 자동으로 이곳에 영구 보관되며, 다이아 💎 +1과 별빛 크레딧 ✨ +50이 지급됩니다.</p>
+                            <p id="sanctuaryVaultDesc" class="text-xs text-sky-100/80 mt-0.5">소원을 달성할 때마다 그 소원 문구·행성·달성일이 새겨진 3D 다이아몬드가 금고에 차곡차곡 쌓입니다. 카드를 클릭하면 확대 인증서를 볼 수 있어요.</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <div class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-300/45 text-sky-100 text-xs font-bold font-mono">
@@ -2123,6 +2561,53 @@
                         </div>
                     </div>
                     <div id="sanctuaryVaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- MODE: MY SENT PLACES (내가 보낸 곳 전체 보기) -->
+                <div id="sanctuarySentPlacesView" class="hidden space-y-3">
+                    <div class="rounded-2xl bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-indigo-950/65 border border-amber-300/35 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-sm sm:text-base font-bold text-amber-100 flex items-center gap-2">
+                                <span>📍</span><span>내가 보낸 곳 전체 보기 · My Sent Destinations</span>
+                            </h4>
+                            <p class="text-xs text-amber-100/75 mt-0.5">소망을 보낸 모든 행성과 나만의 목적지를 한눈에 확인하고, 버튼 한 번으로 해당 행성의 360° 로드뷰로 바로 이동하세요.</p>
+                        </div>
+                        <button type="button" onclick="toggleCustomDestForm('sanctuary', true)" class="px-3 py-1.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/45 border border-cyan-300/45 text-cyan-100 text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1"></i>새 목적지 추가
+                        </button>
+                    </div>
+                    <div id="sanctuarySentPlacesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- MODE: INSTANT OPINION / FEEDBACK (목적지·화면 의견 남기기) -->
+                <div id="sanctuaryFeedbackView" class="hidden space-y-3">
+                    <div class="rounded-2xl bg-gradient-to-r from-indigo-950/80 via-slate-900/90 to-cyan-950/70 border border-indigo-300/40 p-4 space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm sm:text-base font-bold text-indigo-100 flex items-center gap-2">
+                                    <span>💬</span><span>목적지·화면 의견 남기기 (즉시 반영)</span>
+                                </h4>
+                                <p class="text-xs text-indigo-100/75 mt-0.5">원하는 새 행성/장소, 360° 풍경 개선 아이디어, 불편한 점을 남겨주세요.</p>
+                            </div>
+                            <button type="button" onclick="copyAllSanctuaryFeedback()" class="px-3 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/45 text-amber-100 text-[11px] font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i><span>전체 의견 복사 (대표님 개발용)</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <select id="sanctuaryFeedbackTarget" class="sm:col-span-4 bg-slate-900/90 border border-indigo-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-cyan-300"></select>
+                            <input id="sanctuaryFeedbackInput" type="text" maxlength="200" placeholder="예: 화성 기지에 협곡 전망대와 야간 오로라 조명도 추가해주세요!"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();submitSanctuaryFeedback();}"
+                                class="sm:col-span-6 bg-slate-900/90 border border-indigo-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+                            <button type="button" onclick="submitSanctuaryFeedback()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 hover:from-cyan-300 hover:to-indigo-300 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                                즉시 등록
+                            </button>
+                        </div>
+                        <p class="text-[10.5px] text-slate-300/85 bg-slate-950/55 border border-slate-700/70 rounded-xl px-3 py-1.5">
+                            <i class="fa-solid fa-circle-info text-cyan-300 mr-1"></i>현재 의견은 이 브라우저(<code>localStorage</code>)에 즉시 저장되며, 추후 Supabase 또는 이메일 백엔드에 그대로 연결해 중앙 수집할 수 있도록 준비되어 있습니다.
+                        </p>
+                    </div>
+                    <div id="sanctuaryFeedbackList" class="space-y-2"></div>
                 </div>
 
                 <!-- MODE: TRASH (휴지통 · 삭제된 소망 복원) -->
@@ -2143,13 +2628,42 @@
         </div>
     </div>
 
+    <!-- Engraved Diamond Certificate Modal (다이아 각인 인증서 모달) -->
+    <div id="diamondCertModal" class="hidden fixed inset-0 z-[70] bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="diamondCertTitle" onclick="if(event.target===this)closeDiamondCertModal()">
+        <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-900 via-sky-950/80 to-slate-950 border border-sky-300/55 p-6 shadow-2xl text-center space-y-4 overflow-hidden">
+            <button type="button" onclick="closeDiamondCertModal()" aria-label="Close certificate" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-sky-100 border border-sky-200/25 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-[10.5px] font-mono tracking-[0.2em] text-sky-300/90 uppercase">WISH-POSTCARD UNIVERSALEON</div>
+            <h4 id="diamondCertTitle" class="font-display text-lg font-bold text-amber-50">다이아몬드 소원 각인 인증서</h4>
+            <div id="diamondCertGemSlot" class="diamond-cert-gem"></div>
+            <div class="diamond-etch-plaque rounded-2xl p-4 space-y-2">
+                <p id="diamondCertWishText" class="text-sm sm:text-base font-bold text-sky-50 leading-relaxed"></p>
+                <div class="text-[11px] text-cyan-200/90 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 border-t border-sky-200/20">
+                    <span id="diamondCertPlanet"></span>
+                    <span id="diamondCertDate" class="font-mono text-amber-200/90"></span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-sky-300/30 text-[11px] font-mono text-sky-200">
+                <span>SERIAL</span>
+                <span id="diamondCertSerial" class="font-bold text-amber-200"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="copyDiamondCert()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 hover:from-sky-300 hover:to-cyan-200 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                    <i class="fa-regular fa-copy mr-1"></i>인증서 문구 복사
+                </button>
+                <button type="button" onclick="closeDiamondCertModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-semibold cursor-pointer">닫기</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Persistent Floating "Write a Postcard" Guide Button (Visible Everywhere) -->
     <button type="button" id="floatingWritePostcardBtn" onclick="jumpToWritePostcard()"
         class="fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 text-stone-950 cursor-pointer border border-amber-100/70">
         <span class="text-lg leading-none">✉️</span>
         <span class="flex flex-col items-start leading-tight text-left">
             <span id="floatingWritePostcardTitle" class="text-xs sm:text-[13px] font-extrabold tracking-tight">새 소망 엽서 쓰기</span>
-            <span id="floatingWritePostcardSub" class="text-[9.5px] font-semibold text-stone-800/85">원할 때 언제든 엽서 작성으로 이동</span>
+            <span id="floatingWritePostcardSub" class="text-[9.5px] font-semibold text-stone-800/85">언제든 다시 작성·수정 가능</span>
         </span>
     </button>
 
@@ -2437,10 +2951,84 @@
             confirmEmptyTrash: false,
             rewardedWishIds: [],
             achievedRewardedIds: [],
-            achievedDiamondIds: []
+            achievedDiamondIds: [],
+            worldSubMode: '360'
         };
         let sanctuaryAnimFrameId = null;
         let sanctuaryAnimParticles = [];
+        let editingSanctuaryWishId = null;
+        const HERO_ACT_DURATION_MS = 4200;
+        const HERO_FLIGHT_ACTS = [
+            { badge: 'ACT 1 · 소망 봉인 (하늘 도약)',     sub: '빛나는 밀랍 봉인 엽서가 푸른 대기권과 금빛 구름을 뚫고 떠오릅니다' },
+            { badge: 'ACT 2 · AI 자율 비행체 탑승',       sub: '미래형 자율 비행체가 엽서를 에너지 크래들에 부드럽게 안착시킵니다' },
+            { badge: 'ACT 3 · 우주 진입 · 초공간 항해',   sub: '지구 대기권 지평선을 넘어 성운과 별빛 스트릭 사이를 고속 비행합니다' },
+            { badge: 'ACT 4 · 목적지 기지 강하',          sub: '빛나는 해안·수면 반사 위로 우주 기지 돔이 펼쳐지며 부드럽게 강하합니다' },
+            { badge: 'ACT 5 · 미래형 우체통 도착 완료',   sub: '크리스탈 소망 우체통으로 금빛 빔과 함께 엽서가 안착하며 별빛 파동이 퍼집니다' }
+        ];
+        const HERO_FLIGHT_PLANETS = {
+            moon:   { label: '달',     skyTop: '#020512', skyMid: '#0b1838', glow: '#93c5fd', neb1: '#38bdf8', neb2: '#818cf8', groundTop: '#1e293b', groundBot: '#090f1d', dome: '#38bdf8', orbMain: '#60a5fa', orbSub: '#1d4ed8', ring: false, water: true  },
+            mars:   { label: '화성',   skyTop: '#140609', skyMid: '#4c1614', glow: '#fb923c', neb1: '#f97316', neb2: '#f43f5e', groundTop: '#7c2d12', groundBot: '#290d07', dome: '#fbbf24', orbMain: '#f97316', orbSub: '#9a3412', ring: false, water: false },
+            saturn: { label: '토성',   skyTop: '#0e071a', skyMid: '#3b1d45', glow: '#fde68a', neb1: '#fbbf24', neb2: '#a855f7', groundTop: '#45240d', groundBot: '#190c05', dome: '#fde68a', orbMain: '#f59e0b', orbSub: '#92400e', ring: true,  water: true  },
+            aurora: { label: '오로라', skyTop: '#030816', skyMid: '#0b324f', glow: '#2dd4bf', neb1: '#2dd4bf', neb2: '#c084fc', groundTop: '#0f394c', groundBot: '#051520', dome: '#67e8f9', orbMain: '#2dd4bf', orbSub: '#7c3aed', ring: true,  water: true  }
+        };
+        const heroFlightState = {
+            act: 0,
+            actProgress: 0,
+            playing: true,
+            planetKey: 'moon',
+            lastTs: 0,
+            rafId: null,
+            mouseX: 0,
+            mouseY: 0,
+            smoothX: 0,
+            smoothY: 0,
+            stars: [],
+            particles: []
+        };
+        let activeDiamondCertWishId = null;
+        const SC_FEEDBACK_V4_STORAGE_KEY = 'wish_postcard_sanctuary_feedback_v4';
+        const SC_VIBE_META = {
+            island:   { labelKo: '섬·바다',     labelEn: 'Island & Sea',      emoji: '🌊', descKo: '해안 섬 · 물결 반사 · 등불' },
+            mountain: { labelKo: '산·성곽',     labelEn: 'Mountain & Castle', emoji: '🏰', descKo: '설산 능선 · 안개 성채 · 별하늘' },
+            forest:   { labelKo: '숲·정원',     labelEn: 'Forest & Garden',   emoji: '🌲', descKo: '달빛 숲길 · 정원 · 반딧불' },
+            cosmos:   { labelKo: '우주·오로라', labelEn: 'Cosmos & Aurora',   emoji: '🌌', descKo: '오로라 · 부유섬 · 행성 고리' },
+            city:     { labelKo: '도시·야경',   labelEn: 'City Night View',   emoji: '🌃', descKo: '강변 야경 · 빛 반사 · 스카이라인' }
+        };
+        const SC_PLANET_SCENE_META = {
+            0: { vibe: 'island',   descKo: '어스라이즈 · 고요의 바다 유리 돔 전망대' },
+            1: { vibe: 'mountain', descKo: '올림푸스 붉은 협곡 · 황혼 태양광 기지' },
+            2: { vibe: 'cosmos',   descKo: '유로파 얼음 바다 · 거대 목성 지평선' },
+            3: { vibe: 'cosmos',   descKo: '타이탄 호수 · 360° 토성 고리 아치' },
+            4: { vibe: 'island',   descKo: '트리톤 얼음 간헐천 · 사파이어 오로라' },
+            5: { vibe: 'forest',   descKo: '쌍성 일몰 · 생체발광 초원과 등불 강' },
+            6: { vibe: 'island',   descKo: '천랑성 항구 · 수정 아치와 거울 바다' },
+            7: { vibe: 'cosmos',   descKo: '오리온 성운 · 부유섬과 빛의 폭포' },
+            8: { vibe: 'forest',   descKo: '이화 백화 섬 · 벚꽃 정자와 황혼 호수' },
+            9: { vibe: 'mountain', descKo: '우주의 끝 절벽 · 나선 은하와 인피니티 풀' }
+        };
+        const sc360State = {
+            renderer: null,
+            scene: null,
+            camera: null,
+            sphere: null,
+            currentPlanetId: null,
+            textureCache: {},
+            dataUrlCache: {},
+            useFallback: false,
+            yaw: 0.35,
+            pitch: 0.04,
+            targetYaw: 0.35,
+            targetPitch: 0.04,
+            fov: 68,
+            targetFov: 68,
+            autoOrbit: true,
+            dragging: false,
+            lastX: 0,
+            lastY: 0,
+            pinchDist: 0,
+            rafId: null,
+            eventsBound: false
+        };
 
         const CUSTOM_DESTINATION_PALETTES = [
             { emoji: '🌠', sky: ['#1a1040', '#0d1b3d', '#050814'], ground: ['#2e2063', '#1e293b', '#0f172a'], rim: ['#38bdf8', '#f472b6', '#fde68a'], aura: '#a855f7', orb: '#ec4899', ring: '#7dd3fc', arc: '#fef08a', under: '#110c2b' },
@@ -2546,8 +3134,8 @@
             ko: {
                 headerSubtitle: '첫 방문자 달 3회 무료 발사 · 4회차부터 유료 전환($5.00+)',
                 archiveBtn: '보관함',
-                stage1Title: '소망 엽서를 눌러 시작하세요',
-                stage1Sub: '처음 접속자에게 달 발송을 3회까지 무료로 제공하며, 4번째부터는 최소 $5.00 이상 유료로 전환되어 더 먼 행성과 상상의 세계로 이어집니다.',
+                stage1Title: '당신의 소망이 자율 비행체를 타고 우주로 떠납니다',
+                stage1Sub: '금빛으로 봉인된 엽서가 AI 자율 비행체에 탑승해 대기권을 넘어 원하는 행성의 미래형 크리스탈 우체통에 도착하는 순간을 실시간 3D로 만나보세요.',
                 customWorldBtn: '🌌 상상의 세계 추가 (2회마다 50% 할인)',
                 feedbackBtn: '💡 개선·목적지 제안',
                 adBadge: '🌍 GLOBAL LAUNCH · 전 세계 발송',
@@ -5320,7 +5908,7 @@
             sanctuaryState.customDestinations = loaded;
         }
 
-        function createCustomDestination(rawName) {
+        function createCustomDestination(rawName, vibeKey, noteText) {
             const name = String(rawName || '').trim().slice(0, 36);
             if (!name) return null;
             const existing = PLANET_DESTINATIONS.find(p => p.isUserCustomDest && (p.nameKo === name || p.nameEn === name));
@@ -5339,6 +5927,8 @@
                 distanceLabel: 'CUSTOM ∞',
                 x: 42 + ((newId * 37) % 420),
                 y: 22 + ((newId * 19) % 110),
+                vibe: SC_VIBE_META[vibeKey] ? vibeKey : 'cosmos',
+                note: (noteText || '').trim().slice(0, 100),
                 isCustomWorld: true,
                 isUserCustomDest: true,
                 theme
@@ -5369,18 +5959,29 @@
             const inputId = isSanctuary ? 'sanctuaryCustomDestInput' : 'stage4CustomDestInput';
             const inp = document.getElementById(inputId);
             const rawName = (inp?.value || '').trim();
+            const vibeEl = document.getElementById('sanctuaryCustomDestVibe');
+            const noteEl = document.getElementById('sanctuaryCustomDestNote');
+            const vibeKey = isSanctuary && vibeEl ? vibeEl.value : 'cosmos';
+            const noteText = isSanctuary && noteEl ? noteEl.value.trim() : '';
             const isEn = currentLang === 'en';
             if (!rawName) {
                 showToast(isEn ? 'Please enter a destination name.' : '만들고 싶은 목적지 이름을 입력해 주세요.');
                 inp?.focus();
                 return;
             }
-            const result = createCustomDestination(rawName);
+            const result = createCustomDestination(rawName, vibeKey, noteText);
             if (!result || !result.dest) return;
             const dest = result.dest;
             const theme = getSanctuaryTheme(dest.id);
             if (inp) inp.value = '';
+            if (isSanctuary && noteEl) noteEl.value = '';
             toggleCustomDestForm(context, false);
+            if (isSanctuary) {
+                sanctuaryState.viewMode = 'outdoor';
+                sanctuaryState.worldSubMode = '360';
+                delete sc360State.textureCache[dest.id];
+                delete sc360State.dataUrlCache[dest.id];
+            }
 
             const stage4Sel = document.getElementById('planetSelect');
             if (typeof renderPlanetDropdownAndMap === 'function') renderPlanetDropdownAndMap();
@@ -5639,7 +6240,7 @@
             if (typeof showStage === 'function') showStage(2);
             try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
             setTimeout(() => {
-                const wishInp = document.getElementById('wishText') || document.querySelector('#stage-2 textarea, #stage-2 input[type="text"]');
+                const wishInp = document.getElementById('wishTextarea') || document.querySelector('#stage-2 textarea, #stage-2 input[type="text"]');
                 if (wishInp) wishInp.focus();
             }, 120);
         }
@@ -5665,7 +6266,7 @@
         }
 
         function setSanctuaryViewMode(mode) {
-            const allowed = ['outdoor', 'indoor', 'vault', 'trash'];
+            const allowed = ['outdoor', 'indoor', 'vault', 'places', 'feedback', 'trash'];
             sanctuaryState.viewMode = allowed.includes(mode) ? mode : 'outdoor';
             sanctuaryState.confirmDeleteTrashId = null;
             sanctuaryState.confirmEmptyTrash = false;
@@ -5759,6 +6360,7 @@
             const currentAchieved = getAchievedWishesSorted().length;
             w.achieved = true;
             w.achievedAt = new Date().toISOString().slice(0, 10);
+            if (!w.diamondSerial) { w.diamondSerial = buildDiamondSerial(w, getAchievedWishesSorted().length + 1); }
             w.achievedOrder = currentAchieved + 1;
             w.inVault = true;
             const newUnlocked = getUnlockedTierCount();
@@ -6313,9 +6915,58 @@
             }
         }
 
+        function buildDiamondGemSvg(uid, isLarge) {
+            const w = isLarge ? 112 : 62;
+            const h = isLarge ? 104 : 58;
+            return `
+                <svg viewBox="0 0 120 110" width="${w}" height="${h}" class="block" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="dgTop_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f0f9ff"/>
+                            <stop offset="50%" stop-color="#7dd3fc"/>
+                            <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                        <linearGradient id="dgLeft_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#bae6fd"/>
+                            <stop offset="100%" stop-color="#0284c7"/>
+                        </linearGradient>
+                        <linearGradient id="dgRight_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#e0f2fe"/>
+                            <stop offset="55%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#4f46e5"/>
+                        </linearGradient>
+                        <linearGradient id="dgCenter_${uid}" x1="50%" y1="0%" x2="50%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+                            <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.92"/>
+                            <stop offset="100%" stop-color="#0369a1" stop-opacity="0.98"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="32,14 88,14 112,42 60,102 8,42" fill="url(#dgCenter_${uid})" stroke="#e0f2fe" stroke-width="2" stroke-linejoin="round"/>
+                    <polygon points="32,14 88,14 78,42 42,42" fill="url(#dgTop_${uid})" opacity="0.95"/>
+                    <polygon points="32,14 42,42 8,42" fill="url(#dgLeft_${uid})" opacity="0.9"/>
+                    <polygon points="88,14 112,42 78,42" fill="url(#dgRight_${uid})" opacity="0.92"/>
+                    <polygon points="8,42 42,42 60,102" fill="url(#dgLeft_${uid})" opacity="0.88"/>
+                    <polygon points="112,42 78,42 60,102" fill="url(#dgRight_${uid})" opacity="0.92"/>
+                    <polygon points="42,42 78,42 60,102" fill="url(#dgCenter_${uid})" opacity="0.96"/>
+                    <circle cx="48" cy="28" r="3" fill="#ffffff" opacity="0.95"/>
+                    <circle cx="72" cy="48" r="2" fill="#e0f2fe" opacity="0.9"/>
+                </svg>`;
+        }
+
+        function buildDiamondSerial(wish, orderIdx) {
+            const yr = String((wish && (wish.achievedAt || wish.createdAt)) || '2026').slice(0, 4);
+            const num = String(orderIdx || 1).padStart(4, '0');
+            const seed = hashStringSeed(String(wish?.id || '') + '|' + String(wish?.title || ''));
+            const tag = (seed % 46656).toString(36).toUpperCase().padStart(3, '0');
+            return `EWH-DIA-${yr}-${num}-${tag}`;
+        }
+
         function renderVaultView() {
             const isEn = currentLang === 'en';
             const achieved = getAchievedWishesSorted();
+            achieved.forEach((w, idx) => {
+                if (!w.diamondSerial) w.diamondSerial = buildDiamondSerial(w, w.achievedOrder || (idx + 1));
+            });
             const dEl = document.getElementById('scVaultDiamondsReadout');
             const tEl = document.getElementById('scVaultTotalReadout');
             if (dEl) dEl.innerText = String(sanctuaryState.diamonds || 0);
@@ -6325,27 +6976,83 @@
             if (!grid) return;
             if (achieved.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full text-center py-12 rounded-2xl border border-dashed border-emerald-300/30 text-slate-300 text-xs space-y-2">
-                        <div class="text-3xl">🏛️</div>
-                        <p>${isEn ? 'No achieved wishes in the Vault yet. Mark a wish achieved to store it here and earn 💎+1!' : '아직 달성 금고에 보관된 소원이 없어요. 소원을 달성하면 자동으로 이곳에 보관되고 💎+1이 지급돼요!'}</p>
+                    <div class="col-span-full text-center py-12 rounded-2xl border border-dashed border-sky-300/35 text-slate-300 text-xs space-y-2.5 bg-slate-900/50">
+                        <div class="flex justify-center opacity-70">${buildDiamondGemSvg('empty', false)}</div>
+                        <p class="font-bold text-sky-100">${isEn ? 'No engraved diamonds yet.' : '아직 금고에 각인된 다이아몬드가 없어요.'}</p>
+                        <p class="text-[11px] text-slate-300/85">${isEn ? 'Mark any wish achieved to forge a glowing diamond engraved with your wish!' : '소원을 달성하면 그 소원 문구·행성·달성일이 각인된 💎 다이아몬드가 이곳에 차곡차곡 진열됩니다!'}</p>
                     </div>`;
                 return;
             }
             grid.innerHTML = achieved.map((w, idx) => {
+                const orderNo = w.achievedOrder || (idx + 1);
                 const theme = getSanctuaryTheme(Number(w.planetId || 0));
+                const fullWish = w.fullText || w.title;
+                const safeId = escapeHtml(String(w.id).replace(/[^a-zA-Z0-9_]/g, ''));
                 return `
-                    <div class="rounded-2xl bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-300/40 p-4 space-y-2 shadow-lg">
+                    <div onclick="openDiamondCertModal('${w.id}')" class="diamond-vault-card rounded-2xl p-4 space-y-3 cursor-pointer flex flex-col justify-between">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/45 text-emerald-200 text-[10px] font-bold">🏆 #${w.achievedOrder || (idx + 1)} · 💎+1</span>
-                            <span class="text-[10px] font-mono text-slate-400">${escapeHtml(w.achievedAt || w.createdAt)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/55 text-sky-100 text-[10px] font-bold font-mono">💎 #${orderNo}</span>
+                            <span class="text-[10px] font-mono text-amber-200/85">${escapeHtml(w.achievedAt || w.createdAt)}</span>
                         </div>
-                        <p class="text-sm font-bold text-amber-50">"${escapeHtml(w.fullText || w.title)}"</p>
-                        <div class="flex items-center justify-between gap-2 pt-1 border-t border-emerald-200/15">
-                            <span class="text-[11px] text-cyan-200/85 truncate">${theme.emoji} ${escapeHtml(w.destination)}</span>
-                            <button type="button" onclick="deleteSanctuaryWish('${w.id}')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10px] cursor-pointer"><i class="fa-regular fa-trash-can mr-1"></i>${isEn ? 'Trash' : '삭제'}</button>
+                        <div class="flex flex-col items-center text-center gap-2 py-1">
+                            <div class="diamond-3d-gem">${buildDiamondGemSvg(safeId + '_' + idx, false)}</div>
+                            <div class="diamond-etch-plaque w-full rounded-xl px-3 py-2">
+                                <p class="text-xs font-bold text-sky-50 line-clamp-2 leading-snug">"${escapeHtml(fullWish)}"</p>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="text-[10px] font-mono text-sky-300/80 text-center truncate">${escapeHtml(w.diamondSerial)}</div>
+                            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-sky-200/15">
+                                <span class="text-[11px] text-cyan-100/90 truncate">${theme.emoji} ${escapeHtml(w.destination)}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="event.stopPropagation(); editSanctuaryWish('${w.id}')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-amber-500/25 text-amber-200 border border-amber-300/30 text-[10px] cursor-pointer" title="수정하기"><i class="fa-solid fa-pen"></i></button>
+                                    <button type="button" onclick="event.stopPropagation(); deleteSanctuaryWish('${w.id}')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10px] cursor-pointer" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                                </div>
+                            </div>
                         </div>
                     </div>`;
             }).join('');
+        }
+
+        function openDiamondCertModal(wishId) {
+            const achieved = getAchievedWishesSorted();
+            const w = achieved.find(item => item.id === wishId);
+            if (!w) return;
+            if (!w.diamondSerial) w.diamondSerial = buildDiamondSerial(w, w.achievedOrder || 1);
+            activeDiamondCertWishId = w.id;
+            const theme = getSanctuaryTheme(Number(w.planetId || 0));
+            const gemSlot = document.getElementById('diamondCertGemSlot');
+            if (gemSlot) gemSlot.innerHTML = buildDiamondGemSvg('cert_' + hashStringSeed(w.id), true);
+            const wt = document.getElementById('diamondCertWishText');
+            if (wt) wt.innerText = `"${w.fullText || w.title}"`;
+            const pl = document.getElementById('diamondCertPlanet');
+            if (pl) pl.innerText = `${theme.emoji} ${w.destination}`;
+            const dt = document.getElementById('diamondCertDate');
+            if (dt) dt.innerText = `달성일: ${w.achievedAt || w.createdAt}`;
+            const sr = document.getElementById('diamondCertSerial');
+            if (sr) sr.innerText = w.diamondSerial;
+            document.getElementById('diamondCertModal')?.classList.remove('hidden');
+        }
+
+        function closeDiamondCertModal() {
+            document.getElementById('diamondCertModal')?.classList.add('hidden');
+        }
+
+        function copyDiamondCert() {
+            const w = sanctuaryState.wishes.find(item => item.id === activeDiamondCertWishId);
+            if (!w) return;
+            const text = [
+                '💎 WISH-POSTCARD UNIVERSALEON — 다이아몬드 각인 인증서',
+                `소원: "${w.fullText || w.title}"`,
+                `목적지: ${w.destination}`,
+                `달성일: ${w.achievedAt || w.createdAt}`,
+                `고유 시리얼: ${w.diamondSerial || buildDiamondSerial(w, 1)}`
+            ].join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('💎 다이아 각인 인증서 내용을 복사했어요!'));
+            } else {
+                showToast('복사 권한이 없어 시리얼 코드를 직접 복사해 주세요.');
+            }
         }
 
         function renderTrashView() {
@@ -6421,11 +7128,20 @@
 
             // Tab active styles & view visibility
             const tabMap = {
-                outdoor: ['scTabOutdoor', 'sanctuaryOutdoorView'],
-                indoor:  ['scTabIndoor',  'sanctuaryIndoorView'],
-                vault:   ['scTabVault',   'sanctuaryVaultView'],
-                trash:   ['scTabTrash',   'sanctuaryTrashView']
+                outdoor:  ['scTabOutdoor',    'sanctuaryOutdoorView'],
+                indoor:   ['scTabIndoor',     'sanctuaryIndoorView'],
+                vault:    ['scTabVault',      'sanctuaryVaultView'],
+                places:   ['scTabSentPlaces', 'sanctuarySentPlacesView'],
+                feedback: ['scTabFeedback',   'sanctuaryFeedbackView'],
+                trash:    ['scTabTrash',      'sanctuaryTrashView']
             };
+            const spBadge = document.getElementById('scSentPlacesCountBadge');
+            if (spBadge) {
+                const uniqPlaces = new Set(sanctuaryState.wishes.map(w => Number(w.planetId || 0)));
+                spBadge.innerText = String(uniqPlaces.size);
+            }
+            const fbBadge = document.getElementById('scFeedbackCountBadge');
+            if (fbBadge) fbBadge.innerText = String(loadSanctuaryFeedbackList().length);
             Object.keys(tabMap).forEach(k => {
                 const [btnId, viewId] = tabMap[k];
                 const btn = document.getElementById(btnId);
@@ -6483,12 +7199,32 @@
                 renderVaultView();
                 return;
             }
+            if (mode === 'places') {
+                renderSentPlacesView();
+                return;
+            }
+            if (mode === 'feedback') {
+                renderSanctuaryFeedbackView();
+                return;
+            }
             if (mode === 'trash') {
                 renderTrashView();
                 return;
             }
 
-            // OUTDOOR WORLD RENDER
+            // OUTDOOR WORLD RENDER (360° Road-View vs Territory Plot Builder)
+            const subMode = sanctuaryState.worldSubMode || '360';
+            const wrap360 = document.getElementById('sc360ViewerWrap');
+            const wrapMap = document.getElementById('scTerritoryMapWrap');
+            const btn360 = document.getElementById('scWorldSub360Btn');
+            const btnMap = document.getElementById('scWorldSubMapBtn');
+            if (wrap360) wrap360.classList.toggle('hidden', subMode !== '360');
+            if (wrapMap) wrapMap.classList.toggle('hidden', subMode !== 'map');
+            if (btn360) btn360.className = `px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 ${subMode === '360' ? 'bg-cyan-500/35 text-cyan-50 border border-cyan-300/60' : 'text-slate-300 hover:text-white'}`;
+            if (btnMap) btnMap.className = `px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 ${subMode === 'map' ? 'bg-amber-500/30 text-amber-50 border border-amber-300/55' : 'text-slate-300 hover:text-white'}`;
+            if (subMode === '360') {
+                setTimeout(() => showSc360ForPlanet(activeId), 20);
+            }
             applySanctuaryPlanetTheme(activeId);
             renderTerritoryLayer(activeId);
             startSanctuaryAmbientCanvas(activeId);
@@ -6720,7 +7456,8 @@
                                     <div class="flex items-center gap-1 shrink-0">
                                         ${!w.achieved
                                             ? `<button type="button" onclick="event.stopPropagation(); markWishAchieved('${w.id}')" class="px-2 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-[10px] cursor-pointer">${isEn ? '💎+1' : '달성 💎+1'}</button>`
-                                            : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9.5px] font-bold">${isEn ? 'Vault' : '금고'}</span>`}
+                                            : `<button type="button" onclick="event.stopPropagation(); openDiamondCertModal('${w.id}')" class="px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-300/35 text-[9.5px] font-bold cursor-pointer">💎인증</button>`}
+                                        <button type="button" onclick="event.stopPropagation(); editSanctuaryWish('${w.id}')" class="px-1.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500/25 text-amber-200 border border-amber-300/25 text-[10px] cursor-pointer" title="${isEn ? 'Edit Wish' : '수정하기'}"><i class="fa-solid fa-pen"></i></button>
                                         <button type="button" onclick="event.stopPropagation(); deleteSanctuaryWish('${w.id}')" class="px-1.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10px] cursor-pointer" title="${isEn ? 'Move to Trash' : '삭제(휴지통)'}"><i class="fa-regular fa-trash-can"></i></button>
                                     </div>
                                 </div>
@@ -6738,8 +7475,1545 @@
             }
         });
 
+
+        // =========================================================================
+        // SANCTUARY V4: 360° ROAD-VIEW ENGINE, EDIT WISH, SENT PLACES & FEEDBACK
+        // =========================================================================
+
+        function setSanctuaryWorldSubMode(subMode) {
+            sanctuaryState.worldSubMode = subMode === 'map' ? 'map' : '360';
+            renderSanctuary();
+        }
+
+        function jumpToPlanet360(planetId) {
+            sanctuaryState.activePlanetId = Number(planetId || 0);
+            sanctuaryState.viewMode = 'outdoor';
+            sanctuaryState.worldSubMode = '360';
+            sanctuaryState.movingFromSlot = null;
+            saveSanctuaryState();
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal && modal.classList.contains('hidden') && typeof openSanctuaryModal === 'function') {
+                openSanctuaryModal();
+            } else {
+                renderSanctuary();
+            }
+        }
+
+        function getPlanetSceneInfo(planetId) {
+            const p = PLANET_DESTINATIONS.find(d => d.id === Number(planetId)) || PLANET_DESTINATIONS[0];
+            if (p && p.isUserCustomDest) {
+                const vKey = p.vibe && SC_VIBE_META[p.vibe] ? p.vibe : 'cosmos';
+                const vMeta = SC_VIBE_META[vKey];
+                return { vibe: vKey, descKo: p.note ? p.note : `${vMeta.emoji} ${vMeta.descKo}`, custom: true, planet: p };
+            }
+            const meta = SC_PLANET_SCENE_META[Number(planetId)] || { vibe: 'cosmos', descKo: '심우주 성운 · 별빛 기지' };
+            return { vibe: meta.vibe, descKo: meta.descKo, custom: false, planet: p };
+        }
+
+        // Seeded PRNG & fast 1D/2D smooth value noise + fBM
+        function makeSeededRng(seed) {
+            let s = (Math.abs(Math.floor(seed)) || 1) % 2147483647;
+            return () => {
+                s = (s * 16807) % 2147483647;
+                return (s - 1) / 2147483646;
+            };
+        }
+
+        function tileableNoise1D(x, period, seed) {
+            const i0 = Math.floor(x);
+            const f = x - i0;
+            const u = f * f * (3 - 2 * f);
+            const h = (n) => {
+                const wrapped = ((n % period) + period) % period;
+                const v = Math.sin(wrapped * 127.1 + seed * 311.7) * 43758.5453123;
+                return v - Math.floor(v);
+            };
+            return h(i0) * (1 - u) + h(i0 + 1) * u;
+        }
+
+        function tileableFbm1D(u, freq, octaves, seed) {
+            let sum = 0, amp = 0.5, norm = 0, f = freq;
+            for (let o = 0; o < octaves; o++) {
+                sum += tileableNoise1D(u * f, f, seed + o * 17.3) * amp;
+                norm += amp;
+                amp *= 0.5;
+                f *= 2;
+            }
+            return sum / norm;
+        }
+
+        function hexToRgba(hex, alpha) {
+            const c = (hex || '#ffffff').replace('#', '');
+            const r = parseInt(c.slice(0, 2), 16) || 255;
+            const g = parseInt(c.slice(2, 4), 16) || 255;
+            const b = parseInt(c.slice(4, 6), 16) || 255;
+            return `rgba(${r},${g},${b},${alpha})`;
+        }
+
+        // High-resolution 2048x1024 equirectangular procedural photorealistic-style panorama generator
+        function generatePlanetPanoramaCanvas(planetId) {
+            const W = 2048, H = 1024;
+            const horizon = H * 0.56;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+            const id = Number(planetId || 0);
+            const theme = getSanctuaryTheme(id);
+            const info = getPlanetSceneInfo(id);
+            const vibe = info.vibe;
+            const seed = id * 97 + hashStringSeed(info.planet?.nameKo || 'planet');
+            const rng = makeSeededRng(seed);
+
+            // Per-planet atmospheric palette overrides for unmistakable distinctness
+            const PALETTES = {
+                0: { sky: ['#02040a', '#091124', '#16233c', '#263954'], haze: '#64748b', mtn: ['#1e293b', '#334155', '#475569'], water: ['#091322', '#10203a'], light: '#e2e8f0', waterReflect: false, mode: 'moon' },
+                1: { sky: ['#17090d', '#3a1614', '#7c2d12', '#c2410c'], haze: '#fb923c', mtn: ['#431407', '#7c2d12', '#9a3412'], water: ['#2a0e09', '#5c2012'], light: '#fed7aa', waterReflect: false, mode: 'mars' },
+                2: { sky: ['#04091a', '#0a1f3f', '#155e75', '#67e8f9'], haze: '#7dd3fc', mtn: ['#0c4a6e', '#0369a1', '#0891b2'], water: ['#06243d', '#0e4c6f'], light: '#bae6fd', waterReflect: true,  mode: 'europa' },
+                3: { sky: ['#120a1f', '#2e1a3a', '#78350f', '#d97706'], haze: '#fbbf24', mtn: ['#27160c', '#451a03', '#713f12'], water: ['#1c1108', '#45280d'], light: '#fde68a', waterReflect: true,  mode: 'titan' },
+                4: { sky: ['#030816', '#062042', '#0b4a6e', '#14b8a6'], haze: '#2dd4bf', mtn: ['#082f49', '#0f4c5c', '#155e75'], water: ['#041a2b', '#0d3b52'], light: '#99f6e4', waterReflect: true,  mode: 'triton' },
+                5: { sky: ['#1a0c24', '#4c1d45', '#b45309', '#fde68a'], haze: '#f59e0b', mtn: ['#142a2e', '#1e3a3a', '#2c4f44'], water: ['#0d2428', '#1b4042'], light: '#fef08a', waterReflect: true,  mode: 'proxima' },
+                6: { sky: ['#030712', '#0f2847', '#1d4ed8', '#dbeafe'], haze: '#bfdbfe', mtn: ['#0f172a', '#1e3a8a', '#3b82f6'], water: ['#061731', '#123a6d'], light: '#ffffff', waterReflect: true,  mode: 'sirius' },
+                7: { sky: ['#090414', '#2e1065', '#9d174d', '#0f766e'], haze: '#f472b6', mtn: ['#1e1b4b', '#3b0764', '#4c1d95'], water: ['#130b2e', '#2e1065'], light: '#fbcfe8', waterReflect: true,  mode: 'orion' },
+                8: { sky: ['#1c0f2e', '#4c1d57', '#be185d', '#fde68a'], haze: '#f9a8d4', mtn: ['#2e1036', '#4a1d4f', '#6b2757'], water: ['#1b102d', '#432049'], light: '#fce7f3', waterReflect: true,  mode: 'ewha' },
+                9: { sky: ['#01030a', '#090f24', '#1e1b4b', '#312e81'], haze: '#818cf8', mtn: ['#090d1a', '#111827', '#1f2937'], water: ['#040814', '#101936'], light: '#c7d2fe', waterReflect: true,  mode: 'rim' }
+            };
+
+            let pal = PALETTES[id];
+            if (!pal) {
+                const vibePals = {
+                    island:   { sky: ['#06192c', '#0e4464', '#0284c7', '#f59e0b'], haze: '#7dd3fc', mtn: ['#0f293a', '#1e4257', '#2b586e'], water: ['#052136', '#0d4a6b'], light: '#fde68a', waterReflect: true, mode: 'island' },
+                    mountain: { sky: ['#060c1d', '#152242', '#334155', '#94a3b8'], haze: '#cbd5e1', mtn: ['#0f172a', '#1e293b', '#334155'], water: ['#0a1220', '#1e293b'], light: '#fde68a', waterReflect: true, mode: 'mountain' },
+                    forest:   { sky: ['#041312', '#0b2f2d', '#14532d', '#4ade80'], haze: '#6ee7b7', mtn: ['#052e16', '#14532d', '#166534'], water: ['#041f18', '#0f3f30'], light: '#fef08a', waterReflect: true, mode: 'forest' },
+                    cosmos:   { sky: [theme.sky[0], theme.sky[1], theme.aura || '#6366f1', theme.sky[2]], haze: theme.ring || '#7dd3fc', mtn: [theme.under || '#0f172a', theme.ground[1], theme.ground[0]], water: [theme.under || '#081224', theme.ground[1]], light: theme.arc || '#fef08a', waterReflect: true, mode: 'cosmos' },
+                    city:     { sky: ['#040611', '#0f172a', '#1e1b4b', '#3b2458'], haze: '#f472b6', mtn: ['#090d1a', '#111827', '#1e293b'], water: ['#050814', '#161b33'], light: '#fde68a', waterReflect: true, mode: 'city' }
+                };
+                pal = vibePals[vibe] || vibePals.cosmos;
+            }
+
+            // 1. Atmospheric Sky Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizon + 40);
+            skyGrad.addColorStop(0.0, pal.sky[0]);
+            skyGrad.addColorStop(0.42, pal.sky[1]);
+            skyGrad.addColorStop(0.78, pal.sky[2]);
+            skyGrad.addColorStop(1.0, pal.sky[3]);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, horizon + 60);
+
+            // 2. Milky Way / Volumetric Nebula Band
+            ctx.save();
+            for (let i = 0; i < 65; i++) {
+                const bx = (i / 65) * W + (rng() - 0.5) * 80;
+                const wave = Math.sin((i / 65) * Math.PI * 2 + seed) * (H * 0.14);
+                const by = H * 0.24 + wave + (rng() - 0.5) * 55;
+                const rad = 60 + rng() * 140;
+                const ng = ctx.createRadialGradient(bx, by, 4, bx, by, rad);
+                const c = (pal.mode === 'orion') ? (i % 3 === 0 ? '#ec4899' : i % 3 === 1 ? '#06b6d4' : '#f59e0b')
+                        : (pal.mode === 'ewha') ? '#f9a8d4'
+                        : (pal.mode === 'rim') ? (i % 2 === 0 ? '#818cf8' : '#38bdf8')
+                        : pal.haze;
+                ng.addColorStop(0, hexToRgba(c, pal.mode === 'orion' ? 0.20 : 0.08));
+                ng.addColorStop(1, hexToRgba(c, 0));
+                ctx.fillStyle = ng;
+                ctx.beginPath();
+                ctx.arc(bx, by, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 3. Rich Starfield
+            const starCount = (pal.mode === 'mars' || pal.mode === 'island') ? 450 : 1200;
+            for (let i = 0; i < starCount; i++) {
+                const sx = rng() * W;
+                const sy = Math.pow(rng(), 1.35) * (horizon - 10);
+                const sr = rng() < 0.03 ? 1.8 + rng() * 1.4 : 0.5 + rng() * 1.1;
+                const al = 0.25 + rng() * 0.75;
+                ctx.fillStyle = rng() < 0.15 ? hexToRgba(pal.light, al) : `rgba(255,255,255,${al})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 4. Aurora ribbons for cold/cosmos/triton/rim/ewha
+            if (['europa', 'triton', 'cosmos', 'rim', 'ewha'].includes(pal.mode)) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                const ac1 = pal.mode === 'ewha' ? '#f472b6' : pal.mode === 'rim' ? '#818cf8' : '#2dd4bf';
+                const ac2 = pal.mode === 'ewha' ? '#fde68a' : '#a855f7';
+                for (let band = 0; band < 3; band++) {
+                    ctx.beginPath();
+                    const baseY = H * (0.19 + band * 0.065);
+                    for (let x = 0; x <= W; x += 16) {
+                        const u = x / W;
+                        const y = baseY + Math.sin(u * Math.PI * (4 + band * 2) + seed) * (24 + band * 10)
+                                        + Math.cos(u * Math.PI * 6 + band) * 14;
+                        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    const ag = ctx.createLinearGradient(0, baseY - 65, 0, baseY + 80);
+                    ag.addColorStop(0, hexToRgba(ac1, 0));
+                    ag.addColorStop(0.5, hexToRgba(band % 2 === 0 ? ac1 : ac2, 0.22));
+                    ag.addColorStop(1, hexToRgba(ac2, 0));
+                    ctx.strokeStyle = ag;
+                    ctx.lineWidth = 42 - band * 8;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 5. Unique Celestial Hero Features per planet
+            const sunX = W * 0.34, sunY = horizon - 115;
+            if (pal.mode === 'moon') {
+                // Realistic Earthrise over Moon horizon
+                const ex = W * 0.42, ey = horizon - 190, er = 96;
+                const glow = ctx.createRadialGradient(ex, ey, er * 0.85, ex, ey, er * 2.2);
+                glow.addColorStop(0, 'rgba(96,165,250,0.45)');
+                glow.addColorStop(1, 'rgba(96,165,250,0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath(); ctx.arc(ex, ey, er * 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.save();
+                ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.clip();
+                const eg = ctx.createRadialGradient(ex - 28, ey - 28, 10, ex, ey, er);
+                eg.addColorStop(0, '#93c5fd'); eg.addColorStop(0.55, '#2563eb'); eg.addColorStop(1, '#0c1f4d');
+                ctx.fillStyle = eg; ctx.fillRect(ex - er, ey - er, er * 2, er * 2);
+                ctx.fillStyle = 'rgba(22,163,74,0.58)';
+                for (let c = 0; c < 18; c++) {
+                    ctx.beginPath(); ctx.ellipse(ex + (rng() - 0.5) * er * 1.1, ey + (rng() - 0.5) * er * 0.9, 10 + rng() * 24, 6 + rng() * 14, rng() * Math.PI, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.fillStyle = 'rgba(255,255,255,0.42)';
+                for (let c = 0; c < 22; c++) {
+                    ctx.beginPath(); ctx.ellipse(ex + (rng() - 0.5) * er * 1.6, ey + (rng() - 0.5) * er * 1.1, 18 + rng() * 34, 4 + rng() * 7, -0.2, 0, Math.PI * 2); ctx.fill();
+                }
+                const sh = ctx.createRadialGradient(ex + 52, ey + 30, er * 0.15, ex + 26, ey + 10, er * 1.15);
+                sh.addColorStop(0, 'rgba(2,6,23,0.9)'); sh.addColorStop(0.65, 'rgba(2,6,23,0.2)'); sh.addColorStop(1, 'rgba(2,6,23,0)');
+                ctx.fillStyle = sh; ctx.fillRect(ex - er, ey - er, er * 2, er * 2);
+                ctx.restore();
+            } else if (pal.mode === 'europa') {
+                // Massive banded Jupiter filling horizon sky
+                const jx = W * 0.5, jy = horizon - 140, jr = 215;
+                const jg = ctx.createRadialGradient(jx, jy, jr * 0.85, jx, jy, jr * 1.5);
+                jg.addColorStop(0, 'rgba(251,191,36,0.28)'); jg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = jg; ctx.beginPath(); ctx.arc(jx, jy, jr * 1.5, 0, Math.PI * 2); ctx.fill();
+                ctx.save(); ctx.beginPath(); ctx.arc(jx, jy, jr, 0, Math.PI * 2); ctx.clip();
+                const bandCols = ['#78350f', '#d97706', '#fef3c7', '#b45309', '#fed7aa', '#92400e', '#fde68a', '#7c2d12'];
+                for (let y = jy - jr, bi = 0; y < jy + jr; y += 22, bi++) {
+                    ctx.fillStyle = bandCols[bi % bandCols.length];
+                    ctx.fillRect(jx - jr, y, jr * 2, 24);
+                }
+                ctx.fillStyle = '#c2410c';
+                ctx.beginPath(); ctx.ellipse(jx + 65, jy + 32, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,237,213,0.5)';
+                ctx.beginPath(); ctx.ellipse(jx + 65, jy + 32, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+                const sh = ctx.createRadialGradient(jx + 110, jy + 40, jr * 0.25, jx + 40, jy + 10, jr * 1.15);
+                sh.addColorStop(0, 'rgba(4,9,26,0.88)'); sh.addColorStop(0.68, 'rgba(4,9,26,0.25)'); sh.addColorStop(1, 'rgba(4,9,26,0)');
+                ctx.fillStyle = sh; ctx.fillRect(jx - jr, jy - jr, jr * 2, jr * 2);
+                ctx.restore();
+            } else if (pal.mode === 'titan' || pal.mode === 'cosmos') {
+                // Sweeping 360° tilted Saturn-like planetary ring arch across the sky
+                ctx.save();
+                ctx.translate(W * 0.5, horizon - 45);
+                ctx.rotate(-0.18);
+                for (let r = 0; r < 6; r++) {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 880 - r * 36, 175 - r * 10, 0, Math.PI * 1.02, Math.PI * 1.98);
+                    ctx.strokeStyle = hexToRgba(pal.mode === 'titan' ? '#fde68a' : pal.haze, 0.24 - r * 0.025);
+                    ctx.lineWidth = 18 - r * 2;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            } else if (pal.mode === 'proxima') {
+                // Binary twin suns (golden + crimson)
+                const suns = [{ x: W * 0.36, y: horizon - 78, r: 44, c: '#fef08a' }, { x: W * 0.44, y: horizon - 130, r: 28, c: '#fb7185' }];
+                suns.forEach(s => {
+                    const g = ctx.createRadialGradient(s.x, s.y, s.r * 0.3, s.x, s.y, s.r * 5);
+                    g.addColorStop(0, hexToRgba(s.c, 0.92));
+                    g.addColorStop(0.3, hexToRgba(s.c, 0.32));
+                    g.addColorStop(1, hexToRgba(s.c, 0));
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 5, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (pal.mode === 'rim') {
+                // Sweeping spiral galaxy rim arching across the zenith
+                ctx.save();
+                ctx.translate(W * 0.52, H * 0.26);
+                ctx.rotate(-0.24);
+                const gx = ctx.createRadialGradient(0, 0, 12, 0, 0, 340);
+                gx.addColorStop(0, 'rgba(255,255,255,0.95)');
+                gx.addColorStop(0.22, 'rgba(165,180,252,0.52)');
+                gx.addColorStop(0.55, 'rgba(192,132,252,0.22)');
+                gx.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = gx;
+                ctx.beginPath(); ctx.ellipse(0, 0, 360, 74, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            } else {
+                // Radiant sun / Sirius glare / sunset glow
+                const rad = pal.mode === 'sirius' ? 280 : 210;
+                const g = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, rad);
+                g.addColorStop(0, hexToRgba(pal.light, 0.96));
+                g.addColorStop(0.2, hexToRgba(pal.haze, 0.42));
+                g.addColorStop(1, hexToRgba(pal.haze, 0));
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(sunX, sunY, rad, 0, Math.PI * 2); ctx.fill();
+                if (pal.mode === 'mars') {
+                    // Phobos & Deimos moons
+                    ctx.fillStyle = '#e7e5e4';
+                    ctx.beginPath(); ctx.arc(W * 0.72, horizon - 190, 12, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(W * 0.77, horizon - 235, 6, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            // 6. Soft layered atmospheric clouds
+            if (pal.mode !== 'moon' && pal.mode !== 'rim') {
+                ctx.save();
+                for (let i = 0; i < 42; i++) {
+                    const cx = rng() * W;
+                    const cy = horizon - 35 - Math.pow(rng(), 1.2) * 210;
+                    const rw = 80 + rng() * 190;
+                    const rh = 14 + rng() * 28;
+                    const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rw);
+                    cg.addColorStop(0, hexToRgba(pal.light, 0.16));
+                    cg.addColorStop(1, hexToRgba(pal.haze, 0));
+                    ctx.fillStyle = cg;
+                    ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 7. Horizon Atmospheric Haze Glow
+            const hz = ctx.createLinearGradient(0, horizon - 85, 0, horizon + 25);
+            hz.addColorStop(0, hexToRgba(pal.haze, 0));
+            hz.addColorStop(0.75, hexToRgba(pal.haze, 0.34));
+            hz.addColorStop(1, hexToRgba(pal.haze, 0.08));
+            ctx.fillStyle = hz;
+            ctx.fillRect(0, horizon - 85, W, 110);
+
+            // 8. Layered fBM Mountains / Canyons / Coastal Islands (tileable 360°!)
+            const layers = [
+                { col: pal.mtn[2], amp: 145, base: horizon + 4, freq: 10, seedAdd: 3.1, hazeAlpha: 0.32 },
+                { col: pal.mtn[1], amp: 105, base: horizon + 12, freq: 14, seedAdd: 11.7, hazeAlpha: 0.18 },
+                { col: pal.mtn[0], amp: 66,  base: horizon + 20, freq: 18, seedAdd: 29.3, hazeAlpha: 0.0 }
+            ];
+            layers.forEach((L, li) => {
+                ctx.beginPath();
+                ctx.moveTo(0, H);
+                for (let x = 0; x <= W; x += 6) {
+                    const u = x / W;
+                    let n = tileableFbm1D(u, L.freq, 5, seed + L.seedAdd);
+                    if (pal.mode === 'mars') n = Math.min(0.86, n * 1.12); // plateau canyon mesa feel
+                    if (pal.mode === 'europa') n = Math.pow(n, 1.55) * 1.2; // sharper glacier spires
+                    if (pal.mode === 'island' || pal.mode === 'ewha') n = Math.max(0, n - 0.32) * 1.45; // coastal island silhouettes
+                    const y = L.base - n * L.amp;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(W, H);
+                ctx.closePath();
+                ctx.fillStyle = L.col;
+                ctx.fill();
+                if (L.hazeAlpha > 0) {
+                    ctx.fillStyle = hexToRgba(pal.haze, L.hazeAlpha);
+                    ctx.fill();
+                }
+                // Subtle sunlit rim highlight on front ridges
+                if (li === 1) {
+                    ctx.strokeStyle = hexToRgba(pal.light, 0.22);
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                }
+            });
+
+            // 9. City Skyline (if vibe === 'city')
+            if (pal.mode === 'city') {
+                ctx.save();
+                for (let x = 0; x < W; x += 24 + Math.floor(rng() * 34)) {
+                    const bw = 18 + Math.floor(rng() * 30);
+                    const bh = 38 + Math.floor(rng() * 145);
+                    ctx.fillStyle = '#090d1a';
+                    ctx.fillRect(x, horizon + 12 - bh, bw, bh + 8);
+                    for (let wy = horizon + 6 - bh + 8; wy < horizon; wy += 9) {
+                        for (let wx = x + 3; wx < x + bw - 4; wx += 7) {
+                            if (rng() > 0.38) {
+                                ctx.fillStyle = rng() > 0.25 ? hexToRgba('#fde68a', 0.85) : hexToRgba('#7dd3fc', 0.8);
+                                ctx.fillRect(wx, wy, 3, 4);
+                            }
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            // 10. Ground / Reflective Ocean Plane
+            const gGrad = ctx.createLinearGradient(0, horizon + 10, 0, H);
+            gGrad.addColorStop(0.0, pal.water[1]);
+            gGrad.addColorStop(0.45, pal.water[0]);
+            gGrad.addColorStop(1.0, '#02040a');
+            ctx.fillStyle = gGrad;
+            ctx.fillRect(0, horizon + 10, W, H - horizon);
+
+            if (pal.waterReflect) {
+                // Realistic shimmering horizontal water reflections
+                ctx.save();
+                for (let y = horizon + 14; y < H; y += 3) {
+                    const t = (y - horizon) / (H - horizon);
+                    const ripple = Math.sin(y * 0.25 + seed) * 18;
+                    const rw = (90 + t * 260) * (0.6 + rng() * 0.7);
+                    const rx = sunX + ripple - rw / 2;
+                    ctx.fillStyle = hexToRgba(pal.light, (1 - t) * 0.22);
+                    ctx.fillRect(rx, y, rw, 1.8);
+                    if (rng() < 0.35) {
+                        ctx.fillStyle = hexToRgba(pal.haze, (1 - t) * 0.14);
+                        ctx.fillRect(rng() * W, y, 25 + rng() * 90, 1.2);
+                    }
+                }
+                ctx.restore();
+            } else {
+                // Cratered lunar/Martian textured terrain foreground
+                ctx.save();
+                for (let c = 0; c < 65; c++) {
+                    const cx = rng() * W;
+                    const cy = horizon + 35 + rng() * (H - horizon - 55);
+                    const crx = 18 + rng() * 75;
+                    const cry = crx * (0.16 + rng() * 0.12);
+                    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                    ctx.beginPath(); ctx.ellipse(cx, cy, crx, cry, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = hexToRgba(pal.light, 0.14);
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.ellipse(cx, cy - 2, crx, cry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 11. Architectural Landmark (Glass Sanctuary Dome / Castle / Pavilion) + Glowing Lanterns
+            const drawDome = (dx, dy, scale, glowCol) => {
+                ctx.save();
+                ctx.translate(dx, dy);
+                ctx.scale(scale, scale);
+                const g = ctx.createRadialGradient(0, -18, 6, 0, -18, 95);
+                g.addColorStop(0, hexToRgba(glowCol, 0.55));
+                g.addColorStop(1, hexToRgba(glowCol, 0));
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(0, -18, 95, 0, Math.PI * 2); ctx.fill();
+                // Base plinth
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-52, -4, 104, 14);
+                // Glass dome
+                const dg = ctx.createLinearGradient(0, -56, 0, 0);
+                dg.addColorStop(0, 'rgba(224,242,254,0.68)');
+                dg.addColorStop(1, hexToRgba(glowCol, 0.28));
+                ctx.fillStyle = dg;
+                ctx.beginPath(); ctx.arc(0, -4, 46, Math.PI, 0); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = hexToRgba('#e0f2fe', 0.65); ctx.lineWidth = 1.8; ctx.stroke();
+                // Warm interior window glow
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(-20, -24, 40, 18);
+                ctx.restore();
+            };
+
+            drawDome(W * 0.52, horizon + 18, 1.05, pal.mode === 'ewha' ? '#f9a8d4' : '#38bdf8');
+            drawDome(W * 0.16, horizon + 20, 0.68, pal.light);
+            drawDome(W * 0.84, horizon + 20, 0.72, pal.haze);
+
+            // Glowing path lanterns along the lower panoramic ring
+            ctx.save();
+            for (let i = 0; i < 32; i++) {
+                const lx = (i / 32) * W + (rng() - 0.5) * 35;
+                const ly = horizon + 34 + rng() * 90;
+                const lr = 2.5 + rng() * 4.5;
+                const col = pal.mode === 'ewha' ? '#fbcfe8' : '#fde68a';
+                const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, lr * 4.5);
+                lg.addColorStop(0, hexToRgba(col, 0.95));
+                lg.addColorStop(1, hexToRgba(col, 0));
+                ctx.fillStyle = lg;
+                ctx.beginPath(); ctx.arc(lx, ly, lr * 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(lx, ly, lr * 0.55, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+
+            // Blossom petals for Ewha Blossom Cluster
+            if (pal.mode === 'ewha') {
+                ctx.save();
+                for (let i = 0; i < 160; i++) {
+                    const px = rng() * W, py = rng() * H;
+                    ctx.fillStyle = `rgba(251,207,232,${0.35 + rng() * 0.5})`;
+                    ctx.beginPath();
+                    ctx.ellipse(px, py, 3 + rng() * 4, 1.5 + rng() * 2, rng() * Math.PI, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            return canvas;
+        }
+
+        function initSc360Viewer() {
+            const container = document.getElementById('sc360ThreeContainer');
+            const fallback = document.getElementById('sc360FallbackLayer');
+            const wrap = document.getElementById('sc360ViewerWrap');
+            const engineTag = document.getElementById('sc360EngineTag');
+            if (!container || !wrap) return;
+
+            if (!sc360State.eventsBound) {
+                sc360State.eventsBound = true;
+                const onDown = (clientX, clientY) => {
+                    sc360State.dragging = true;
+                    sc360State.lastX = clientX;
+                    sc360State.lastY = clientY;
+                    sc360State.autoOrbit = false;
+                    updateSc360AutoBtnUI();
+                };
+                const onMove = (clientX, clientY) => {
+                    if (!sc360State.dragging) return;
+                    const dx = clientX - sc360State.lastX;
+                    const dy = clientY - sc360State.lastY;
+                    sc360State.lastX = clientX;
+                    sc360State.lastY = clientY;
+                    sc360State.targetYaw -= dx * 0.0048;
+                    sc360State.targetPitch = Math.max(-0.55, Math.min(0.65, sc360State.targetPitch + dy * 0.0042));
+                };
+                const onUp = () => { sc360State.dragging = false; };
+
+                wrap.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button')) return;
+                    onDown(e.clientX, e.clientY);
+                });
+                window.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+                window.addEventListener('pointerup', onUp);
+                wrap.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    sc360Zoom(e.deltaY > 0 ? 5 : -5);
+                }, { passive: false });
+                wrap.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 2) {
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        sc360State.pinchDist = Math.hypot(dx, dy);
+                    }
+                }, { passive: true });
+                wrap.addEventListener('touchmove', (e) => {
+                    if (e.touches.length === 2 && sc360State.pinchDist > 0) {
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        const nd = Math.hypot(dx, dy);
+                        sc360Zoom((sc360State.pinchDist - nd) * 0.12);
+                        sc360State.pinchDist = nd;
+                    }
+                }, { passive: true });
+                window.addEventListener('resize', () => resizeSc360Viewer());
+            }
+
+            if (sc360State.renderer || sc360State.useFallback) {
+                resizeSc360Viewer();
+                return;
+            }
+
+            // Try Three.js WebGL first, gracefully fall back to CSS panoramic pan
+            if (typeof window.THREE === 'function' || (window.THREE && window.THREE.WebGLRenderer)) {
+                try {
+                    const width = Math.max(300, wrap.clientWidth || 720);
+                    const height = Math.max(240, wrap.clientHeight || 400);
+                    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(width, height);
+                    container.innerHTML = '';
+                    container.appendChild(renderer.domElement);
+
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(sc360State.fov, width / height, 0.1, 1000);
+                    camera.position.set(0, 0, 0.01);
+
+                    const geo = new THREE.SphereGeometry(500, 48, 32);
+                    geo.scale(-1, 1, 1);
+                    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                    const sphere = new THREE.Mesh(geo, mat);
+                    scene.add(sphere);
+
+                    sc360State.renderer = renderer;
+                    sc360State.scene = scene;
+                    sc360State.camera = camera;
+                    sc360State.sphere = sphere;
+                    sc360State.useFallback = false;
+                    if (fallback) fallback.classList.add('hidden');
+                    if (engineTag) engineTag.innerText = 'Three.js 360°';
+                    startSc360Loop();
+                    return;
+                } catch (_) {
+                    // Fallback below
+                }
+            }
+
+            sc360State.useFallback = true;
+            if (container) container.innerHTML = '';
+            if (fallback) fallback.classList.remove('hidden');
+            if (engineTag) engineTag.innerText = 'CSS 360° 파노라마';
+            startSc360Loop();
+        }
+
+        function resizeSc360Viewer() {
+            const wrap = document.getElementById('sc360ViewerWrap');
+            if (!wrap || !sc360State.renderer || !sc360State.camera) return;
+            const w = Math.max(260, wrap.clientWidth);
+            const h = Math.max(200, wrap.clientHeight);
+            sc360State.camera.aspect = w / h;
+            sc360State.camera.updateProjectionMatrix();
+            sc360State.renderer.setSize(w, h);
+        }
+
+        function startSc360Loop() {
+            if (sc360State.rafId) return;
+            const tick = () => {
+                sc360State.rafId = requestAnimationFrame(tick);
+                const modal = document.getElementById('sanctuaryModal');
+                if (!modal || modal.classList.contains('hidden')) return;
+                if (sanctuaryState.viewMode !== 'outdoor' || (sanctuaryState.worldSubMode || '360') !== '360') return;
+
+                if (sc360State.autoOrbit && !sc360State.dragging) {
+                    sc360State.targetYaw += 0.0014;
+                }
+                sc360State.yaw += (sc360State.targetYaw - sc360State.yaw) * 0.08;
+                sc360State.pitch += (sc360State.targetPitch - sc360State.pitch) * 0.08;
+                sc360State.fov += (sc360State.targetFov - sc360State.fov) * 0.1;
+
+                if (!sc360State.useFallback && sc360State.renderer && sc360State.camera) {
+                    sc360State.camera.fov = sc360State.fov;
+                    sc360State.camera.updateProjectionMatrix();
+                    const lx = Math.cos(sc360State.pitch) * Math.sin(sc360State.yaw);
+                    const ly = Math.sin(sc360State.pitch);
+                    const lz = Math.cos(sc360State.pitch) * Math.cos(sc360State.yaw);
+                    sc360State.camera.lookAt(lx, ly, lz);
+                    sc360State.renderer.render(sc360State.scene, sc360State.camera);
+                } else {
+                    const fb = document.getElementById('sc360FallbackLayer');
+                    if (fb) {
+                        const pctX = (sc360State.yaw * 180 / Math.PI) % 360;
+                        const pctY = 50 - sc360State.pitch * 35;
+                        fb.style.backgroundPosition = `${pctX * 3.2}px ${pctY}%`;
+                        const scale = 68 / Math.max(38, sc360State.fov);
+                        fb.style.transform = `scale(${scale.toFixed(3)})`;
+                    }
+                }
+            };
+            tick();
+        }
+
+        function showSc360ForPlanet(planetId) {
+            initSc360Viewer();
+            const id = Number(planetId || 0);
+            const info = getPlanetSceneInfo(id);
+            const theme = getSanctuaryTheme(id);
+            const badge = document.getElementById('sc360PlanetBadge');
+            const desc = document.getElementById('sc360SceneDesc');
+            const loading = document.getElementById('sc360Loading');
+            if (badge && info.planet) badge.innerText = `${theme.emoji} ${currentLang === 'en' ? info.planet.nameEn : info.planet.nameKo}`;
+            if (desc) desc.innerText = info.descKo;
+
+            if (sc360State.currentPlanetId === id) {
+                resizeSc360Viewer();
+                if (loading) loading.classList.add('is-hidden');
+                return;
+            }
+            sc360State.currentPlanetId = id;
+            if (loading) loading.classList.remove('is-hidden');
+
+            setTimeout(() => {
+                if (!sc360State.useFallback && sc360State.sphere) {
+                    if (!sc360State.textureCache[id]) {
+                        const cvs = generatePlanetPanoramaCanvas(id);
+                        const tex = new THREE.CanvasTexture(cvs);
+                        tex.minFilter = THREE.LinearFilter;
+                        sc360State.textureCache[id] = tex;
+                    }
+                    sc360State.sphere.material.map = sc360State.textureCache[id];
+                    sc360State.sphere.material.needsUpdate = true;
+                } else {
+                    const fb = document.getElementById('sc360FallbackLayer');
+                    if (fb) {
+                        if (!sc360State.dataUrlCache[id]) {
+                            sc360State.dataUrlCache[id] = generatePlanetPanoramaCanvas(id).toDataURL('image/jpeg', 0.86);
+                        }
+                        fb.style.backgroundImage = `url(${sc360State.dataUrlCache[id]})`;
+                    }
+                }
+                resizeSc360Viewer();
+                if (loading) loading.classList.add('is-hidden');
+            }, 30);
+        }
+
+        function sc360Zoom(delta) {
+            sc360State.targetFov = Math.max(38, Math.min(92, sc360State.targetFov + delta));
+        }
+
+        function updateSc360AutoBtnUI() {
+            const btn = document.getElementById('sc360AutoBtn');
+            if (btn) btn.classList.toggle('is-active', sc360State.autoOrbit);
+        }
+
+        function toggleSc360AutoOrbit() {
+            sc360State.autoOrbit = !sc360State.autoOrbit;
+            updateSc360AutoBtnUI();
+        }
+
+        function toggleSc360Fullscreen() {
+            const wrap = document.getElementById('sc360ViewerWrap');
+            if (!wrap) return;
+            if (!document.fullscreenElement && wrap.requestFullscreen) {
+                wrap.requestFullscreen().then(() => setTimeout(resizeSc360Viewer, 100)).catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().then(() => setTimeout(resizeSc360Viewer, 100)).catch(() => {});
+            }
+        }
+
+        // =========================================================================
+        // EDIT SENT WISH DIRECTLY BACK IN STAGE 2 COMPOSER
+        // =========================================================================
+        function editSanctuaryWish(wishId) {
+            const w = sanctuaryState.wishes.find(item => item.id === wishId);
+            if (!w) return;
+            editingSanctuaryWishId = w.id;
+            const modal = document.getElementById('sanctuaryModal');
+            if (modal && !modal.classList.contains('hidden')) closeSanctuaryModal();
+            if (typeof showStage === 'function') showStage(2);
+
+            const wishEl = document.getElementById('wishTextarea');
+            const recEl = document.getElementById('recipientInput');
+            const banner = document.getElementById('stage2EditWishBanner');
+            const meta = document.getElementById('stage2EditWishMeta');
+            if (wishEl) {
+                wishEl.value = w.fullText || w.title || '';
+                if (typeof updateCharCount === 'function') updateCharCount();
+            }
+            if (recEl) recEl.value = w.destination || '';
+            if (meta) meta.innerText = `목적지: ${w.destination} · 수정 후 "수정 내용 바로 저장"을 누르면 기존 소망이 그대로 업데이트됩니다.`;
+            if (banner) banner.classList.remove('hidden');
+            try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+            setTimeout(() => wishEl?.focus(), 120);
+        }
+
+        function cancelEditSanctuaryWish() {
+            editingSanctuaryWishId = null;
+            document.getElementById('stage2EditWishBanner')?.classList.add('hidden');
+        }
+
+        function saveEditedWishFromComposer() {
+            if (!editingSanctuaryWishId) return;
+            const w = sanctuaryState.wishes.find(item => item.id === editingSanctuaryWishId);
+            if (!w) { cancelEditSanctuaryWish(); return; }
+            const newText = (document.getElementById('wishTextarea')?.value || '').trim();
+            const newRec = (document.getElementById('recipientInput')?.value || '').trim();
+            if (!newText) {
+                showToast('수정할 소원 내용을 입력해 주세요.');
+                return;
+            }
+            w.fullText = newText;
+            w.title = newText.length > 36 ? newText.slice(0, 36) + '…' : newText;
+            if (newRec) w.destination = newRec;
+            w.updatedAt = todayStr();
+            saveSanctuaryState();
+            editingSanctuaryWishId = null;
+            document.getElementById('stage2EditWishBanner')?.classList.add('hidden');
+            if (typeof openSanctuaryModal === 'function') openSanctuaryModal();
+            showToast('✏️ 소망 내용이 수정되어 우주 기지에 바로 반영되었어요!');
+        }
+
+        // =========================================================================
+        // MY SENT PLACES (내가 보낸 곳 전체 보기)
+        // =========================================================================
+        function renderSentPlacesView() {
+            const grid = document.getElementById('sanctuarySentPlacesGrid');
+            if (!grid) return;
+            const grouped = new Map();
+            sanctuaryState.wishes.forEach(w => {
+                const pid = Number(w.planetId || 0);
+                if (!grouped.has(pid)) grouped.set(pid, []);
+                grouped.get(pid).push(w);
+            });
+            if (grouped.size === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 rounded-2xl border border-dashed border-amber-300/30 text-slate-300 text-xs space-y-2.5 bg-slate-900/50">
+                        <div class="text-3xl">📍</div>
+                        <p>아직 소망을 보낸 행성이 없어요. 무료 소원을 심거나 엽서를 보내면 이곳에 자동 기록됩니다!</p>
+                        <button type="button" onclick="jumpToWritePostcard()" class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs cursor-pointer">✉️ 첫 엽서 쓰러 가기</button>
+                    </div>`;
+                return;
+            }
+            const rows = Array.from(grouped.entries()).sort((a, b) => b[1].length - a[1].length);
+            grid.innerHTML = rows.map(([pid, list]) => {
+                const p = PLANET_DESTINATIONS.find(d => d.id === pid) || PLANET_DESTINATIONS[0];
+                const theme = getSanctuaryTheme(pid);
+                const stats = getTerritoryStats(pid);
+                const diaCnt = list.filter(w => w.achieved).length;
+                const latest = list[0];
+                const name = currentLang === 'en' ? p.nameEn : p.nameKo;
+                return `
+                    <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/55 to-slate-950 border border-cyan-300/30 p-4 space-y-3 shadow-lg">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-amber-50 truncate">${theme.emoji} ${escapeHtml(name)}</div>
+                                <div class="text-[10.5px] text-cyan-200/80 mt-0.5">소망 ${list.length}개 · 영토 ${stats.areaSqm} ㎡ · 💎 ${diaCnt}개 달성</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/40 text-cyan-200 text-[10px] font-mono shrink-0">Lv.${stats.level}</span>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/75 border border-slate-700/70 px-3 py-2 text-[11.5px] text-slate-200 truncate">
+                            최근: "${escapeHtml(latest.title || latest.fullText || '')}"
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="jumpToPlanet360(${pid})" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-300 hover:from-cyan-300 hover:to-sky-200 text-slate-950 font-bold text-[11px] cursor-pointer">
+                                🌐 360° 로드뷰로 이동
+                            </button>
+                            <button type="button" onclick="editSanctuaryWish('${latest.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-amber-500/25 border border-amber-300/35 text-amber-200 font-semibold text-[11px] cursor-pointer">
+                                ✏️ 수정
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // INSTANT OPINION / FEEDBACK SYSTEM (localStorage)
+        // =========================================================================
+        function loadSanctuaryFeedbackList() {
+            try {
+                const raw = localStorage.getItem(SC_FEEDBACK_V4_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveSanctuaryFeedbackList(list) {
+            try { localStorage.setItem(SC_FEEDBACK_V4_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+        }
+
+        function populateFeedbackTargetOptions() {
+            const sel = document.getElementById('sanctuaryFeedbackTarget');
+            if (!sel) return;
+            const prev = sel.value;
+            const opts = [
+                `<option value="UI · 360° 로드뷰 · 전체 기능">🌐 UI · 360° 로드뷰 · 전체 기능</option>`,
+                `<option value="달성 금고 · 다이아 각인">💎 달성 금고 · 다이아 각인</option>`,
+                ...PLANET_DESTINATIONS.map(p => {
+                    const th = getSanctuaryTheme(p.id);
+                    const n = currentLang === 'en' ? p.nameEn : p.nameKo;
+                    return `<option value="${escapeHtml(n)}">${th.emoji} ${escapeHtml(n)}</option>`;
+                })
+            ];
+            sel.innerHTML = opts.join('');
+            if (prev) sel.value = prev;
+        }
+
+        function renderSanctuaryFeedbackView() {
+            populateFeedbackTargetOptions();
+            const listEl = document.getElementById('sanctuaryFeedbackList');
+            const badge = document.getElementById('scFeedbackCountBadge');
+            const items = loadSanctuaryFeedbackList();
+            if (badge) badge.innerText = String(items.length);
+            if (!listEl) return;
+            if (items.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 rounded-2xl border border-dashed border-indigo-300/30 text-slate-300 text-xs bg-slate-900/50 space-y-1.5">
+                        <div class="text-2xl">💬</div>
+                        <p>아직 등록된 의견이 없어요. 위 입력칸에 아이디어를 남기면 즉시 이곳에 표시됩니다!</p>
+                    </div>`;
+                return;
+            }
+            listEl.innerHTML = items.map(item => {
+                const isDone = item.status === '기지 반영됨';
+                return `
+                    <div class="rounded-2xl bg-slate-900/85 border ${isDone ? 'border-emerald-300/40' : 'border-indigo-300/30'} p-3.5 flex flex-wrap items-start justify-between gap-2.5">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-300/40' : 'bg-amber-500/20 text-amber-200 border border-amber-300/40'}">${escapeHtml(item.status || '검토 대기')}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-300/30 text-indigo-100 text-[10px]">${escapeHtml(item.target)}</span>
+                                <span class="text-[10px] font-mono text-slate-400">${escapeHtml(item.createdAt)}</span>
+                            </div>
+                            <p class="text-xs sm:text-[13px] text-amber-50 leading-relaxed">${escapeHtml(item.text)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleFeedbackStatus('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/25 border border-emerald-300/35 text-emerald-200 text-[10.5px] font-semibold cursor-pointer">
+                                ${isDone ? '대기로 변경' : '반영됨 표시'}
+                            </button>
+                            <button type="button" onclick="deleteFeedbackEntry('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-100 text-[10.5px] cursor-pointer" title="삭제">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function submitSanctuaryFeedback() {
+            const target = document.getElementById('sanctuaryFeedbackTarget')?.value || '전체 기능';
+            const inp = document.getElementById('sanctuaryFeedbackInput');
+            const text = (inp?.value || '').trim();
+            if (!text) {
+                showToast('남기고 싶은 의견이나 아이디어를 입력해 주세요.');
+                inp?.focus();
+                return;
+            }
+            const items = loadSanctuaryFeedbackList();
+            const now = new Date();
+            const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            items.unshift({
+                id: 'fb_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                target,
+                text,
+                status: '검토 대기',
+                createdAt: ts
+            });
+            saveSanctuaryFeedbackList(items);
+            if (inp) inp.value = '';
+            renderSanctuaryFeedbackView();
+            showToast('💬 의견이 즉시 저장·반영되었어요! (localStorage)');
+        }
+
+        function toggleFeedbackStatus(id) {
+            const items = loadSanctuaryFeedbackList();
+            const f = items.find(i => i.id === id);
+            if (!f) return;
+            f.status = f.status === '기지 반영됨' ? '검토 대기' : '기지 반영됨';
+            saveSanctuaryFeedbackList(items);
+            renderSanctuaryFeedbackView();
+        }
+
+        function deleteFeedbackEntry(id) {
+            const items = loadSanctuaryFeedbackList().filter(i => i.id !== id);
+            saveSanctuaryFeedbackList(items);
+            renderSanctuaryFeedbackView();
+            showToast('의견을 삭제했습니다.');
+        }
+
+        function copyAllSanctuaryFeedback() {
+            const items = loadSanctuaryFeedbackList();
+            if (items.length === 0) {
+                showToast('복사할 의견이 없습니다.');
+                return;
+            }
+            const dump = items.map((it, i) => `${i + 1}. [${it.status}] (${it.target} · ${it.createdAt}) ${it.text}`).join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(dump).then(() => showToast(`📋 의견 ${items.length}건을 클립보드에 복사했어요!`));
+            } else {
+                showToast('클립보드 복사가 지원되지 않는 환경입니다.');
+            }
+        }
+
+
+        // =========================================================================
+        // SANCTUARY V5: REAL-TIME 3D SKY-TO-SPACE-TO-MAILBOX HERO FLIGHT ENGINE
+        // =========================================================================
+        function initHeroFlightStars() {
+            heroFlightState.stars = [];
+            for (let i = 0; i < 160; i++) {
+                heroFlightState.stars.push({
+                    x: (Math.random() - 0.5) * 2,
+                    y: (Math.random() - 0.5) * 2,
+                    z: 0.15 + Math.random() * 0.95,
+                    r: 0.6 + Math.random() * 1.9,
+                    hue: Math.random() < 0.25 ? '#bae6fd' : Math.random() < 0.45 ? '#fde68a' : '#ffffff'
+                });
+            }
+            heroFlightState.particles = [];
+            for (let i = 0; i < 42; i++) {
+                heroFlightState.particles.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    s: 0.4 + Math.random() * 1.4,
+                    v: 0.03 + Math.random() * 0.08
+                });
+            }
+        }
+
+        function updateHeroFlightUI() {
+            const act = heroFlightState.act;
+            const meta = HERO_FLIGHT_ACTS[act] || HERO_FLIGHT_ACTS[0];
+            const badge = document.getElementById('heroActBadge');
+            const sub = document.getElementById('heroActSubtitle');
+            if (badge) badge.innerText = meta.badge;
+            if (sub) sub.innerText = meta.sub;
+            document.querySelectorAll('[data-hero-act]').forEach(btn => {
+                btn.classList.toggle('is-active', Number(btn.getAttribute('data-hero-act')) === act);
+            });
+            document.querySelectorAll('[data-hero-planet]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-hero-planet') === heroFlightState.planetKey);
+            });
+            const playBtn = document.getElementById('heroFlightPlayBtn');
+            if (playBtn) {
+                playBtn.innerHTML = heroFlightState.playing
+                    ? '<i class="fa-solid fa-pause mr-1"></i>일시정지'
+                    : '<i class="fa-solid fa-play mr-1"></i>재생';
+            }
+        }
+
+        function setHeroFlightAct(actIndex) {
+            heroFlightState.act = Math.max(0, Math.min(4, Number(actIndex) || 0));
+            heroFlightState.actProgress = 0;
+            updateHeroFlightUI();
+        }
+
+        function setHeroFlightPlanet(planetKey) {
+            if (!HERO_FLIGHT_PLANETS[planetKey]) return;
+            heroFlightState.planetKey = planetKey;
+            updateHeroFlightUI();
+        }
+
+        function toggleHeroFlightPlay() {
+            heroFlightState.playing = !heroFlightState.playing;
+            updateHeroFlightUI();
+        }
+
+        function replayHeroFlight() {
+            heroFlightState.act = 0;
+            heroFlightState.actProgress = 0;
+            heroFlightState.playing = true;
+            updateHeroFlightUI();
+        }
+
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+        function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+        function drawHeroPostcard(ctx, x, y, scale, rot, glowAlpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.scale(scale, scale);
+
+            if (glowAlpha > 0) {
+                const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 68);
+                g.addColorStop(0, `rgba(253, 230, 138, ${0.55 * glowAlpha})`);
+                g.addColorStop(1, 'rgba(253, 230, 138, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Cream-to-warm-gold luxury postcard body
+            const pg = ctx.createLinearGradient(-44, -28, 44, 28);
+            pg.addColorStop(0, '#fffdf5');
+            pg.addColorStop(0.55, '#fef3c7');
+            pg.addColorStop(1, '#fde68a');
+            ctx.fillStyle = pg;
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-44, -28, 88, 56, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            // Envelope flap lines
+            ctx.strokeStyle = 'rgba(180, 83, 9, 0.35)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-42, -26);
+            ctx.lineTo(0, 5);
+            ctx.lineTo(42, -26);
+            ctx.stroke();
+
+            // Luminous gold wax seal
+            const sg = ctx.createRadialGradient(-2, 3, 2, 0, 5, 11);
+            sg.addColorStop(0, '#fef08a');
+            sg.addColorStop(0.6, '#f59e0b');
+            sg.addColorStop(1, '#b45309');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(0, 5, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fffbeb';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = '#fffbeb';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', 0, 5.5);
+
+            ctx.restore();
+        }
+
+        // Sleek futuristic AI-era Autonomous Flying Wish-Carrier Craft (titanium-white & obsidian + cyan/gold halo rings)
+        function drawAutonomousWishCarrier(ctx, x, y, scale, tilt, time, withTrail) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(tilt);
+            ctx.scale(scale, scale);
+
+            // Wing-light plasma trails
+            if (withTrail) {
+                [-54, 54].forEach(tx => {
+                    const tg = ctx.createLinearGradient(tx, 10, tx - 6, 130);
+                    tg.addColorStop(0, 'rgba(56, 189, 248, 0.72)');
+                    tg.addColorStop(0.5, 'rgba(129, 140, 248, 0.25)');
+                    tg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = tg;
+                    ctx.beginPath();
+                    ctx.moveTo(tx - 5, 8);
+                    ctx.lineTo(tx + 5, 8);
+                    ctx.lineTo(tx + 1.5, 128);
+                    ctx.lineTo(tx - 1.5, 128);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+            }
+
+            // Outer glowing cyan/gold halo propulsion ring
+            const pulse = 1 + Math.sin(time * 6) * 0.05;
+            ctx.save();
+            ctx.scale(pulse, 0.34);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = 6;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 18;
+            ctx.beginPath(); ctx.arc(0, 42, 74, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = 'rgba(253, 230, 138, 0.65)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 42, 60, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+
+            // Sculpted swept aerodynamic wings
+            const wg = ctx.createLinearGradient(-95, 0, 95, 0);
+            wg.addColorStop(0, '#0f172a');
+            wg.addColorStop(0.28, '#e2e8f0');
+            wg.addColorStop(0.5, '#f8fafc');
+            wg.addColorStop(0.72, '#e2e8f0');
+            wg.addColorStop(1, '#0f172a');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.moveTo(0, -34);
+            ctx.quadraticCurveTo(38, -14, 96, 14);
+            ctx.lineTo(66, 22);
+            ctx.quadraticCurveTo(22, 8, 0, 18);
+            ctx.quadraticCurveTo(-22, 8, -66, 22);
+            ctx.lineTo(-96, 14);
+            ctx.quadraticCurveTo(-38, -14, 0, -34);
+            ctx.closePath();
+            ctx.fill();
+
+            // Central titanium-white sculpted fuselage pod
+            const fg = ctx.createLinearGradient(0, -40, 0, 22);
+            fg.addColorStop(0, '#ffffff');
+            fg.addColorStop(0.65, '#cbd5e1');
+            fg.addColorStop(1, '#1e293b');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.ellipse(0, -6, 38, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Obsidian AI optical canopy visor
+            const cg = ctx.createLinearGradient(-22, -20, 22, 2);
+            cg.addColorStop(0, '#020617');
+            cg.addColorStop(0.5, '#0ea5e9');
+            cg.addColorStop(1, '#020617');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 23, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Golden horizon accent trim
+            ctx.strokeStyle = 'rgba(253, 230, 138, 0.9)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-26, 2);
+            ctx.quadraticCurveTo(0, 11, 26, 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Sleek Futuristic AI-era Crystalline Wish & Hope Postbox (NO old red mailbox)
+        function drawCrystallinePostbox(ctx, x, y, scale, glowStrength, time) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Base pedestal ambient glow
+            const pg = ctx.createRadialGradient(0, 62, 6, 0, 62, 85);
+            pg.addColorStop(0, `rgba(56, 189, 248, ${0.38 + glowStrength * 0.42})`);
+            pg.addColorStop(0.5, `rgba(253, 230, 138, ${0.15 + glowStrength * 0.25})`);
+            pg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = pg;
+            ctx.beginPath(); ctx.ellipse(0, 62, 85, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Pedestal plinth
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.6)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(-34, 50, 68, 16, 6); ctx.fill(); ctx.stroke();
+
+            // Vertical obsidian-glass monument spire
+            const mg = ctx.createLinearGradient(-22, -46, 22, 52);
+            mg.addColorStop(0, '#1e293b');
+            mg.addColorStop(0.35, '#0f172a');
+            mg.addColorStop(0.65, '#172554');
+            mg.addColorStop(1, '#020617');
+            ctx.fillStyle = mg;
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -54);
+            ctx.lineTo(24, -34);
+            ctx.lineTo(20, 50);
+            ctx.lineTo(-20, 50);
+            ctx.lineTo(-24, -34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Translucent glass edge highlight
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.24)';
+            ctx.beginPath();
+            ctx.moveTo(-2, -48);
+            ctx.lineTo(18, -32);
+            ctx.lineTo(14, 44);
+            ctx.lineTo(-2, 44);
+            ctx.closePath();
+            ctx.fill();
+
+            // Shimmering holographic postcard intake slot
+            const pulse = 0.65 + Math.sin(time * 5) * 0.25 + glowStrength * 0.35;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = `rgba(103, 232, 249, ${Math.min(1, pulse)})`;
+            ctx.beginPath(); ctx.roundRect(-14, -14, 28, 7, 3.5); ctx.fill();
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath(); ctx.roundRect(-10, -12, 20, 3, 1.5); ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Floating gold halo crown above the monument
+            ctx.strokeStyle = `rgba(253, 230, 138, ${0.55 + glowStrength * 0.4})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, -64 + Math.sin(time * 3) * 2.5, 22, 6, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function renderHeroFlightFrame(ts) {
+            heroFlightState.rafId = requestAnimationFrame(renderHeroFlightFrame);
+            const canvas = document.getElementById('heroFlightCanvas');
+            const stage1 = document.getElementById('stage-1');
+            if (!canvas || !stage1 || stage1.classList.contains('hidden')) {
+                heroFlightState.lastTs = ts;
+                return;
+            }
+            const dt = heroFlightState.lastTs ? Math.min(0.08, (ts - heroFlightState.lastTs) / 1000) : 0.016;
+            heroFlightState.lastTs = ts;
+            const time = ts / 1000;
+
+            if (heroFlightState.playing) {
+                heroFlightState.actProgress += (dt * 1000) / HERO_ACT_DURATION_MS;
+                if (heroFlightState.actProgress >= 1) {
+                    heroFlightState.actProgress -= 1;
+                    heroFlightState.act = (heroFlightState.act + 1) % 5;
+                    updateHeroFlightUI();
+                }
+            }
+            const pBar = document.getElementById('heroFlightProgressBar');
+            if (pBar) pBar.style.width = `${(((heroFlightState.act + heroFlightState.actProgress) / 5) * 100).toFixed(2)}%`;
+
+            // Smooth mouse parallax
+            heroFlightState.smoothX += (heroFlightState.mouseX - heroFlightState.smoothX) * 0.08;
+            heroFlightState.smoothY += (heroFlightState.mouseY - heroFlightState.smoothY) * 0.08;
+            const shell = document.getElementById('heroFlightStage');
+            if (shell) {
+                shell.style.transform = `rotateX(${(-heroFlightState.smoothY * 3.2).toFixed(2)}deg) rotateY(${(heroFlightState.smoothX * 4.2).toFixed(2)}deg)`;
+            }
+
+            // Crisp DPR sizing
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const cw = Math.max(300, Math.round(rect.width * dpr));
+            const ch = Math.max(180, Math.round(rect.height * dpr));
+            if (canvas.width !== cw || canvas.height !== ch) {
+                canvas.width = cw;
+                canvas.height = ch;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = rect.width || 800;
+            const H = rect.height || 450;
+            const px = heroFlightState.smoothX * 22;
+            const py = heroFlightState.smoothY * 14;
+            const act = heroFlightState.act;
+            const t = heroFlightState.actProgress;
+            const et = easeInOutQuad(t);
+            const pCfg = HERO_FLIGHT_PLANETS[heroFlightState.planetKey] || HERO_FLIGHT_PLANETS.moon;
+
+            if (act === 0) {
+                // ACT 1 · Sky Launch (atmospheric blue-to-violet sky & golden cloud shafts)
+                const sg = ctx.createLinearGradient(0, 0, 0, H);
+                sg.addColorStop(0, '#0f172a');
+                sg.addColorStop(0.32, '#312e81');
+                sg.addColorStop(0.68, '#0284c7');
+                sg.addColorStop(1, '#fbbf24');
+                ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+
+                // Golden volumetric light shafts
+                ctx.save();
+                for (let i = 0; i < 4; i++) {
+                    const rx = W * (0.25 + i * 0.17) + px * 0.4;
+                    const lg = ctx.createLinearGradient(rx, H, rx + 70, 0);
+                    lg.addColorStop(0, 'rgba(253, 230, 138, 0.32)');
+                    lg.addColorStop(1, 'rgba(253, 230, 138, 0)');
+                    ctx.fillStyle = lg;
+                    ctx.beginPath();
+                    ctx.moveTo(rx - 45, H); ctx.lineTo(rx + 45, H);
+                    ctx.lineTo(rx + 125, 0); ctx.lineTo(rx + 10, 0);
+                    ctx.closePath(); ctx.fill();
+                }
+                ctx.restore();
+
+                // Soft layered clouds drifting downward as postcard rises
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                for (let i = 0; i < 10; i++) {
+                    const cx = ((i * 130 + time * 14) % (W + 240)) - 120 + px * 0.6;
+                    const cy = H * 0.66 + Math.sin(i * 1.7) * 32 + t * 55;
+                    ctx.beginPath(); ctx.ellipse(cx, cy, 85 + (i % 3) * 28, 22, 0, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Rising luminous wax-sealed postcard
+                const postY = H * (0.72 - et * 0.34) + Math.sin(time * 3) * 6;
+                drawHeroPostcard(ctx, W * 0.5 + px, postY + py * 0.5, 1.05 + et * 0.25, Math.sin(time * 2) * 0.08, 0.9);
+            } else if (act === 1) {
+                // ACT 2 · AI Autonomous Carrier Docking
+                const sg = ctx.createLinearGradient(0, 0, 0, H);
+                sg.addColorStop(0, '#040817');
+                sg.addColorStop(0.55, '#1e1b4b');
+                sg.addColorStop(1, '#0369a1');
+                ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+
+                // Stars emerging above upper atmosphere
+                heroFlightState.stars.slice(0, 70).forEach(s => {
+                    ctx.fillStyle = s.hue;
+                    ctx.globalAlpha = 0.35 + 0.5 * s.z;
+                    ctx.beginPath(); ctx.arc((s.x * 0.5 + 0.5) * W + px * 0.3, (s.y * 0.4 + 0.3) * H, s.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+
+                const postX = W * 0.5 + px * 0.5;
+                const postY = H * 0.56 + Math.sin(time * 3) * 4;
+                const craftX = W * (0.14 + easeOutCubic(Math.min(1, t * 1.25)) * 0.36) + px;
+                const craftY = H * (0.28 + easeOutCubic(Math.min(1, t * 1.25)) * 0.14) + py * 0.6;
+                const docked = t > 0.62;
+
+                // Docking energy cradle beam
+                if (t > 0.35) {
+                    const bg = ctx.createLinearGradient(craftX, craftY + 12, postX, postY);
+                    bg.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+                    bg.addColorStop(1, 'rgba(253, 230, 138, 0.12)');
+                    ctx.fillStyle = bg;
+                    ctx.beginPath();
+                    ctx.moveTo(craftX - 24, craftY + 16);
+                    ctx.lineTo(craftX + 24, craftY + 16);
+                    ctx.lineTo(postX + 44, postY + 8);
+                    ctx.lineTo(postX - 44, postY + 8);
+                    ctx.closePath(); ctx.fill();
+                }
+
+                const liftY = docked ? (t - 0.62) / 0.38 * 38 : 0;
+                drawHeroPostcard(ctx, docked ? craftX : postX, (docked ? craftY + 46 : postY) - liftY, docked ? 0.68 : 0.92, docked ? -0.05 : 0.04, 1);
+                drawAutonomousWishCarrier(ctx, craftX, craftY - liftY, 1.05, (1 - Math.min(1, t * 1.25)) * 0.25, time, true);
+            } else if (act === 2) {
+                // ACT 3 · 3D Space Flight (Earth horizon + parallax warp star streaks + nebula + ringed planet)
+                const sg = ctx.createLinearGradient(0, 0, 0, H);
+                sg.addColorStop(0, pCfg.skyTop);
+                sg.addColorStop(1, '#090d24');
+                ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+
+                // Nebula glow clouds
+                const ng = ctx.createRadialGradient(W * 0.32 + px, H * 0.36 + py, 10, W * 0.32, H * 0.36, W * 0.45);
+                ng.addColorStop(0, pCfg.neb1 + '55');
+                ng.addColorStop(0.5, pCfg.neb2 + '24');
+                ng.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H);
+
+                // 3D parallax warp star streaks
+                const cx0 = W * 0.5 + px, cy0 = H * 0.48 + py;
+                heroFlightState.stars.forEach(s => {
+                    const depth = ((s.z - time * 0.55) % 1 + 1) % 1;
+                    const k = 1 / (0.14 + depth * 0.9);
+                    const sx = cx0 + s.x * W * 0.32 * k;
+                    const sy = cy0 + s.y * H * 0.32 * k;
+                    const tx = cx0 + s.x * W * 0.27 * k;
+                    const ty = cy0 + s.y * H * 0.27 * k;
+                    ctx.strokeStyle = s.hue;
+                    ctx.globalAlpha = Math.max(0.1, (1 - depth) * 0.95);
+                    ctx.lineWidth = s.r * (1.2 - depth * 0.6);
+                    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(sx, sy); ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
+
+                // Distant target ringed planet
+                const plX = W * 0.78 - px * 0.5, plY = H * 0.3 - py * 0.4, plR = 46 + et * 18;
+                const og = ctx.createRadialGradient(plX - 16, plY - 16, 4, plX, plY, plR);
+                og.addColorStop(0, pCfg.orbMain); og.addColorStop(1, pCfg.orbSub);
+                ctx.fillStyle = og; ctx.beginPath(); ctx.arc(plX, plY, plR, 0, Math.PI * 2); ctx.fill();
+                if (pCfg.ring) {
+                    ctx.strokeStyle = 'rgba(253, 230, 138, 0.72)'; ctx.lineWidth = 5;
+                    ctx.beginPath(); ctx.ellipse(plX, plY, plR * 1.9, plR * 0.42, -0.25, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                // Glowing curved Earth horizon at bottom
+                ctx.fillStyle = '#071a38';
+                ctx.beginPath(); ctx.ellipse(W * 0.5, H * 1.48 + t * 50, W * 0.95, H * 0.68, 0, Math.PI, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)'; ctx.lineWidth = 5;
+                ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 22;
+                ctx.beginPath(); ctx.ellipse(W * 0.5, H * 1.48 + t * 50, W * 0.95, H * 0.68, 0, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Autonomous craft soaring forward into space
+                const fx = W * (0.42 + Math.sin(t * Math.PI) * 0.08) + px;
+                const fy = H * (0.58 - et * 0.14) + py;
+                drawHeroPostcard(ctx, fx, fy + 38, 0.52, -0.06, 0.75);
+                drawAutonomousWishCarrier(ctx, fx, fy, 0.95 + Math.sin(t * Math.PI) * 0.14, -0.1 + Math.sin(time * 3) * 0.04, time, true);
+            } else if (act === 3) {
+                // ACT 4 · Destination Sanctuary Approach (glowing island/cliffs, reflecting water, glass domes)
+                const sg = ctx.createLinearGradient(0, 0, 0, H * 0.66);
+                sg.addColorStop(0, pCfg.skyTop);
+                sg.addColorStop(0.55, pCfg.skyMid);
+                sg.addColorStop(1, pCfg.glow);
+                ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.66);
+
+                // Stars & hero planet in sky
+                heroFlightState.stars.slice(0, 80).forEach(s => {
+                    ctx.fillStyle = s.hue; ctx.globalAlpha = 0.5 * s.z;
+                    ctx.beginPath(); ctx.arc((s.x * 0.5 + 0.5) * W, (s.y * 0.35 + 0.25) * H, s.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                const hx = W * 0.32 - px * 0.4, hy = H * 0.26, hr = 52;
+                const hg = ctx.createRadialGradient(hx - 14, hy - 14, 6, hx, hy, hr);
+                hg.addColorStop(0, pCfg.orbMain); hg.addColorStop(1, pCfg.orbSub);
+                ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill();
+                if (pCfg.ring) {
+                    ctx.strokeStyle = 'rgba(253, 230, 138, 0.7)'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.ellipse(hx, hy, hr * 1.9, hr * 0.4, -0.22, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                // Horizon cliffs / sanctuary island
+                ctx.fillStyle = pCfg.groundTop;
+                ctx.beginPath();
+                ctx.moveTo(0, H * 0.65);
+                ctx.quadraticCurveTo(W * 0.25, H * 0.46, W * 0.52, H * 0.58);
+                ctx.quadraticCurveTo(W * 0.78, H * 0.44, W, H * 0.62);
+                ctx.lineTo(W, H * 0.7); ctx.lineTo(0, H * 0.7); ctx.closePath(); ctx.fill();
+
+                // Warm glass sanctuary domes along coastline
+                [[0.36, 0.56, 22], [0.54, 0.58, 30], [0.72, 0.55, 24]].forEach(([dx, dy, dr]) => {
+                    const g = ctx.createRadialGradient(W * dx, H * dy, 2, W * dx, H * dy, dr * 2.1);
+                    g.addColorStop(0, pCfg.dome + '88'); g.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W * dx, H * dy, dr * 2.1, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(224,242,254,0.45)';
+                    ctx.beginPath(); ctx.arc(W * dx, H * dy + 6, dr, Math.PI, 0); ctx.fill();
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(W * dx - dr * 0.35, H * dy - 2, dr * 0.7, 7);
+                });
+
+                // Reflective water / terrain foreground
+                const wg = ctx.createLinearGradient(0, H * 0.64, 0, H);
+                wg.addColorStop(0, pCfg.groundTop); wg.addColorStop(1, pCfg.groundBot);
+                ctx.fillStyle = wg; ctx.fillRect(0, H * 0.64, W, H * 0.36);
+                if (pCfg.water) {
+                    for (let y = H * 0.66; y < H; y += 5) {
+                        const rw = 50 + (y - H * 0.64) * 1.4;
+                        ctx.fillStyle = 'rgba(253, 230, 138, 0.14)';
+                        ctx.fillRect(hx + Math.sin(y * 0.2 + time * 2) * 14 - rw / 2, y, rw, 1.8);
+                    }
+                }
+
+                // Autonomous craft banking gracefully downward
+                const ax = W * (0.82 - et * 0.32) + px * 0.8;
+                const ay = H * (0.24 + et * 0.26) + py * 0.6;
+                drawHeroPostcard(ctx, ax, ay + 36, 0.56, 0.08, 0.8);
+                drawAutonomousWishCarrier(ctx, ax, ay, 0.85 + et * 0.18, -0.18 * (1 - et), time, true);
+            } else {
+                // ACT 5 · Futuristic Crystalline Wish & Hope Postbox Delivery
+                const sg = ctx.createLinearGradient(0, 0, 0, H);
+                sg.addColorStop(0, pCfg.skyTop);
+                sg.addColorStop(0.58, pCfg.skyMid);
+                sg.addColorStop(1, pCfg.groundBot);
+                ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+
+                // Stars & sanctuary courtyard horizon glow
+                heroFlightState.stars.slice(0, 90).forEach(s => {
+                    ctx.fillStyle = s.hue; ctx.globalAlpha = 0.55 * s.z;
+                    ctx.beginPath(); ctx.arc((s.x * 0.5 + 0.5) * W + px * 0.3, (s.y * 0.35 + 0.25) * H, s.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+
+                // Courtyard obsidian mirror deck
+                ctx.fillStyle = pCfg.groundBot;
+                ctx.fillRect(0, H * 0.72, W, H * 0.28);
+                ctx.strokeStyle = 'rgba(103, 232, 249, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(0, H * 0.72); ctx.lineTo(W, H * 0.72); ctx.stroke();
+
+                const mx = W * 0.5 + px * 0.5;
+                const my = H * 0.62;
+                const craftY = H * 0.24 + Math.sin(time * 2.5) * 4;
+
+                // Golden light delivery beam
+                const beamAlpha = t < 0.7 ? 0.42 : Math.max(0.1, 0.42 - (t - 0.7) * 0.9);
+                const bg = ctx.createLinearGradient(mx, craftY + 14, mx, my - 10);
+                bg.addColorStop(0, `rgba(253, 230, 138, ${beamAlpha})`);
+                bg.addColorStop(1, `rgba(56, 189, 248, ${beamAlpha * 0.85})`);
+                ctx.fillStyle = bg;
+                ctx.beginPath();
+                ctx.moveTo(mx - 20, craftY + 18); ctx.lineTo(mx + 20, craftY + 18);
+                ctx.lineTo(mx + 46, my - 6); ctx.lineTo(mx - 46, my - 6);
+                ctx.closePath(); ctx.fill();
+
+                // Celebratory starlight ripple upon insertion
+                if (t > 0.52) {
+                    const rt = (t - 0.52) / 0.48;
+                    ctx.strokeStyle = `rgba(253, 230, 138, ${1 - rt})`;
+                    ctx.lineWidth = 3 * (1 - rt * 0.5);
+                    ctx.beginPath(); ctx.ellipse(mx, my + 56, 30 + rt * 150, 10 + rt * 42, 0, 0, Math.PI * 2); ctx.stroke();
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - rt) * 0.85})`;
+                    ctx.beginPath(); ctx.ellipse(mx, my - 12, 18 + rt * 110, 18 + rt * 110, 0, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                // Sleek Futuristic Crystalline Wish & Hope Postbox
+                drawCrystallinePostbox(ctx, mx, my, 1.15, t > 0.5 ? 1 : t * 0.8, time);
+
+                // Postcard descending smoothly into the holographic slot
+                if (t < 0.62) {
+                    const dtNorm = easeInOutQuad(t / 0.62);
+                    const pyCard = craftY + 42 + dtNorm * (my - 14 - (craftY + 42));
+                    const scCard = 0.66 * (1 - dtNorm * 0.58);
+                    drawHeroPostcard(ctx, mx, pyCard, scCard, 0, 1);
+                }
+
+                // Autonomous carrier hovering overhead
+                drawAutonomousWishCarrier(ctx, mx, craftY, 0.96, Math.sin(time * 2) * 0.03, time, false);
+            }
+
+            // Gentle floating ambient dust motes across all acts
+            heroFlightState.particles.forEach(pt => {
+                const yy = ((pt.y - time * pt.v) % 1 + 1) % 1;
+                ctx.fillStyle = 'rgba(254, 249, 195, 0.42)';
+                ctx.beginPath(); ctx.arc(pt.x * W + px * 0.3, yy * H, pt.s, 0, Math.PI * 2); ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function initHeroFlightShowcase() {
+            initHeroFlightStars();
+            updateHeroFlightUI();
+            const shell = document.getElementById('heroFlightStage');
+            if (shell && !shell.dataset.parallaxBound) {
+                shell.dataset.parallaxBound = '1';
+                shell.addEventListener('pointermove', (e) => {
+                    const r = shell.getBoundingClientRect();
+                    heroFlightState.mouseX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+                    heroFlightState.mouseY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+                });
+                shell.addEventListener('pointerleave', () => {
+                    heroFlightState.mouseX = 0;
+                    heroFlightState.mouseY = 0;
+                });
+            }
+            if (!heroFlightState.rafId) {
+                heroFlightState.rafId = requestAnimationFrame(renderHeroFlightFrame);
+            }
+        }
+
         // Initialize Sanctuary badge & sync step bar highlight on load
         loadSanctuaryState();
+        initHeroFlightShowcase();
         showStage(1);
     </script>
 </body>
