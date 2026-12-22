@@ -2427,7 +2427,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v9 · My Cosmic Sanctuary</h3>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/40 via-cyan-400/35 to-emerald-400/35 border border-amber-200/70 text-amber-50 text-[9.5px] font-bold tracking-wide">V9 · FINAL</span>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/40 via-cyan-400/35 to-emerald-400/35 border border-amber-200/70 text-amber-50 text-[9.5px] font-bold tracking-wide">V9 · FIX</span>
                         </div>
                         <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 360° 실사풍 로드뷰를 둘러보고, 나만의 목적지·의견을 남기며 소원이 각인된 다이아를 금고에 모아보세요.</p>
                     </div>
@@ -8566,6 +8566,7 @@
         function showSc360ForPlanet(planetId) {
             initSc360Viewer();
             const id = Number(planetId || 0);
+            if (typeof updateV9DestPriceBar === 'function') updateV9DestPriceBar(id);
             const info = getPlanetSceneInfo(id);
             const theme = getSanctuaryTheme(id);
             const badge = document.getElementById('sc360PlanetBadge');
@@ -9660,10 +9661,9 @@
             const id = Number(planetId);
             if (id === 0) return REAL_MOON_SANCTUARY_DATA_URI || '';
             const meta = V9_PRICING[id];
-            if (meta && V9_PHOTO_MAP[meta.photoKey]) {
-                return 'data:image/jpeg;base64,' + V9_PHOTO_MAP[meta.photoKey];
-            }
-            return '';
+            const val = meta ? V9_PHOTO_MAP[meta.photoKey] : '';
+            if (!val) return '';
+            return val.startsWith('data:image/') ? val : ('data:image/jpeg;base64,' + val);
         }
 
         function getV9PlanetPhotoImg(planetId) {
