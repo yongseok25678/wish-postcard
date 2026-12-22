@@ -1803,7 +1803,17 @@
         #scTerritoryMapWrap.has-real-photo #sanctuaryWorldBackdropLayer {
             opacity: 0.18;
         }
+
+        /* ===== Sanctuary v8-clean: Permanently Disable Legacy Red Mailbox Overlay ===== */
+        #hp-hero-showcase,
+        #hp-floating-reopen,
+        .hp-mailbox-rocket {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
     </style>
+
 
 
 
@@ -2311,8 +2321,8 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v7 · My Cosmic Sanctuary</h3>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/40 via-cyan-400/35 to-amber-400/35 border border-amber-200/60 text-amber-50 text-[9.5px] font-bold tracking-wide">V7 · REAL</span>
+                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">내 우주 기지 v8 · My Cosmic Sanctuary</h3>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/40 via-cyan-400/35 to-amber-400/35 border border-amber-200/60 text-amber-50 text-[9.5px] font-bold tracking-wide">V8 · CLEAN</span>
                         </div>
                         <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 360° 실사풍 로드뷰를 둘러보고, 나만의 목적지·의견을 남기며 소원이 각인된 다이아를 금고에 모아보세요.</p>
                     </div>
@@ -2813,7 +2823,7 @@
     <!-- 시네마틱 5막 오프닝 쇼케이스 & 최근 발송자 실시간 전광판 -->
     <canvas id="hp-star-bg"></canvas>
 
-    <div id="hp-hero-showcase" role="dialog" aria-modal="true" aria-label="WISH-POSTCARD UNIVERSALEON">
+    <div id="hp-hero-showcase" class="hidden" aria-hidden="true" style="display:none!important;" role="dialog" aria-modal="true" aria-label="WISH-POSTCARD UNIVERSALEON (legacy disabled)">
         <div class="hp-top-bar">
             <div class="hp-ticker-wrap">
                 <span class="hp-ticker-label" id="hp-ticker-label">🔥 LIVE</span>
@@ -2866,13 +2876,8 @@
                             <div class="hp-wax">✦</div>
                         </div>
 
-                        <!-- Act 3: Cosmic Red & Gold Mailbox Rocket -->
-                        <div class="hp-mailbox-rocket" id="hp-mailbox-rocket">
-                            <div class="hp-mailbox-slot"></div>
-                            <div class="hp-mailbox-label">COSMIC POST</div>
-                            <div style="font-size:22px;margin-top:4px;">✦</div>
-                            <div class="hp-mailbox-flame"></div>
-                        </div>
+                        <!-- Legacy red mailbox removed in Sanctuary v8-clean (replaced by #heroFlightStage) -->
+                        <div id="hp-mailbox-rocket" class="hidden" aria-hidden="true"></div>
 
                         <!-- Act 4: Deep-Space Voyage -->
                         <div class="hp-voyage-scene" id="hp-voyage-scene">
@@ -3286,8 +3291,8 @@
                 adStatLeft: '🌙 달 발사 <strong>3회 무료</strong>',
                 adStatRight: '🌌 상상의 세계 <strong>50% 교차 할인</strong>',
                 heroBadge: '🌙 달 발사 3회 무료 체험',
-                heroTitle: '소원을 쓰고 봉인해<br>우주로 쏘아올리세요',
-                heroDesc: '손글씨로 소원을 적고 금빛 봉인 후 우주 우체통에 넣어 발사해 보세요. 상상의 세계는 2회마다 50% 할인 혜택이 적용됩니다.',
+                heroTitle: '당신의 소망이 자율 비행체를 타고<br>우주로 떠납니다',
+                heroDesc: '금빛 봉인 엽서가 AI 자율 비행체에 탑승해 옵시디언·골드 크리스탈 포털 우체통으로 이동하는 여정을 경험해 보세요.',
                 heroStartBtn: '✉️ 소망 엽서 쓰기',
                 heroAdBtn: '🌍 글로벌 안내',
                 heroReopenBtn: '🚀 발사 연출 다시 보기',
@@ -3295,13 +3300,13 @@
                 tickerEmpty: '첫 번째 우주 소망 엽서의 주인공이 되어 보세요! <strong>(달 발사 3회 무료)</strong>',
                 step1: '1. 소중한 소원을 손으로 엽서에 적습니다',
                 step2: '2. 봉투를 접어 마음을 밀봉합니다',
-                step3: '3. 금빛 봉인 완료 · 우주 우체통 등장!',
-                step4: '4. 우주 우체통 속으로 쏙! 발사 준비 🚀',
-                step5: '5. 우주 우체통이 별빛을 가르며 발사! ✨',
+                step3: '3. 금빛 봉인 완료 · AI 자율 비행체 탑승!',
+                step4: '4. 옵시디언·골드 포털 우체통으로 소망 흡입 ✨',
+                step5: '5. 포털을 통과해 목적지 기지에 보관 완료! 🌌',
                 step6: '6. 목적지에 무사히 도착!',
                 stepSubStart: '실행 버튼으로 언제든 바로 시작할 수 있어요',
                 stepSubSeal: '금빛 왁스 도장이 찍힙니다',
-                stepSubBox: '우주 우체통에 소망 엽서를 넣습니다',
+                stepSubBox: '옵시디언·골드 포털 우체통으로 소망이 흡입됩니다',
                 stepSubOrbit: '우주 궤도로 날아오릅니다',
                 stepSubFly: '으로 향하는 중…',
                 stepSubDone: '다음 소망 엽서 발사가 이어집니다…',
@@ -5462,16 +5467,14 @@
             });
 
             reopenBtn.addEventListener('click', () => {
-                stopped = false;
-                reopenBtn.classList.remove('visible');
-                showcase.classList.remove('hidden');
-                refreshLiveTicker();
-                resizeStageCanvas();
-                runAct(0);
+                showcase.classList.add('hidden');
+                if (typeof showStage === 'function') showStage(1);
+                if (typeof replayHeroFlight === 'function') replayHeroFlight();
             });
 
-            resizeStageCanvas();
-            runAct(0);
+            // Sanctuary v8-clean: Keep legacy red-mailbox overlay permanently stopped & hidden
+            stopped = true;
+            showcase.classList.add('hidden');
         })();
 
         // ============================================================
@@ -9363,6 +9366,7 @@
 
         // Initialize Sanctuary badge & sync step bar highlight on load
         loadSanctuaryState();
+        if (typeof window.dismissShowcaseOverlay === "function") window.dismissShowcaseOverlay(false);
         initHeroFlightShowcase();
         showStage(1);
     </script>
