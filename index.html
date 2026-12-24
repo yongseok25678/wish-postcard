@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LEADVINA · 블랙홀 시공간 웜홀 소망 보관소 v14</title>
+    <title>WISH-POSTCARD UNIVERSALEON v15 · 블랙홀 웜홀 & IPN 실결제</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2976,8 +2976,16 @@
 
                         <div class="mt-2.5 p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-400/25 text-[11px] flex items-center justify-between gap-2">
                             <span class="text-indigo-200 truncate"><i class="fa-solid fa-shield-halved text-amber-300 mr-1"></i><span id="gatewayStatusText">Server-side Checkout: POST /api/create-payment</span></span>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono shrink-0">NOWPayments</span>
+                            <span id="wpuOrderStatusBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono shrink-0">IPN READY</span>
                         </div>
+                        <a href="https://fiat-changenow-wallets.nowpayments.io/#1" target="_blank" rel="noopener noreferrer"
+                           class="mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-amber-300/35 text-[11px] text-amber-100 transition">
+                            <span class="truncate"><i class="fa-solid fa-wallet text-amber-300 mr-1.5"></i>암호화폐가 없으신가요? ChangeNOW Pro 지갑 충전 안내</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-amber-300 shrink-0"></i>
+                        </a>
+                        <p class="mt-1 px-1 text-[10px] leading-snug text-slate-300/80">
+                            지원되는 제공업체를 통해 카드·암호화폐로 지갑 잔액을 먼저 충전한 뒤, 생성된 인보이스를 암호화폐 잔액으로 결제할 수 있습니다.
+                        </p>
                     </div>
 
                     <div class="mt-4 space-y-2">
@@ -3089,8 +3097,8 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">LEADVINA 블랙홀 v14 · Black Hole Wormhole & Golden Book</h3>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/40 via-cyan-400/35 to-emerald-400/35 border border-amber-200/70 text-amber-50 text-[9.5px] font-bold tracking-wide">V14 · BLACK HOLE</span>
+                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">WISH-POSTCARD UNIVERSALEON v15 · Black Hole & NOWPayments IPN</h3>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/40 via-cyan-400/35 to-emerald-400/35 border border-amber-200/70 text-amber-50 text-[9.5px] font-bold tracking-wide">V15 · IPN READY</span>
                         </div>
                         <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 360° 실사풍 로드뷰를 둘러보고, 나만의 목적지·의견을 남기며 소원이 각인된 다이아를 금고에 모아보세요.</p>
                     </div>
@@ -3824,6 +3832,11 @@
                     $65.00 주문 결제하기 (NOWPayments)
                 </button>
             </div>
+            <a href="https://fiat-changenow-wallets.nowpayments.io/#1" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800/95 border border-amber-300/35 text-[11px] text-amber-100 transition">
+                <span class="truncate"><i class="fa-solid fa-wallet text-amber-300 mr-1.5"></i>암호화폐가 없으신가요? ChangeNOW Pro 지갑 충전 안내</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-amber-300 shrink-0"></i>
+            </a>
         </div>
     </div>
 
@@ -5810,11 +5823,14 @@
                             : '결제창 생성 중...';
                     }
 
+                    const v9Meta = (typeof V9_PRICING !== 'undefined' && V9_PRICING[Number(destPlanet.id)]) ? V9_PRICING[Number(destPlanet.id)] : null;
+                    const destKey = destPlanet.isCustomWorld ? 'custom_ai' : (v9Meta ? v9Meta.photoKey : '');
                     const res = await fetch('/api/create-payment', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            amountUsd: eff.due,
+                            destination: destKey,
+                            planetId: Number(destPlanet.id),
                             planetName,
                             senderName,
                             orderDescription: `WISH-POSTCARD UNIVERSALEON · ${planetName} · ${senderName}`
@@ -5836,7 +5852,17 @@
                         localStorage.setItem(CUSTOM_WORLD_COUNT_KEY, String(getCustomWorldUsedCount() + 1));
                     }
 
-                    paymentId = data.invoice_id || data.order_id || null;
+                    paymentId = data.order_id || data.invoice_id || null;
+                    if (typeof saveWpuOrderRecord === 'function' && paymentId) {
+                        saveWpuOrderRecord({
+                            order_id: data.order_id || paymentId,
+                            invoice_id: data.invoice_id || null,
+                            destination: data.destination || destKey,
+                            price_usd: data.price_usd || eff.due,
+                            status: 'pending',
+                            createdAt: new Date().toISOString()
+                        });
+                    }
                     window.open(data.invoice_url, '_blank', 'noopener,noreferrer');
                     totalPaidSoFar = Number((totalPaidSoFar + eff.due).toFixed(2));
                     showToast(currentLang === 'en'
@@ -10706,6 +10732,16 @@
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && (data.paymentUrl || data.invoice_url || data.url)) {
+                    if (typeof saveWpuOrderRecord === 'function' && data.order_id) {
+                        saveWpuOrderRecord({
+                            order_id: data.order_id,
+                            invoice_id: data.invoice_id || null,
+                            destination: data.destination || payload.destination || '',
+                            price_usd: data.price_usd || payload.amountUsd || 0,
+                            status: 'pending',
+                            createdAt: new Date().toISOString()
+                        });
+                    }
                     window.location.href = data.paymentUrl || data.invoice_url || data.url;
                     return;
                 }
@@ -12390,6 +12426,95 @@
         if (typeof window.dismissShowcaseOverlay === "function") window.dismissShowcaseOverlay(false);
         initHeroFlightShowcase();
         showStage(1);
+    
+        // =========================================================================
+        // WISH-POSTCARD UNIVERSALEON V15: ORDER_ID TRACKING & RETURN STATUS BADGE
+        // =========================================================================
+        const WPU_ORDERS_STORAGE_KEY = 'wpu_orders_v15';
+
+        function loadWpuOrders() {
+            try {
+                const raw = localStorage.getItem(WPU_ORDERS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveWpuOrderRecord(rec) {
+            if (!rec || !rec.order_id) return;
+            const list = loadWpuOrders();
+            const idx = list.findIndex(x => x.order_id === rec.order_id);
+            if (idx >= 0) {
+                list[idx] = { ...list[idx], ...rec };
+            } else {
+                list.unshift(rec);
+            }
+            try {
+                localStorage.setItem(WPU_ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+            } catch (_) {}
+            refreshWpuOrderStatusBadge();
+        }
+
+        function refreshWpuOrderStatusBadge() {
+            const badge = document.getElementById('wpuOrderStatusBadge');
+            if (!badge) return;
+            const list = loadWpuOrders();
+            if (!list.length) {
+                badge.textContent = 'IPN READY';
+                badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono shrink-0';
+                return;
+            }
+            const latest = list[0];
+            if (latest.status === 'paid' || latest.status === 'confirmed' || latest.status === 'finished') {
+                badge.textContent = '결제 완료 확인';
+                badge.className = 'px-2 py-0.5 rounded bg-emerald-500/30 border border-emerald-300/60 text-emerald-200 text-[10px] font-bold shrink-0';
+            } else if (latest.status === 'cancelled') {
+                badge.textContent = '결제 취소됨';
+                badge.className = 'px-2 py-0.5 rounded bg-rose-500/25 border border-rose-300/50 text-rose-200 text-[10px] font-bold shrink-0';
+            } else {
+                badge.textContent = '결제 대기';
+                badge.className = 'px-2 py-0.5 rounded bg-amber-500/25 border border-amber-300/55 text-amber-200 text-[10px] font-bold shrink-0';
+            }
+            badge.title = `최근 주문: ${latest.order_id}`;
+        }
+
+        (function initWpuV15ReturnCheck() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const paymentState = params.get('payment');
+                const orderId = params.get('order_id');
+                const dest = params.get('dest') || '';
+                if (orderId && paymentState === 'success') {
+                    saveWpuOrderRecord({
+                        order_id: orderId,
+                        destination: dest,
+                        status: 'paid',
+                        paidAt: new Date().toISOString()
+                    });
+                    setTimeout(() => {
+                        if (typeof showToast === 'function') {
+                            showToast(`✨ 주문(${orderId}) 결제 완료 확인! (최종 정산은 /api/ipn 웹훅으로 자동 검증됩니다)`);
+                        }
+                    }, 500);
+                } else if (orderId && paymentState === 'cancel') {
+                    saveWpuOrderRecord({
+                        order_id: orderId,
+                        destination: dest,
+                        status: 'cancelled',
+                        cancelledAt: new Date().toISOString()
+                    });
+                    setTimeout(() => {
+                        if (typeof showToast === 'function') {
+                            showToast(`결제가 취소되었습니다. (주문번호: ${orderId})`);
+                        }
+                    }, 500);
+                }
+                refreshWpuOrderStatusBadge();
+            } catch (_) {}
+        })();
+
     </script>
 
     <!-- =========================================================================
@@ -12400,7 +12525,7 @@
             <!-- Top Bar -->
             <div class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-amber-950/35 to-slate-950 border-b border-amber-300/35 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/55 text-amber-200 text-[10px] font-extrabold shrink-0">V14 · BLACK HOLE</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/55 text-amber-200 text-[10px] font-extrabold shrink-0">V15 · IPN READY</span>
                     <h3 id="v13ModalHeaderTitle" class="text-xs sm:text-sm font-extrabold text-amber-50 truncate">금고 도착 연출 & 소망의 황금 책</h3>
                 </div>
                 <div class="flex items-center gap-1.5">
