@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WISH-POSTCARD UNIVERSALEON v15 · 블랙홀 웜홀 & IPN 실결제</title>
+    <title>WISH-POSTCARD UNIVERSALEON v16 · 다국어 자막 인트로 & 블랙홀 웜홀</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2578,6 +2578,124 @@
             }
         }
 
+    
+        /* =========================================================================
+           V16: MULTILINGUAL CINEMATIC SUBTITLE INTRO CURTAIN
+           ========================================================================= */
+        #v16IntroOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.14) 0%, rgba(14, 116, 144, 0.10) 34%, rgba(2, 6, 23, 0.96) 72%),
+                linear-gradient(180deg, #02040d 0%, #050a1e 50%, #02040c 100%);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+            overflow: hidden;
+        }
+        #v16IntroOverlay.v16-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .v16-starfield {
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(1.2px 1.2px at 14% 22%, rgba(254, 243, 199, 0.85), transparent 60%),
+                radial-gradient(1.0px 1.0px at 31% 68%, rgba(186, 230, 253, 0.72), transparent 60%),
+                radial-gradient(1.4px 1.4px at 78% 19%, rgba(253, 230, 138, 0.80), transparent 60%),
+                radial-gradient(1.1px 1.1px at 64% 76%, rgba(216, 180, 254, 0.72), transparent 60%),
+                radial-gradient(1.3px 1.3px at 88% 58%, rgba(255, 255, 255, 0.82), transparent 60%),
+                radial-gradient(0.9px 0.9px at 22% 84%, rgba(254, 249, 195, 0.65), transparent 60%),
+                radial-gradient(1.1px 1.1px at 49% 12%, rgba(103, 232, 249, 0.75), transparent 60%),
+                radial-gradient(1.0px 1.0px at 9% 48%, rgba(255, 255, 255, 0.70), transparent 60%);
+            opacity: 0.72;
+            animation: v16StarDrift 16s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes v16StarDrift {
+            0%   { transform: scale(1.0) translate(0, 0); opacity: 0.62; }
+            100% { transform: scale(1.06) translate(-1%, 1%); opacity: 0.90; }
+        }
+        .v16-orbit-ring {
+            position: absolute;
+            width: min(76vw, 560px);
+            height: min(76vw, 560px);
+            border-radius: 9999px;
+            border: 1px solid rgba(253, 230, 138, 0.16);
+            box-shadow: inset 0 0 60px rgba(56, 189, 248, 0.08), 0 0 80px rgba(245, 158, 11, 0.08);
+            animation: v16RingSpin 28s linear infinite;
+            pointer-events: none;
+        }
+        .v16-orbit-ring::before {
+            content: '';
+            position: absolute;
+            inset: 14%;
+            border-radius: 9999px;
+            border: 1px dashed rgba(103, 232, 249, 0.22);
+        }
+        @keyframes v16RingSpin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        .v16-lang-chip {
+            padding: 0.34rem 0.78rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid rgba(253, 230, 138, 0.26);
+            background: rgba(15, 23, 42, 0.72);
+            color: rgba(254, 243, 199, 0.86);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .v16-lang-chip:hover {
+            border-color: rgba(253, 230, 138, 0.72);
+            background: rgba(30, 41, 59, 0.92);
+            color: #fff;
+        }
+        .v16-lang-chip.is-active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(253, 224, 71, 0.92));
+            border-color: rgba(254, 249, 195, 0.95);
+            color: #0f172a;
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.42);
+        }
+        #v16BeatIcon {
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        }
+        #v16BeatIcon.v16-diamond-pop {
+            transform: scale(1.22);
+            filter: drop-shadow(0 0 22px rgba(103, 232, 249, 0.92)) drop-shadow(0 0 38px rgba(253, 230, 138, 0.75));
+        }
+        .v16-sub-wrap {
+            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .v16-sub-wrap.v16-fading {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .v16-beat-dot {
+            height: 6px;
+            width: 18px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: all 0.35s ease;
+            cursor: pointer;
+            border: 0;
+            padding: 0;
+        }
+        .v16-beat-dot.is-active {
+            width: 40px;
+            background: linear-gradient(90deg, #fde68a, #67e8f9);
+            box-shadow: 0 0 12px rgba(253, 230, 138, 0.55);
+        }
+
     </style>
 
 
@@ -2587,6 +2705,65 @@
 
 </head>
 <body class="flex flex-col justify-between min-h-screen">
+    <!-- =========================================================================
+         V16: MULTILINGUAL ANTICIPATION & ACHIEVEMENT SUBTITLE INTRO CURTAIN
+         ========================================================================= -->
+    <div id="v16IntroOverlay" role="dialog" aria-modal="true" aria-label="Intro">
+        <div class="v16-starfield"></div>
+        <div class="v16-orbit-ring"></div>
+
+        <!-- Top Touch-Friendly Language Selector Bar -->
+        <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-8 sm:mb-10 max-w-xl">
+            <button type="button" class="v16-lang-chip" data-v16-lang="ko" onclick="setV16IntroLang('ko', true)">한국어</button>
+            <button type="button" class="v16-lang-chip" data-v16-lang="en" onclick="setV16IntroLang('en', true)">English</button>
+            <button type="button" class="v16-lang-chip" data-v16-lang="ja" onclick="setV16IntroLang('ja', true)">日本語</button>
+            <button type="button" class="v16-lang-chip" data-v16-lang="zh" onclick="setV16IntroLang('zh', true)">中文</button>
+            <button type="button" class="v16-lang-chip" data-v16-lang="es" onclick="setV16IntroLang('es', true)">Español</button>
+            <button type="button" class="v16-lang-chip" data-v16-lang="fr" onclick="setV16IntroLang('fr', true)">Français</button>
+        </div>
+
+        <!-- Center Cinematic Subtitle Stage -->
+        <div class="relative z-10 flex flex-col items-center text-center max-w-3xl px-2">
+            <div id="v16BeatIcon" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mb-6 border border-amber-200/40 bg-slate-950/60 shadow-2xl">
+                <i id="v16BeatIconGlyph" class="fa-solid fa-envelope-open-text text-2xl sm:text-3xl text-amber-300"></i>
+            </div>
+
+            <p id="v16IntroKicker" class="text-[11px] sm:text-xs font-mono tracking-[0.28em] uppercase text-cyan-200/80 mb-3">
+                WISH-POSTCARD UNIVERSALEON
+            </p>
+
+            <div id="v16SubWrap" class="v16-sub-wrap min-h-[108px] sm:min-h-[124px] flex flex-col items-center justify-center">
+                <h2 id="v16IntroTitle" class="text-xl sm:text-4xl font-display font-bold leading-snug text-amber-50 drop-shadow-lg"></h2>
+                <p id="v16IntroSub" class="mt-3 text-xs sm:text-base text-amber-100/80 max-w-xl leading-relaxed"></p>
+            </div>
+
+            <!-- Progress Dots -->
+            <div class="flex items-center justify-center gap-2 mt-7 mb-7">
+                <button type="button" class="v16-beat-dot is-active" data-v16-dot="0" onclick="jumpV16IntroBeat(0)" aria-label="Beat 1"></button>
+                <button type="button" class="v16-beat-dot" data-v16-dot="1" onclick="jumpV16IntroBeat(1)" aria-label="Beat 2"></button>
+                <button type="button" class="v16-beat-dot" data-v16-dot="2" onclick="jumpV16IntroBeat(2)" aria-label="Beat 3"></button>
+                <button type="button" class="v16-beat-dot" data-v16-dot="3" onclick="jumpV16IntroBeat(3)" aria-label="Beat 4"></button>
+            </div>
+
+            <!-- Thin Auto-Progress Bar -->
+            <div class="w-48 sm:w-64 h-1 rounded-full bg-white/10 overflow-hidden mb-7">
+                <div id="v16IntroBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-300 via-cyan-300 to-violet-300 transition-[width] duration-100"></div>
+            </div>
+
+            <!-- Primary CTA & Skip -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" id="v16EnterBtn" onclick="closeV16Intro(true)"
+                    class="px-6 py-2.5 sm:px-7 sm:py-3 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-200 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-400/25 transition cursor-pointer">
+                    시작하기
+                </button>
+                <button type="button" id="v16SkipBtn" onclick="closeV16Intro(true)"
+                    class="px-5 py-2.5 sm:py-3 rounded-full bg-slate-900/75 hover:bg-slate-800/90 border border-amber-200/30 text-amber-100/90 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                    건너뛰기
+                </button>
+            </div>
+        </div>
+    </div>
+
 
     <!-- Header -->
     <header class="w-full px-3 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-amber-100/10 bg-black/35 backdrop-blur-md z-30">
@@ -2675,6 +2852,10 @@
                     <button type="button" onclick="openSanctuaryModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 text-xs font-semibold border border-cyan-300/40 transition cursor-pointer">
                         <i class="fa-solid fa-globe text-cyan-300"></i>
                         <span id="stage1SanctuaryPill">360° 내 우주 기지 체험 (무료)</span>
+                    </button>
+                    <button type="button" id="v16ReplayIntroBtn" onclick="replayV16Intro()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 hover:bg-amber-400/30 text-amber-100 text-xs font-semibold border border-amber-300/35 transition cursor-pointer">
+                        <i class="fa-solid fa-closed-captioning text-amber-300"></i>
+                        <span id="v16ReplayIntroLabel">인트로 다시 보기</span>
                     </button>
                 </div>
 
@@ -3097,8 +3278,8 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">WISH-POSTCARD UNIVERSALEON v15 · Black Hole & NOWPayments IPN</h3>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/40 via-cyan-400/35 to-emerald-400/35 border border-amber-200/70 text-amber-50 text-[9.5px] font-bold tracking-wide">V15 · IPN READY</span>
+                            <h3 id="sanctuaryModalTitle" class="font-display font-bold text-sm sm:text-lg text-amber-50 truncate">WISH-POSTCARD UNIVERSALEON v16 · Multilingual Intro & IPN Ready</h3>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/40 via-cyan-400/35 to-emerald-400/35 border border-amber-200/70 text-amber-50 text-[9.5px] font-bold tracking-wide">V16 · INTRO</span>
                         </div>
                         <p id="sanctuarySubtitle" class="text-[11px] text-cyan-100/75 truncate">행성별 360° 실사풍 로드뷰를 둘러보고, 나만의 목적지·의견을 남기며 소원이 각인된 다이아를 금고에 모아보세요.</p>
                     </div>
@@ -12515,6 +12696,354 @@
             } catch (_) {}
         })();
 
+    
+        // =========================================================================
+        // WISH-POSTCARD UNIVERSALEON V16: MULTILINGUAL SUBTITLE INTRO CONTROLLER
+        // Auto-detects browser/country language (6 languages) + manual touch switch
+        // =========================================================================
+        const V16_INTRO_LANG_KEY = 'wpu_v16_lang';
+        const V16_INTRO_BEAT_MS = 3400;
+
+        const V16_INTRO_COPY = {
+            ko: {
+                kicker: 'WISH-POSTCARD UNIVERSALEON · 우주 소망 아카이브',
+                enter: '시작하기',
+                skip: '건너뛰기',
+                replay: '인트로 다시 보기',
+                beats: [
+                    {
+                        icon: 'fa-solid fa-envelope-open-text text-amber-300',
+                        diamond: false,
+                        title: '당신의 간절한 소망이 담긴 금빛 엽서.',
+                        sub: '글자 하나하나에 마음의 빛을 담아 봉인하는 순간, 여행이 시작됩니다.'
+                    },
+                    {
+                        icon: 'fa-solid fa-circle-nodes text-cyan-300',
+                        diamond: false,
+                        title: '시공간을 여는 블랙홀을 지나, 나만의 행성 금고 속 황금 책에 한 글자씩 새겨집니다.',
+                        sub: '빛의 웜홀을 넘어 영원의 도서관에 당신의 이야기가 안전하게 기록됩니다.'
+                    },
+                    {
+                        icon: 'fa-solid fa-gem text-cyan-200',
+                        diamond: true,
+                        title: '그리고 소망이 이루어지는 순간, 금고의 문이 열리며 <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-cyan-200">영롱한 다이아몬드가 획득됩니다.</span>',
+                        sub: '이루어진 소망은 찬란한 보석으로 변해 황금 책 위에서 영원히 빛납니다.'
+                    },
+                    {
+                        icon: 'fa-solid fa-star-and-crescent text-amber-200',
+                        diamond: false,
+                        title: '당신만의 우주 안식처, WISH-POSTCARD UNIVERSALEON.',
+                        sub: '지금 블랙홀 시공간 웜홀 영상이 시작됩니다.'
+                    }
+                ]
+            },
+            en: {
+                kicker: 'WISH-POSTCARD UNIVERSALEON · COSMIC WISH ARCHIVE',
+                enter: 'Enter Sanctuary',
+                skip: 'Skip',
+                replay: 'Replay Intro',
+                beats: [
+                    {
+                        icon: 'fa-solid fa-envelope-open-text text-amber-300',
+                        diamond: false,
+                        title: 'A golden postcard carrying your deepest wish.',
+                        sub: 'Sealed in starlight, the moment you write it, your cosmic journey begins.'
+                    },
+                    {
+                        icon: 'fa-solid fa-circle-nodes text-cyan-300',
+                        diamond: false,
+                        title: 'Passing through a spacetime black hole, it is inscribed letter by letter into the Golden Book inside your planet vault.',
+                        sub: 'Beyond the luminous wormhole, your story is preserved forever.'
+                    },
+                    {
+                        icon: 'fa-solid fa-gem text-cyan-200',
+                        diamond: true,
+                        title: 'And the moment your wish comes true, the vault opens and <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-cyan-200">a radiant diamond is earned.</span>',
+                        sub: 'Every fulfilled wish transforms into a dazzling jewel that shines eternally.'
+                    },
+                    {
+                        icon: 'fa-solid fa-star-and-crescent text-amber-200',
+                        diamond: false,
+                        title: 'Your personal cosmic sanctuary, WISH-POSTCARD UNIVERSALEON.',
+                        sub: 'The black hole spacetime journey begins now.'
+                    }
+                ]
+            },
+            ja: {
+                kicker: 'WISH-POSTCARD UNIVERSALEON · 宇宙の願いアーカイブ',
+                enter: 'はじめる',
+                skip: 'スキップ',
+                replay: 'イントロ再生',
+                beats: [
+                    {
+                        icon: 'fa-solid fa-envelope-open-text text-amber-300',
+                        diamond: false,
+                        title: 'あなたの切なる願いを込めた、金色の絵はがき。',
+                        sub: '一文字ごとに光の想いを込めて封印した瞬間、旅が始まります。'
+                    },
+                    {
+                        icon: 'fa-solid fa-circle-nodes text-cyan-300',
+                        diamond: false,
+                        title: '時空を開くブラックホールを越え、あなたの星の金庫に眠る黄金の書へ一文字ずつ刻まれます。',
+                        sub: '光のワームホールの彼方で、あなたの物語が永遠に記録されます。'
+                    },
+                    {
+                        icon: 'fa-solid fa-gem text-cyan-200',
+                        diamond: true,
+                        title: 'そして願いが叶う瞬間、金庫の扉が開き<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-cyan-200">まばゆいダイヤモンドを獲得します。</span>',
+                        sub: '叶った願いは気高い宝石となり、黄金の書の上で永遠に輝きます。'
+                    },
+                    {
+                        icon: 'fa-solid fa-star-and-crescent text-amber-200',
+                        diamond: false,
+                        title: 'あなただけの宇宙の聖域、WISH-POSTCARD UNIVERSALEON。',
+                        sub: 'いま、ブラックホール時空映像が始まります。'
+                    }
+                ]
+            },
+            zh: {
+                kicker: 'WISH-POSTCARD UNIVERSALEON · 宇宙心愿档案馆',
+                enter: '开启旅程',
+                skip: '跳过',
+                replay: '重播片头',
+                beats: [
+                    {
+                        icon: 'fa-solid fa-envelope-open-text text-amber-300',
+                        diamond: false,
+                        title: '一封承载着你深切心愿的金色明信片。',
+                        sub: '当你写下每一个字并封缄的那一刻，星际旅程便由此启程。'
+                    },
+                    {
+                        icon: 'fa-solid fa-circle-nodes text-cyan-300',
+                        diamond: false,
+                        title: '穿越开启时空的黑洞虫洞，一字一句镌刻在你专属星球金库的黄金之书中。',
+                        sub: '在璀璨星光的彼岸，你的故事将被永恒珍藏。'
+                    },
+                    {
+                        icon: 'fa-solid fa-gem text-cyan-200',
+                        diamond: true,
+                        title: '当心愿成真的那一刻，金库之门开启，<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-cyan-200">你将获得一颗璀璨的钻石。</span>',
+                        sub: '实现的心愿化作闪耀宝石，在黄金之书上永恒发光。'
+                    },
+                    {
+                        icon: 'fa-solid fa-star-and-crescent text-amber-200',
+                        diamond: false,
+                        title: '属于你的宇宙圣殿，WISH-POSTCARD UNIVERSALEON。',
+                        sub: '黑洞时空虫洞画面即将展开。'
+                    }
+                ]
+            },
+            es: {
+                kicker: 'WISH-POSTCARD UNIVERSALEON · ARCHIVO CÓSMICO DE DESEOS',
+                enter: 'Entrar',
+                skip: 'Saltar',
+                replay: 'Ver intro',
+                beats: [
+                    {
+                        icon: 'fa-solid fa-envelope-open-text text-amber-300',
+                        diamond: false,
+                        title: 'Una postal dorada que guarda tu deseo más profundo.',
+                        sub: 'Sellada con luz estelar, en el instante en que escribes comienza el viaje.'
+                    },
+                    {
+                        icon: 'fa-solid fa-circle-nodes text-cyan-300',
+                        diamond: false,
+                        title: 'Cruzando el agujero negro del espacio-tiempo, se graba letra a letra en el Libro Dorado de tu bóveda planetaria.',
+                        sub: 'Más allá del portal luminoso, tu historia queda guardada para siempre.'
+                    },
+                    {
+                        icon: 'fa-solid fa-gem text-cyan-200',
+                        diamond: true,
+                        title: 'Y cuando tu deseo se cumple, la bóveda se abre y <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-cyan-200">obtienes un diamante radiante.</span>',
+                        sub: 'Cada deseo cumplido se transforma en una joya que brilla eternamente.'
+                    },
+                    {
+                        icon: 'fa-solid fa-star-and-crescent text-amber-200',
+                        diamond: false,
+                        title: 'Tu santuario cósmico personal, WISH-POSTCARD UNIVERSALEON.',
+                        sub: 'El viaje por el agujero negro comienza ahora.'
+                    }
+                ]
+            },
+            fr: {
+                kicker: 'WISH-POSTCARD UNIVERSALEON · ARCHIVE COSMIQUE DES VŒUX',
+                enter: 'Entrer',
+                skip: 'Passer',
+                replay: 'Revoir l’intro',
+                beats: [
+                    {
+                        icon: 'fa-solid fa-envelope-open-text text-amber-300',
+                        diamond: false,
+                        title: 'Une carte postale dorée portant votre vœu le plus cher.',
+                        sub: 'Scellée de lumière stellaire, votre voyage commence dès le premier mot.'
+                    },
+                    {
+                        icon: 'fa-solid fa-circle-nodes text-cyan-300',
+                        diamond: false,
+                        title: 'À travers le trou noir spatio-temporel, il s’inscrit lettre après lettre dans le Livre d’Or de votre coffre planétaire.',
+                        sub: 'Au-delà du portail lumineux, votre histoire est préservée à jamais.'
+                    },
+                    {
+                        icon: 'fa-solid fa-gem text-cyan-200',
+                        diamond: true,
+                        title: 'Et lorsque votre vœu se réalise, le coffre s’ouvre et <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-cyan-200">un diamant éclatant est remporté.</span>',
+                        sub: 'Chaque vœu exaucé devient un joyau qui brille pour l’éternité.'
+                    },
+                    {
+                        icon: 'fa-solid fa-star-and-crescent text-amber-200',
+                        diamond: false,
+                        title: 'Votre sanctuaire cosmique personnel, WISH-POSTCARD UNIVERSALEON.',
+                        sub: 'L’animation du trou noir spatio-temporel commence maintenant.'
+                    }
+                ]
+            }
+        };
+
+        const v16IntroState = {
+            lang: 'en',
+            beat: 0,
+            open: true,
+            timerId: null,
+            barTimerId: null,
+            beatStartTs: 0
+        };
+
+        function detectV16BrowserLang() {
+            try {
+                const saved = localStorage.getItem(V16_INTRO_LANG_KEY);
+                if (saved && V16_INTRO_COPY[saved]) return saved;
+            } catch (_) {}
+            const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+            for (const raw of langs) {
+                const code = String(raw || '').toLowerCase().slice(0, 2);
+                if (V16_INTRO_COPY[code]) return code;
+            }
+            return 'en';
+        }
+
+        function renderV16IntroBeat(animateFade) {
+            const pack = V16_INTRO_COPY[v16IntroState.lang] || V16_INTRO_COPY.en;
+            const b = pack.beats[v16IntroState.beat] || pack.beats[0];
+            const wrap = document.getElementById('v16SubWrap');
+            const titleEl = document.getElementById('v16IntroTitle');
+            const subEl = document.getElementById('v16IntroSub');
+            const kickerEl = document.getElementById('v16IntroKicker');
+            const enterBtn = document.getElementById('v16EnterBtn');
+            const skipBtn = document.getElementById('v16SkipBtn');
+            const iconWrap = document.getElementById('v16BeatIcon');
+            const iconGlyph = document.getElementById('v16BeatIconGlyph');
+            const replayLabel = document.getElementById('v16ReplayIntroLabel');
+
+            if (kickerEl) kickerEl.textContent = pack.kicker;
+            if (enterBtn) enterBtn.textContent = pack.enter;
+            if (skipBtn) skipBtn.textContent = pack.skip;
+            if (replayLabel) replayLabel.textContent = pack.replay;
+
+            document.querySelectorAll('[data-v16-lang]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-v16-lang') === v16IntroState.lang);
+            });
+            document.querySelectorAll('[data-v16-dot]').forEach(dot => {
+                dot.classList.toggle('is-active', Number(dot.getAttribute('data-v16-dot')) === v16IntroState.beat);
+            });
+
+            const applyContent = () => {
+                if (titleEl) titleEl.innerHTML = b.title;
+                if (subEl) subEl.textContent = b.sub;
+                if (iconGlyph) iconGlyph.className = b.icon + ' text-2xl sm:text-3xl';
+                if (iconWrap) iconWrap.classList.toggle('v16-diamond-pop', !!b.diamond);
+                if (wrap) wrap.classList.remove('v16-fading');
+            };
+
+            if (animateFade && wrap) {
+                wrap.classList.add('v16-fading');
+                setTimeout(applyContent, 240);
+            } else {
+                applyContent();
+            }
+        }
+
+        function setV16IntroLang(lang, saveManual) {
+            if (!V16_INTRO_COPY[lang]) return;
+            v16IntroState.lang = lang;
+            if (saveManual) {
+                try { localStorage.setItem(V16_INTRO_LANG_KEY, lang); } catch (_) {}
+            }
+            // Sync main site language selector when available
+            const sel = document.getElementById('hp-lang-select');
+            if (sel) {
+                const hasOpt = Array.from(sel.options).some(o => o.value === lang);
+                if (hasOpt && typeof setLanguage === 'function') {
+                    sel.value = lang;
+                    setLanguage(lang);
+                }
+            }
+            renderV16IntroBeat(false);
+        }
+
+        function clearV16IntroTimers() {
+            if (v16IntroState.timerId) { clearTimeout(v16IntroState.timerId); v16IntroState.timerId = null; }
+            if (v16IntroState.barTimerId) { clearInterval(v16IntroState.barTimerId); v16IntroState.barTimerId = null; }
+        }
+
+        function scheduleV16NextBeat() {
+            clearV16IntroTimers();
+            if (!v16IntroState.open) return;
+            const bar = document.getElementById('v16IntroBar');
+            v16IntroState.beatStartTs = performance.now();
+            v16IntroState.barTimerId = setInterval(() => {
+                if (!v16IntroState.open) return;
+                const frac = Math.min(1, (performance.now() - v16IntroState.beatStartTs) / V16_INTRO_BEAT_MS);
+                const total = ((v16IntroState.beat + frac) / 4) * 100;
+                if (bar) bar.style.width = total.toFixed(1) + '%';
+            }, 80);
+
+            v16IntroState.timerId = setTimeout(() => {
+                if (!v16IntroState.open) return;
+                if (v16IntroState.beat < 3) {
+                    v16IntroState.beat += 1;
+                    renderV16IntroBeat(true);
+                    scheduleV16NextBeat();
+                } else {
+                    if (bar) bar.style.width = '100%';
+                    closeV16Intro(true);
+                }
+            }, V16_INTRO_BEAT_MS);
+        }
+
+        function jumpV16IntroBeat(idx) {
+            v16IntroState.beat = Math.max(0, Math.min(3, Number(idx) || 0));
+            renderV16IntroBeat(true);
+            scheduleV16NextBeat();
+        }
+
+        function closeV16Intro(startHeroMotion) {
+            v16IntroState.open = false;
+            clearV16IntroTimers();
+            const overlay = document.getElementById('v16IntroOverlay');
+            if (overlay) overlay.classList.add('v16-hidden');
+            if (startHeroMotion && typeof replayHeroFlight === 'function') {
+                setTimeout(() => { replayHeroFlight(); }, 180);
+            }
+        }
+
+        function replayV16Intro() {
+            v16IntroState.open = true;
+            v16IntroState.beat = 0;
+            const overlay = document.getElementById('v16IntroOverlay');
+            if (overlay) overlay.classList.remove('v16-hidden');
+            const bar = document.getElementById('v16IntroBar');
+            if (bar) bar.style.width = '0%';
+            renderV16IntroBeat(false);
+            scheduleV16NextBeat();
+        }
+
+        (function initV16IntroCurtain() {
+            const detected = detectV16BrowserLang();
+            v16IntroState.lang = detected;
+            renderV16IntroBeat(false);
+            scheduleV16NextBeat();
+        })();
+
     </script>
 
     <!-- =========================================================================
@@ -12525,7 +13054,7 @@
             <!-- Top Bar -->
             <div class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-amber-950/35 to-slate-950 border-b border-amber-300/35 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/55 text-amber-200 text-[10px] font-extrabold shrink-0">V15 · IPN READY</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/55 text-amber-200 text-[10px] font-extrabold shrink-0">V16 · INTRO</span>
                     <h3 id="v13ModalHeaderTitle" class="text-xs sm:text-sm font-extrabold text-amber-50 truncate">금고 도착 연출 & 소망의 황금 책</h3>
                 </div>
                 <div class="flex items-center gap-1.5">
