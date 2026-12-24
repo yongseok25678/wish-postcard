@@ -3000,6 +3000,526 @@
             #v17PlanetSelect { max-width: 118px; font-size: 11.5px; }
         }
 
+
+        /* === V18: SEAMLESS 8-ACT CINEMATIC HERO FILM === */
+        #heroFlightStage {
+            position: relative;
+            overflow: hidden;
+            background: #040712;
+        }
+        #heroFlightStage .v7-hero-photo,
+        #heroFlightStage .v7-hero-scrim,
+        #heroFlightStage .hero-flight-canvas,
+        #heroFlightStage .hero-flight-overlay-top,
+        #heroFlightStage .hero-flight-overlay-bottom {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        #v18FilmStage {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            overflow: hidden;
+            background: #040712;
+            font-family: inherit;
+        }
+        .v18-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            overflow: hidden;
+            will-change: opacity;
+        }
+        .v18-layer.is-active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .v18-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transform: scale(1.03);
+            transition: transform 4.5s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .v18-layer.is-active .v18-bg-img {
+            transform: scale(1.11);
+        }
+        .v18-dolly.is-active .v18-bg-img {
+            transform: scale(1.18) translateY(-1.5%);
+        }
+        .v18-vignette {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 48%, rgba(4, 7, 18, 0.08) 0%, rgba(4, 7, 18, 0.56) 72%, rgba(2, 4, 12, 0.84) 100%),
+                linear-gradient(to bottom, rgba(2, 5, 14, 0.58) 0%, rgba(2, 5, 14, 0.0) 24%, rgba(2, 5, 14, 0.0) 70%, rgba(2, 5, 14, 0.82) 100%);
+            pointer-events: none;
+        }
+        /* Act 1: Spacetime ripples & warping gold postcard */
+        .v18-ripple {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0.4);
+            border: 1.5px solid rgba(251, 191, 36, 0.55);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.35), inset 0 0 22px rgba(251, 191, 36, 0.25);
+            opacity: 0;
+        }
+        .v18-layer.is-active .v18-ripple {
+            animation: v18RipplePulse 2.8s ease-out infinite;
+        }
+        .v18-layer.is-active .v18-ripple.r2 { animation-delay: 0.9s; }
+        .v18-layer.is-active .v18-ripple.r3 { animation-delay: 1.8s; }
+        @keyframes v18RipplePulse {
+            0% { transform: translate(-50%, -50%) scale(0.32); opacity: 0.85; }
+            100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; }
+        }
+        .v18-warp-card {
+            position: absolute;
+            left: 16%;
+            bottom: 24%;
+            width: 98px;
+            height: 62px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #fff6df 0%, #fde68a 52%, #f59e0b 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 32px rgba(251, 191, 36, 0.78), 0 0 60px rgba(56, 189, 248, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #451a03;
+            font-weight: 800;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+        .v18-warp-card::after {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef08a 0%, #d97706 65%, #78350f 100%);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.9);
+        }
+        .v18-layer.is-active .v18-warp-card {
+            animation: v18CardWarp 3.6s cubic-bezier(0.32, 0.05, 0.25, 1) forwards;
+        }
+        @keyframes v18CardWarp {
+            0% { transform: translate(0, 0) scale(1.05) rotate(-10deg); opacity: 1; }
+            55% { transform: translate(18vw, -12vh) scale(0.72) rotate(8deg); opacity: 0.95; }
+            100% { transform: translate(31vw, -19vh) scale(0.08) rotate(24deg); opacity: 0; }
+        }
+        /* Act 2: Light stream dissolving into planet dome */
+        .v18-planet-stream {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 3px;
+            height: 62%;
+            transform: translateX(-50%);
+            background: linear-gradient(to bottom, rgba(254, 240, 138, 0), rgba(251, 191, 36, 0.92), rgba(56, 189, 248, 0.85), rgba(255, 255, 255, 0));
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.85);
+            opacity: 0;
+        }
+        .v18-layer.is-active .v18-planet-stream {
+            animation: v18StreamDrop 2.4s ease-in-out infinite;
+        }
+        @keyframes v18StreamDrop {
+            0% { transform: translateX(-50%) translateY(-40%) scaleY(0.5); opacity: 0; }
+            45% { opacity: 1; }
+            100% { transform: translateX(-50%) translateY(42%) scaleY(1.1); opacity: 0; }
+        }
+        .v18-dome-glow {
+            position: absolute;
+            left: 50%;
+            top: 56%;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.58) 0%, rgba(56, 189, 248, 0.25) 45%, transparent 72%);
+            opacity: 0;
+        }
+        .v18-layer.is-active .v18-dome-glow {
+            animation: v18DomeBloom 2.4s ease-out infinite;
+        }
+        @keyframes v18DomeBloom {
+            0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0.2; }
+            55% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.92; }
+            100% { transform: translate(-50%, -50%) scale(1.55); opacity: 0.12; }
+        }
+        /* Act 4: Biometric scan + 2 brushed-gold steel vault doors swinging wide open */
+        .v18-vault-wrap {
+            position: absolute;
+            inset: 0;
+            perspective: 1200px;
+            overflow: hidden;
+        }
+        .v18-vault-light {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 58%;
+            height: 92%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(ellipse at center, rgba(255, 247, 214, 0.85) 0%, rgba(245, 158, 11, 0.38) 38%, transparent 72%);
+            opacity: 0;
+            transition: opacity 1.1s ease 0.8s;
+        }
+        .v18-layer.is-active .v18-vault-light { opacity: 1; }
+        .v18-door {
+            position: absolute;
+            top: 8%;
+            width: 28%;
+            height: 84%;
+            background:
+                linear-gradient(115deg, rgba(255, 232, 163, 0.22) 0%, rgba(120, 82, 24, 0.12) 45%, rgba(255, 232, 163, 0.18) 100%),
+                repeating-linear-gradient(90deg, rgba(217, 164, 65, 0.14) 0px, rgba(217, 164, 65, 0.14) 2px, transparent 2px, transparent 6px),
+                linear-gradient(180deg, #3c2f1c 0%, #6b5229 30%, #2a2114 68%, #4d3b1e 100%);
+            border: 2px solid rgba(251, 191, 36, 0.65);
+            box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.65), 0 0 30px rgba(245, 158, 11, 0.25);
+            transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.05s;
+            backface-visibility: hidden;
+        }
+        .v18-door-left {
+            left: 22%;
+            transform-origin: left center;
+            border-radius: 10px 0 0 10px;
+        }
+        .v18-door-right {
+            right: 22%;
+            transform-origin: right center;
+            border-radius: 0 10px 10px 0;
+        }
+        .v18-layer.is-active .v18-door-left { transform: rotateY(-76deg); }
+        .v18-layer.is-active .v18-door-right { transform: rotateY(76deg); }
+        .v18-bio-ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(56, 189, 248, 0.9);
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.72), inset 0 0 20px rgba(251, 191, 36, 0.45);
+            transition: opacity 0.6s ease 0.95s, transform 0.6s ease 0.95s;
+        }
+        .v18-layer.is-active .v18-bio-ring {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.42);
+        }
+        /* Act 5: Wish postcard settling onto illuminated glass shelf */
+        .v18-shelf-glow {
+            position: absolute;
+            left: 50%;
+            top: 61%;
+            width: 220px;
+            height: 22px;
+            border-radius: 999px;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse, rgba(253, 224, 71, 0.75) 0%, rgba(56, 189, 248, 0.35) 55%, transparent 80%);
+        }
+        .v18-shelf-card {
+            position: absolute;
+            left: 50%;
+            top: 47%;
+            width: 118px;
+            height: 74px;
+            border-radius: 10px;
+            transform: translate(-50%, -44px) scale(0.92);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 52%, #f59e0b 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 38px rgba(245, 158, 11, 0.65), 0 0 28px rgba(255, 255, 255, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #451a03;
+            font-weight: 800;
+            font-size: 9px;
+            letter-spacing: 0.14em;
+            opacity: 0;
+            transition: transform 2.0s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, opacity 0.8s ease 0.2s;
+        }
+        .v18-layer.is-active .v18-shelf-card {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
+        }
+        /* Act 6 & Act 7: Translucent Golden Book Spread */
+        .v18-book-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1100px;
+        }
+        .v18-book {
+            width: min(78%, 420px);
+            min-height: 158px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, rgba(254, 243, 199, 0.93) 0%, rgba(255, 251, 235, 0.96) 47%, rgba(180, 128, 42, 0.82) 50%, rgba(255, 251, 235, 0.96) 53%, rgba(253, 230, 138, 0.92) 100%);
+            border: 2.5px solid rgba(217, 119, 6, 0.85);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62), 0 0 42px rgba(251, 191, 36, 0.45);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            transform: scale(0.92) rotateX(10deg);
+            opacity: 0;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, filter 0.7s ease;
+        }
+        .v18-layer.is-active .v18-book {
+            opacity: 1;
+            transform: scale(1) rotateX(4deg);
+        }
+        .v18-book.is-closing {
+            transform: scale(0.84) rotateY(-68deg) rotateX(12deg) !important;
+            opacity: 0.25 !important;
+        }
+        .v18-book-page {
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: #451a03;
+        }
+        .v18-book-toc-line {
+            font-size: 9px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #92400e;
+            font-weight: 800;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(180, 83, 9, 0.28);
+            padding-bottom: 4px;
+        }
+        .v18-engrave-text {
+            font-family: Georgia, 'Noto Serif KR', serif;
+            font-size: clamp(11.5px, 1.8vw, 14px);
+            line-height: 1.55;
+            font-weight: 600;
+            color: #3f2108;
+            min-height: 44px;
+        }
+        .v18-gold-foil-text {
+            font-family: Georgia, 'Noto Serif KR', serif;
+            font-size: clamp(12px, 1.9vw, 14.5px);
+            line-height: 1.55;
+            font-weight: 800;
+            background: linear-gradient(95deg, #92400e 0%, #f59e0b 24%, #fef08a 48%, #d97706 72%, #92400e 100%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: v18GoldShimmer 2.4s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
+        }
+        @keyframes v18GoldShimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 220% 50%; }
+        }
+        .v18-drift-letter {
+            position: absolute;
+            font-weight: 800;
+            color: #fef08a;
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.95);
+            font-size: 13px;
+            pointer-events: none;
+            animation: v18LetterFly 1.15s ease-out forwards;
+        }
+        @keyframes v18LetterFly {
+            0% { transform: translate(-110px, 54px) scale(1.25); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translate(0, 0) scale(0.75); opacity: 0; }
+        }
+        /* Act 7 flare & stardust */
+        .v18-ach-flare {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(254, 249, 195, 0.72) 0%, rgba(251, 191, 36, 0.35) 36%, transparent 72%);
+            opacity: 0;
+        }
+        .v18-layer.is-active .v18-ach-flare {
+            animation: v18FlarePulse 2.8s ease-in-out infinite;
+        }
+        @keyframes v18FlarePulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.88); opacity: 0.45; }
+            50% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.9; }
+        }
+        /* Act 8: Postcard morphing into radiant Diamond */
+        .v18-diamond-burst {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .v18-diamond-orb {
+            position: relative;
+            width: min(36%, 168px);
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(254, 240, 138, 0.85);
+            box-shadow: 0 0 54px rgba(186, 230, 253, 0.7), 0 0 90px rgba(251, 191, 36, 0.45);
+            transform: scale(0.76);
+            opacity: 0;
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, opacity 0.9s ease 0.25s;
+        }
+        .v18-layer.is-active .v18-diamond-orb {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .v18-diamond-orb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .v18-diamond-phrase {
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(6, 11, 24, 0.78);
+            border: 1px solid rgba(254, 240, 138, 0.65);
+            color: #fef3c7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            backdrop-filter: blur(8px);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+        }
+        /* Minimal Chrome HUD */
+        .v18-hud-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 35;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .v18-act-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(4, 8, 20, 0.66);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fef3c7;
+            font-size: 11px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+        .v18-caption-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(4, 8, 20, 0.56);
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            color: #e0f2fe;
+            font-size: 11px;
+            backdrop-filter: blur(10px);
+            max-width: 100%;
+        }
+        .v18-hud-bottom {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .v18-progress-track {
+            width: 100%;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            overflow: hidden;
+        }
+        .v18-progress-fill {
+            height: 100%;
+            width: 12.5%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #fde047, #f59e0b);
+            transition: width 0.25s linear;
+        }
+        .v18-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .v18-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .v18-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(5, 10, 24, 0.62);
+            color: rgba(226, 232, 240, 0.85);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            backdrop-filter: blur(8px);
+        }
+        .v18-dot.is-active {
+            width: 32px;
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1c1917;
+            border-color: #fef08a;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+        }
+        .v18-ctrl-btn {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(5, 10, 24, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            color: #f8fafc;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .v18-ctrl-btn:hover {
+            border-color: rgba(251, 191, 36, 0.7);
+            background: rgba(15, 23, 42, 0.82);
+        }
+        @media (max-width: 640px) {
+            .v18-caption-pill { font-size: 10px; padding: 4px 9px; }
+            .v18-dot { width: 21px; height: 21px; font-size: 9.5px; }
+            .v18-dot.is-active { width: 26px; }
+        }
+
     </style>
 
 
@@ -3176,13 +3696,153 @@
                     <div class="v7-hero-scrim"></div>
                     <canvas id="heroFlightCanvas" class="hero-flight-canvas"></canvas>
 
+                    <!-- V18: Seamless 8-Act Cinematic Film Overlay -->
+                    <div id="v18FilmStage" aria-label="8-Act Cinematic Wish Journey Film">
+                        <!-- Act 1: Black Hole Wormhole Leap -->
+                        <div id="v18Act0" class="v18-layer is-active">
+                            <img id="v18ImgAct0" class="v18-bg-img" alt="Black hole wormhole leap" />
+                            <div class="v18-ripple"></div>
+                            <div class="v18-ripple r2"></div>
+                            <div class="v18-ripple r3"></div>
+                            <div class="v18-warp-card" aria-hidden="true"></div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 2: Planet Arrival & Sanctuary Dome Dissolve -->
+                        <div id="v18Act1" class="v18-layer">
+                            <img id="v18ImgAct1" class="v18-bg-img" alt="Planet arrival" />
+                            <div class="v18-planet-stream"></div>
+                            <div class="v18-dome-glow"></div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 3: Sweeping Through the Luxury Hall -->
+                        <div id="v18Act2" class="v18-layer v18-dolly">
+                            <img id="v18ImgAct2" class="v18-bg-img" alt="Luxury hall walkthrough" />
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 4: Biometric Scan & Vault Doors Swing Open -->
+                        <div id="v18Act3" class="v18-layer">
+                            <img id="v18ImgAct3" class="v18-bg-img" alt="Biometric vault door opening" />
+                            <div class="v18-vault-wrap">
+                                <div class="v18-vault-light"></div>
+                                <div class="v18-door v18-door-left"></div>
+                                <div class="v18-door v18-door-right"></div>
+                                <div class="v18-bio-ring"></div>
+                            </div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 5: Golden Book Chamber Shelf Placement -->
+                        <div id="v18Act4" class="v18-layer">
+                            <img id="v18ImgAct4" class="v18-bg-img" alt="Golden book chamber shelf" />
+                            <div class="v18-shelf-glow"></div>
+                            <div class="v18-shelf-card">
+                                <span>✦</span>
+                                <span>UNIVERSALEON</span>
+                            </div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 6: Golden Book Opens, Letters Engrave 1-by-1, Then Closes -->
+                        <div id="v18Act5" class="v18-layer">
+                            <img id="v18ImgAct5" class="v18-bg-img" alt="Golden book engraving" />
+                            <div class="v18-book-wrap">
+                                <div id="v18BookAct5" class="v18-book">
+                                    <div class="v18-book-page">
+                                        <div id="v18TocLabel5" class="v18-book-toc-line">INDEX · PAGE 01</div>
+                                        <div class="text-[10px] text-amber-900/80 font-semibold leading-relaxed" id="v18BookMeta5">01 · Wish Postcard</div>
+                                    </div>
+                                    <div class="v18-book-page" style="position:relative;">
+                                        <div id="v18EngraveText" class="v18-engrave-text"></div>
+                                        <div id="v18LetterBurst"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 7: Wish Fulfilled, Book Re-Opens & Gold Foil Transformation -->
+                        <div id="v18Act6" class="v18-layer">
+                            <img id="v18ImgAct6" class="v18-bg-img" alt="Gold foil transformation" />
+                            <div class="v18-ach-flare"></div>
+                            <div class="v18-book-wrap">
+                                <div class="v18-book">
+                                    <div class="v18-book-page">
+                                        <div id="v18TocLabel6" class="v18-book-toc-line">★ FULFILLED</div>
+                                        <div class="text-[10px] text-amber-700 font-extrabold leading-relaxed" id="v18BookMeta6">✦ +1 DIAMOND</div>
+                                    </div>
+                                    <div class="v18-book-page">
+                                        <div id="v18GoldFoilText" class="v18-gold-foil-text"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Act 8: Postcard Morphs into Radiant Diamond & Archived -->
+                        <div id="v18Act7" class="v18-layer">
+                            <img id="v18ImgAct7" class="v18-bg-img" alt="Vault display chamber" />
+                            <div class="v18-diamond-burst">
+                                <div class="v18-diamond-orb">
+                                    <img id="v18DiamondImg" alt="Radiant wish diamond" />
+                                </div>
+                                <div id="v18DiamondPhrase" class="v18-diamond-phrase">✦ 소망 달성 · 다이아 영구 보관</div>
+                            </div>
+                            <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- Minimal Top HUD -->
+                        <div class="v18-hud-top">
+                            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                <span id="v18ActBadge" class="v18-act-pill">1 / 8 · 블랙홀 웜홀 도약</span>
+                                <span id="v18ActCaption" class="v18-caption-pill">금빛 엽서가 블랙홀 웜홀 너머로 도약합니다</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1">
+                                <button type="button" onclick="setV18HeroPlanet('moon')" data-v18-planet="moon" class="hero-planet-chip is-active">🌙 달</button>
+                                <button type="button" onclick="setV18HeroPlanet('mars')" data-v18-planet="mars" class="hero-planet-chip">🔴 화성</button>
+                                <button type="button" onclick="setV18HeroPlanet('saturn')" data-v18-planet="saturn" class="hero-planet-chip">🪐 토성</button>
+                                <button type="button" onclick="setV18HeroPlanet('aurora')" data-v18-planet="aurora" class="hero-planet-chip">🌌 오로라</button>
+                            </div>
+                        </div>
+
+                        <!-- Minimal Bottom HUD -->
+                        <div class="v18-hud-bottom">
+                            <div class="v18-progress-track">
+                                <div id="v18ProgressBar" class="v18-progress-fill"></div>
+                            </div>
+                            <div class="v18-controls-row">
+                                <div class="v18-dots" role="tablist" aria-label="Film acts">
+                                    <button type="button" class="v18-dot is-active" data-v18-dot="0" onclick="setV18Act(0)">1</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="1" onclick="setV18Act(1)">2</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="2" onclick="setV18Act(2)">3</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="3" onclick="setV18Act(3)">4</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="4" onclick="setV18Act(4)">5</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="5" onclick="setV18Act(5)">6</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="6" onclick="setV18Act(6)">7</button>
+                                    <button type="button" class="v18-dot" data-v18-dot="7" onclick="setV18Act(7)">8</button>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="v18PlayBtn" onclick="toggleV18Play()" class="v18-ctrl-btn">
+                                        <i class="fa-solid fa-pause mr-1"></i>일시정지
+                                    </button>
+                                    <button type="button" onclick="replayV18Film()" class="v18-ctrl-btn">
+                                        <i class="fa-solid fa-rotate-left mr-1"></i>다시 보기
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
                     <!-- Top Overlay: Live Act Badge & Planet Preview Switcher -->
                     <div class="hero-flight-overlay-top">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span id="heroActBadge" class="px-2.5 py-1 rounded-full bg-slate-950/75 border border-amber-300/50 text-amber-100 text-[10.5px] font-bold backdrop-blur-md">
                                 ACT 1 · 작성 · 금빛 왁스 봉인
                             </span>
-                            <span id="v12HeroTierBadge" class="v12-tier-pill v12-tier-1">TIER 1 · 미니멀 리서치 돔</span>
+                            <span id="v12HeroTierBadge" class="hidden" aria-hidden="true">TIER 1</span>
                             <span id="heroActSubtitle" class="hidden md:inline-flex px-2.5 py-1 rounded-full bg-slate-950/65 border border-cyan-300/30 text-cyan-100/95 text-[10.5px] backdrop-blur-md">
                                 금빛 소망 엽서에 글씨를 쓰고 왁스 봉인하면 양자 공간이동이 시작됩니다
                             </span>
@@ -3239,7 +3899,7 @@
                         <div id="openingPostcard" onclick="handleClickStartPostcard()" class="w-full max-w-md rounded-2xl bg-gradient-to-r from-amber-950/75 via-slate-900/90 to-indigo-950/80 border border-amber-200/35 hover:border-amber-300/75 cursor-pointer px-4 py-2.5 flex items-center justify-between gap-3 text-left transition shadow-lg">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[9.5px] tracking-[0.18em] uppercase text-amber-300 font-bold">COSMIC WISH POSTCARD</span>
+                                    <span class="text-[9.5px] tracking-[0.18em] uppercase text-amber-300 font-bold">WISH-POSTCARD</span>
                                     <span id="postcardFreeStampLabel" class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-300/45 text-emerald-200 text-[9px] font-bold">3 FREE</span>
                                 </div>
                                 <span id="openPostcardHintText" class="text-xs font-bold text-amber-50 flex items-center gap-1.5 mt-0.5 truncate">
@@ -13830,6 +14490,400 @@
             </button>
         </div>
     </aside>
+
+    <script>
+    (function() {
+        const V18_DURATIONS = [3800, 3800, 3800, 4200, 4000, 5800, 5000, 5200];
+
+        const V18_FILM_I18N = {
+            ko: {
+                acts: [
+                    ['블랙홀 웜홀 도약', '봉인된 금빛 엽서가 블랙홀 웜홀 너머로 도약합니다'],
+                    ['행성 도착 · 기지 스며듦', '별빛의 엽서가 목적지 행성의 돔 안으로 스며듭니다'],
+                    ['럭셔리 홀 통과', '거주지 홀을 지나 비밀 금고의 복도로 이어집니다'],
+                    ['금고문 개방', '생체 스캔과 함께 황금빛 강철 금고문이 열립니다'],
+                    ['황금 책 선반 안착', '황금 책을 둘러싼 빛의 선반 위에 엽서가 놓입니다'],
+                    ['한 자씩 각인 · 덮임', '글씨가 한 자씩 새겨진 뒤 황금 책이 살며시 덮입니다'],
+                    ['소망 달성 · 황금 글씨', '다시 열린 황금 책 속 글씨가 찬란한 황금빛으로 변합니다'],
+                    ['다이아몬드 영구 보관', '선반 위 엽서가 빛나는 다이아로 변신해 보관됩니다']
+                ],
+                wish: '내 소망이 별빛을 넘어 꼭 이루어지기를.',
+                toc: '목차 · 01쪽',
+                meta5: '01 · 소망 엽서 각인',
+                toc6: '★ 소망 달성',
+                meta6: '✦ +1 다이아 획득',
+                diamond: '✦ 소망 달성 · 다이아 영구 보관',
+                pause: '일시정지',
+                play: '재생',
+                replay: '다시 보기',
+                planets: { moon: '🌙 달', mars: '🔴 화성', saturn: '🪐 토성', aurora: '🌌 오로라' }
+            },
+            en: {
+                acts: [
+                    ['Black Hole Leap', 'A gold-sealed postcard warps beyond the wormhole'],
+                    ['Planet Arrival', 'Its luminous stream dissolves into the sanctuary dome'],
+                    ['Luxury Hall Sweep', 'Gliding seamlessly through the hall toward the vault'],
+                    ['Vault Doors Open', 'Biometric scan unlocks the heavy brushed-gold doors'],
+                    ['Shelf Placement', 'The postcard settles onto a shelf by the Golden Book'],
+                    ['Engraving & Close', 'Each letter engraves inside the book before softly closing'],
+                    ['Gold Foil Awakening', 'The book re-opens as your wish gleams in pure gold foil'],
+                    ['Diamond Vault', 'The postcard bursts into light and becomes a diamond']
+                ],
+                wish: 'May my wish shine across the stars and come true.',
+                toc: 'INDEX · PAGE 01',
+                meta5: '01 · Engraved Wish',
+                toc6: '★ WISH FULFILLED',
+                meta6: '✦ +1 DIAMOND',
+                diamond: '✦ Fulfilled · Archived as Diamond',
+                pause: 'Pause',
+                play: 'Play',
+                replay: 'Replay',
+                planets: { moon: '🌙 Moon', mars: '🔴 Mars', saturn: '🪐 Saturn', aurora: '🌌 Aurora' }
+            },
+            ja: {
+                acts: [
+                    ['ブラックホール跳躍', '封印された黄金の葉書がワームホールの彼方へ'],
+                    ['惑星到着・基地浸透', '光の葉書が目的地のドームへ静かに溶け込みます'],
+                    ['ホール通過', 'ラグジュアリーなホールを通り金庫の奥へと進みます'],
+                    ['金庫扉が開く', '生体スキャンと共に黄金の扉がゆっくりと開かれます'],
+                    ['黄金の書の棚へ', '黄金の書を囲む光の棚に葉書がそっと置かれます'],
+                    ['一文字ずつ刻印・閉じる', '文字が一字ずつ刻まれたあと、黄金の書が閉じられます'],
+                    ['願い達成・黄金文字', '再び開かれた書の文字がまばゆい黄金色へと輝きます'],
+                    ['ダイヤモンド永久保管', '棚の葉書が輝くダイヤに姿を変えて保管されます']
+                ],
+                wish: '私の願いが星明かりを越えて叶いますように。',
+                toc: '目次 · 01頁',
+                meta5: '01 · 願いの刻印',
+                toc6: '★ 願い達成',
+                meta6: '✦ +1 ダイヤ獲得',
+                diamond: '✦ 達成 · ダイヤ永久保管',
+                pause: '一時停止',
+                play: '再生',
+                replay: 'もう一度',
+                planets: { moon: '🌙 月', mars: '🔴 火星', saturn: '🪐 土星', aurora: '🌌 オーロラ' }
+            },
+            zh: {
+                acts: [
+                    ['黑洞虫洞跃迁', '封存的金色明信片穿越黑洞虫洞疾驰而去'],
+                    ['抵达星球·融入基地', '星光化作微芒，悄然渗入目的地的穹顶之中'],
+                    ['穿越大厅', '镜头掠过奢华客厅，缓缓驶向金库深处'],
+                    ['金库大门开启', '生物识别扫描后，厚重的拉丝金门徐徐敞开'],
+                    ['安放于金书架上', '明信片轻落于环绕黄金之书的发光展架之上'],
+                    ['逐字镌刻·合拢', '文字逐一浮现并刻入黄金之书，随后轻轻合上'],
+                    ['心愿达成·化作金字', '黄金之书再次开启，文字绽放出璀璨金箔光芒'],
+                    ['化作钻石永久珍藏', '展架上的明信片化为闪耀钻石，永恒封存']
+                ],
+                wish: '愿我的心愿穿越星海，终将如期而至。',
+                toc: '目录 · 第01页',
+                meta5: '01 · 心愿镌刻',
+                toc6: '★ 心愿达成',
+                meta6: '✦ +1 钻石奖励',
+                diamond: '✦ 已达成 · 钻石永恒珍藏',
+                pause: '暂停',
+                play: '播放',
+                replay: '重播',
+                planets: { moon: '🌙 月球', mars: '🔴 火星', saturn: '🪐 土星', aurora: '🌌 极光' }
+            },
+            es: {
+                acts: [
+                    ['Salto del Agujero Negro', 'La postal dorada cruza el agujero de gusano'],
+                    ['Llegada al Planeta', 'Su luz se funde suavemente con el domo'],
+                    ['Paso por el Salón', 'Recorriendo el salón de lujo hacia la bóveda'],
+                    ['Apertura de la Bóveda', 'El escaneo biométrico abre las puertas doradas'],
+                    ['Estante del Libro', 'La postal reposa junto al Libro Dorado'],
+                    ['Grabado Letra a Letra', 'Cada letra se graba antes de cerrar el libro'],
+                    ['Letras de Oro', 'Al reabrirse, tu deseo brilla en pan de oro'],
+                    ['Diamante Eterno', 'La postal se transforma en un diamante eterno']
+                ],
+                wish: 'Que mi deseo brille entre las estrellas y se cumpla.',
+                toc: 'ÍNDICE · PÁG 01',
+                meta5: '01 · Deseo grabado',
+                toc6: '★ CUMPLIDO',
+                meta6: '✦ +1 DIAMANTE',
+                diamond: '✦ Cumplido · Guardado en diamante',
+                pause: 'Pausa',
+                play: 'Reproducir',
+                replay: 'Repetir',
+                planets: { moon: '🌙 Luna', mars: '🔴 Marte', saturn: '🪐 Saturno', aurora: '🌌 Aurora' }
+            },
+            fr: {
+                acts: [
+                    ['Saut du Trou Noir', 'La carte scellée d’or traverse le trou de ver'],
+                    ['Arrivée Planétaire', 'Sa lumière se fond doucement dans le dôme'],
+                    ['Traversée du Salon', 'Glissant à travers le salon vers le coffre'],
+                    ['Ouverture du Coffre', 'Le scan biométrique ouvre les portes dorées'],
+                    ['Étagère du Livre', 'La carte se pose près du Livre d’Or'],
+                    ['Gravure Lettre par Lettre', 'Chaque lettre s’inscrit avant la fermeture'],
+                    ['Lettres d’Or', 'Rouvert, le livre rayonne en lettres dorées'],
+                    ['Diamant Éternel', 'La carte devient un diamant éternel']
+                ],
+                wish: 'Que mon vœu traverse les étoiles et s’accomplisse.',
+                toc: 'INDEX · PAGE 01',
+                meta5: '01 · Vœu gravé',
+                toc6: '★ EXAUCÉ',
+                meta6: '✦ +1 DIAMANT',
+                diamond: '✦ Exaucé · Archivé en diamant',
+                pause: 'Pause',
+                play: 'Lecture',
+                replay: 'Revoir',
+                planets: { moon: '🌙 Lune', mars: '🔴 Mars', saturn: '🪐 Saturne', aurora: '🌌 Aurore' }
+            }
+        };
+
+        const v18State = {
+            act: 0,
+            playing: true,
+            planet: 'moon',
+            lang: 'ko',
+            timerId: null,
+            engraveId: null,
+            closeId: null,
+            startTs: 0,
+            barRaf: null
+        };
+
+        function v18DetectLang() {
+            try {
+                const s = localStorage.getItem('wpu_v16_lang') || (typeof activeLangCode !== 'undefined' ? activeLangCode : '');
+                if (V18_FILM_I18N[s]) return s;
+            } catch (_) {}
+            const n = (navigator.language || 'ko').toLowerCase();
+            if (n.startsWith('ko')) return 'ko';
+            if (n.startsWith('ja')) return 'ja';
+            if (n.startsWith('zh')) return 'zh';
+            if (n.startsWith('es')) return 'es';
+            if (n.startsWith('fr')) return 'fr';
+            return 'en';
+        }
+
+        function v18IsBlocked() {
+            const sanc = document.getElementById('sanctuaryModal');
+            if (sanc && !sanc.classList.contains('hidden')) return true;
+            const intro = document.getElementById('v16IntroOverlay');
+            if (intro && !intro.classList.contains('hidden') && intro.style.display !== 'none' && intro.classList.contains('is-open')) return true;
+            return false;
+        }
+
+        function v18SyncAssets() {
+            const pick = (id) => {
+                const el = document.getElementById(id);
+                return (el && el.getAttribute('src')) || '';
+            };
+            const bh = pick('heroRealBackdrop');
+            const duplex = pick('v10DuplexRealImg');
+            const pent = pick('v12PenthouseRealImg');
+            const bio = pick('v10BiometricDoorImg');
+            const book = pick('v13GoldenBookBgImg');
+            const chamber = pick('v10VaultChamberImg');
+            const diamond = pick('diamondVaultRealImg');
+
+            const planetMap = { moon: 0, mars: 1, saturn: 3, aurora: 7 };
+            let planetSrc = '';
+            if (typeof getV9PlanetPhotoUri === 'function') {
+                planetSrc = getV9PlanetPhotoUri(planetMap[v18State.planet] ?? 0) || '';
+            }
+            if (!planetSrc) planetSrc = pick('scRealOutdoorPhoto') || bh;
+
+            const hallSrc = (v18State.planet === 'saturn' || v18State.planet === 'aurora') ? (pent || duplex) : (duplex || pent);
+
+            const setSrc = (id, src) => {
+                const el = document.getElementById(id);
+                if (el && src && el.getAttribute('src') !== src) el.setAttribute('src', src);
+            };
+            setSrc('v18ImgAct0', bh);
+            setSrc('v18ImgAct1', planetSrc);
+            setSrc('v18ImgAct2', hallSrc);
+            setSrc('v18ImgAct3', bio);
+            setSrc('v18ImgAct4', book);
+            setSrc('v18ImgAct5', book);
+            setSrc('v18ImgAct6', book);
+            setSrc('v18ImgAct7', chamber);
+            setSrc('v18DiamondImg', diamond);
+        }
+
+        function v18ClearTimers() {
+            if (v18State.timerId) { clearTimeout(v18State.timerId); v18State.timerId = null; }
+            if (v18State.engraveId) { clearInterval(v18State.engraveId); v18State.engraveId = null; }
+            if (v18State.closeId) { clearTimeout(v18State.closeId); v18State.closeId = null; }
+            if (v18State.barRaf) { cancelAnimationFrame(v18State.barRaf); v18State.barRaf = null; }
+        }
+
+        function v18RunEngraving() {
+            const copy = V18_FILM_I18N[v18State.lang] || V18_FILM_I18N.en;
+            const textEl = document.getElementById('v18EngraveText');
+            const burstEl = document.getElementById('v18LetterBurst');
+            const bookEl = document.getElementById('v18BookAct5');
+            if (bookEl) bookEl.classList.remove('is-closing');
+            if (!textEl) return;
+            textEl.textContent = '';
+            if (burstEl) burstEl.innerHTML = '';
+
+            const chars = Array.from(copy.wish);
+            let idx = 0;
+            v18State.engraveId = setInterval(() => {
+                if (v18State.act !== 5) { clearInterval(v18State.engraveId); v18State.engraveId = null; return; }
+                if (idx >= chars.length) {
+                    clearInterval(v18State.engraveId);
+                    v18State.engraveId = null;
+                    return;
+                }
+                const ch = chars[idx++];
+                textEl.textContent += ch;
+                if (burstEl && ch.trim()) {
+                    const sp = document.createElement('span');
+                    sp.className = 'v18-drift-letter';
+                    sp.textContent = ch;
+                    sp.style.left = (12 + (idx % 7) * 11) + '%';
+                    sp.style.top = (22 + Math.floor(idx / 8) * 18) + '%';
+                    burstEl.appendChild(sp);
+                    setTimeout(() => sp.remove(), 1200);
+                }
+            }, 95);
+
+            // Softly close book right before Act 7 transition
+            v18State.closeId = setTimeout(() => {
+                if (bookEl && v18State.act === 5) bookEl.classList.add('is-closing');
+            }, 4600);
+        }
+
+        function v18RenderHUD() {
+            const copy = V18_FILM_I18N[v18State.lang] || V18_FILM_I18N.en;
+            const pair = copy.acts[v18State.act] || copy.acts[0];
+            const badge = document.getElementById('v18ActBadge');
+            const cap = document.getElementById('v18ActCaption');
+            if (badge) badge.textContent = `${v18State.act + 1} / 8 · ${pair[0]}`;
+            if (cap) cap.textContent = pair[1];
+
+            const toc5 = document.getElementById('v18TocLabel5');
+            const meta5 = document.getElementById('v18BookMeta5');
+            const toc6 = document.getElementById('v18TocLabel6');
+            const meta6 = document.getElementById('v18BookMeta6');
+            const goldEl = document.getElementById('v18GoldFoilText');
+            const diaEl = document.getElementById('v18DiamondPhrase');
+            if (toc5) toc5.textContent = copy.toc;
+            if (meta5) meta5.textContent = copy.meta5;
+            if (toc6) toc6.textContent = copy.toc6;
+            if (meta6) meta6.textContent = copy.meta6;
+            if (goldEl) goldEl.textContent = copy.wish;
+            if (diaEl) diaEl.textContent = copy.diamond;
+
+            const playBtn = document.getElementById('v18PlayBtn');
+            if (playBtn) {
+                playBtn.innerHTML = v18State.playing
+                    ? `<i class="fa-solid fa-pause mr-1"></i>${copy.pause}`
+                    : `<i class="fa-solid fa-play mr-1"></i>${copy.play}`;
+            }
+            const replayBtn = document.querySelector('button[onclick="replayV18Film()"]');
+            if (replayBtn) replayBtn.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i>${copy.replay}`;
+
+            document.querySelectorAll('[data-v18-planet]').forEach((btn) => {
+                const k = btn.getAttribute('data-v18-planet');
+                if (copy.planets[k]) btn.textContent = copy.planets[k];
+                btn.classList.toggle('is-active', k === v18State.planet);
+            });
+            document.querySelectorAll('[data-v18-dot]').forEach((btn) => {
+                btn.classList.toggle('is-active', Number(btn.getAttribute('data-v18-dot')) === v18State.act);
+            });
+        }
+
+        function v18ScheduleBar() {
+            const bar = document.getElementById('v18ProgressBar');
+            const dur = V18_DURATIONS[v18State.act] || 4000;
+            v18State.startTs = performance.now();
+            const tick = () => {
+                if (!v18State.playing) return;
+                const frac = Math.min(1, (performance.now() - v18State.startTs) / dur);
+                const pct = ((v18State.act + frac) / 8) * 100;
+                if (bar) bar.style.width = pct.toFixed(1) + '%';
+                if (frac < 1) v18State.barRaf = requestAnimationFrame(tick);
+            };
+            v18State.barRaf = requestAnimationFrame(tick);
+        }
+
+        function v18ShowAct(idx, restartTimer) {
+            v18ClearTimers();
+            v18State.act = (idx + 8) % 8;
+            v18SyncAssets();
+
+            for (let i = 0; i < 8; i++) {
+                const layer = document.getElementById('v18Act' + i);
+                if (layer) layer.classList.toggle('is-active', i === v18State.act);
+            }
+            if (v18State.act === 5) v18RunEngraving();
+            v18RenderHUD();
+
+            if (restartTimer !== false && v18State.playing) {
+                v18ScheduleBar();
+                const dur = V18_DURATIONS[v18State.act] || 4000;
+                v18State.timerId = setTimeout(() => {
+                    if (v18IsBlocked()) {
+                        // Retry softly once unblocked (v11-fast 60fps guard)
+                        v18State.timerId = setTimeout(() => v18ShowAct(v18State.act, true), 1200);
+                        return;
+                    }
+                    v18ShowAct(v18State.act + 1, true);
+                }, dur);
+            }
+        }
+
+        window.setV18Act = function(idx) {
+            v18ShowAct(Number(idx) || 0, true);
+        };
+        window.setV18HeroPlanet = function(planetKey) {
+            v18State.planet = ['moon', 'mars', 'saturn', 'aurora'].includes(planetKey) ? planetKey : 'moon';
+            v18SyncAssets();
+            v18RenderHUD();
+            if (typeof setHeroFlightPlanet === 'function') {
+                try { setHeroFlightPlanet(v18State.planet); } catch (_) {}
+            }
+        };
+        window.toggleV18Play = function() {
+            v18State.playing = !v18State.playing;
+            if (v18State.playing) v18ShowAct(v18State.act, true);
+            else { v18ClearTimers(); v18RenderHUD(); }
+        };
+        window.replayV18Film = function() {
+            v18State.playing = true;
+            v18ShowAct(0, true);
+        };
+        window.setV18FilmLang = function(lang) {
+            if (!V18_FILM_I18N[lang]) return;
+            v18State.lang = lang;
+            v18RenderHUD();
+            if (v18State.act === 5) v18RunEngraving();
+        };
+
+        // Hook into existing language switchers cleanly
+        const _origSetV16 = window.setV16IntroLang;
+        if (typeof _origSetV16 === 'function') {
+            window.setV16IntroLang = function(lang, saveManual) {
+                const res = _origSetV16.apply(this, arguments);
+                window.setV18FilmLang(lang);
+                return res;
+            };
+        }
+        const _origSetLang = window.setLanguage;
+        if (typeof _origSetLang === 'function') {
+            window.setLanguage = function(lang) {
+                const res = _origSetLang.apply(this, arguments);
+                window.setV18FilmLang(lang);
+                return res;
+            };
+        }
+
+        // Boot 8-Act Film & silence legacy 5-act loop for 60fps efficiency
+        document.addEventListener('DOMContentLoaded', () => {
+            v18State.lang = v18DetectLang();
+            if (typeof toggleHeroFlightPlay === 'function') {
+                try {
+                    const oldBtn = document.getElementById('heroFlightPlayBtn');
+                    if (oldBtn && oldBtn.innerText.includes('일시정지')) toggleHeroFlightPlay();
+                } catch (_) {}
+            }
+            v18ShowAct(0, true);
+        });
+    })();
+    </script>
 
 </body>
 </html>
