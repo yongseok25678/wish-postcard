@@ -3514,6 +3514,299 @@
             border-color: rgba(251, 191, 36, 0.7);
             background: rgba(15, 23, 42, 0.82);
         }
+
+        /* === V18-MOTION: PERSISTENT FLYING POSTCARD & IN-PLACE DIAMOND MORPH ACTORS === */
+        .v18-actor-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 28;
+            pointer-events: none;
+            overflow: hidden;
+            perspective: 1100px;
+        }
+        #v18FilmActorPostcard {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 112px;
+            height: 70px;
+            margin-left: -56px;
+            margin-top: -35px;
+            border-radius: 10px;
+            background:
+                linear-gradient(135deg, rgba(255, 253, 245, 0.98) 0%, rgba(254, 243, 199, 0.96) 54%, rgba(245, 194, 86, 0.95) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.94);
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.55),
+                0 0 28px rgba(251, 191, 36, 0.72),
+                0 0 52px rgba(56, 189, 248, 0.34);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            opacity: 0;
+            transform: translate3d(0, 0, 0) scale(0.8);
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+        }
+        #v18FilmActorPostcard::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 6px;
+            border: 1px dashed rgba(146, 64, 14, 0.36);
+            pointer-events: none;
+        }
+        .v18-actor-seal {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #fef08a 0%, #d97706 58%, #78350f 100%);
+            border: 1px solid rgba(255, 251, 235, 0.85);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #451a03;
+            font-size: 9px;
+            font-weight: 900;
+            z-index: 2;
+        }
+        .v18-actor-brand {
+            font-size: 6.5px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: #78350f;
+            z-index: 2;
+        }
+        .v18-actor-tail {
+            position: absolute;
+            right: 88%;
+            top: 50%;
+            width: 118px;
+            height: 16px;
+            margin-top: -8px;
+            border-radius: 999px;
+            background: linear-gradient(to left, rgba(253, 224, 71, 0.78), rgba(56, 189, 248, 0.45), rgba(56, 189, 248, 0));
+            filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        /* Hide old static shelf card in Act 5 & static center orb in Act 8 so actors own the motion cleanly */
+        #v18Act4 .v18-shelf-card,
+        #v18Act4 .v18-shelf-glow {
+            opacity: 0 !important;
+        }
+        #v18Act7 .v18-diamond-orb {
+            opacity: 0 !important;
+        }
+        #v18Act7 .v18-diamond-burst {
+            justify-content: flex-end;
+            padding-bottom: 15%;
+        }
+
+        /* Landing Ripple at exact right-side shelf slot (50% + 29%, 50% + 10%) */
+        #v18ShelfLandingRipple {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 136px;
+            height: 36px;
+            margin-left: -68px;
+            margin-top: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(253, 224, 71, 0.85);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.75);
+            opacity: 0;
+            transform: translate3d(29vw, 10vh, 0) scale(0.35);
+            will-change: transform, opacity;
+        }
+        /* Exact pixel-stable percentage positioning via wrapper centered on shelf slot */
+        .v18-shelf-anchor {
+            position: absolute;
+            left: 79%;
+            top: 60%;
+            width: 0;
+            height: 0;
+        }
+        #v18ShelfLandingRipple {
+            left: 0;
+            top: 28px;
+            margin-left: -68px;
+            margin-top: -18px;
+            transform: scale(0.35);
+        }
+        #v18ShelfLandingRipple.is-rippling {
+            animation: v18ShelfTouchdown 1.45s ease-out forwards;
+        }
+        @keyframes v18ShelfTouchdown {
+            0% { transform: scale(0.28); opacity: 0; }
+            22% { opacity: 0.95; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+
+        /* In-Place Prismatic Morph Flash at EXACT shelf anchor (79%, 60%) */
+        #v18MorphFlash {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 240px;
+            margin-left: -120px;
+            margin-top: -120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(254, 240, 138, 0.92) 28%, rgba(56, 189, 248, 0.55) 56%, rgba(255, 255, 255, 0) 76%);
+            opacity: 0;
+            transform: scale(0.2);
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+        #v18MorphFlash.is-bursting {
+            animation: v18PrismaticBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes v18PrismaticBurst {
+            0% { transform: scale(0.18); opacity: 0; }
+            24% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1.85); opacity: 0; }
+        }
+
+        /* Persistent Diamond Morph Actor at EXACT shelf anchor (79%, 60%) */
+        #v18FilmActorDiamond {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 118px;
+            height: 118px;
+            margin-left: -59px;
+            margin-top: -59px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(254, 240, 138, 0.95);
+            box-shadow:
+                0 0 38px rgba(186, 230, 253, 0.85),
+                0 0 72px rgba(251, 191, 36, 0.62);
+            opacity: 0;
+            transform: scale(0.2) rotateY(-140deg);
+            will-change: transform, opacity;
+        }
+        #v18FilmActorDiamond img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #v18FilmActorDiamond.is-active {
+            animation: v18DiamondReveal 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+        }
+        @keyframes v18DiamondReveal {
+            0% { opacity: 0; transform: scale(0.22) rotateY(-140deg); }
+            60% { opacity: 1; transform: scale(1.09) rotateY(14deg); }
+            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+        }
+        #v18ShelfDiamondLabel {
+            position: absolute;
+            left: 0;
+            top: 72px;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(4, 8, 22, 0.82);
+            border: 1px solid rgba(254, 240, 138, 0.65);
+            color: #fef3c7;
+            font-size: 9.5px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.65s ease 1.1s;
+        }
+        #v18ShelfDiamondLabel.is-active { opacity: 1; }
+
+        /* Act-driven GPU Keyframe Choreography on #v18FilmActorPostcard */
+        #v18FilmStage[data-v18-act="1"] #v18FilmActorPostcard {
+            animation: v18Act2DomeAbsorb 3.2s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+        }
+        #v18FilmStage[data-v18-act="1"] .v18-actor-tail { opacity: 0.95; }
+        @keyframes v18Act2DomeAbsorb {
+            0% { opacity: 0; transform: translate3d(-34vw, -18vh, 0) scale(1.06) rotate(-14deg); }
+            14% { opacity: 1; transform: translate3d(-26vw, -14vh, 0) scale(1.02) rotate(-10deg); }
+            62% { opacity: 1; transform: translate3d(-6vw, -1vh, 0) scale(0.58) rotate(3deg); }
+            100% { opacity: 0; transform: translate3d(0, 6vh, 0) scale(0.14) rotate(12deg); }
+        }
+
+        #v18FilmStage[data-v18-act="3"] #v18FilmActorPostcard {
+            animation: v18Act4VaultEnter 3.1s cubic-bezier(0.34, 0.08, 0.22, 1) 0.85s forwards;
+        }
+        #v18FilmStage[data-v18-act="3"] .v18-actor-tail { opacity: 0.92; }
+        @keyframes v18Act4VaultEnter {
+            0% { opacity: 0; transform: translate3d(-8vw, 20vh, 0) scale(1.12) rotate(-8deg); }
+            18% { opacity: 1; transform: translate3d(-4vw, 14vh, 0) scale(1.06) rotate(-4deg); }
+            68% { opacity: 1; transform: translate3d(0, 2vh, 0) scale(0.46) rotate(2deg); }
+            100% { opacity: 0; transform: translate3d(0, -1vh, 0) scale(0.14) rotate(4deg); }
+        }
+
+        #v18FilmStage[data-v18-act="4"] #v18FilmActorPostcard {
+            animation: v18Act5ShelfLand 2.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+        }
+        #v18FilmStage[data-v18-act="4"] .v18-actor-tail { opacity: 0.72; }
+        @keyframes v18Act5ShelfLand {
+            0% { opacity: 0; transform: translate3d(-18vw, 4vh, 0) scale(0.76) rotate(-12deg); }
+            22% { opacity: 1; transform: translate3d(-8vw, -9vh, 0) scale(0.88) rotate(-6deg); }
+            66% { opacity: 1; transform: translate3d(18vw, -4vh, 0) scale(0.9) rotate(4deg); }
+            100% { opacity: 1; transform: translate3d(29vw, 10vh, 0) scale(0.86) rotate(0deg); }
+        }
+
+        /* Shift Act 6 & 7 Golden Book slightly left so the postcard resting on the RIGHT shelf slot stays 100% visible */
+        #v18Act5 .v18-book-wrap,
+        #v18Act6 .v18-book-wrap {
+            padding-right: 19%;
+        }
+
+        #v18FilmStage[data-v18-act="5"] #v18FilmActorPostcard,
+        #v18FilmStage[data-v18-act="6"] #v18FilmActorPostcard {
+            opacity: 1;
+            transform: translate3d(29vw, 10vh, 0) scale(0.86) rotate(0deg);
+        }
+        #v18FilmStage[data-v18-act="5"] .v18-actor-tail,
+        #v18FilmStage[data-v18-act="6"] .v18-actor-tail { opacity: 0; }
+
+        /* Act 8: In-place morph out at EXACT same (29vw, 10vh) shelf slot */
+        #v18FilmStage[data-v18-act="7"] #v18FilmActorPostcard {
+            animation: v18Act8MorphOut 1.15s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+        }
+        @keyframes v18Act8MorphOut {
+            0% { opacity: 1; transform: translate3d(29vw, 10vh, 0) scale(0.86) rotateY(0deg); filter: brightness(1); }
+            48% { opacity: 1; transform: translate3d(29vw, 10vh, 0) scale(1.06) rotateY(88deg); filter: brightness(2.4); }
+            100% { opacity: 0; transform: translate3d(29vw, 10vh, 0) scale(0.18) rotateY(180deg); filter: brightness(3); }
+        }
+
+        /* Subtle light-stream arrow from right shelf slot into Golden Book in Act 6 */
+        .v18-stream-from-shelf {
+            position: absolute;
+            right: 21%;
+            top: 56%;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(to left, rgba(254, 240, 138, 0.9), rgba(251, 191, 36, 0));
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+            opacity: 0;
+            pointer-events: none;
+        }
+        #v18FilmStage[data-v18-act="5"] .v18-stream-from-shelf {
+            animation: v18ShelfToBookBeam 1.6s ease-in-out infinite;
+        }
+        @keyframes v18ShelfToBookBeam {
+            0% { opacity: 0; transform: translateX(0) scaleX(0.4); }
+            45% { opacity: 0.95; transform: translateX(-28px) scaleX(1.1); }
+            100% { opacity: 0; transform: translateX(-70px) scaleX(0.4); }
+        }
+
+        @media (max-width: 640px) {
+            #v18FilmActorPostcard { width: 84px; height: 54px; margin-left: -42px; margin-top: -27px; }
+            #v18FilmActorDiamond { width: 88px; height: 88px; margin-left: -44px; margin-top: -44px; }
+            #v18Act5 .v18-book-wrap, #v18Act6 .v18-book-wrap { padding-right: 0; padding-bottom: 18%; }
+        }
+
         @media (max-width: 640px) {
             .v18-caption-pill { font-size: 10px; padding: 4px 9px; }
             .v18-dot { width: 21px; height: 21px; font-size: 9.5px; }
@@ -3791,6 +4084,24 @@
                                 <div id="v18DiamondPhrase" class="v18-diamond-phrase">✦ 소망 달성 · 다이아 영구 보관</div>
                             </div>
                             <div class="v18-vignette"></div>
+                        </div>
+
+                        <!-- V18-MOTION: Persistent Flying Postcard & In-Place Diamond Morph Actors -->
+                        <div class="v18-actor-layer" aria-hidden="true">
+                            <div class="v18-stream-from-shelf"></div>
+                            <div id="v18FilmActorPostcard">
+                                <div class="v18-actor-tail"></div>
+                                <div class="v18-actor-seal">✦</div>
+                                <span class="v18-actor-brand">UNIVERSALEON</span>
+                            </div>
+                            <div class="v18-shelf-anchor">
+                                <div id="v18ShelfLandingRipple"></div>
+                                <div id="v18MorphFlash"></div>
+                                <div id="v18FilmActorDiamond">
+                                    <img id="v18ActorDiamondImg" alt="" />
+                                </div>
+                                <div id="v18ShelfDiamondLabel">✦ DIAMOND</div>
+                            </div>
                         </div>
 
                         <!-- Minimal Top HUD -->
@@ -14699,6 +15010,7 @@
             setSrc('v18ImgAct6', book);
             setSrc('v18ImgAct7', chamber);
             setSrc('v18DiamondImg', diamond);
+            setSrc('v18ActorDiamondImg', diamond);
         }
 
         function v18ClearTimers() {
@@ -14766,6 +15078,8 @@
             if (meta6) meta6.textContent = copy.meta6;
             if (goldEl) goldEl.textContent = copy.wish;
             if (diaEl) diaEl.textContent = copy.diamond;
+            const shelfDiaLbl = document.getElementById('v18ShelfDiamondLabel');
+            if (shelfDiaLbl) shelfDiaLbl.textContent = copy.meta6 || '✦ +1 DIAMOND';
 
             const playBtn = document.getElementById('v18PlayBtn');
             if (playBtn) {
@@ -14805,9 +15119,43 @@
             v18State.act = (idx + 8) % 8;
             v18SyncAssets();
 
+            const stageEl = document.getElementById('v18FilmStage');
+            if (stageEl) {
+                // Force clean animation restart when re-entering an act
+                stageEl.setAttribute('data-v18-act', '');
+                void stageEl.offsetWidth;
+                stageEl.setAttribute('data-v18-act', String(v18State.act));
+            }
             for (let i = 0; i < 8; i++) {
                 const layer = document.getElementById('v18Act' + i);
                 if (layer) layer.classList.toggle('is-active', i === v18State.act);
+            }
+            const rip = document.getElementById('v18ShelfLandingRipple');
+            if (rip) {
+                rip.classList.remove('is-rippling');
+                if (v18State.act === 4) {
+                    setTimeout(() => { if (v18State.act === 4) rip.classList.add('is-rippling'); }, 2250);
+                }
+            }
+            const flash = document.getElementById('v18MorphFlash');
+            const diaActor = document.getElementById('v18FilmActorDiamond');
+            const diaLbl = document.getElementById('v18ShelfDiamondLabel');
+            if (flash) {
+                flash.classList.remove('is-bursting');
+                if (v18State.act === 7) {
+                    void flash.offsetWidth;
+                    flash.classList.add('is-bursting');
+                }
+            }
+            if (diaActor) {
+                diaActor.classList.remove('is-active');
+                if (v18State.act === 7) {
+                    void diaActor.offsetWidth;
+                    diaActor.classList.add('is-active');
+                }
+            }
+            if (diaLbl) {
+                diaLbl.classList.toggle('is-active', v18State.act === 7);
             }
             if (v18State.act === 5) v18RunEngraving();
             v18RenderHUD();
