@@ -16487,75 +16487,76 @@
     })();
     </script>
 
-    <!-- 0-KB Bright Hopeful 4-Section Evolving Felt-Piano & Warm Strings (#wpuAudioEngine v23-payfix) -->
+    <!-- 0-KB Deeply Healing Calm Generative Felt-Piano & Warm Strings (~50 BPM, add9/maj7, #wpuAudioEngine v24) -->
     <div id="wpuAudioEngine" hidden aria-hidden="true"></div>
     <script>
     (function() {
         const STORAGE_KEY = 'wpu_audio_muted';
-        // ~68 BPM => quarter = 882ms, eighth-note step = 441ms (warm, sunlit, hopeful feel)
-        const BEAT_MS = 441;
+        // Deeply calm, restorative ~50 BPM (quarter = 1200ms, eighth-note tick = 600ms)
+        const TICK_MS = 600;
 
-        // 4 distinct contrasting sections in bright C Major / G Major / A Minor / F Major
-        const SECTIONS = [
-            // Section A (여명 / Dawn): airy high-register motif + open fifth left hand (C - G - Am - F)
+        // Warm comforting diatonic keys with gentle maj7 / add9 voicings (zero harsh tension)
+        const KEY_DEFS = [
             {
-                name: 'Dawn',
-                padVol: 0.16,
-                arpStyle: 'fifth',
-                bars: [
-                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 196.00], mel: [[0, 659.25, 2.0], [4, 783.99, 2.0]] }, // C
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 392.00, 293.66], mel: [[0, 739.99 > 0 ? 783.99 : 783.99, 1.5], [2, 659.25, 1.5], [5, 587.33, 1.8]] }, // G
-                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 164.81, 220.00, 164.81], mel: [[0, 523.25, 2.2], [4, 659.25, 1.8]] }, // Am
-                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 261.63], mel: [[0, 698.46, 2.0], [4, 659.25, 2.2]] }  // F
+                name: 'C',
+                scale: [261.63, 293.66, 329.63, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99],
+                chords: [
+                    [130.81, 196.00, 246.94, 293.66], // Cmaj9
+                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                    [196.00, 246.94, 293.66, 329.63], // G6
+                    [110.00, 164.81, 196.00, 246.94], // Am9
+                    [146.83, 174.61, 220.00, 261.63], // Dm7
+                    [164.81, 196.00, 246.94, 293.66]  // Em7
                 ]
             },
-            // Section B (소망 / Hope): flowing rising broken-chord arpeggios + brighter lyrical melody
             {
-                name: 'Hope',
-                padVol: 0.21,
-                arpStyle: 'rising',
-                bars: [
-                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 220.00, 261.63, 329.63], mel: [[0, 523.25, 1.6], [3, 587.33, 1.6], [6, 659.25, 1.5]] }, // F
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 246.94, 293.66, 392.00], mel: [[0, 587.33, 2.0], [4, 783.99, 2.0]] }, // G
-                    { pad: [164.81, 196.00, 246.94], arp: [164.81, 196.00, 246.94, 329.63], mel: [[0, 659.25, 1.8], [4, 587.33, 1.8]] }, // Em
-                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 164.81, 220.00, 261.63], mel: [[0, 523.25, 2.2], [4, 493.88, 1.6]] }, // Am
-                    { pad: [146.83, 220.00, 261.63], arp: [146.83, 174.61, 220.00, 293.66], mel: [[0, 440.00, 1.8], [3, 523.25, 1.8], [6, 587.33, 1.5]] }, // Dm
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 246.94, 293.66, 392.00], mel: [[0, 659.25, 2.0], [4, 587.33, 1.8]] }, // G
-                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 329.63], mel: [[0, 523.25, 3.8]] } // C
+                name: 'F',
+                scale: [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 523.25, 587.33, 659.25, 698.46],
+                chords: [
+                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                    [116.54, 174.61, 220.00, 261.63], // Bbmaj9
+                    [130.81, 196.00, 220.00, 293.66], // C6add9
+                    [146.83, 174.61, 220.00, 261.63], // Dm7
+                    [196.00, 233.08, 293.66, 349.23], // Gm7
+                    [110.00, 164.81, 220.00, 261.63]  // Am7
                 ]
             },
-            // Section C (비상 / Soaring): lifted octave melody + warm string/pad swell
             {
-                name: 'Soaring',
-                padVol: 0.28,
-                arpStyle: 'wave',
-                bars: [
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 392.00, 293.66], mel: [[0, 783.99, 2.0], [2, 880.00, 1.8], [5, 783.99, 1.8]] }, // G
-                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 220.00, 329.63, 261.63], mel: [[0, 659.25, 2.0], [4, 783.99, 2.0]] }, // Am
-                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 261.63], mel: [[0, 880.00, 2.2], [4, 783.99, 1.6]] }, // F
-                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 261.63, 329.63, 261.63], mel: [[0, 659.25, 1.8], [4, 523.25, 2.0]] }, // C
-                    { pad: [146.83, 220.00, 261.63], arp: [146.83, 220.00, 293.66, 220.00], mel: [[0, 587.33, 2.0], [4, 659.25, 2.0]] }, // Dm
-                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 329.63], mel: [[0, 698.46, 2.0], [4, 783.99, 2.0]] }, // F
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 246.94, 392.00, 293.66], mel: [[0, 880.00, 1.8], [4, 783.99, 2.2]] }  // G
+                name: 'G',
+                scale: [246.94, 293.66, 329.63, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99],
+                chords: [
+                    [196.00, 246.94, 293.66, 369.99], // Gmaj7
+                    [130.81, 196.00, 246.94, 293.66], // Cmaj9
+                    [146.83, 220.00, 246.94, 329.63], // D6add9
+                    [164.81, 196.00, 246.94, 293.66], // Em7
+                    [110.00, 164.81, 196.00, 246.94], // Am9
+                    [123.47, 185.00, 220.00, 293.66]  // Bm7
                 ]
             },
-            // Section D (평온 / Peace): tender spacious descending cadence
             {
-                name: 'Peace',
-                padVol: 0.19,
-                arpStyle: 'spacious',
-                bars: [
-                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 261.63, 196.00, 261.63], mel: [[0, 659.25, 2.4], [5, 587.33, 1.6]] }, // C
-                    { pad: [164.81, 196.00, 246.94], arp: [164.81, 246.94, 196.00, 246.94], mel: [[0, 587.33, 2.2], [4, 523.25, 2.0]] }, // Em
-                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 220.00, 261.63], mel: [[0, 523.25, 2.4], [5, 440.00, 1.6]] }, // F
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 246.94, 293.66], mel: [[0, 493.88, 2.2], [4, 440.00, 1.8]] }, // G
-                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 220.00, 164.81, 220.00], mel: [[0, 523.25, 2.0], [4, 493.88, 2.0]] }, // Am
-                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 220.00, 261.63], mel: [[0, 440.00, 2.2], [4, 392.00, 2.0]] }, // F
-                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 246.94, 293.66], mel: [[0, 392.00, 2.4], [5, 493.88, 1.6]] }, // G
-                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 329.63], mel: [[0, 523.25, 4.4]] }  // C
+                name: 'D',
+                scale: [293.66, 329.63, 369.99, 440.00, 493.88, 554.37, 587.33, 659.25, 739.99, 880.00],
+                chords: [
+                    [146.83, 220.00, 277.18, 329.63], // Dmaj9
+                    [196.00, 246.94, 293.66, 369.99], // Gmaj7
+                    [110.00, 164.81, 185.00, 246.94], // A6add9
+                    [123.47, 185.00, 220.00, 277.18], // Bm9
+                    [164.81, 196.00, 246.94, 293.66], // Em7
+                    [185.00, 220.00, 277.18, 329.63]  // F#m7
                 ]
             }
         ];
+
+        const CHORD_TRANS = {
+            0: [1, 3, 2, 4, 5],
+            1: [0, 2, 3, 4],
+            2: [0, 3, 1],
+            3: [1, 4, 5, 2],
+            4: [2, 1, 0],
+            5: [1, 3, 4]
+        };
+
+        const TEXTURES = ['open_fifth', 'sparse_breath', 'soft_triad', 'halo_arp', 'bell_whisper'];
 
         const st = {
             ctx: null,
@@ -16563,16 +16564,22 @@
             dry: null,
             wet: null,
             padLP: null,
-            padGain: null,
             timer: null,
-            secIdx: 0,
-            barIdx: 0,
-            beatInBar: 0,
-            cycle: 0,
             started: false,
-            muted: false
+            muted: false,
+            keyIdx: 0,
+            barsInKey: 0,
+            nextModBars: 9,
+            chordIdx: 0,
+            textureIdx: 0,
+            barsInTexture: 0,
+            beat: 0,
+            melPos: 4,
+            breathBeatsLeft: 0
         };
         try { st.muted = localStorage.getItem(STORAGE_KEY) === '1'; } catch (_) {}
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
         function updateToggleUI() {
             const btn = document.getElementById('wpuAudioToggleBtn');
@@ -16581,17 +16588,18 @@
             if (icon) icon.textContent = st.muted ? '🔇' : '🔊';
         }
 
-        function createWarmRoomIR(ctx) {
-            const len = Math.floor(ctx.sampleRate * 2.4);
+        // Lush, warm, soft stereo hall reverb tail (3.8s)
+        function createHealingReverbIR(ctx) {
+            const len = Math.floor(ctx.sampleRate * 3.8);
             const buf = ctx.createBuffer(2, len, ctx.sampleRate);
             for (let ch = 0; ch < 2; ch++) {
                 const d = buf.getChannelData(ch);
                 let prev = 0;
                 for (let i = 0; i < len; i++) {
-                    const env = Math.pow(1 - i / len, 3.0);
+                    const env = Math.pow(1 - i / len, 2.7);
                     const n = Math.random() * 2 - 1;
-                    prev = prev * 0.78 + n * 0.22;
-                    d[i] = prev * env * 0.36;
+                    prev = prev * 0.86 + n * 0.14;
+                    d[i] = prev * env * 0.42;
                 }
             }
             return buf;
@@ -16606,14 +16614,14 @@
             const master = ctx.createGain();
             master.gain.value = 0.0001;
 
-            const dry = ctx.createGain(); dry.gain.value = 0.80;
-            const wet = ctx.createGain(); wet.gain.value = 0.30;
-            const conv = ctx.createConvolver(); conv.buffer = createWarmRoomIR(ctx);
+            const dry = ctx.createGain(); dry.gain.value = 0.56;
+            const wet = ctx.createGain(); wet.gain.value = 0.58; // lush healing halo
+            const conv = ctx.createConvolver(); conv.buffer = createHealingReverbIR(ctx);
 
-            // Static gentle low-pass (NO sweeps, NO vibrato, NO LFOs)
+            // Soft static low-pass keeping highs silky & gentle
             const masterLP = ctx.createBiquadFilter();
             masterLP.type = 'lowpass';
-            masterLP.frequency.value = 3200;
+            masterLP.frequency.value = 2150;
 
             dry.connect(masterLP);
             wet.connect(conv);
@@ -16621,65 +16629,49 @@
             masterLP.connect(master);
             master.connect(ctx.destination);
 
-            // Warm soft strings/pad static low-pass (~300 Hz, zero resonance, zero sweep)
+            // Whisper-soft warm strings cushion (<= 220 Hz, static LP, zero sweep/LFO)
             const padLP = ctx.createBiquadFilter();
             padLP.type = 'lowpass';
-            padLP.frequency.value = 300;
-            padLP.Q.value = 0.35;
+            padLP.frequency.value = 215;
+            padLP.Q.value = 0.28;
             const padGain = ctx.createGain();
-            padGain.gain.value = 0.20;
+            padGain.gain.value = 0.22;
             padLP.connect(padGain);
             padGain.connect(dry);
             padGain.connect(wet);
 
-            st.ctx = ctx;
-            st.master = master;
-            st.dry = dry;
-            st.wet = wet;
-            st.padLP = padLP;
-            st.padGain = padGain;
+            st.ctx = ctx; st.master = master; st.dry = dry; st.wet = wet; st.padLP = padLP;
             return ctx;
         }
 
-        // Pure warm Felt-Piano voice (no vibrato, no filter sweep)
-        function playFeltPiano(freq, when, durSec, peakGain) {
+        // Ultra-soft healing Felt-Piano voice (gentle ~36ms attack, mellow decay, zero sharp transients)
+        function playHealingPiano(freq, when, durSec, peakGain) {
             if (!st.ctx || st.muted) return;
             const ctx = st.ctx;
             const g = ctx.createGain();
             g.gain.setValueAtTime(0.0001, when);
-            g.gain.linearRampToValueAtTime(peakGain, when + 0.011);
-            g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain * 0.30), when + durSec * 0.42);
+            g.gain.linearRampToValueAtTime(peakGain, when + 0.036);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain * 0.34), when + durSec * 0.48);
             g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
 
             const o1 = ctx.createOscillator();
-            o1.type = 'sine';
-            o1.frequency.setValueAtTime(freq, when);
+            o1.type = 'sine'; o1.frequency.setValueAtTime(freq, when);
 
             const o2 = ctx.createOscillator();
-            o2.type = 'triangle';
-            o2.frequency.setValueAtTime(freq * 2, when);
-            const g2 = ctx.createGain();
-            g2.gain.value = 0.14;
-
-            const o3 = ctx.createOscillator();
-            o3.type = 'sine';
-            o3.frequency.setValueAtTime(freq * 3, when);
-            const g3 = ctx.createGain();
-            g3.gain.value = 0.032;
+            o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2, when);
+            const g2 = ctx.createGain(); g2.gain.value = 0.085;
 
             o1.connect(g);
             o2.connect(g2); g2.connect(g);
-            o3.connect(g3); g3.connect(g);
-            g.connect(st.dry);
-            g.connect(st.wet);
+            g.connect(st.dry); g.connect(st.wet);
 
-            const stopAt = when + durSec + 0.08;
-            o1.start(when); o2.start(when); o3.start(when);
-            o1.stop(stopAt); o2.stop(stopAt); o3.stop(stopAt);
+            const stopAt = when + durSec + 0.14;
+            o1.start(when); o2.start(when);
+            o1.stop(stopAt); o2.stop(stopAt);
         }
 
-        // Soft warm static-lowpass strings cushion
-        function playWarmPadChord(freqs, when, durSec, levelScale) {
+        // Whisper-soft sustained warm strings chord
+        function playWarmStrings(freqs, when, durSec) {
             if (!st.ctx || st.muted) return;
             const ctx = st.ctx;
             freqs.forEach((f, idx) => {
@@ -16687,78 +16679,96 @@
                 o.type = idx === 0 ? 'triangle' : 'sine';
                 o.frequency.setValueAtTime(idx === 0 ? f * 0.5 : f, when);
                 const g = ctx.createGain();
-                const peak = (idx === 0 ? 0.16 : 0.095) * (levelScale || 1.0);
+                const peak = idx === 0 ? 0.13 : 0.075;
                 g.gain.setValueAtTime(0.0001, when);
-                g.gain.linearRampToValueAtTime(peak, when + 0.95);
-                g.gain.setValueAtTime(peak, when + Math.max(1.0, durSec - 1.2));
-                g.gain.linearRampToValueAtTime(0.0001, when + durSec + 0.25);
-                o.connect(g);
-                g.connect(st.padLP);
-                o.start(when);
-                o.stop(when + durSec + 0.35);
+                g.gain.linearRampToValueAtTime(peak, when + 1.8);
+                g.gain.setValueAtTime(peak, when + Math.max(2.0, durSec - 2.0));
+                g.gain.linearRampToValueAtTime(0.0001, when + durSec + 0.6);
+                o.connect(g); g.connect(st.padLP);
+                o.start(when); o.stop(when + durSec + 0.75);
             });
+        }
+
+        function nextMelodyFreq(keyObj) {
+            const sc = keyObj.scale;
+            const d = pick([-2, -1, -1, 0, 1, 1, 2]);
+            st.melPos = Math.max(1, Math.min(sc.length - 1, st.melPos + d));
+            return sc[st.melPos];
+        }
+
+        function stepHealing() {
+            if (!st.ctx || st.ctx.state !== 'running' || st.muted) return;
+            const now = st.ctx.currentTime + 0.02;
+            const keyObj = KEY_DEFS[st.keyIdx];
+            const chord = keyObj.chords[st.chordIdx];
+            const tex = TEXTURES[st.textureIdx];
+
+            if (st.beat === 0) {
+                playWarmStrings(chord, now, (TICK_MS * 8) / 1000);
+                st.barsInKey++;
+                st.barsInTexture++;
+
+                if (st.barsInTexture >= 3 + Math.floor(Math.random() * 2)) {
+                    st.barsInTexture = 0;
+                    st.textureIdx = (st.textureIdx + 1 + Math.floor(Math.random() * 2)) % TEXTURES.length;
+                }
+                if (st.barsInKey >= st.nextModBars) {
+                    st.barsInKey = 0;
+                    st.nextModBars = 8 + Math.floor(Math.random() * 5);
+                    st.keyIdx = (st.keyIdx + 1) % KEY_DEFS.length;
+                    st.chordIdx = 0;
+                    st.breathBeatsLeft = 4; // long peaceful breath at key modulation
+                } else {
+                    st.chordIdx = pick(CHORD_TRANS[st.chordIdx] || [0, 1, 2]);
+                }
+            }
+
+            // Very sparse, tender rotating left-hand accompaniment
+            const [r, t3, f5, ext] = chord;
+            if (tex === 'open_fifth') {
+                if (st.beat === 0) playHealingPiano(r, now, 4.2, 0.068);
+                if (st.beat === 4) playHealingPiano(f5, now, 3.6, 0.052);
+            } else if (tex === 'sparse_breath') {
+                if (st.beat === 0) {
+                    playHealingPiano(r, now, 4.6, 0.060);
+                    playHealingPiano(ext, now + 0.16, 4.0, 0.044);
+                }
+            } else if (tex === 'soft_triad') {
+                if (st.beat === 0) playHealingPiano(r, now, 3.8, 0.064);
+                if (st.beat === 3) playHealingPiano(t3, now, 3.2, 0.048);
+                if (st.beat === 6) playHealingPiano(f5, now, 3.2, 0.048);
+            } else if (tex === 'halo_arp') {
+                if (st.beat === 0) playHealingPiano(r, now, 3.6, 0.058);
+                if (st.beat === 2) playHealingPiano(t3, now, 3.1, 0.044);
+                if (st.beat === 4) playHealingPiano(ext, now, 3.4, 0.046);
+            } else if (tex === 'bell_whisper') {
+                if (st.beat === 0) playHealingPiano(r, now, 4.2, 0.060);
+                if (st.beat === 5) playHealingPiano(ext * 2, now, 3.0, 0.028);
+            }
+
+            // Right-hand unhurried melodic breathing (sparse notes + long restful pauses)
+            if (st.breathBeatsLeft > 0) {
+                st.breathBeatsLeft--;
+            } else {
+                const prob = (st.beat === 0) ? 0.72 : (st.beat === 4 ? 0.50 : 0.14);
+                if (Math.random() < prob) {
+                    const freq = nextMelodyFreq(keyObj);
+                    const dyn = 0.065 + Math.random() * 0.035;
+                    const dur = 3.0 + Math.random() * 2.2;
+                    playHealingPiano(freq, now, dur, dyn);
+                    if (st.beat >= 4 && Math.random() < 0.55) {
+                        st.breathBeatsLeft = 3 + Math.floor(Math.random() * 3);
+                    }
+                }
+            }
+
+            st.beat = (st.beat + 1) % 8;
         }
 
         function startSequencer() {
             if (st.timer) return;
-            const playStep = () => {
-                if (!st.ctx || st.ctx.state !== 'running' || st.muted) return;
-                const sec = SECTIONS[st.secIdx];
-                const bar = sec.bars[st.barIdx];
-                const now = st.ctx.currentTime + 0.02;
-
-                // Dynamic soft pad swell per section
-                if (st.beatInBar === 0) {
-                    const barDur = (BEAT_MS * 8) / 1000;
-                    playWarmPadChord(bar.pad, now, barDur, sec.padVol / 0.20);
-                }
-
-                // Varied left-hand accompaniment patterns across A / B / C / D
-                const arpIdx = Math.floor(st.beatInBar / 2) % bar.arp.length;
-                if (sec.arpStyle === 'rising' && st.beatInBar % 2 === 0) {
-                    playFeltPiano(bar.arp[arpIdx], now, 1.85, 0.082);
-                    if (st.beatInBar === 4 && (st.cycle % 2 === 1)) {
-                        playFeltPiano(bar.arp[3] * 1.5, now + 0.22, 1.4, 0.045);
-                    }
-                } else if (sec.arpStyle === 'wave' && st.beatInBar % 2 === 0) {
-                    const waveOrder = [0, 1, 2, 1];
-                    playFeltPiano(bar.arp[waveOrder[arpIdx]], now, 2.0, 0.088);
-                } else if (sec.arpStyle === 'spacious' && (st.beatInBar === 0 || st.beatInBar === 4)) {
-                    playFeltPiano(bar.arp[arpIdx], now, 2.6, 0.075);
-                } else if (st.beatInBar % 2 === 0) {
-                    playFeltPiano(bar.arp[arpIdx], now, 2.1, 0.078);
-                }
-
-                // Subtle evolving melody phrasing / octave shimmer on alternate cycles
-                bar.mel.forEach(([offset, freq, durBeats]) => {
-                    if (offset === st.beatInBar) {
-                        const lift = (st.cycle % 3 === 1 && sec.name === 'Hope') ? 1.0 : 1.0;
-                        const vel = (sec.name === 'Soaring' ? 0.145 : 0.125);
-                        playFeltPiano(freq * lift, now, Math.max(1.7, durBeats * 1.05), vel);
-                        // Gentle sparkle harmonic ornament on alternate cycles
-                        if ((st.cycle % 2 === 1) && offset === 0 && (st.barIdx % 2 === 0)) {
-                            playFeltPiano(freq * 1.5, now + 0.20, 1.6, 0.042);
-                        }
-                    }
-                });
-
-                // Advance beat -> bar -> section (A -> B -> C -> D with evolving reshuffle)
-                st.beatInBar++;
-                if (st.beatInBar >= 8) {
-                    st.beatInBar = 0;
-                    st.barIdx++;
-                    if (st.barIdx >= sec.bars.length) {
-                        st.barIdx = 0;
-                        st.secIdx++;
-                        if (st.secIdx >= SECTIONS.length) {
-                            st.secIdx = 0;
-                            st.cycle++;
-                        }
-                    }
-                }
-            };
-            playStep();
-            st.timer = setInterval(playStep, BEAT_MS);
+            stepHealing();
+            st.timer = setInterval(stepHealing, TICK_MS);
         }
 
         function fadeMaster(target, sec) {
@@ -16774,14 +16784,10 @@
             if (!ctx) return;
             if (ctx.state === 'suspended') {
                 ctx.resume().then(() => {
-                    if (!st.muted) {
-                        fadeMaster(0.68, 1.2);
-                        startSequencer();
-                    }
+                    if (!st.muted) { fadeMaster(0.46, 2.0); startSequencer(); }
                 }).catch(() => {});
             } else if (!st.muted) {
-                fadeMaster(0.68, 1.1);
-                startSequencer();
+                fadeMaster(0.46, 1.8); startSequencer();
             }
             updateToggleUI();
         }
@@ -16792,20 +16798,20 @@
             if (!ctx || ctx.state !== 'running') return;
             const now = ctx.currentTime + 0.02;
             if (kind === 'seal') {
-                playFeltPiano(392.00, now, 1.9, 0.11);
-                playFeltPiano(523.25, now + 0.15, 2.2, 0.11);
+                playHealingPiano(392.00, now, 2.8, 0.075);
+                playHealingPiano(523.25, now + 0.22, 3.2, 0.070);
             } else if (kind === 'vault') {
-                playFeltPiano(261.63, now, 2.2, 0.11);
-                playFeltPiano(392.00, now + 0.16, 2.4, 0.10);
+                playHealingPiano(261.63, now, 3.0, 0.075);
+                playHealingPiano(392.00, now + 0.22, 3.4, 0.068);
             } else if (kind === 'engrave') {
-                playFeltPiano(523.25, now, 2.1, 0.11);
-                playFeltPiano(659.25, now + 0.14, 2.3, 0.11);
-                playFeltPiano(783.99, now + 0.28, 2.8, 0.09);
+                playHealingPiano(523.25, now, 3.0, 0.075);
+                playHealingPiano(659.25, now + 0.20, 3.3, 0.070);
+                playHealingPiano(783.99, now + 0.40, 3.8, 0.058);
             } else if (kind === 'diamond') {
-                playFeltPiano(523.25, now, 2.4, 0.11);
-                playFeltPiano(659.25, now + 0.14, 2.6, 0.11);
-                playFeltPiano(783.99, now + 0.28, 3.0, 0.10);
-                playFeltPiano(1046.50, now + 0.42, 3.4, 0.08);
+                playHealingPiano(523.25, now, 3.2, 0.075);
+                playHealingPiano(659.25, now + 0.20, 3.5, 0.070);
+                playHealingPiano(783.99, now + 0.40, 4.0, 0.062);
+                playHealingPiano(1046.50, now + 0.62, 4.5, 0.048);
             }
         }
 
@@ -16813,11 +16819,8 @@
             st.muted = !st.muted;
             try { localStorage.setItem(STORAGE_KEY, st.muted ? '1' : '0'); } catch (_) {}
             updateToggleUI();
-            if (st.muted) {
-                fadeMaster(0.0001, 0.45);
-            } else {
-                unlockAndStart();
-            }
+            if (st.muted) fadeMaster(0.0001, 0.65);
+            else unlockAndStart();
         }
 
         window.wpuAudioEngine = {
@@ -16849,7 +16852,6 @@
             const sealBtn = document.getElementById('sealPostcardBtn');
             if (sealBtn) sealBtn.addEventListener('click', () => playEventChime('seal'));
 
-            // Keep #v17DragHint inside 360° viewer wrapper & auto-hide on interaction
             const hint = document.getElementById('v17DragHint');
             const viewer = document.getElementById('sc360CanvasWrap') || document.getElementById('sanctuary360Wrap');
             if (hint && viewer && hint.parentElement !== viewer) {
@@ -16890,12 +16892,11 @@
                 <span id="v23PayGuideArrow" class="text-[11px] opacity-85">▼</span>
             </button>
             <div id="v23PayGuidePanel" class="hidden mb-3 p-3 rounded-xl bg-slate-950/90 border border-sky-400/35 text-[11px] leading-relaxed text-slate-100 space-y-2 max-h-60 overflow-y-auto">
-                <div><strong class="text-emerald-300">① 달 1~3회 무료 (600자 이내):</strong> 별도 결제 없이 바로 우주로 출발합니다. <span class="text-slate-400">(Moon 1–3 free within 600 chars)</span></div>
-                <div><strong class="text-amber-300">② 소액 결제 (1,500원~15,500원) 주의사항 (제일 중요!):</strong> NOWPayments 화면에서 기본값으로 <strong>비트코인(BTC)</strong>이 뜨면 최소 금액 제한으로 오류가 납니다. 결제 페이지 위쪽 <strong>비트코인을 눌러 <code>TRX</code>, <code>LTC</code>, <code>XRP</code>, <code>USDT(TRC20/Polygon)</code> 중 하나로 바꾸거나</strong>, 이 창에서 해당 코인 버튼을 먼저 선택하고 들어가세요.</div>
-                <div><strong class="text-amber-200">③ 비트코인(BTC)으로 결제하려면:</strong> 위쪽 <strong>충전권 결제</strong> 탭(<code>10,000원 · 30,000원 · 50,000원</code>)을 선택하시면 비트코인으로도 바로 결제됩니다. <span class="text-slate-400">(Use Credit Pack for BTC)</span></div>
-                <div><strong class="text-sky-200">④ 암호화폐가 없으실 때:</strong> 아래 <strong>ChangeNOW Pro</strong> 안내로 카드·간편결제 충전을 진행한 뒤 결제하실 수 있습니다.</div>
-                <div><strong class="text-violet-200">⑤ 글자 수 요금:</strong> 600자까지 무료 포함, 초과 <strong>1,000자당 +$1(약 1,380원)</strong> 자동 합산.</div>
-                <div><strong class="text-yellow-200">⑥ 결제 완료 후:</strong> 7막 시퀀스(봉인 → 우주 비행 → 기지·로비·금고 → 황금 책 각인 → 단독 선반 안착) 후 <strong>이메일 인증 카드 PNG</strong> 창이 자동으로 열립니다.</div>
+                <div><strong class="text-emerald-300">① 달 1~3회 (600자 이내) 무료:</strong> 별도 결제 없이 바로 우주로 발송됩니다.</div>
+                <div><strong class="text-amber-300">② 왜 1,500원~5,500원은 직접 결제가 막히나요?</strong> NOWPayments(해외 코인 결제사)가 네트워크 수수료 보호를 위해 <strong>최소 결제 금액(코인별 약 $2~$5 이상)</strong>을 두고 있기 때문입니다.</div>
+                <div><strong class="text-amber-200">③ 가장 쉬운 해결 방법:</strong> 소액 행성 주문 시 <strong>충전권 결제 탭</strong>(<code>10,000원 · 30,000원 · 50,000원</code>)을 선택하시면 오류 없이 안전하게 진행됩니다.</div>
+                <div><strong class="text-sky-200">④ 실시간 확인 표시:</strong> 코인 버튼을 누르면 바로 <strong>"✓ 결제 가능"</strong> 또는 <strong>"⚠ 최소 금액 미달"</strong>을 미리 알려드립니다.</div>
+                <div><strong class="text-violet-200">⑤ 기타 안내:</strong> 600자까지 무료(초과 1,000자당 +$1≈1,380원) · 암호화폐가 없으시면 아래 <strong>ChangeNOW Pro</strong>로 카드 충전 · 결제 완료 후 <strong>7막 시퀀스 &amp; 이메일 인증 카드 PNG</strong>가 자동으로 열립니다.</div>
             </div>
 
             <!-- V23-PAYFIX 2-Tab Switcher -->
@@ -16913,8 +16914,15 @@
             <!-- Tab A: Single Destination Summary -->
             <div id="v23SinglePanel">
                 <div id="v21PaySummary" class="p-3 rounded-xl bg-black/40 border border-amber-300/25 text-xs space-y-1.5 mb-2.5"></div>
+                <div id="v24SmallOrderBox" class="hidden p-2.5 rounded-xl bg-amber-950/75 border border-amber-400/55 text-[11px] leading-relaxed text-amber-100 mb-2.5 space-y-2">
+                    <div>⚠ <strong>약 $5(7,000원) 미만</strong> 직접 코인 결제는 NOWPayments 최소 한도 제한으로 거절될 수 있습니다.</div>
+                    <button type="button" onclick="window.jumpV24ToPack10k()"
+                        class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-amber-300 to-yellow-200 text-slate-950 font-extrabold text-[11.5px] shadow cursor-pointer">
+                        10,000원 충전권으로 안전하게 결제하기 →
+                    </button>
+                </div>
                 <div id="v23LowMinTip" class="hidden p-2.5 rounded-xl bg-sky-950/70 border border-sky-400/40 text-[11px] leading-relaxed text-sky-100 mb-2.5">
-                    💡 소액 결제(1,500원~15,500원)는 비트코인(BTC) 최소 한도보다 작을 수 있습니다. <strong>LTC · TRX · XRP · USDT(TRC20/Polygon)</strong> 등 소액 코인을 선택해 주세요.
+                    💡 소액 결제(1,500원~15,500원)는 비트코인(BTC) 최소 한도보다 작을 수 있습니다. <strong>LTC · TRX · XRP · USDT(TRC20/Polygon)</strong> 등 소액 코인을 선택하거나 충전권 탭을 이용해 주세요.
                 </div>
             </div>
 
@@ -16951,6 +16959,8 @@
                     <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer" data-coin="btc" onclick="window.selectV23Coin('btc')">BTC</button>
                 </div>
             </div>
+
+            <div id="v24MinStatusBadge" class="hidden mb-2.5 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between gap-2 border"></div>
 
             <div class="space-y-2">
                 <button type="button" id="v21PayCryptoBtn" onclick="confirmV21Payment('nowpayments')"
@@ -17417,8 +17427,17 @@
                         <div class="flex justify-between pt-1.5 border-t border-amber-300/20 text-amber-300 text-sm"><span>총 결제 금액</span><strong>${eff.isFreeMoon ? '0원 (무료)' : `${v20FormatKrw(eff.priceKrw)} (~$${eff.due.toFixed(2)})`}</strong></div>
                     `;
                 }
+                const smallBox = document.getElementById('v24SmallOrderBox');
+                const isSmallPaid = !eff.isFreeMoon && Number(eff.priceKrw || 0) < 7000;
+                if (smallBox) smallBox.classList.toggle('hidden', !isSmallPaid);
                 const tip = document.getElementById('v23LowMinTip');
-                if (tip) tip.classList.toggle('hidden', eff.isFreeMoon || Number(eff.priceKrw || 0) >= 20000);
+                if (tip) tip.classList.toggle('hidden', eff.isFreeMoon || isSmallPaid || Number(eff.priceKrw || 0) >= 20000);
+                if (!eff.isFreeMoon) {
+                    window.checkV24MinAmount(Number(eff.due || 0));
+                } else {
+                    const mb = document.getElementById('v24MinStatusBadge');
+                    if (mb) mb.classList.add('hidden');
+                }
                 if (freeBtn) freeBtn.classList.toggle('hidden', !eff.isFreeMoon);
                 if (cryptoBtn) {
                     cryptoBtn.classList.toggle('hidden', eff.isFreeMoon);
@@ -17437,6 +17456,7 @@
                     cryptoBtn.textContent = `${pk.label} NOWPayments 결제 (인보이스 생성)`;
                 }
                 if (coinWrap) coinWrap.classList.remove('hidden');
+                window.checkV24MinAmount(Number(pk.usd || 0));
                 try {
                     const bal = Number(localStorage.getItem('wpu_credit_balance_krw') || '0');
                     const bEl = document.getElementById('v23CreditBalanceText');
@@ -17454,6 +17474,56 @@
             panel.classList.toggle('hidden', !willOpen);
             if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
             if (arrow) arrow.textContent = willOpen ? '▲' : '▼';
+        };
+
+        window.jumpV24ToPack10k = function() {
+            window.__v23SelectedPack = 'pack_10k';
+            window.__v23PayTab = 'credit_pack';
+            document.querySelectorAll('.v23-pack-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-pack') === 'pack_10k';
+                btn.className = active
+                    ? 'v23-pack-btn p-2.5 rounded-xl border border-amber-300 bg-amber-500/20 text-center cursor-pointer transition'
+                    : 'v23-pack-btn p-2.5 rounded-xl border border-amber-300/40 bg-black/40 text-center cursor-pointer transition';
+            });
+            updateV23PayModalView();
+        };
+
+        let _v24CheckSeq = 0;
+        window.checkV24MinAmount = async function(amountUsd) {
+            const badge = document.getElementById('v24MinStatusBadge');
+            if (!badge) return;
+            const usd = Number(amountUsd || 0);
+            if (!Number.isFinite(usd) || usd <= 0) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const coinRaw = (window.__v23SelectedCoin && window.__v23SelectedCoin !== 'auto') ? window.__v23SelectedCoin : 'trx';
+            const seq = ++_v24CheckSeq;
+            badge.className = 'mb-2.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 border border-slate-600/70 bg-slate-900/70 text-slate-300';
+            badge.innerHTML = `<span>${coinRaw.toUpperCase()} 최소 금액 실시간 확인 중...</span>`;
+            try {
+                const r = await fetch(`/api/check-min-amount?currency=${encodeURIComponent(coinRaw)}&amountUsd=${encodeURIComponent(usd.toFixed(2))}`);
+                const data = await r.json();
+                if (seq !== _v24CheckSeq) return;
+                if (data && data.ok && data.meetsMinimum === true) {
+                    badge.className = 'mb-2.5 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between gap-2 border border-emerald-400/55 bg-emerald-950/65 text-emerald-200';
+                    badge.innerHTML = `<span>✓ 현재 금액 결제 가능 (${coinRaw.toUpperCase()} · $${usd.toFixed(2)})</span>`;
+                } else if (data && data.ok && data.meetsMinimum === false) {
+                    const minStr = data.minAmountUsd ? `$${Number(data.minAmountUsd).toFixed(2)}` : '최소 한도';
+                    badge.className = 'mb-2.5 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between gap-2 border border-amber-400/60 bg-amber-950/75 text-amber-200';
+                    badge.innerHTML = `<span>⚠ 최소 약 ${minStr} 필요 (${coinRaw.toUpperCase()}) — 충전권 권장</span>` +
+                        (window.__v23PayTab !== 'credit_pack'
+                            ? `<button type="button" onclick="window.jumpV24ToPack10k()" class="shrink-0 px-2 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-extrabold cursor-pointer">이동</button>`
+                            : '');
+                } else {
+                    badge.className = 'mb-2.5 px-2.5 py-2 rounded-xl text-[10.5px] font-semibold flex items-center justify-between gap-2 border border-slate-600/70 bg-slate-900/70 text-slate-300';
+                    badge.innerHTML = `<span>${(data && data.note) ? data.note : '실시간 확인 대기 중 · 소액은 충전권 권장'}</span>`;
+                }
+            } catch (_) {
+                if (seq !== _v24CheckSeq) return;
+                badge.className = 'mb-2.5 px-2.5 py-2 rounded-xl text-[10.5px] font-semibold flex items-center justify-between gap-2 border border-slate-600/70 bg-slate-900/70 text-slate-300';
+                badge.innerHTML = '<span>실시간 확인을 잠시 건너뛰었습니다 · 소액은 충전권 권장</span>';
+            }
         };
 
         window.setV23PayTab = function(tab) {
@@ -17481,6 +17551,17 @@
                     ? 'v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-400/20 text-amber-100 cursor-pointer'
                     : 'v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer';
             });
+            // Trigger live min-amount check for selected coin & current tab amount
+            if (window.__v23PayTab === 'credit_pack') {
+                const pk = V23_PACK_META[window.__v23SelectedPack] || V23_PACK_META.pack_30k;
+                window.checkV24MinAmount(Number(pk.usd || 0));
+            } else {
+                const sel = document.getElementById('planetSelect');
+                const tid = Number(sel?.value || 0);
+                const pl = PLANET_DESTINATIONS.find(p => p.id === tid) || PLANET_DESTINATIONS[0];
+                const eff = getEffectiveLegDue(pl);
+                if (!eff.isFreeMoon) window.checkV24MinAmount(Number(eff.due || 0));
+            }
         };
 
         window.openV21PayModal = function() {
