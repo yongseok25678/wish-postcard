@@ -8397,6 +8397,7 @@
                             isMoonFree: Boolean(eff.isFreeMoon),
                             moonUsedCount: getMoonFreeUsed(),
                             charCount: (typeof v21GetWishCharCount === 'function' ? v21GetWishCharCount() : 0),
+                            payCurrency: (window.__v23SelectedCoin && window.__v23SelectedCoin !== 'auto' ? window.__v23SelectedCoin : undefined),
                             planetName,
                             senderName,
                             orderDescription: `WISH-POSTCARD UNIVERSALEON · ${planetName} (${v20FormatKrw(eff.priceKrw)}) · ${senderName}`
@@ -16486,31 +16487,74 @@
     })();
     </script>
 
-    <!-- 0-KB Peaceful Original 16-Bar Felt-Piano & Warm Strings Soundscape (#wpuAudioEngine v23) -->
+    <!-- 0-KB Bright Hopeful 4-Section Evolving Felt-Piano & Warm Strings (#wpuAudioEngine v23-payfix) -->
     <div id="wpuAudioEngine" hidden aria-hidden="true"></div>
     <script>
     (function() {
         const STORAGE_KEY = 'wpu_audio_muted';
-        // ~58 BPM => 1 beat = 1.034s; tender F major / D minor 16-bar nocturnal original piece
-        const BEAT_MS = 517; // eighth-note pulse (~116 eighth/min, calm 58 BPM)
-        const BARS = [
-            // [padChordHz(3), arpBassHz(4), melody: array of [stepOffset(0..7), freq, durBeats]]
-            { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 329.63, 261.63], mel: [[0, 440.00, 2.2], [4, 523.25, 1.8]] },       // 1. Fmaj7
-            { pad: [146.83, 220.00, 261.63], arp: [146.83, 220.00, 293.66, 220.00], mel: [[0, 392.00, 2.0], [4, 349.23, 2.0]] },       // 2. Dm7
-            { pad: [116.54, 174.61, 220.00], arp: [116.54, 174.61, 233.08, 174.61], mel: [[0, 329.63, 2.2], [4, 349.23, 1.8]] },       // 3. Bbmaj7
-            { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 196.00], mel: [[0, 392.00, 3.6]] },                         // 4. C
-            { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 261.63], mel: [[0, 523.25, 2.2], [4, 440.00, 1.8]] },       // 5. F
-            { pad: [164.81, 196.00, 246.94], arp: [164.81, 220.00, 293.66, 220.00], mel: [[0, 392.00, 2.0], [4, 440.00, 2.0]] },       // 6. Em7b5/Am feel -> gentle passing
-            { pad: [146.83, 220.00, 261.63], arp: [146.83, 220.00, 261.63, 220.00], mel: [[0, 349.23, 2.4], [5, 329.63, 1.4]] },       // 7. Dm7
-            { pad: [130.81, 196.00, 233.08], arp: [130.81, 196.00, 261.63, 196.00], mel: [[0, 293.66, 2.0], [4, 329.63, 2.0]] },       // 8. Csus/C
-            { pad: [116.54, 174.61, 233.08], arp: [116.54, 174.61, 233.08, 293.66], mel: [[0, 523.25, 1.8], [3, 587.33, 1.8], [6, 523.25, 1.4]] }, // 9. Bbmaj7 (tender rise)
-            { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 329.63, 261.63], mel: [[0, 440.00, 2.2], [4, 392.00, 1.8]] },       // 10. Fmaj7/A
-            { pad: [196.00, 233.08, 293.66], arp: [196.00, 233.08, 293.66, 233.08], mel: [[0, 349.23, 2.0], [4, 392.00, 2.0]] },       // 11. Gm7
-            { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 196.00], mel: [[0, 440.00, 2.2], [4, 392.00, 1.8]] },       // 12. C
-            { pad: [146.83, 220.00, 261.63], arp: [146.83, 220.00, 293.66, 220.00], mel: [[0, 349.23, 2.0], [4, 440.00, 2.0]] },       // 13. Dm7
-            { pad: [116.54, 174.61, 220.00], arp: [116.54, 174.61, 233.08, 174.61], mel: [[0, 392.00, 2.2], [4, 349.23, 1.8]] },       // 14. Bbmaj7
-            { pad: [130.81, 196.00, 261.63], arp: [130.81, 174.61, 220.00, 196.00], mel: [[0, 329.63, 2.0], [4, 293.66, 2.0]] },       // 15. C9sus4 -> C
-            { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 329.63, 261.63], mel: [[0, 349.23, 4.2]] }                          // 16. Fmaj7 rest
+        // ~68 BPM => quarter = 882ms, eighth-note step = 441ms (warm, sunlit, hopeful feel)
+        const BEAT_MS = 441;
+
+        // 4 distinct contrasting sections in bright C Major / G Major / A Minor / F Major
+        const SECTIONS = [
+            // Section A (여명 / Dawn): airy high-register motif + open fifth left hand (C - G - Am - F)
+            {
+                name: 'Dawn',
+                padVol: 0.16,
+                arpStyle: 'fifth',
+                bars: [
+                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 196.00], mel: [[0, 659.25, 2.0], [4, 783.99, 2.0]] }, // C
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 392.00, 293.66], mel: [[0, 739.99 > 0 ? 783.99 : 783.99, 1.5], [2, 659.25, 1.5], [5, 587.33, 1.8]] }, // G
+                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 164.81, 220.00, 164.81], mel: [[0, 523.25, 2.2], [4, 659.25, 1.8]] }, // Am
+                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 261.63], mel: [[0, 698.46, 2.0], [4, 659.25, 2.2]] }  // F
+                ]
+            },
+            // Section B (소망 / Hope): flowing rising broken-chord arpeggios + brighter lyrical melody
+            {
+                name: 'Hope',
+                padVol: 0.21,
+                arpStyle: 'rising',
+                bars: [
+                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 220.00, 261.63, 329.63], mel: [[0, 523.25, 1.6], [3, 587.33, 1.6], [6, 659.25, 1.5]] }, // F
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 246.94, 293.66, 392.00], mel: [[0, 587.33, 2.0], [4, 783.99, 2.0]] }, // G
+                    { pad: [164.81, 196.00, 246.94], arp: [164.81, 196.00, 246.94, 329.63], mel: [[0, 659.25, 1.8], [4, 587.33, 1.8]] }, // Em
+                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 164.81, 220.00, 261.63], mel: [[0, 523.25, 2.2], [4, 493.88, 1.6]] }, // Am
+                    { pad: [146.83, 220.00, 261.63], arp: [146.83, 174.61, 220.00, 293.66], mel: [[0, 440.00, 1.8], [3, 523.25, 1.8], [6, 587.33, 1.5]] }, // Dm
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 246.94, 293.66, 392.00], mel: [[0, 659.25, 2.0], [4, 587.33, 1.8]] }, // G
+                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 329.63], mel: [[0, 523.25, 3.8]] } // C
+                ]
+            },
+            // Section C (비상 / Soaring): lifted octave melody + warm string/pad swell
+            {
+                name: 'Soaring',
+                padVol: 0.28,
+                arpStyle: 'wave',
+                bars: [
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 392.00, 293.66], mel: [[0, 783.99, 2.0], [2, 880.00, 1.8], [5, 783.99, 1.8]] }, // G
+                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 220.00, 329.63, 261.63], mel: [[0, 659.25, 2.0], [4, 783.99, 2.0]] }, // Am
+                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 261.63], mel: [[0, 880.00, 2.2], [4, 783.99, 1.6]] }, // F
+                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 261.63, 329.63, 261.63], mel: [[0, 659.25, 1.8], [4, 523.25, 2.0]] }, // C
+                    { pad: [146.83, 220.00, 261.63], arp: [146.83, 220.00, 293.66, 220.00], mel: [[0, 587.33, 2.0], [4, 659.25, 2.0]] }, // Dm
+                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 349.23, 329.63], mel: [[0, 698.46, 2.0], [4, 783.99, 2.0]] }, // F
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 246.94, 392.00, 293.66], mel: [[0, 880.00, 1.8], [4, 783.99, 2.2]] }  // G
+                ]
+            },
+            // Section D (평온 / Peace): tender spacious descending cadence
+            {
+                name: 'Peace',
+                padVol: 0.19,
+                arpStyle: 'spacious',
+                bars: [
+                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 261.63, 196.00, 261.63], mel: [[0, 659.25, 2.4], [5, 587.33, 1.6]] }, // C
+                    { pad: [164.81, 196.00, 246.94], arp: [164.81, 246.94, 196.00, 246.94], mel: [[0, 587.33, 2.2], [4, 523.25, 2.0]] }, // Em
+                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 220.00, 261.63], mel: [[0, 523.25, 2.4], [5, 440.00, 1.6]] }, // F
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 246.94, 293.66], mel: [[0, 493.88, 2.2], [4, 440.00, 1.8]] }, // G
+                    { pad: [220.00, 261.63, 329.63], arp: [110.00, 220.00, 164.81, 220.00], mel: [[0, 523.25, 2.0], [4, 493.88, 2.0]] }, // Am
+                    { pad: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 220.00, 261.63], mel: [[0, 440.00, 2.2], [4, 392.00, 2.0]] }, // F
+                    { pad: [196.00, 246.94, 293.66], arp: [196.00, 293.66, 246.94, 293.66], mel: [[0, 392.00, 2.4], [5, 493.88, 1.6]] }, // G
+                    { pad: [130.81, 196.00, 261.63], arp: [130.81, 196.00, 261.63, 329.63], mel: [[0, 523.25, 4.4]] }  // C
+                ]
+            }
         ];
 
         const st = {
@@ -16521,7 +16565,10 @@
             padLP: null,
             padGain: null,
             timer: null,
-            step: 0,
+            secIdx: 0,
+            barIdx: 0,
+            beatInBar: 0,
+            cycle: 0,
             started: false,
             muted: false
         };
@@ -16535,7 +16582,7 @@
         }
 
         function createWarmRoomIR(ctx) {
-            const len = Math.floor(ctx.sampleRate * 2.6);
+            const len = Math.floor(ctx.sampleRate * 2.4);
             const buf = ctx.createBuffer(2, len, ctx.sampleRate);
             for (let ch = 0; ch < 2; ch++) {
                 const d = buf.getChannelData(ch);
@@ -16544,7 +16591,7 @@
                     const env = Math.pow(1 - i / len, 3.0);
                     const n = Math.random() * 2 - 1;
                     prev = prev * 0.78 + n * 0.22;
-                    d[i] = prev * env * 0.38;
+                    d[i] = prev * env * 0.36;
                 }
             }
             return buf;
@@ -16559,14 +16606,14 @@
             const master = ctx.createGain();
             master.gain.value = 0.0001;
 
-            const dry = ctx.createGain(); dry.gain.value = 0.78;
-            const wet = ctx.createGain(); wet.gain.value = 0.32;
+            const dry = ctx.createGain(); dry.gain.value = 0.80;
+            const wet = ctx.createGain(); wet.gain.value = 0.30;
             const conv = ctx.createConvolver(); conv.buffer = createWarmRoomIR(ctx);
 
-            // Static gentle low-pass on master to keep tone soft & comforting (NO sweeps!)
+            // Static gentle low-pass (NO sweeps, NO vibrato, NO LFOs)
             const masterLP = ctx.createBiquadFilter();
             masterLP.type = 'lowpass';
-            masterLP.frequency.value = 2800;
+            masterLP.frequency.value = 3200;
 
             dry.connect(masterLP);
             wet.connect(conv);
@@ -16574,13 +16621,13 @@
             masterLP.connect(master);
             master.connect(ctx.destination);
 
-            // Warm Cello / Soft Pad static low-pass (~280 Hz, NO cutoff sweeps!)
+            // Warm soft strings/pad static low-pass (~300 Hz, zero resonance, zero sweep)
             const padLP = ctx.createBiquadFilter();
             padLP.type = 'lowpass';
-            padLP.frequency.value = 280;
-            padLP.Q.value = 0.4;
+            padLP.frequency.value = 300;
+            padLP.Q.value = 0.35;
             const padGain = ctx.createGain();
-            padGain.gain.value = 0.24;
+            padGain.gain.value = 0.20;
             padLP.connect(padGain);
             padGain.connect(dry);
             padGain.connect(wet);
@@ -16594,14 +16641,14 @@
             return ctx;
         }
 
-        // Felt-Piano voice: pure sine + very soft 2nd & 3rd harmonics, ~12ms attack, natural decay, NO vibrato, NO filter sweep
+        // Pure warm Felt-Piano voice (no vibrato, no filter sweep)
         function playFeltPiano(freq, when, durSec, peakGain) {
             if (!st.ctx || st.muted) return;
             const ctx = st.ctx;
             const g = ctx.createGain();
             g.gain.setValueAtTime(0.0001, when);
-            g.gain.linearRampToValueAtTime(peakGain, when + 0.012);
-            g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain * 0.28), when + durSec * 0.45);
+            g.gain.linearRampToValueAtTime(peakGain, when + 0.011);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain * 0.30), when + durSec * 0.42);
             g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
 
             const o1 = ctx.createOscillator();
@@ -16618,7 +16665,7 @@
             o3.type = 'sine';
             o3.frequency.setValueAtTime(freq * 3, when);
             const g3 = ctx.createGain();
-            g3.gain.value = 0.035;
+            g3.gain.value = 0.032;
 
             o1.connect(g);
             o2.connect(g2); g2.connect(g);
@@ -16631,8 +16678,8 @@
             o1.stop(stopAt); o2.stop(stopAt); o3.stop(stopAt);
         }
 
-        // Warm Cello / Soft Pad chord cushion (slow attack & release, static 280 Hz LP)
-        function playWarmPadChord(freqs, when, durSec) {
+        // Soft warm static-lowpass strings cushion
+        function playWarmPadChord(freqs, when, durSec, levelScale) {
             if (!st.ctx || st.muted) return;
             const ctx = st.ctx;
             freqs.forEach((f, idx) => {
@@ -16640,10 +16687,10 @@
                 o.type = idx === 0 ? 'triangle' : 'sine';
                 o.frequency.setValueAtTime(idx === 0 ? f * 0.5 : f, when);
                 const g = ctx.createGain();
-                const peak = idx === 0 ? 0.18 : 0.10;
+                const peak = (idx === 0 ? 0.16 : 0.095) * (levelScale || 1.0);
                 g.gain.setValueAtTime(0.0001, when);
-                g.gain.linearRampToValueAtTime(peak, when + 1.15);
-                g.gain.setValueAtTime(peak, when + Math.max(1.2, durSec - 1.5));
+                g.gain.linearRampToValueAtTime(peak, when + 0.95);
+                g.gain.setValueAtTime(peak, when + Math.max(1.0, durSec - 1.2));
                 g.gain.linearRampToValueAtTime(0.0001, when + durSec + 0.25);
                 o.connect(g);
                 g.connect(st.padLP);
@@ -16656,24 +16703,59 @@
             if (st.timer) return;
             const playStep = () => {
                 if (!st.ctx || st.ctx.state !== 'running' || st.muted) return;
-                const barIdx = Math.floor(st.step / 8) % BARS.length;
-                const beatInBar = st.step % 8;
-                const bar = BARS[barIdx];
+                const sec = SECTIONS[st.secIdx];
+                const bar = sec.bars[st.barIdx];
                 const now = st.ctx.currentTime + 0.02;
 
-                if (beatInBar === 0) {
-                    playWarmPadChord(bar.pad, now, (BEAT_MS * 8) / 1000);
+                // Dynamic soft pad swell per section
+                if (st.beatInBar === 0) {
+                    const barDur = (BEAT_MS * 8) / 1000;
+                    playWarmPadChord(bar.pad, now, barDur, sec.padVol / 0.20);
                 }
-                if (beatInBar % 2 === 0) {
-                    const arpFreq = bar.arp[(beatInBar / 2) % bar.arp.length];
-                    playFeltPiano(arpFreq, now, 2.35, 0.085);
+
+                // Varied left-hand accompaniment patterns across A / B / C / D
+                const arpIdx = Math.floor(st.beatInBar / 2) % bar.arp.length;
+                if (sec.arpStyle === 'rising' && st.beatInBar % 2 === 0) {
+                    playFeltPiano(bar.arp[arpIdx], now, 1.85, 0.082);
+                    if (st.beatInBar === 4 && (st.cycle % 2 === 1)) {
+                        playFeltPiano(bar.arp[3] * 1.5, now + 0.22, 1.4, 0.045);
+                    }
+                } else if (sec.arpStyle === 'wave' && st.beatInBar % 2 === 0) {
+                    const waveOrder = [0, 1, 2, 1];
+                    playFeltPiano(bar.arp[waveOrder[arpIdx]], now, 2.0, 0.088);
+                } else if (sec.arpStyle === 'spacious' && (st.beatInBar === 0 || st.beatInBar === 4)) {
+                    playFeltPiano(bar.arp[arpIdx], now, 2.6, 0.075);
+                } else if (st.beatInBar % 2 === 0) {
+                    playFeltPiano(bar.arp[arpIdx], now, 2.1, 0.078);
                 }
+
+                // Subtle evolving melody phrasing / octave shimmer on alternate cycles
                 bar.mel.forEach(([offset, freq, durBeats]) => {
-                    if (offset === beatInBar) {
-                        playFeltPiano(freq, now, Math.max(1.9, durBeats * 1.15), 0.14);
+                    if (offset === st.beatInBar) {
+                        const lift = (st.cycle % 3 === 1 && sec.name === 'Hope') ? 1.0 : 1.0;
+                        const vel = (sec.name === 'Soaring' ? 0.145 : 0.125);
+                        playFeltPiano(freq * lift, now, Math.max(1.7, durBeats * 1.05), vel);
+                        // Gentle sparkle harmonic ornament on alternate cycles
+                        if ((st.cycle % 2 === 1) && offset === 0 && (st.barIdx % 2 === 0)) {
+                            playFeltPiano(freq * 1.5, now + 0.20, 1.6, 0.042);
+                        }
                     }
                 });
-                st.step++;
+
+                // Advance beat -> bar -> section (A -> B -> C -> D with evolving reshuffle)
+                st.beatInBar++;
+                if (st.beatInBar >= 8) {
+                    st.beatInBar = 0;
+                    st.barIdx++;
+                    if (st.barIdx >= sec.bars.length) {
+                        st.barIdx = 0;
+                        st.secIdx++;
+                        if (st.secIdx >= SECTIONS.length) {
+                            st.secIdx = 0;
+                            st.cycle++;
+                        }
+                    }
+                }
             };
             playStep();
             st.timer = setInterval(playStep, BEAT_MS);
@@ -16693,12 +16775,12 @@
             if (ctx.state === 'suspended') {
                 ctx.resume().then(() => {
                     if (!st.muted) {
-                        fadeMaster(0.68, 1.4);
+                        fadeMaster(0.68, 1.2);
                         startSequencer();
                     }
                 }).catch(() => {});
             } else if (!st.muted) {
-                fadeMaster(0.68, 1.2);
+                fadeMaster(0.68, 1.1);
                 startSequencer();
             }
             updateToggleUI();
@@ -16710,19 +16792,20 @@
             if (!ctx || ctx.state !== 'running') return;
             const now = ctx.currentTime + 0.02;
             if (kind === 'seal') {
-                playFeltPiano(349.23, now, 2.1, 0.12);
-                playFeltPiano(523.25, now + 0.16, 2.4, 0.11);
+                playFeltPiano(392.00, now, 1.9, 0.11);
+                playFeltPiano(523.25, now + 0.15, 2.2, 0.11);
             } else if (kind === 'vault') {
-                playFeltPiano(261.63, now, 2.5, 0.12);
-                playFeltPiano(392.00, now + 0.18, 2.7, 0.10);
+                playFeltPiano(261.63, now, 2.2, 0.11);
+                playFeltPiano(392.00, now + 0.16, 2.4, 0.10);
             } else if (kind === 'engrave') {
-                playFeltPiano(440.00, now, 2.4, 0.12);
-                playFeltPiano(523.25, now + 0.14, 2.6, 0.11);
-                playFeltPiano(659.25, now + 0.28, 3.0, 0.09);
+                playFeltPiano(523.25, now, 2.1, 0.11);
+                playFeltPiano(659.25, now + 0.14, 2.3, 0.11);
+                playFeltPiano(783.99, now + 0.28, 2.8, 0.09);
             } else if (kind === 'diamond') {
-                playFeltPiano(523.25, now, 2.6, 0.12);
-                playFeltPiano(659.25, now + 0.14, 2.8, 0.11);
-                playFeltPiano(783.99, now + 0.28, 3.4, 0.10);
+                playFeltPiano(523.25, now, 2.4, 0.11);
+                playFeltPiano(659.25, now + 0.14, 2.6, 0.11);
+                playFeltPiano(783.99, now + 0.28, 3.0, 0.10);
+                playFeltPiano(1046.50, now + 0.42, 3.4, 0.08);
             }
         }
 
@@ -16731,7 +16814,7 @@
             try { localStorage.setItem(STORAGE_KEY, st.muted ? '1' : '0'); } catch (_) {}
             updateToggleUI();
             if (st.muted) {
-                fadeMaster(0.0001, 0.5);
+                fadeMaster(0.0001, 0.45);
             } else {
                 unlockAndStart();
             }
@@ -16766,7 +16849,7 @@
             const sealBtn = document.getElementById('sealPostcardBtn');
             if (sealBtn) sealBtn.addEventListener('click', () => playEventChime('seal'));
 
-            // V23: Move #v17DragHint cleanly inside the 360° viewer wrapper & auto-hide on interaction
+            // Keep #v17DragHint inside 360° viewer wrapper & auto-hide on interaction
             const hint = document.getElementById('v17DragHint');
             const viewer = document.getElementById('sc360CanvasWrap') || document.getElementById('sanctuary360Wrap');
             if (hint && viewer && hint.parentElement !== viewer) {
@@ -16798,12 +16881,67 @@
                 <h3 class="text-base font-bold text-amber-200">💳 보내고 결제하기</h3>
                 <button type="button" onclick="closeV21PayModal()" class="text-slate-300 hover:text-white text-sm">✕</button>
             </div>
-            <div id="v21PaySummary" class="p-3 rounded-xl bg-black/40 border border-amber-300/25 text-xs space-y-1.5 mb-3"></div>
+
+            <!-- V23-PAYFIX 2-Tab Switcher -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/45 border border-amber-300/20 mb-3">
+                <button type="button" id="v23TabSingle" onclick="window.setV23PayTab('single')"
+                    class="py-1.5 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950">
+                    단건 결제
+                </button>
+                <button type="button" id="v23TabCredit" onclick="window.setV23PayTab('credit_pack')"
+                    class="py-1.5 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-amber-100/80 hover:text-white">
+                    충전권 결제 (BTC 가능)
+                </button>
+            </div>
+
+            <!-- Tab A: Single Destination Summary -->
+            <div id="v23SinglePanel">
+                <div id="v21PaySummary" class="p-3 rounded-xl bg-black/40 border border-amber-300/25 text-xs space-y-1.5 mb-2.5"></div>
+                <div id="v23LowMinTip" class="hidden p-2.5 rounded-xl bg-sky-950/70 border border-sky-400/40 text-[11px] leading-relaxed text-sky-100 mb-2.5">
+                    💡 소액 결제(1,500원~15,500원)는 비트코인(BTC) 최소 한도보다 작을 수 있습니다. <strong>LTC · TRX · XRP · USDT(TRC20/Polygon)</strong> 등 소액 코인을 선택해 주세요.
+                </div>
+            </div>
+
+            <!-- Tab B: Credit Pack Top-Up -->
+            <div id="v23CreditPanel" class="hidden mb-2.5">
+                <div class="grid grid-cols-3 gap-2 mb-2">
+                    <button type="button" class="v23-pack-btn p-2.5 rounded-xl border border-amber-300/40 bg-black/40 text-center cursor-pointer transition" data-pack="pack_10k" onclick="window.selectV23CreditPack('pack_10k')">
+                        <div class="text-xs font-extrabold text-amber-200">10,000원</div>
+                        <div class="text-[10px] text-slate-300">~$7.25</div>
+                    </button>
+                    <button type="button" class="v23-pack-btn p-2.5 rounded-xl border border-amber-300 bg-amber-500/20 text-center cursor-pointer transition" data-pack="pack_30k" onclick="window.selectV23CreditPack('pack_30k')">
+                        <div class="text-xs font-extrabold text-amber-200">30,000원</div>
+                        <div class="text-[10px] text-slate-200">~$21.74</div>
+                    </button>
+                    <button type="button" class="v23-pack-btn p-2.5 rounded-xl border border-amber-300/40 bg-black/40 text-center cursor-pointer transition" data-pack="pack_50k" onclick="window.selectV23CreditPack('pack_50k')">
+                        <div class="text-xs font-extrabold text-amber-200">50,000원</div>
+                        <div class="text-[10px] text-slate-300">~$36.23</div>
+                    </button>
+                </div>
+                <div id="v23CreditSummary" class="p-2.5 rounded-xl bg-black/40 border border-amber-300/25 text-[11px] text-amber-100/90 space-y-1"></div>
+                <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700/70 text-[10.5px] text-slate-300">
+                    보유 충전권: <strong id="v23CreditBalanceText" class="text-amber-200">0원</strong> · 실제 NOWPayments 결제 확인 후 반영됩니다.
+                </div>
+            </div>
+
+            <!-- Quick Coin Preference Selector -->
+            <div id="v23CoinPrefWrap" class="mb-3">
+                <div class="text-[10.5px] text-slate-300/90 mb-1.5">선호 결제 코인 (선택 사항)</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-400/20 text-amber-100 cursor-pointer" data-coin="auto" onclick="window.selectV23Coin('auto')">자동/선택</button>
+                    <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer" data-coin="usdttrc20" onclick="window.selectV23Coin('usdttrc20')">USDT</button>
+                    <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer" data-coin="trx" onclick="window.selectV23Coin('trx')">TRX</button>
+                    <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer" data-coin="ltc" onclick="window.selectV23Coin('ltc')">LTC</button>
+                    <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer" data-coin="btc" onclick="window.selectV23Coin('btc')">BTC</button>
+                </div>
+            </div>
+
             <div class="space-y-2">
                 <button type="button" id="v21PayCryptoBtn" onclick="confirmV21Payment('nowpayments')"
                     class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-xs shadow-lg cursor-pointer">
                     NOWPayments 암호화폐 결제 (인보이스 생성)
                 </button>
+                <div id="v23PayStatusMsg" class="hidden text-[11px] text-center text-sky-200"></div>
                 <a href="https://fiat-changenow-wallets.nowpayments.io/#1" target="_blank" rel="noopener noreferrer"
                     class="block w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-300/35 text-amber-100 text-center font-semibold text-xs">
                     ChangeNOW Pro 카드 충전 안내 ↗
@@ -17213,31 +17351,150 @@
         }
 
         // Payment Selection Modal wired cleanly to #launchFreeBaseBtn ("보내고 결제하기")
-        window.openV21PayModal = function() {
-            const select = document.getElementById('planetSelect');
-            const targetId = Number(select?.value || 0);
-            const planet = PLANET_DESTINATIONS.find(p => p.id === targetId) || PLANET_DESTINATIONS[0];
-            const eff = getEffectiveLegDue(planet);
-            const ov = eff.overage || v21CalcCharOverage(v21GetWishCharCount());
-            const sum = document.getElementById('v21PaySummary');
-            if (sum) {
-                sum.innerHTML = `
-                    <div class="flex justify-between"><span>목적지</span><strong>${escapeHtml(planet.nameKo || planet.nameEn)}</strong></div>
-                    <div class="flex justify-between"><span>기본 요금</span><strong>${v20FormatKrw(eff.baseKrw ?? eff.priceKrw)}</strong></div>
-                    <div class="flex justify-between"><span>글자수 (${ov.chars}자)</span><strong>${ov.steps > 0 ? `+${v20FormatKrw(ov.krw)} (+$${ov.usd})` : '무료 (600자 이내)'}</strong></div>
-                    <div class="flex justify-between pt-1.5 border-t border-amber-300/20 text-amber-300 text-sm"><span>총 결제 금액</span><strong>${eff.isFreeMoon ? '0원 (무료)' : `${v20FormatKrw(eff.priceKrw)} (~$${eff.due.toFixed(2)})`}</strong></div>
-                `;
-            }
+        window.__v23PayTab = 'single';
+        window.__v23SelectedPack = 'pack_30k';
+        window.__v23SelectedCoin = 'auto';
+        const V23_PACK_META = {
+            pack_10k: { krw: 10000, usd: 7.25, label: '10,000원 충전권' },
+            pack_30k: { krw: 30000, usd: 21.74, label: '30,000원 충전권' },
+            pack_50k: { krw: 50000, usd: 36.23, label: '50,000원 충전권' }
+        };
+
+        function updateV23PayModalView() {
+            const tab = window.__v23PayTab || 'single';
+            const singlePanel = document.getElementById('v23SinglePanel');
+            const creditPanel = document.getElementById('v23CreditPanel');
+            const tabS = document.getElementById('v23TabSingle');
+            const tabC = document.getElementById('v23TabCredit');
             const freeBtn = document.getElementById('v21PayFreeMoonBtn');
             const cryptoBtn = document.getElementById('v21PayCryptoBtn');
-            if (freeBtn) freeBtn.classList.toggle('hidden', !eff.isFreeMoon);
-            if (cryptoBtn) cryptoBtn.classList.toggle('hidden', eff.isFreeMoon);
+            const coinWrap = document.getElementById('v23CoinPrefWrap');
+            const statusEl = document.getElementById('v23PayStatusMsg');
+            if (statusEl) { statusEl.classList.add('hidden'); statusEl.textContent = ''; }
+
+            const isSingle = tab === 'single';
+            if (singlePanel) singlePanel.classList.toggle('hidden', !isSingle);
+            if (creditPanel) creditPanel.classList.toggle('hidden', isSingle);
+            if (tabS) {
+                tabS.className = isSingle
+                    ? 'py-1.5 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950'
+                    : 'py-1.5 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-amber-100/80 hover:text-white';
+            }
+            if (tabC) {
+                tabC.className = !isSingle
+                    ? 'py-1.5 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950'
+                    : 'py-1.5 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-amber-100/80 hover:text-white';
+            }
+
+            if (isSingle) {
+                const select = document.getElementById('planetSelect');
+                const targetId = Number(select?.value || 0);
+                const planet = PLANET_DESTINATIONS.find(p => p.id === targetId) || PLANET_DESTINATIONS[0];
+                const eff = getEffectiveLegDue(planet);
+                const ov = eff.overage || v21CalcCharOverage(v21GetWishCharCount());
+                const sum = document.getElementById('v21PaySummary');
+                if (sum) {
+                    sum.innerHTML = `
+                        <div class="flex justify-between"><span>목적지</span><strong>${escapeHtml(planet.nameKo || planet.nameEn)}</strong></div>
+                        <div class="flex justify-between"><span>기본 요금</span><strong>${v20FormatKrw(eff.baseKrw ?? eff.priceKrw)}</strong></div>
+                        <div class="flex justify-between"><span>글자수 (${ov.chars}자)</span><strong>${ov.steps > 0 ? `+${v20FormatKrw(ov.krw)} (+$${ov.usd})` : '무료 (600자 이내)'}</strong></div>
+                        <div class="flex justify-between pt-1.5 border-t border-amber-300/20 text-amber-300 text-sm"><span>총 결제 금액</span><strong>${eff.isFreeMoon ? '0원 (무료)' : `${v20FormatKrw(eff.priceKrw)} (~$${eff.due.toFixed(2)})`}</strong></div>
+                    `;
+                }
+                const tip = document.getElementById('v23LowMinTip');
+                if (tip) tip.classList.toggle('hidden', eff.isFreeMoon || Number(eff.priceKrw || 0) >= 20000);
+                if (freeBtn) freeBtn.classList.toggle('hidden', !eff.isFreeMoon);
+                if (cryptoBtn) {
+                    cryptoBtn.classList.toggle('hidden', eff.isFreeMoon);
+                    cryptoBtn.textContent = 'NOWPayments 암호화폐 결제 (인보이스 생성)';
+                }
+                if (coinWrap) coinWrap.classList.toggle('hidden', eff.isFreeMoon);
+            } else {
+                const pk = V23_PACK_META[window.__v23SelectedPack] || V23_PACK_META.pack_30k;
+                const cSum = document.getElementById('v23CreditSummary');
+                if (cSum) {
+                    cSum.innerHTML = `<div class="flex justify-between"><span>선택 상품</span><strong>${pk.label}</strong></div><div class="flex justify-between text-amber-300"><span>결제 금액</span><strong>${pk.krw.toLocaleString('ko-KR')}원 (~$${pk.usd.toFixed(2)})</strong></div>`;
+                }
+                if (freeBtn) freeBtn.classList.add('hidden');
+                if (cryptoBtn) {
+                    cryptoBtn.classList.remove('hidden');
+                    cryptoBtn.textContent = `${pk.label} NOWPayments 결제 (인보이스 생성)`;
+                }
+                if (coinWrap) coinWrap.classList.remove('hidden');
+                try {
+                    const bal = Number(localStorage.getItem('wpu_credit_balance_krw') || '0');
+                    const bEl = document.getElementById('v23CreditBalanceText');
+                    if (bEl) bEl.textContent = `${Math.max(0, bal).toLocaleString('ko-KR')}원`;
+                } catch (_) {}
+            }
+        }
+
+        window.setV23PayTab = function(tab) {
+            window.__v23PayTab = (tab === 'credit_pack') ? 'credit_pack' : 'single';
+            updateV23PayModalView();
+        };
+
+        window.selectV23CreditPack = function(packId) {
+            if (!V23_PACK_META[packId]) return;
+            window.__v23SelectedPack = packId;
+            document.querySelectorAll('.v23-pack-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-pack') === packId;
+                btn.className = active
+                    ? 'v23-pack-btn p-2.5 rounded-xl border border-amber-300 bg-amber-500/20 text-center cursor-pointer transition'
+                    : 'v23-pack-btn p-2.5 rounded-xl border border-amber-300/40 bg-black/40 text-center cursor-pointer transition';
+            });
+            updateV23PayModalView();
+        };
+
+        window.selectV23Coin = function(coin) {
+            window.__v23SelectedCoin = coin || 'auto';
+            document.querySelectorAll('.v23-coin-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-coin') === window.__v23SelectedCoin;
+                btn.className = active
+                    ? 'v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-400/20 text-amber-100 cursor-pointer'
+                    : 'v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer';
+            });
+        };
+
+        window.openV21PayModal = function() {
+            window.__v23PayTab = 'single';
+            updateV23PayModalView();
             document.getElementById('v21PayModal')?.classList.add('is-open');
         };
         window.closeV21PayModal = function() {
             document.getElementById('v21PayModal')?.classList.remove('is-open');
         };
-        window.confirmV21Payment = function() {
+        window.confirmV21Payment = async function() {
+            if (window.__v23PayTab === 'credit_pack') {
+                const statusEl = document.getElementById('v23PayStatusMsg');
+                const btn = document.getElementById('v21PayCryptoBtn');
+                const packId = window.__v23SelectedPack || 'pack_30k';
+                const payCurrency = (window.__v23SelectedCoin && window.__v23SelectedCoin !== 'auto') ? window.__v23SelectedCoin : undefined;
+                if (statusEl) { statusEl.classList.remove('hidden'); statusEl.textContent = '충전권 결제 인보이스 생성 중...'; }
+                if (btn) btn.disabled = true;
+                try {
+                    const res = await fetch('/api/create-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ orderType: 'credit_pack', packId, payCurrency })
+                    });
+                    const rawText = await res.text();
+                    let data = {};
+                    try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) {}
+                    if (!res.ok || !data.invoice_url) {
+                        throw new Error(data.error || `HTTP ${res.status}`);
+                    }
+                    window.location.href = data.invoice_url;
+                } catch (err) {
+                    if (statusEl) {
+                        statusEl.classList.remove('hidden');
+                        statusEl.textContent = '결제창 생성 실패: ' + (err && err.message ? err.message : '잠시 후 다시 시도해 주세요.');
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+                return;
+            }
             v21State.oneShotMode = true;
             window.closeV21PayModal();
             if (typeof requestPaymentAndLaunch === 'function') requestPaymentAndLaunch();
