@@ -1,4 +1,7 @@
 export const USD_TO_KRW = 1380;
+export const FREE_CHAR_LIMIT = 600;
+export const OVERAGE_STEP_CHARS = 1000;
+export const OVERAGE_USD_PER_STEP = 1;
 
 export const KRW_PRICING_TABLE = {
   moon: 0,
@@ -37,7 +40,58 @@ export const PLANET_ID_TO_KEY = {
 };
 
 export function krwToUsd(krw) {
-  return Number((krw / USD_TO_KRW).toFixed(2));
+  return Number((Number(krw || 0) / USD_TO_KRW).toFixed(2));
+}
+
+export function calculateCharOverage(charCount) {
+  const n = Math.max(0, Math.floor(Number(charCount) || 0));
+  const extraChars = Math.max(0, n - FREE_CHAR_LIMIT);
+  const steps = extraChars > 0 ? Math.ceil(extraChars / OVERAGE_STEP_CHARS) : 0;
+  const overageUsd = steps * OVERAGE_USD_PER_STEP;
+  const overageKrw = overageUsd * USD_TO_KRW;
+  return { charCount: n, extraChars, steps, overageUsd, overageKrw };
+}
+
+export function calculateAuthoritativePrice({ destination, planetId, isMoonFree, moonUsedCount, charCount }) {
+  let destKey = typeof destination === 'string' && destination.trim()
+    ? destination.trim().toLowerCase()
+    : (planetId !== undefined && PLANET_ID_TO_KEY[Number(planetId)]
+        ? PLANET_ID_TO_KEY[Number(planetId)]
+        : '');
+
+  if (!destKey || !(destKey in KRW_PRICING_TABLE)) {
+    return { error: `Unknown destination: ${destKey || 'missing'}`, status: 400 };
+  }
+
+  const freeMoonEligible =
+    destKey === 'moon' &&
+    (isMoonFree === true || (Number.isFinite(Number(moonUsedCount)) && Number(moonUsedCount) < 3));
+
+  let baseKrw = 0;
+  if (destKey === 'moon') {
+    if (freeMoonEligible) {
+      baseKrw = 0;
+    } else {
+      destKey = 'moon_extra';
+      baseKrw = KRW_PRICING_TABLE.moon_extra;
+    }
+  } else {
+    baseKrw = KRW_PRICING_TABLE[destKey];
+  }
+
+  const overage = calculateCharOverage(charCount);
+  const totalKrw = baseKrw + overage.overageKrw;
+  const totalUsd = Number((krwToUsd(baseKrw) + overage.overageUsd).toFixed(2));
+
+  return {
+    destination: destKey,
+    freeMoonEligible,
+    baseKrw,
+    baseUsd: krwToUsd(baseKrw),
+    ...overage,
+    totalKrw,
+    totalUsd
+  };
 }
 
 export default async function handler(req, res) {
@@ -66,42 +120,37 @@ export default async function handler(req, res) {
       planetId,
       isMoonFree,
       moonUsedCount,
+      charCount,
       orderDescription,
       planetName,
       senderName
     } = body;
 
-    let destKey = typeof destination === 'string' && destination.trim()
-      ? destination.trim().toLowerCase()
-      : (planetId !== undefined && PLANET_ID_TO_KEY[Number(planetId)]
-          ? PLANET_ID_TO_KEY[Number(planetId)]
-          : '');
+    const quote = calculateAuthoritativePrice({
+      destination,
+      planetId,
+      isMoonFree,
+      moonUsedCount,
+      charCount
+    });
 
-    if (!destKey || !(destKey in KRW_PRICING_TABLE)) {
-      return res.status(400).json({ error: `Unknown destination: ${destKey || 'missing'}` });
+    if (quote.error) {
+      return res.status(quote.status || 400).json({ error: quote.error });
     }
 
-    // Moon free quota guard (1~3 launches free, 4th+ charged 1,500 KRW)
-    if (destKey === 'moon') {
-      if (isMoonFree === true || (Number.isFinite(Number(moonUsedCount)) && Number(moonUsedCount) < 3)) {
-        return res.status(400).json({
-          error: 'Moon launches 1–3 are free (0 KRW). Payment is only required from the 4th launch.'
-        });
-      }
-      destKey = 'moon_extra';
+    if (quote.totalKrw <= 0 || quote.totalUsd <= 0) {
+      return res.status(400).json({
+        error: 'Moon launches 1–3 within 600 chars are free (0 KRW). Payment is not required.',
+        quote
+      });
     }
 
-    const priceKrw = KRW_PRICING_TABLE[destKey];
-    if (!Number.isFinite(priceKrw) || priceKrw <= 0) {
-      return res.status(400).json({ error: 'Selected destination does not require payment.' });
-    }
-
-    const priceUsd = krwToUsd(priceKrw);
     const proto = req.headers['x-forwarded-proto'] || 'https';
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     const origin = req.headers.origin || `${proto}://${host}`;
     const orderId = `WPU-${Date.now()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
 
+    const overageLabel = quote.steps > 0 ? ` + ${quote.extraChars}자 (+$${quote.overageUsd})` : '';
     const response = await fetch('https://api.nowpayments.io/v1/invoice', {
       method: 'POST',
       headers: {
@@ -109,12 +158,12 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        price_amount: priceUsd,
+        price_amount: quote.totalUsd,
         price_currency: 'usd',
         order_id: orderId,
         order_description:
           orderDescription ||
-          `WISH-POSTCARD UNIVERSALEON · ${planetName || destKey} (${priceKrw.toLocaleString('ko-KR')} KRW) · ${senderName || 'Traveler'}`,
+          `WISH-POSTCARD UNIVERSALEON · ${planetName || quote.destination} (${quote.totalKrw.toLocaleString('ko-KR')}원${overageLabel}) · ${senderName || 'Traveler'}`,
         ipn_callback_url: `${origin}/api/ipn`,
         success_url: `${origin}/?payment=success&order_id=${encodeURIComponent(orderId)}`,
         cancel_url: `${origin}/?payment=cancel&order_id=${encodeURIComponent(orderId)}`
@@ -132,9 +181,7 @@ export default async function handler(req, res) {
 
     if (!response.ok || !data.invoice_url) {
       console.error('NOWPayments invoice creation failed:', response.status, data);
-      return res.status(response.status || 500).json({
-        error: 'Failed to create NOWPayments invoice'
-      });
+      return res.status(response.status || 500).json({ error: 'Failed to create NOWPayments invoice' });
     }
 
     return res.status(200).json({
@@ -142,9 +189,13 @@ export default async function handler(req, res) {
       invoice_url: data.invoice_url,
       paymentUrl: data.invoice_url,
       order_id: orderId,
-      destination: destKey,
-      price_krw: priceKrw,
-      price_usd: priceUsd,
+      destination: quote.destination,
+      base_krw: quote.baseKrw,
+      overage_usd: quote.overageUsd,
+      overage_krw: quote.overageKrw,
+      char_count: quote.charCount,
+      price_krw: quote.totalKrw,
+      price_usd: quote.totalUsd,
       usd_to_krw: USD_TO_KRW
     });
   } catch (err) {
