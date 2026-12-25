@@ -16882,6 +16882,22 @@
                 <button type="button" onclick="closeV21PayModal()" class="text-slate-300 hover:text-white text-sm">✕</button>
             </div>
 
+            <!-- V23-GUIDE Clickable Collapsible Payment Instructions -->
+            <button type="button" id="v23PayGuideBtn" aria-expanded="false" aria-controls="v23PayGuidePanel"
+                onclick="window.toggleV23PayGuide()"
+                class="w-full mb-2.5 py-2 px-3 rounded-xl border border-sky-400/45 bg-sky-950/60 hover:bg-sky-900/70 text-sky-100 text-xs font-bold flex items-center justify-between transition cursor-pointer">
+                <span>❓ 결제 방법·코인 선택 안내 보기</span>
+                <span id="v23PayGuideArrow" class="text-[11px] opacity-85">▼</span>
+            </button>
+            <div id="v23PayGuidePanel" class="hidden mb-3 p-3 rounded-xl bg-slate-950/90 border border-sky-400/35 text-[11px] leading-relaxed text-slate-100 space-y-2 max-h-60 overflow-y-auto">
+                <div><strong class="text-emerald-300">① 달 1~3회 무료 (600자 이내):</strong> 별도 결제 없이 바로 우주로 출발합니다. <span class="text-slate-400">(Moon 1–3 free within 600 chars)</span></div>
+                <div><strong class="text-amber-300">② 소액 결제 (1,500원~15,500원) 주의사항 (제일 중요!):</strong> NOWPayments 화면에서 기본값으로 <strong>비트코인(BTC)</strong>이 뜨면 최소 금액 제한으로 오류가 납니다. 결제 페이지 위쪽 <strong>비트코인을 눌러 <code>TRX</code>, <code>LTC</code>, <code>XRP</code>, <code>USDT(TRC20/Polygon)</code> 중 하나로 바꾸거나</strong>, 이 창에서 해당 코인 버튼을 먼저 선택하고 들어가세요.</div>
+                <div><strong class="text-amber-200">③ 비트코인(BTC)으로 결제하려면:</strong> 위쪽 <strong>충전권 결제</strong> 탭(<code>10,000원 · 30,000원 · 50,000원</code>)을 선택하시면 비트코인으로도 바로 결제됩니다. <span class="text-slate-400">(Use Credit Pack for BTC)</span></div>
+                <div><strong class="text-sky-200">④ 암호화폐가 없으실 때:</strong> 아래 <strong>ChangeNOW Pro</strong> 안내로 카드·간편결제 충전을 진행한 뒤 결제하실 수 있습니다.</div>
+                <div><strong class="text-violet-200">⑤ 글자 수 요금:</strong> 600자까지 무료 포함, 초과 <strong>1,000자당 +$1(약 1,380원)</strong> 자동 합산.</div>
+                <div><strong class="text-yellow-200">⑥ 결제 완료 후:</strong> 7막 시퀀스(봉인 → 우주 비행 → 기지·로비·금고 → 황금 책 각인 → 단독 선반 안착) 후 <strong>이메일 인증 카드 PNG</strong> 창이 자동으로 열립니다.</div>
+            </div>
+
             <!-- V23-PAYFIX 2-Tab Switcher -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/45 border border-amber-300/20 mb-3">
                 <button type="button" id="v23TabSingle" onclick="window.setV23PayTab('single')"
@@ -16926,7 +16942,7 @@
 
             <!-- Quick Coin Preference Selector -->
             <div id="v23CoinPrefWrap" class="mb-3">
-                <div class="text-[10.5px] text-slate-300/90 mb-1.5">선호 결제 코인 (선택 사항)</div>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[10.5px] mb-1.5"><span class="text-slate-300/90">선호 결제 코인 (선택 사항)</span><span class="text-amber-200/95 font-semibold">BTC는 10,000원+ 충전권 권장 / 소액은 USDT·TRX·LTC 권장</span></div>
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-400/20 text-amber-100 cursor-pointer" data-coin="auto" onclick="window.selectV23Coin('auto')">자동/선택</button>
                     <button type="button" class="v23-coin-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-600 bg-slate-900/70 text-slate-200 cursor-pointer" data-coin="usdttrc20" onclick="window.selectV23Coin('usdttrc20')">USDT</button>
@@ -17428,6 +17444,17 @@
                 } catch (_) {}
             }
         }
+
+        window.toggleV23PayGuide = function() {
+            const panel = document.getElementById('v23PayGuidePanel');
+            const btn = document.getElementById('v23PayGuideBtn');
+            const arrow = document.getElementById('v23PayGuideArrow');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (arrow) arrow.textContent = willOpen ? '▲' : '▼';
+        };
 
         window.setV23PayTab = function(tab) {
             window.__v23PayTab = (tab === 'credit_pack') ? 'credit_pack' : 'single';
