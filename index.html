@@ -4241,6 +4241,94 @@
             0%, 100% { opacity: 0.45; transform: scale(0.85); }
             50% { opacity: 1; transform: scale(1.2); }
         }
+
+        /* === V21: GRAPHIC-FIRST NAV, PAYMENT MODAL, REAL PERSONAL VAULT, FULFILLED GOLD/DIAMOND & CERTIFICATE CARD === */
+        #v21NavBar {
+            position: fixed;
+            left: 12px;
+            bottom: max(14px, env(safe-area-inset-bottom));
+            z-index: 96;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .v21-nav-btn {
+            border: 1px solid rgba(254, 240, 138, 0.38);
+            background: rgba(6, 10, 24, 0.78);
+            color: #fef3c7;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 999px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .v21-nav-btn:hover { border-color: rgba(254, 240, 138, 0.85); }
+        #v21VaultModal, #v21PayModal, #v21CertModal {
+            position: fixed;
+            inset: 0;
+            z-index: 10020;
+            background: rgba(2, 6, 18, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        #v21VaultModal.is-open, #v21PayModal.is-open, #v21CertModal.is-open { display: flex; }
+        .v21-modal-card {
+            width: 100%;
+            max-width: 680px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            border-radius: 22px;
+            background: linear-gradient(165deg, rgba(12, 18, 38, 0.98), rgba(6, 10, 24, 0.98));
+            border: 1px solid rgba(254, 240, 138, 0.35);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(251, 191, 36, 0.14);
+            padding: 20px;
+            color: #fef3c7;
+        }
+        .v21-shelf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .v21-real-shelf {
+            position: relative;
+            border-radius: 14px;
+            padding: 12px 10px 10px;
+            background: linear-gradient(180deg, rgba(254, 240, 138, 0.10), rgba(15, 23, 42, 0.88));
+            border: 1px solid rgba(254, 240, 138, 0.38);
+            text-align: center;
+            box-shadow: inset 0 1px 16px rgba(254, 240, 138, 0.12), 0 10px 24px rgba(0, 0, 0, 0.45);
+        }
+        .v21-real-shelf.is-fulfilled {
+            border-color: rgba(186, 230, 253, 0.88);
+            background: linear-gradient(180deg, rgba(186, 230, 253, 0.22), rgba(251, 191, 36, 0.16), rgba(15, 23, 42, 0.92));
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.35), 0 0 40px rgba(251, 191, 36, 0.22);
+        }
+        .v21-diamond-glyph {
+            display: inline-block;
+            font-size: 28px;
+            filter: drop-shadow(0 0 14px rgba(186, 230, 253, 0.95));
+            animation: v21DiaFloat 2.8s ease-in-out infinite;
+        }
+        @keyframes v21DiaFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-4px) scale(1.06); }
+        }
+        .v21-gold-title {
+            background: linear-gradient(90deg, #fde047, #fffbeb, #f59e0b, #fef08a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
@@ -4744,8 +4832,8 @@
                             <div class="flex justify-between text-xs opacity-65 mb-1">
                                 <span id="wishPromptLabel">Write your wish with depth, height, and hope</span>
                                 <span id="charCount">0 / 250</span>
-                            </div>
-                            <textarea id="wishTextarea" maxlength="250" oninput="updateCharCount()" placeholder="May this postcard travel across days of starlight toward distant planets and galaxies..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
+                            </div><div class="mt-1.5 w-full h-1.5 rounded-full bg-stone-800 overflow-hidden"><div id="v21CharGaugeBar" class="h-full w-0 transition-all duration-200" style="background:linear-gradient(90deg,#34d399,#38bdf8);"></div></div><div id="v21CharGaugeNote" class="mt-1 text-[10px] text-amber-200/75 font-mono">600자까지 무료 · 이후 1,000자당 +$1 USD (~+1,380원)</div>
+                            <textarea id="wishTextarea" maxlength="5000" oninput="updateCharCount()" placeholder="May this postcard travel across days of starlight toward distant planets and galaxies..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
                         </div>
 
                         <div class="flex items-center justify-between pt-2 border-t border-current/15">
@@ -4827,7 +4915,7 @@
         <section id="stage-4" class="hidden w-full max-w-5xl flex flex-col items-center">
             <div class="text-center mb-4">
                 <h2 id="voyageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Destination Selection, Free/Paid Rules & Multi-Day Voyage</h2>
-                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">First 3 Moon launches are free for newcomers; distance-proportional KRW voyages (2,500–50,000 KRW) apply tapered pricing (+3% &lt;50%, +2% 50–100%, +1% &gt;100% + 5% network fee).</p>
+                <p id="voyageSub" class="text-xs sm:text-sm text-amber-100/80">달 1~3회 무료 · 13개 행성 거리 비례 요금 (2,500~50,000원) · 600자 기본 무료 (초과 1,000자당 +$1)</p>
             </div>
 
             <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -4878,12 +4966,12 @@
 
                         <div class="mt-3 p-3 rounded-xl bg-black/35 border border-amber-100/10 space-y-1 text-xs">
                             <div class="flex justify-between text-amber-100/80">
-                                <span>Cumulative Growth (<span id="growthPctDisplay">+0.0%</span>)</span>
-                                <span id="adjustedBaseDisplay" class="font-mono">$5.00 USD</span>
+                                <span>기본 목적지 요금 (<span id="growthPctDisplay">거리 비례</span>)</span>
+                                <span id="adjustedBaseDisplay" class="font-mono">0원</span>
                             </div>
                             <div class="flex justify-between text-amber-100/80">
-                                <span>Full Route Total (+5% Network Fee)</span>
-                                <span id="fullRouteTotalDisplay" class="font-mono">$5.25 USDT</span>
+                                <span>글자수 초과 요금 (600자 무료 · +$1/1,000자)</span>
+                                <span id="fullRouteTotalDisplay" class="font-mono">0원</span>
                             </div>
                             <div id="alreadyPaidRow" class="hidden flex justify-between text-emerald-300/90">
                                 <span>Already Paid</span>
@@ -4891,12 +4979,12 @@
                             </div>
                             <div class="flex justify-between text-sm font-bold text-amber-300 pt-1.5 border-t border-amber-100/15">
                                 <span id="payableLabel">Amount Due Now</span>
-                                <span id="payableNowDisplay" class="font-mono text-emerald-300">$0.00 (Free)</span>
+                                <span id="payableNowDisplay" class="font-mono text-emerald-300">0원</span>
                             </div>
                         </div>
 
                         <div class="mt-2.5 p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-400/25 text-[11px] flex items-center justify-between gap-2">
-                            <span class="text-indigo-200 truncate"><i class="fa-solid fa-shield-halved text-amber-300 mr-1"></i><span id="gatewayStatusText">Server-side Checkout: POST /api/create-payment</span></span>
+                            <span class="text-indigo-200 truncate"><i class="fa-solid fa-shield-halved text-amber-300 mr-1"></i><span id="gatewayStatusText">안전 결제 · 암호화폐 인보이스</span></span>
                             <span id="wpuOrderStatusBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono shrink-0">IPN READY</span>
                         </div>
                         <a href="https://fiat-changenow-wallets.nowpayments.io/#1" target="_blank" rel="noopener noreferrer"
@@ -4912,7 +5000,7 @@
                     <div class="mt-4 space-y-2">
                         <button type="button" id="launchFreeBaseBtn" onclick="launchFreeAndOpenSanctuary()" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 hover:from-emerald-300 hover:via-cyan-300 hover:to-amber-200 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-rocket"></i>
-                            <span id="launchFreeBaseBtnText">무료로 보내고 내 우주 기지 짓기</span>
+                            <span id="launchFreeBaseBtnText">보내고 결제하기</span>
                         </button>
 
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4928,7 +5016,7 @@
                         </div>
 
                         <p id="freeFirstReassuranceNote" class="text-[10.5px] leading-relaxed text-emerald-200/85 bg-emerald-950/35 border border-emerald-400/20 rounded-lg px-2.5 py-1.5 text-center">
-                            ✨ 현재 모든 행성과 기지 건설·탐험은 100% 무료입니다. 결제는 원하실 때만 선택적으로 요청하실 수 있어요.
+                            🌙 달 1~3회(600자 이내)만 무료 · 다른 행성은 거리 비례 요금(2,500~50,000원)이 적용됩니다.
                         </p>
                     </div>
                 </div>
@@ -5373,7 +5461,7 @@
                                     <h4 id="sanctuaryShopTitle" class="text-xs sm:text-sm font-bold text-amber-100">
                                         <i class="fa-solid fa-store text-amber-300 mr-1.5"></i>소원 별빛 상점 · 다이아 희귀 꾸미기
                                     </h4>
-                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9.5px] font-bold">100% 무료 획득</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9.5px] font-bold">3회 무료</span>
                                 </div>
                                 <span id="sanctuaryShopHint" class="text-[10.5px] text-cyan-200/75">소원 추가 +10✨ · 달성 시 +50✨ &amp; 💎+1</span>
                             </div>
@@ -6215,6 +6303,47 @@
         const V20_CUSTOM_AI_KRW = 50000;
         function v20FormatKrw(krw) { return `${Number(krw || 0).toLocaleString('ko-KR')}원`; }
         function v20KrwToUsd(krw) { return Number((Number(krw || 0) / V20_USD_TO_KRW).toFixed(2)); }
+        const V21_FREE_CHARS = 600;
+        const V21_OVERAGE_STEP = 1000;
+        function v21GetWishCharCount() {
+            const el = document.getElementById('wishTextarea');
+            return el ? Array.from(el.value || '').length : 0;
+        }
+        function v21CalcCharOverage(chars) {
+            const n = Math.max(0, Number(chars || 0));
+            const extra = Math.max(0, n - V21_FREE_CHARS);
+            const steps = extra > 0 ? Math.ceil(extra / V21_OVERAGE_STEP) : 0;
+            const usd = steps * 1;
+            const krw = usd * V20_USD_TO_KRW;
+            return { chars: n, extra, steps, usd, krw };
+        }
+        function v21UpdateCharGauge() {
+            const ov = v21CalcCharOverage(v21GetWishCharCount());
+            const cc = document.getElementById('charCount');
+            if (cc) {
+                cc.innerText = ov.steps > 0
+                    ? `${ov.chars}자 (초과 +$${ov.usd} / +${v20FormatKrw(ov.krw)})`
+                    : `${ov.chars} / 600자 (무료)`;
+            }
+            const gBar = document.getElementById('v21CharGaugeBar');
+            if (gBar) {
+                const pct = Math.min(100, (ov.chars / V21_FREE_CHARS) * 100);
+                gBar.style.width = pct.toFixed(1) + '%';
+                gBar.style.background = ov.steps > 0
+                    ? 'linear-gradient(90deg,#f59e0b,#f43f5e)'
+                    : 'linear-gradient(90deg,#34d399,#38bdf8)';
+            }
+            const gTxt = document.getElementById('v21CharGaugeNote');
+            if (gTxt) {
+                gTxt.textContent = ov.steps > 0
+                    ? `600자 초과 (+${ov.extra}자) · 추가 요금 +$${ov.usd} USD (~+${v20FormatKrw(ov.krw)})`
+                    : `600자까지 무료 · 이후 1,000자당 +$1 USD (~+1,380원)`;
+            }
+            if (typeof updatePlanetPricingUI === 'function') {
+                try { updatePlanetPricingUI(); } catch (_) {}
+            }
+        }
+
 
         const V9_PRICING = {
             0:  { priceKrw: 0,     extraKrw: 1500, priceUsd: 0,     distKo: '38만 km',       photoKey: 'moon',           nameKo: '달 · 고요의 바다 기지',          nameEn: 'Moon · Tranquility Base' },
@@ -6456,7 +6585,7 @@
                 headerSubtitle: '3 free Moon launches for newcomers · Moon 1–3 free · 1,500 KRW from 4th onward',
                 archiveBtn: 'Archive',
                 stage1Title: 'Click the Wish Postcard to Begin',
-                stage1Sub: 'First-time contact includes up to 3 free Moon launches; from the 4th launch onward, paid voyages ($5.00+ min) unlock farther planets and custom worlds.',
+                stage1Sub: 'First-time contact includes up to 3 free Moon launches; from the 4th launch onward, other planets are priced KRW 2,500–50,000 (+$1 per 1,000 chars over 600).',
                 customWorldBtn: '🌌 Add Custom World (50% Off Every 2nd)',
                 feedbackBtn: '💡 Suggest Feature / World',
                 adBadge: '🌍 GLOBAL LAUNCH · KOREA & WORLDWIDE',
@@ -6509,7 +6638,7 @@
                 stepArrival: "5. Arrived! Golden light illuminates your dream ✨"
             },
             ja: {
-                headerSubtitle: '初回3回まで月へ無料発送 · 4回目以降は有料($5.00以上)',
+                headerSubtitle: '初回3回まで月へ無料発送 · 4回目以降は1,500원 · 他惑星 2,500~50,000원',
                 archiveBtn: 'アーカイブ',
                 stage1Title: '願いのポストカードをクリックして開始',
                 stage1Sub: '初回3回まで月への無料発送を提供。4回目以降はより遠い惑星や想像の世界へ旅立ちます。',
@@ -6565,7 +6694,7 @@
                 stepArrival: "5. 目的地到着！黄金の光が夢を照らします ✨"
             },
             zh: {
-                headerSubtitle: '新用户享3次免费月球发射 · 第4次起收费($5.00起)',
+                headerSubtitle: '新用户享3次免费月球发射 · 第4次起1,500韩元 · 其他星球2,500~50,000韩元',
                 archiveBtn: '档案馆',
                 stage1Title: '点击心愿明信片开始旅程',
                 stage1Sub: '首次访问可免费发送3次月球明信片，第4次起解锁更远的行星与想象世界。',
@@ -6621,7 +6750,7 @@
                 stepArrival: "5. 成功抵达！金色光芒照亮你的梦想 ✨"
             },
             es: {
-                headerSubtitle: '3 envíos gratis a la Luna · De pago ($5.00+ mín.) desde el 4.º',
+                headerSubtitle: '3 envíos gratis a la Luna · 1.500 KRW desde el 4.º · Otros 2.500–50.000 KRW',
                 archiveBtn: 'Archivo',
                 stage1Title: 'Haz clic en la postal de deseos para comenzar',
                 stage1Sub: 'Incluye hasta 3 lanzamientos gratis a la Luna; a partir del 4.º podrás viajar a planetas lejanos y mundos imaginarios.',
@@ -6677,7 +6806,7 @@
                 stepArrival: "5. ¡Llegada! Una luz dorada ilumina tu sueño ✨"
             },
             fr: {
-                headerSubtitle: '3 lancements gratuits vers la Lune · Payant ($5.00+ min.) dès le 4e',
+                headerSubtitle: '3 lancements gratuits vers la Lune · 1 500 KRW dès le 4e · Autres 2 500–50 000 KRW',
                 archiveBtn: 'Archives',
                 stage1Title: 'Cliquez sur la carte postale pour commencer',
                 stage1Sub: 'Jusqu’à 3 lancements gratuits vers la Lune ; dès le 4e, explorez des planètes lointaines et des mondes imaginaires.',
@@ -6850,10 +6979,10 @@
                     : 'WISH-POSTCARD UNIVERSALEON Team · <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a>';
             }
             setText('footerCollabLink', isKo ? '제휴·협업' : 'Collaboration');
-            setText('gatewayStatusText', isKo ? '선택형 결제 연동: POST /api/create-payment' : 'Optional Checkout: POST /api/create-payment');
-            setText('launchFreeBaseBtnText', isKo ? '무료로 보내고 내 우주 기지 짓기' : 'Launch Free & Build My Base');
+            setText('gatewayStatusText', isKo ? '안전 결제 · NOWPayments' : 'Secure Checkout · NOWPayments');
+            setText('launchFreeBaseBtnText', isKo ? '보내고 결제하기' : 'Send & Pay');
             setText('freeFirstReassuranceNote', isKo
-                ? '✨ 현재 모든 행성과 기지 건설·탐험은 100% 무료입니다. 결제는 원하실 때만 선택적으로 요청하실 수 있어요.'
+                ? '🌙 달 1~3회(600자 이내)만 무료 · 다른 행성은 거리 비례 요금(2,500~50,000원)이 적용됩니다.'
                 : '✨ Everything is currently 100% free to build and explore. Payment is completely optional and only when explicitly requested later.');
             setText('stage4AddCustomDestBtnText', isKo ? '나만의 목적지 추가' : 'Add Custom Destination');
             setText('stage4CustomDestCancelBtn', isKo ? '취소' : 'Cancel');
@@ -7074,11 +7203,11 @@
                 if (title) title.innerText = isKo ? '이용약관 · WISH-POSTCARD UNIVERSALEON' : 'Terms of Service · WISH-POSTCARD UNIVERSALEON';
                 body.innerHTML = isKo
                     ? `<p>WISH-POSTCARD UNIVERSALEON은 온라인에서 소망 엽서를 작성하고 가상의 우주 항행을 체험하는 디지털 엔터테인먼트 서비스입니다.</p>
-                       <p>• 첫 방문자에게 달 목적지 무료 발사 3회가 제공되며, 이후 추가 발사 및 상위 목적지는 최소 $5.00 USD 이상의 유료 결제로 이용됩니다.</p>
+                       <p>• 첫 방문자에게 달 목적지 무료 발사 3회가 제공되며, 이후 추가 발사 및 상위 목적지는 거리 비례 요금(1,500원~50,000원) 및 600자 초과 시 1,000자당 +$1 USD로 이용됩니다.</p>
                        <p>• 불법·유해·타인의 권리를 침해하는 공개 소원 게시물은 사전 통보 없이 비공개 또는 삭제될 수 있습니다.</p>
                        <p>• 운영팀: WISH-POSTCARD UNIVERSALEON 운영팀<br>• 고객지원 이메일: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a></p>`
                     : `<p>WISH-POSTCARD UNIVERSALEON is a digital wish-postcard and simulated cosmic voyage experience.</p>
-                       <p>• Newcomers receive up to 3 free Moon launches; additional launches and deeper destinations start at $5.00 USD via NOWPayments.</p>
+                       <p>• Newcomers receive up to 3 free Moon launches; additional launches and deeper destinations start at 1,500원 via NOWPayments.</p>
                        <p>• Public wishes containing unlawful, harmful, or infringing content may be hidden or removed without notice.</p>
                        <p>• Team: WISH-POSTCARD UNIVERSALEON Team<br>• Support Email: <a href="mailto:wishpostcard.support@gmail.com" class="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-200">wishpostcard.support@gmail.com</a></p>`;
             } else if (activeTab === 'privacy') {
@@ -7263,7 +7392,7 @@
                 adjustedBase: Number(adjustedBase.toFixed(2)),
                 fullTotal: Number(fullTotalWithNetwork.toFixed(2)),
                 growthPercent,
-                bracketLabel: steps === 0 ? 'Base ($5.00)' : `+${Math.round(lastStepRate * 100)}% / step`
+                bracketLabel: steps === 0 ? '거리 비례 KRW' : `+${Math.round(lastStepRate * 100)}% / step`
             };
         }
 
@@ -7281,9 +7410,12 @@
             const id = Number(planet?.id ?? 0);
             const meta = V9_PRICING[id];
             if (id === 0) {
-                if (getMoonFreeRemaining() > 0) {
+                const ovMoon = (typeof v21CalcCharOverage === 'function') ? v21CalcCharOverage(v21GetWishCharCount()) : { krw: 0, usd: 0, steps: 0, chars: 0 };
+                if (getMoonFreeRemaining() > 0 && ovMoon.steps === 0) {
                     return {
                         isFreeMoon: true,
+                        baseKrw: 0,
+                        overage: ovMoon,
                         priceKrw: 0,
                         due: 0,
                         pricing: { adjustedBase: 0, fullTotal: 0, growthPercent: '0.0', bracketLabel: '무료 (1~3회)' }
@@ -7297,13 +7429,17 @@
                     pricing: { adjustedBase: v20KrwToUsd(krw), fullTotal: v20KrwToUsd(krw), growthPercent: '0.0', bracketLabel: '1,500원 (4회차+)' }
                 };
             }
-            const krw = meta ? meta.priceKrw : 50000;
-            const usd = v20KrwToUsd(krw);
+            const baseKrw = meta ? meta.priceKrw : 50000;
+            const ov = (typeof v21CalcCharOverage === 'function') ? v21CalcCharOverage(v21GetWishCharCount()) : { krw: 0, usd: 0, steps: 0, chars: 0 };
+            const totalKrw = baseKrw + ov.krw;
+            const totalUsd = Number((v20KrwToUsd(baseKrw) + ov.usd).toFixed(2));
             return {
                 isFreeMoon: false,
-                priceKrw: krw,
-                due: usd,
-                pricing: { adjustedBase: usd, fullTotal: usd, growthPercent: '0.0', bracketLabel: v20FormatKrw(krw) }
+                baseKrw,
+                overage: ov,
+                priceKrw: totalKrw,
+                due: totalUsd,
+                pricing: { adjustedBase: v20KrwToUsd(baseKrw), fullTotal: totalUsd, growthPercent: '0.0', bracketLabel: v20FormatKrw(baseKrw) }
             };
         }
 
@@ -7495,8 +7631,11 @@
                 const theme = getSanctuaryTheme(p.id);
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
                 const prefix = p.isUserCustomDest ? `${theme.emoji} ` : '';
-                const priceText = currentLang === 'en' ? 'FREE' : '무료';
-                return `<option value="${p.id}">${prefix}${escapeHtml(pName)} (${p.days}d · ${p.distanceLabel} · ${priceText})</option>`;
+                const eff = getEffectiveLegDue(p);
+                const priceText = eff.isFreeMoon
+                    ? (currentLang === 'en' ? `FREE (${getMoonFreeRemaining()}/3)` : `무료 ${getMoonFreeRemaining()}/3`)
+                    : v20FormatKrw(eff.priceKrw);
+                return `<option value="${p.id}">${prefix}${escapeHtml(pName)} (${p.days}d · ${priceText})</option>`;
             }).join('');
 
             if (PLANET_DESTINATIONS.some(p => p.id === selectedId)) {
@@ -7509,8 +7648,11 @@
                 const pName = currentLang === 'en' ? p.nameEn : p.nameKo;
                 const isSelected = p.id === activeTargetId;
                 const prefix = p.isUserCustomDest ? `${theme.emoji} ` : `${p.id + 1}. `;
-                const badge = currentLang === 'en' ? 'FREE' : '무료';
                 const eff = getEffectiveLegDue(p);
+                const badge = eff.isFreeMoon
+                    ? (currentLang === 'en' ? `FREE ${getMoonFreeRemaining()}/3` : `무료 ${getMoonFreeRemaining()}/3`)
+                    : v20FormatKrw(eff.priceKrw);
+                const badgeCls = eff.isFreeMoon ? 'text-emerald-300' : 'text-amber-300';
 
                 return `
                     <button type="button" onclick="selectPlanetFromMap(${p.id})"
@@ -7520,7 +7662,7 @@
                                 : 'bg-stone-800/70 hover:bg-stone-700/80 text-amber-100/80'
                         }">
                         <span class="truncate pr-2">${prefix}${escapeHtml(pName)} (${p.days}d)</span>
-                        <span class="font-mono shrink-0 text-emerald-300" title="${eff.isFreeMoon ? 'Free' : '$' + eff.due.toFixed(2) + ' optional'}">${badge}</span>
+                        <span class="font-mono shrink-0 ${badgeCls}">${badge}</span>
                     </button>
                 `;
             }).join('');
@@ -7579,8 +7721,8 @@
 
             if (freeBtnText) {
                 freeBtnText.innerText = currentLang === 'en'
-                    ? 'Launch Free & Build My Base'
-                    : '무료로 보내고 내 우주 기지 짓기';
+                    ? 'Send & Pay'
+                    : '보내고 결제하기';
             }
 
             if (planet.isUserCustomDest || planet.isCustomWorld) {
@@ -7634,9 +7776,12 @@
                 document.getElementById('adjustedBaseDisplay').innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
                 document.getElementById('fullRouteTotalDisplay').innerText = currentLang === 'en' ? '$0.00 (Free)' : '$0.00 (무료)';
             } else {
-                document.getElementById('growthPctDisplay').innerText = `+${eff.pricing.growthPercent}%`;
-                document.getElementById('adjustedBaseDisplay').innerText = v20FormatKrw(eff.priceKrw);
-                document.getElementById('fullRouteTotalDisplay').innerText = `${v20FormatKrw(eff.priceKrw)} (~$${eff.due.toFixed(2)})`;
+                const ovUI = eff.overage || { krw: 0, usd: 0, steps: 0 };
+                document.getElementById('growthPctDisplay').innerText = planet.id === 0 ? '달 4회차+' : '거리 비례';
+                document.getElementById('adjustedBaseDisplay').innerText = v20FormatKrw(eff.baseKrw ?? eff.priceKrw);
+                document.getElementById('fullRouteTotalDisplay').innerText = ovUI.steps > 0
+                    ? `+${v20FormatKrw(ovUI.krw)} (+$${ovUI.usd})`
+                    : '0원 (600자 이내)';
             }
 
             const paidRow = document.getElementById('alreadyPaidRow');
@@ -7818,6 +7963,7 @@
                             planetId: Number(destPlanet.id),
                             isMoonFree: Boolean(eff.isFreeMoon),
                             moonUsedCount: getMoonFreeUsed(),
+                            charCount: (typeof v21GetWishCharCount === 'function' ? v21GetWishCharCount() : 0),
                             planetName,
                             senderName,
                             orderDescription: `WISH-POSTCARD UNIVERSALEON · ${planetName} (${v20FormatKrw(eff.priceKrw)}) · ${senderName}`
@@ -12743,7 +12889,7 @@
                 }
                 showToast(data.error || '결제 서버 응답을 기다리는 중입니다. 환경 변수 설정을 확인해 주세요.');
             } catch (_) {
-                showToast('선택형 결제(/api/create-payment) 연결 대기 중입니다. 무료 달 기지는 언제든 이용 가능합니다!');
+                showToast('결제 서버 응답을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
             }
         }
 
@@ -12758,6 +12904,7 @@
                 planetId: id,
                 isMoonFree: false,
                 moonUsedCount: getMoonFreeUsed(),
+                            charCount: (typeof v21GetWishCharCount === 'function' ? v21GetWishCharCount() : 0),
                 planetName: pr.nameKo
             });
         }
@@ -16199,6 +16346,492 @@
             // Hook postcard seal action softly
             const sealBtn = document.getElementById('sealPostcardBtn');
             if (sealBtn) sealBtn.addEventListener('click', () => playEventChime('seal'));
+        });
+    })();
+    </script>
+
+    <!-- V21 Universal Back/Forward Controls -->
+    <div id="v21NavBar" aria-label="단계 이동">
+        <button type="button" class="v21-nav-btn" onclick="v21StepNav(-1)">◀ 뒤로</button>
+        <button type="button" class="v21-nav-btn" onclick="v21StepNav(1)">앞으로 ▶</button>
+        <button type="button" class="v21-nav-btn" onclick="openV21VaultModal()">🏛 개인 금고</button>
+    </div>
+
+    <!-- V21 Payment Selection Modal -->
+    <div id="v21PayModal" role="dialog" aria-modal="true" aria-label="결제 수단 선택">
+        <div class="v21-modal-card max-w-md">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-amber-200">💳 보내고 결제하기</h3>
+                <button type="button" onclick="closeV21PayModal()" class="text-slate-300 hover:text-white text-sm">✕</button>
+            </div>
+            <div id="v21PaySummary" class="p-3 rounded-xl bg-black/40 border border-amber-300/25 text-xs space-y-1.5 mb-3"></div>
+            <div class="space-y-2">
+                <button type="button" id="v21PayCryptoBtn" onclick="confirmV21Payment('nowpayments')"
+                    class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-xs shadow-lg cursor-pointer">
+                    NOWPayments 암호화폐 결제 (인보이스 생성)
+                </button>
+                <a href="https://fiat-changenow-wallets.nowpayments.io/#1" target="_blank" rel="noopener noreferrer"
+                    class="block w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-300/35 text-amber-100 text-center font-semibold text-xs">
+                    ChangeNOW Pro 카드 충전 안내 ↗
+                </a>
+                <button type="button" id="v21PayFreeMoonBtn" onclick="confirmV21FreeLaunch()"
+                    class="hidden w-full py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs cursor-pointer">
+                    🌙 무료로 바로 발송하기 (달 1~3회)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- V21 Dynamic Personal Vault (EXACT N real shelves + 1 Golden Book shelf — ZERO fake cards!) -->
+    <div id="v21VaultModal" role="dialog" aria-modal="true" aria-label="개인 소망 금고">
+        <div class="v21-modal-card">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-amber-200/20">
+                <div>
+                    <h3 class="text-lg font-bold text-amber-200">🏛 개인 소망 금고</h3>
+                    <p class="text-[11px] text-slate-300/80">개인 금고는 본인 및 승인된 플랫폼 관리자만 열람할 수 있습니다.</p>
+                </div>
+                <button type="button" onclick="closeV21VaultModal()" class="px-3 py-1 rounded-full bg-slate-800 text-slate-200 text-xs">✕</button>
+            </div>
+
+            <!-- 1 Dedicated Shelf holding ONLY the Golden Book -->
+            <div class="mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/60 via-amber-900/40 to-amber-950/60 border border-amber-300/45">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-extrabold text-amber-200">📖 황금 책 전용 선반 · 목차 (Page 1)</span>
+                    <span id="v21VaultCountBadge" class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-100 text-[10px] font-mono">0건 보관 중</span>
+                </div>
+                <div id="v21GoldenBookToc" class="text-[11px] text-amber-100/90 space-y-1 max-h-36 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- EXACTLY N real postcard shelves -->
+            <div id="v21RealShelves" class="v21-shelf-grid"></div>
+
+            <div class="mt-5 pt-3 border-t border-amber-200/15 text-center space-y-1">
+                <div class="text-xs font-bold tracking-widest text-amber-200">안전히 도착 · 영원히 보관</div>
+                <div class="text-[10px] text-slate-400">🔒 비공개 개인 금고 (본인 및 승인된 관리자 전용)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- V21 Arrival Certificate Card PNG Modal + Email Auto-Send -->
+    <div id="v21CertModal" role="dialog" aria-modal="true" aria-label="도착 인증 카드">
+        <div class="v21-modal-card max-w-lg text-center">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-amber-200">🏅 소망 도착 인증 카드</h3>
+                <button type="button" onclick="closeV21CertModal()" class="text-slate-300 hover:text-white text-sm">✕</button>
+            </div>
+            <canvas id="v21CertCanvas" width="900" height="540" class="w-full h-auto rounded-xl border border-amber-300/45 shadow-2xl bg-slate-950"></canvas>
+            <div class="mt-3 flex flex-wrap gap-2 justify-center">
+                <button type="button" onclick="downloadV21CertPng()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-bold text-xs cursor-pointer">
+                    ⬇ 인증 카드 PNG 다운로드
+                </button>
+                <button type="button" onclick="openV21VaultModal(); closeV21CertModal();" class="px-4 py-2 rounded-xl bg-slate-800 border border-amber-300/35 text-amber-100 font-bold text-xs cursor-pointer">
+                    🏛 내 금고에서 보기
+                </button>
+            </div>
+            <div class="mt-3 flex gap-2 items-center">
+                <input id="v21CertEmailInput" type="email" placeholder="인증 카드 받을 이메일 입력 (자동 저장)"
+                    class="flex-1 bg-slate-900 border border-amber-200/30 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-slate-400 focus:outline-none" />
+                <button type="button" onclick="sendV21CertEmail()" class="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shrink-0 cursor-pointer">
+                    이메일 발송
+                </button>
+            </div>
+            <p id="v21CertEmailStatus" class="mt-1.5 text-[10.5px] text-slate-300"></p>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const VAULT_KEY = 'wpu_v21_real_vault';
+        const EMAIL_KEY = 'wpu_v21_cert_email';
+        const V21_STAGE_ORDER = [1, 2, 3, 4];
+
+        let v21State = {
+            oneShotMode: false, // Once user starts writing/sending, NO scene loops/repeats
+            activeStage: 1,
+            lastCertData: null
+        };
+
+        function loadRealVault() {
+            try {
+                const raw = localStorage.getItem(VAULT_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+        function saveRealVault(list) {
+            try { localStorage.setItem(VAULT_KEY, JSON.stringify(list)); } catch (_) {}
+        }
+
+        function getCurrentStage() {
+            for (const n of V21_STAGE_ORDER) {
+                const el = document.getElementById('stage-' + n);
+                if (el && !el.classList.contains('hidden')) return n;
+            }
+            return 1;
+        }
+
+        window.v21StepNav = function(delta) {
+            const cur = getCurrentStage();
+            const next = Math.max(1, Math.min(4, cur + delta));
+            if (next >= 2) v21State.oneShotMode = true;
+            if (typeof showStage === 'function') showStage(next);
+            v21State.activeStage = next;
+        };
+
+        // Strict non-repeating rule: only Acts 0–1 (intro/departure-arrival) loop on landing screen.
+        // Once writing/sending begins, acts advance strictly once forward without looping.
+        const _origSetV18Act = window.setV18Act;
+        if (typeof _origSetV18Act === 'function') {
+            window.setV18Act = function(idx) {
+                const n = Number(idx) || 0;
+                const writingStarted = v21State.oneShotMode || getCurrentStage() >= 2;
+                if (!writingStarted && n >= 2) {
+                    return _origSetV18Act.call(this, 0);
+                }
+                if (writingStarted && n >= 7) {
+                    if (typeof window.toggleV18Play === 'function') {
+                        const btn = document.getElementById('v18PlayBtn');
+                        if (btn && !/재생|Play|Lecture|Reproducir|播放/.test(btn.textContent || '')) {
+                            setTimeout(() => window.toggleV18Play(), 2900);
+                        }
+                    }
+                }
+                return _origSetV18Act.call(this, n);
+            };
+        }
+
+        // Dynamic evolving celestial-sacred soundscape upgrade (harp/celesta arpeggios layered onto #wpuAudioEngine)
+        function startEvolvingCelestialLayer() {
+            if (window._v21ArpStarted) return;
+            window._v21ArpStarted = true;
+            const lydianScale = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99];
+            let step = 0;
+            setInterval(() => {
+                if (!window.wpuAudioEngine || window.wpuAudioEngine.isMuted()) return;
+                if (typeof window.wpuAudioEngine.chime === 'function' && step % 6 === 0) {
+                    // Subtle harmonic breathe
+                    const kinds = ['seal', 'engrave'];
+                    window.wpuAudioEngine.chime(kinds[step % 2]);
+                }
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!window._v21ArpCtx) window._v21ArpCtx = new AudioCtx();
+                    const ctx = window._v21ArpCtx;
+                    if (ctx.state === 'suspended') return;
+                    const freq = lydianScale[(step * 3 + Math.floor(step / 4)) % lydianScale.length];
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    const g = ctx.createGain();
+                    g.gain.setValueAtTime(0.0001, now);
+                    g.gain.linearRampToValueAtTime(0.018, now + 0.18);
+                    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 2.9);
+                } catch (_) {}
+                step++;
+            }, 2600);
+        }
+
+        // Dynamic Personal Vault renderer (ZERO fake/decorative postcards!)
+        window.renderV21PersonalVault = function() {
+            const list = loadRealVault();
+            const badge = document.getElementById('v21VaultCountBadge');
+            const tocEl = document.getElementById('v21GoldenBookToc');
+            const grid = document.getElementById('v21RealShelves');
+            if (badge) badge.textContent = `${list.length}건 보관 중`;
+            if (tocEl) {
+                if (list.length === 0) {
+                    tocEl.innerHTML = `<div class="text-amber-100/65 italic">아직 도착한 엽서가 없습니다. 첫 소망 엽서를 보내면 1쪽 목차와 새 페이지가 기록됩니다.</div>`;
+                } else {
+                    tocEl.innerHTML = list.map((item, i) => `
+                        <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-black/25 border border-amber-300/15">
+                            <span class="${item.fulfilled ? 'v21-gold-title' : 'text-amber-100'} truncate">
+                                ${String(i + 1).padStart(2, '0')} · ${item.fulfilled ? '★ ' : ''}${escapeHtml(item.title || '소망 엽서')} (${escapeHtml(item.destName || '')})
+                            </span>
+                            <span class="font-mono text-[10px] text-amber-300/80 shrink-0">${i + 2}쪽</span>
+                        </div>
+                    `).join('');
+                }
+            }
+            if (grid) {
+                if (list.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-300/80 border border-dashed border-amber-300/25 rounded-2xl">
+                        현재 빈 선반입니다. 엽서를 보내면 <strong>정확히 도착한 개수만큼</strong> 전용 빛 선반이 생성됩니다.
+                    </div>`;
+                } else {
+                    grid.innerHTML = list.map((item, i) => `
+                        <div class="v21-real-shelf ${item.fulfilled ? 'is-fulfilled' : ''}">
+                            <div class="text-[9.5px] font-mono text-amber-300/80 mb-1">${escapeHtml(item.seqNo || ('#' + String(i + 1).padStart(3, '0')))}</div>
+                            <div class="h-12 flex items-center justify-center mb-1">
+                                ${item.fulfilled
+                                    ? '<span class="v21-diamond-glyph" title="다이아몬드 영구 보관">💎</span>'
+                                    : '<span class="text-2xl">💌</span>'}
+                            </div>
+                            <div class="text-xs font-bold truncate ${item.fulfilled ? 'v21-gold-title' : 'text-amber-50'}">${escapeHtml(item.title || '소망 엽서')}</div>
+                            <div class="text-[10px] text-slate-300/80 truncate mt-0.5">${escapeHtml(item.destName || '')}</div>
+                            <div class="mt-2 flex flex-col gap-1">
+                                <button type="button" onclick="toggleV21WishFulfilled(${i})"
+                                    class="w-full py-1 px-2 rounded-lg text-[10px] font-bold cursor-pointer ${
+                                        item.fulfilled
+                                            ? 'bg-cyan-400/25 text-cyan-100 border border-cyan-300/50'
+                                            : 'bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 border border-amber-300/45'
+                                    }">
+                                    ${item.fulfilled ? '✨ 소망 달성 · 다이아' : '✦ 소망 이루어짐'}
+                                </button>
+                                <button type="button" onclick="showV21CertForIndex(${i})"
+                                    class="w-full py-1 px-2 rounded-lg text-[10px] bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-600/50 cursor-pointer">
+                                    🏅 인증 카드
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        };
+
+        window.toggleV21WishFulfilled = function(idx) {
+            const list = loadRealVault();
+            if (!list[idx]) return;
+            list[idx].fulfilled = true;
+            saveRealVault(list);
+            if (window.wpuAudioEngine && typeof window.wpuAudioEngine.chime === 'function') {
+                window.wpuAudioEngine.chime('diamond');
+            }
+            window.renderV21PersonalVault();
+            if (typeof showToast === 'function') showToast('✨ 소망이 황금빛 글씨와 다이아몬드로 영구 변환되었습니다!');
+        };
+
+        window.openV21VaultModal = function() {
+            window.renderV21PersonalVault();
+            document.getElementById('v21VaultModal')?.classList.add('is-open');
+        };
+        window.closeV21VaultModal = function() {
+            document.getElementById('v21VaultModal')?.classList.remove('is-open');
+        };
+
+        // Arrival Certificate Card Canvas PNG Generator
+        function drawV21Certificate(entry) {
+            const canvas = document.getElementById('v21CertCanvas');
+            if (!canvas || !entry) return '';
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#070b1a');
+            grad.addColorStop(0.5, '#111833');
+            grad.addColorStop(1, '#1e1635');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(24, 24, w - 48, h - 48);
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(36, 36, w - 72, h - 72);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('WISH-POSTCARD UNIVERSALEON', w / 2, 108);
+
+            ctx.fillStyle = '#fffbeb';
+            ctx.font = 'bold 42px sans-serif';
+            ctx.fillText('소망 도착 인증 카드', w / 2, 174);
+
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(220, 204);
+            ctx.lineTo(w - 220, 204);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.font = '24px sans-serif';
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText('순번호', 120, 270);
+            ctx.fillText('제목', 120, 326);
+            ctx.fillText('목적지', 120, 382);
+            ctx.fillText('도착일', 120, 438);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText(String(entry.seqNo || '#001'), 260, 270);
+            ctx.fillText(String(entry.title || '나의 소망').slice(0, 28), 260, 326);
+            ctx.fillText(String(entry.destName || '달 · 고요의 바다 기지').slice(0, 28), 260, 382);
+            ctx.fillText(String(entry.arrivedAt || new Date().toISOString().slice(0, 10)), 260, 438);
+
+            // Seal
+            ctx.beginPath();
+            ctx.arc(w - 150, h - 150, 56, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = '#451a03';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('영구 보관', w - 150, h - 144);
+
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.72)';
+            ctx.font = '16px sans-serif';
+            ctx.fillText('안전히 도착 · 영원히 보관', w / 2, h - 54);
+            return canvas.toDataURL('image/png');
+        }
+
+        window.showV21CertForIndex = function(idx) {
+            const list = loadRealVault();
+            const entry = list[idx];
+            if (!entry) return;
+            v21State.lastCertData = entry;
+            drawV21Certificate(entry);
+            const inp = document.getElementById('v21CertEmailInput');
+            if (inp) {
+                try { inp.value = localStorage.getItem(EMAIL_KEY) || ''; } catch (_) {}
+            }
+            const st = document.getElementById('v21CertEmailStatus');
+            if (st) st.textContent = '';
+            document.getElementById('v21CertModal')?.classList.add('is-open');
+        };
+        window.closeV21CertModal = function() {
+            document.getElementById('v21CertModal')?.classList.remove('is-open');
+        };
+        window.downloadV21CertPng = function() {
+            const canvas = document.getElementById('v21CertCanvas');
+            if (!canvas) return;
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = `wish-certificate-${(v21State.lastCertData?.seqNo || '001').replace(/[^a-zA-Z0-9_-]/g, '')}.png`;
+            a.click();
+        };
+        window.sendV21CertEmail = async function() {
+            const inp = document.getElementById('v21CertEmailInput');
+            const st = document.getElementById('v21CertEmailStatus');
+            const email = (inp?.value || '').trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                if (st) st.textContent = '올바른 이메일 주소를 입력해 주세요.';
+                return;
+            }
+            try { localStorage.setItem(EMAIL_KEY, email); } catch (_) {}
+            const canvas = document.getElementById('v21CertCanvas');
+            const pngBase64 = canvas ? canvas.toDataURL('image/png') : '';
+            if (st) st.textContent = '발송 요청 중...';
+            try {
+                const resp = await fetch('/api/send-certificate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email,
+                        seqNo: v21State.lastCertData?.seqNo || '#001',
+                        title: v21State.lastCertData?.title || '나의 소망',
+                        destination: v21State.lastCertData?.destName || '',
+                        arrivedAt: v21State.lastCertData?.arrivedAt || '',
+                        pngBase64
+                    })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (data.sent) {
+                    if (st) st.textContent = '✅ 인증 카드가 이메일로 발송되었습니다!';
+                } else {
+                    if (st) st.textContent = data.message || data.error || '서버 이메일 설정이 아직 완료되지 않았습니다. PNG 다운로드를 이용해 주세요.';
+                }
+            } catch (_) {
+                if (st) st.textContent = '네트워크 오류입니다. PNG 다운로드를 이용해 주세요.';
+            }
+        };
+
+        function recordRealPostcardArrival() {
+            const select = document.getElementById('planetSelect');
+            const targetId = Number(select?.value || 0);
+            const planet = PLANET_DESTINATIONS.find(p => p.id === targetId) || PLANET_DESTINATIONS[0];
+            const wish = (document.getElementById('wishTextarea')?.value || '').trim();
+            const title = wish ? wish.slice(0, 20) : (planet.nameKo || '소망 엽서');
+            const list = loadRealVault();
+            const seqNo = '#' + String(list.length + 1).padStart(3, '0');
+            const entry = {
+                seqNo,
+                title,
+                wish,
+                destId: planet.id,
+                destName: planet.nameKo || planet.nameEn,
+                arrivedAt: new Date().toISOString().slice(0, 10),
+                fulfilled: false
+            };
+            list.push(entry);
+            saveRealVault(list);
+            v21State.lastCertData = entry;
+            window.renderV21PersonalVault();
+            window.showV21CertForIndex(list.length - 1);
+            // Auto-send certificate if saved email exists
+            try {
+                const savedEmail = localStorage.getItem(EMAIL_KEY);
+                if (savedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(savedEmail)) {
+                    const inp = document.getElementById('v21CertEmailInput');
+                    if (inp) inp.value = savedEmail;
+                    window.sendV21CertEmail();
+                }
+            } catch (_) {}
+        }
+
+        // Payment Selection Modal wired cleanly to #launchFreeBaseBtn ("보내고 결제하기")
+        window.openV21PayModal = function() {
+            const select = document.getElementById('planetSelect');
+            const targetId = Number(select?.value || 0);
+            const planet = PLANET_DESTINATIONS.find(p => p.id === targetId) || PLANET_DESTINATIONS[0];
+            const eff = getEffectiveLegDue(planet);
+            const ov = eff.overage || v21CalcCharOverage(v21GetWishCharCount());
+            const sum = document.getElementById('v21PaySummary');
+            if (sum) {
+                sum.innerHTML = `
+                    <div class="flex justify-between"><span>목적지</span><strong>${escapeHtml(planet.nameKo || planet.nameEn)}</strong></div>
+                    <div class="flex justify-between"><span>기본 요금</span><strong>${v20FormatKrw(eff.baseKrw ?? eff.priceKrw)}</strong></div>
+                    <div class="flex justify-between"><span>글자수 (${ov.chars}자)</span><strong>${ov.steps > 0 ? `+${v20FormatKrw(ov.krw)} (+$${ov.usd})` : '무료 (600자 이내)'}</strong></div>
+                    <div class="flex justify-between pt-1.5 border-t border-amber-300/20 text-amber-300 text-sm"><span>총 결제 금액</span><strong>${eff.isFreeMoon ? '0원 (무료)' : `${v20FormatKrw(eff.priceKrw)} (~$${eff.due.toFixed(2)})`}</strong></div>
+                `;
+            }
+            const freeBtn = document.getElementById('v21PayFreeMoonBtn');
+            const cryptoBtn = document.getElementById('v21PayCryptoBtn');
+            if (freeBtn) freeBtn.classList.toggle('hidden', !eff.isFreeMoon);
+            if (cryptoBtn) cryptoBtn.classList.toggle('hidden', eff.isFreeMoon);
+            document.getElementById('v21PayModal')?.classList.add('is-open');
+        };
+        window.closeV21PayModal = function() {
+            document.getElementById('v21PayModal')?.classList.remove('is-open');
+        };
+        window.confirmV21Payment = function() {
+            v21State.oneShotMode = true;
+            window.closeV21PayModal();
+            if (typeof requestPaymentAndLaunch === 'function') requestPaymentAndLaunch();
+        };
+        window.confirmV21FreeLaunch = function() {
+            v21State.oneShotMode = true;
+            window.closeV21PayModal();
+            recordRealPostcardArrival();
+            if (typeof launchFreeAndOpenSanctuary === 'function') launchFreeAndOpenSanctuary();
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Re-wire primary CTA to open the v21 Payment Selection Modal
+            const cta = document.getElementById('launchFreeBaseBtn');
+            if (cta) {
+                cta.setAttribute('onclick', 'openV21PayModal()');
+            }
+            // Mark one-shot mode as soon as user types inside wishTextarea
+            const ta = document.getElementById('wishTextarea');
+            if (ta) {
+                ta.addEventListener('focus', () => { v21State.oneShotMode = true; });
+                ta.addEventListener('input', () => { v21UpdateCharGauge(); });
+            }
+            document.addEventListener('pointerdown', startEvolvingCelestialLayer, { once: true, capture: true });
+            try { v21UpdateCharGauge(); } catch (_) {}
+            try { window.renderV21PersonalVault(); } catch (_) {}
+            try { if (typeof renderPlanetDropdownAndMap === 'function') renderPlanetDropdownAndMap(); } catch (_) {}
         });
     })();
     </script>
