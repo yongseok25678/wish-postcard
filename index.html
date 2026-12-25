@@ -16891,12 +16891,16 @@
                 <span>❓ 결제 방법·코인 선택 안내 보기</span>
                 <span id="v23PayGuideArrow" class="text-[11px] opacity-85">▼</span>
             </button>
-            <div id="v23PayGuidePanel" class="hidden mb-3 p-3 rounded-xl bg-slate-950/90 border border-sky-400/35 text-[11px] leading-relaxed text-slate-100 space-y-2 max-h-60 overflow-y-auto">
+            <div id="v23PayGuidePanel" class="hidden mb-3 p-3 rounded-xl bg-slate-950/90 border border-sky-400/35 text-[11px] leading-relaxed text-slate-100 space-y-2 max-h-64 overflow-y-auto">
                 <div><strong class="text-emerald-300">① 달 1~3회 (600자 이내) 무료:</strong> 별도 결제 없이 바로 우주로 발송됩니다.</div>
-                <div><strong class="text-amber-300">② 왜 1,500원~5,500원은 직접 결제가 막히나요?</strong> NOWPayments(해외 코인 결제사)가 네트워크 수수료 보호를 위해 <strong>최소 결제 금액(코인별 약 $2~$5 이상)</strong>을 두고 있기 때문입니다.</div>
-                <div><strong class="text-amber-200">③ 가장 쉬운 해결 방법:</strong> 소액 행성 주문 시 <strong>충전권 결제 탭</strong>(<code>10,000원 · 30,000원 · 50,000원</code>)을 선택하시면 오류 없이 안전하게 진행됩니다.</div>
+                <div><strong class="text-amber-300">② 왜 1,500원~5,500원은 직접 결제가 막히나요?</strong> NOWPayments가 네트워크 수수료 보호를 위해 <strong>최소 결제 금액(코인별 약 $2~$5 이상)</strong>을 두고 있기 때문입니다.</div>
+                <div class="p-2 rounded-lg bg-amber-950/60 border border-amber-400/40 text-amber-100">
+                    <strong class="text-amber-300">③ 충전권 남은 잔액 안내 (핵심!):</strong><br/>
+                    <strong>10,000원 충전권으로 결제하셔도 이번 달 4회차 엽서에는 1,500원만 차감되고, 남은 8,500원은 잔액으로 안전하게 남아 다음 엽서·다른 행성·600자 초과 글자 결제 때 자동으로 쓰실 수 있습니다.</strong><br/>
+                    <span class="text-amber-200/90">① 충전 → ② 이번 엽서 금액만 자동 차감 → ③ 남은 잔액으로 다음 엽서 계속 사용</span>
+                </div>
                 <div><strong class="text-sky-200">④ 실시간 확인 표시:</strong> 코인 버튼을 누르면 바로 <strong>"✓ 결제 가능"</strong> 또는 <strong>"⚠ 최소 금액 미달"</strong>을 미리 알려드립니다.</div>
-                <div><strong class="text-violet-200">⑤ 기타 안내:</strong> 600자까지 무료(초과 1,000자당 +$1≈1,380원) · 암호화폐가 없으시면 아래 <strong>ChangeNOW Pro</strong>로 카드 충전 · 결제 완료 후 <strong>7막 시퀀스 &amp; 이메일 인증 카드 PNG</strong>가 자동으로 열립니다.</div>
+                <div><strong class="text-violet-200">⑤ 기타 안내:</strong> 600자까지 무료(초과 1,000자당 +$1≈1,380원) · 암호화폐 미보유 시 <strong>ChangeNOW Pro</strong> 카드 충전 · 완료 후 <strong>7막 시퀀스 &amp; VVIP 골드·다이아 인증 카드 PNG</strong>가 자동으로 열립니다.</div>
             </div>
 
             <!-- V23-PAYFIX 2-Tab Switcher -->
@@ -16960,6 +16964,23 @@
                 </div>
             </div>
 
+            <!-- V25 Real Supabase Credit Balance Check & Pay-with-Balance -->
+            <div id="v25BalanceBox" class="mb-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-amber-300/25 text-[11px] space-y-2">
+                <div class="flex gap-1.5 items-center">
+                    <input id="v25CreditEmailInput" type="email" placeholder="충전권 이메일 입력 (잔액 조회)"
+                        class="flex-1 bg-black/50 border border-amber-200/30 rounded-lg px-2.5 py-1.5 text-[12px] text-amber-50 placeholder-slate-400 focus:outline-none" />
+                    <button type="button" onclick="window.fetchV25CreditBalance()"
+                        class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/45 text-amber-100 font-bold text-[11px] cursor-pointer">
+                        잔액 조회
+                    </button>
+                </div>
+                <div id="v25BalanceStatus" class="text-[10.5px] text-slate-300">보유 잔액 확인 전 · 이메일 입력 후 [잔액 조회]를 눌러주세요.</div>
+                <button type="button" id="v25PayBalanceBtn" onclick="window.spendV25CreditBalance()"
+                    class="hidden w-full py-2 px-3 rounded-lg bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-xs shadow cursor-pointer">
+                    잔액으로 결제하기
+                </button>
+            </div>
+
             <div id="v24MinStatusBadge" class="hidden mb-2.5 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between gap-2 border"></div>
 
             <div class="space-y-2">
@@ -17014,10 +17035,11 @@
     <div id="v21CertModal" role="dialog" aria-modal="true" aria-label="도착 인증 카드">
         <div class="v21-modal-card max-w-lg text-center">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="text-base font-bold text-amber-200">🏅 소망 도착 인증 카드</h3>
+                <h3 class="text-base font-bold text-amber-200">👑 VVIP 소망 도착 인증 카드</h3>
                 <button type="button" onclick="closeV21CertModal()" class="text-slate-300 hover:text-white text-sm">✕</button>
             </div>
-            <canvas id="v21CertCanvas" width="900" height="540" class="w-full h-auto rounded-xl border border-amber-300/45 shadow-2xl bg-slate-950"></canvas>
+            <div id="v25CertCreditBanner" class="hidden mb-3 p-2.5 rounded-xl bg-amber-950/65 border border-amber-300/45 text-[11px] text-amber-100 leading-relaxed text-left"></div>
+            <canvas id="v21CertCanvas" width="1586" height="1000" style="aspect-ratio: 85.6 / 53.98;" class="w-full h-auto rounded-2xl shadow-2xl bg-transparent"></canvas>
             <div class="mt-3 flex flex-wrap gap-2 justify-center">
                 <button type="button" onclick="downloadV21CertPng()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-bold text-xs cursor-pointer">
                     ⬇ 인증 카드 PNG 다운로드
@@ -17218,71 +17240,255 @@
             const canvas = document.getElementById('v21CertCanvas');
             if (!canvas || !entry) return '';
             const ctx = canvas.getContext('2d');
-            const w = canvas.width, h = canvas.height;
-            const grad = ctx.createLinearGradient(0, 0, w, h);
-            grad.addColorStop(0, '#070b1a');
-            grad.addColorStop(0.5, '#111833');
-            grad.addColorStop(1, '#1e1635');
-            ctx.fillStyle = grad;
+            const w = canvas.width;  // 1586 px (ISO/IEC 7810 ID-1 85.60mm x 53.98mm => 1.586:1)
+            const h = canvas.height; // 1000 px
+            const r = 48;
+
+            function roundRectPath(x, y, rw, rh, rad) {
+                ctx.beginPath();
+                ctx.moveTo(x + rad, y);
+                ctx.lineTo(x + rw - rad, y);
+                ctx.quadraticCurveTo(x + rw, y, x + rw, y + rad);
+                ctx.lineTo(x + rw, y + rh - rad);
+                ctx.quadraticCurveTo(x + rw, y + rh, x + rw - rad, y + rh);
+                ctx.lineTo(x + rad, y + rh);
+                ctx.quadraticCurveTo(x, y + rh, x, y + rh - rad);
+                ctx.lineTo(x, y + rad);
+                ctx.quadraticCurveTo(x, y, x + rad, y);
+                ctx.closePath();
+            }
+
+            function drawDiamond(cx, cy, size, alpha) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+                const tw = size * 0.62;
+                const cw = size;
+                const ty = -size * 0.56;
+                const gy = -size * 0.14;
+                const py = size * 0.86;
+
+                // Soft outer aura
+                const aura = ctx.createRadialGradient(0, 0, size * 0.08, 0, 0, size * 1.45);
+                aura.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+                aura.addColorStop(0.35, 'rgba(186, 230, 253, 0.42)');
+                aura.addColorStop(0.7, 'rgba(254, 240, 138, 0.15)');
+                aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath(); ctx.arc(0, 0, size * 1.45, 0, Math.PI * 2); ctx.fill();
+
+                const facets = [
+                    // Crown table
+                    { pts: [[-tw*0.58, ty], [tw*0.58, ty], [tw*0.42, gy], [-tw*0.42, gy]], c: '#f8fafc' },
+                    // Crown left/right
+                    { pts: [[-tw*0.58, ty], [-tw*0.42, gy], [-cw, gy]], c: '#bae6fd' },
+                    { pts: [[tw*0.58, ty], [cw, gy], [tw*0.42, gy]], c: '#e0f2fe' },
+                    // Pavilion center & sides
+                    { pts: [[-tw*0.42, gy], [tw*0.42, gy], [0, py]], c: '#ffffff' },
+                    { pts: [[-cw, gy], [-tw*0.42, gy], [0, py]], c: '#7dd3fc' },
+                    { pts: [[tw*0.42, gy], [cw, gy], [0, py]], c: '#cbd5e1' }
+                ];
+                facets.forEach((f) => {
+                    ctx.beginPath();
+                    ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+                    for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i][0], f.pts[i][1]);
+                    ctx.closePath();
+                    ctx.fillStyle = f.c;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.lineWidth = Math.max(1.2, size * 0.025);
+                    ctx.stroke();
+                });
+
+                // Prismatic sparkle starburst
+                const spLen = size * 0.72;
+                ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+                ctx.lineWidth = Math.max(1.5, size * 0.032);
+                ctx.beginPath();
+                ctx.moveTo(-spLen, ty); ctx.lineTo(spLen, ty);
+                ctx.moveTo(0, ty - spLen * 0.8); ctx.lineTo(0, ty + spLen * 0.8);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.save();
+            roundRectPath(0, 0, w, h, r);
+            ctx.clip();
+
+            // 1. Multi-stop 24K champagne/royal gold metallic surface
+            const goldBg = ctx.createLinearGradient(0, 0, w, h);
+            goldBg.addColorStop(0.00, '#5a3d0a');
+            goldBg.addColorStop(0.16, '#b8892a');
+            goldBg.addColorStop(0.34, '#f5d98a');
+            goldBg.addColorStop(0.50, '#fff4cf');
+            goldBg.addColorStop(0.66, '#d4a23d');
+            goldBg.addColorStop(0.84, '#8e6215');
+            goldBg.addColorStop(1.00, '#472f07');
+            ctx.fillStyle = goldBg;
             ctx.fillRect(0, 0, w, h);
 
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 4;
-            ctx.strokeRect(24, 24, w - 48, h - 48);
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(36, 36, w - 72, h - 72);
+            // 2. Diagonal luxury specular sheen
+            const sheen = ctx.createLinearGradient(w * 0.12, 0, w * 0.78, h);
+            sheen.addColorStop(0.0, 'rgba(255,255,255,0)');
+            sheen.addColorStop(0.42, 'rgba(255,252,235,0.28)');
+            sheen.addColorStop(0.50, 'rgba(255,255,255,0.42)');
+            sheen.addColorStop(0.58, 'rgba(255,252,235,0.16)');
+            sheen.addColorStop(1.0, 'rgba(0,0,0,0.18)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, w, h);
 
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 20px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('WISH-POSTCARD UNIVERSALEON', w / 2, 108);
+            // 3. Subtle horizontal brushed metal grain
+            ctx.fillStyle = 'rgba(255,255,255,0.032)';
+            for (let y = 0; y < h; y += 4) {
+                ctx.fillRect(0, y, w, (y % 8 === 0) ? 1.4 : 0.8);
+            }
 
-            ctx.fillStyle = '#fffbeb';
-            ctx.font = 'bold 42px sans-serif';
-            ctx.fillText('소망 도착 인증 카드', w / 2, 174);
+            // 4. Delicate guilloche engraving wave lines
+            ctx.save();
+            ctx.strokeStyle = 'rgba(90, 61, 10, 0.13)';
+            ctx.lineWidth = 1.6;
+            for (let k = -4; k <= 12; k++) {
+                ctx.beginPath();
+                const baseY = 90 + k * 74;
+                for (let x = 0; x <= w; x += 24) {
+                    const y = baseY + Math.sin(x * 0.0085 + k * 0.65) * 26 + Math.cos(x * 0.017) * 8;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
 
-            ctx.strokeStyle = 'rgba(254, 240, 138, 0.5)';
-            ctx.beginPath();
-            ctx.moveTo(220, 204);
-            ctx.lineTo(w - 220, 204);
+            // 5. Deep obsidian-gold double bezel frame
+            ctx.strokeStyle = '#1f1606';
+            ctx.lineWidth = 16;
+            roundRectPath(26, 26, w - 52, h - 52, 34);
             ctx.stroke();
 
+            ctx.strokeStyle = '#fff3c4';
+            ctx.lineWidth = 3.5;
+            roundRectPath(44, 44, w - 88, h - 88, 26);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(31, 22, 6, 0.6)';
+            ctx.lineWidth = 2;
+            roundRectPath(58, 58, w - 116, h - 116, 20);
+            ctx.stroke();
+
+            // 6. Subtle dark translucent center band for ultra-crisp engraving readability
+            const band = ctx.createLinearGradient(0, 320, 0, 740);
+            band.addColorStop(0, 'rgba(18, 13, 4, 0)');
+            band.addColorStop(0.2, 'rgba(18, 13, 4, 0.34)');
+            band.addColorStop(0.8, 'rgba(18, 13, 4, 0.34)');
+            band.addColorStop(1, 'rgba(18, 13, 4, 0)');
+            ctx.fillStyle = band;
+            ctx.fillRect(60, 320, w - 120, 420);
+
+            // 7. Top luxury headers
             ctx.textAlign = 'left';
-            ctx.font = '24px sans-serif';
-            ctx.fillStyle = '#fde68a';
-            ctx.fillText('순번호', 120, 270);
-            ctx.fillText('제목', 120, 326);
-            ctx.fillText('목적지', 120, 382);
-            ctx.fillText('도착일', 120, 438);
+            ctx.fillStyle = '#241704';
+            ctx.font = 'bold 28px Georgia, serif';
+            ctx.fillText('VVIP  ·  SOVEREIGN EDITION', 102, 132);
+            ctx.fillStyle = '#3d2807';
+            ctx.font = '600 22px Georgia, serif';
+            ctx.fillText('WISH-POSTCARD UNIVERSALEON', 102, 168);
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 24px sans-serif';
-            ctx.fillText(String(entry.seqNo || '#001'), 260, 270);
-            ctx.fillText(String(entry.title || '나의 소망').slice(0, 28), 260, 326);
-            ctx.fillText(String(entry.destName || '달 · 고요의 바다 기지').slice(0, 28), 260, 382);
-            ctx.fillText(String(entry.arrivedAt || new Date().toISOString().slice(0, 10)), 260, 438);
-
-            // Seal
-            ctx.beginPath();
-            ctx.arc(w - 150, h - 150, 56, 0, Math.PI * 2);
-            ctx.fillStyle = '#f59e0b';
-            ctx.fill();
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 4;
-            ctx.stroke();
-            ctx.fillStyle = '#451a03';
+            // 8. Top-right metallic monogram crest seal
+            ctx.save();
+            ctx.translate(w - 165, 148);
+            const sealGrad = ctx.createRadialGradient(-18, -18, 12, 0, 0, 68);
+            sealGrad.addColorStop(0, '#fff7d6');
+            sealGrad.addColorStop(0.55, '#d4a23d');
+            sealGrad.addColorStop(1, '#5a3d0a');
+            ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2);
+            ctx.fillStyle = sealGrad; ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = '#241704'; ctx.stroke();
+            ctx.fillStyle = '#1f1606';
             ctx.textAlign = 'center';
-            ctx.font = 'bold 18px sans-serif';
-            ctx.fillText('영구 보관', w - 150, h - 144);
+            ctx.font = 'bold 14px Georgia, serif';
+            ctx.fillText('UNIVERSALEON', 0, -4);
+            ctx.font = 'bold 18px Georgia, serif';
+            ctx.fillText('VVIP', 0, 18);
+            ctx.restore();
 
-            ctx.fillStyle = 'rgba(254, 243, 199, 0.72)';
-            ctx.font = '16px sans-serif';
-            ctx.fillText('안전히 도착 · 영원히 보관', w / 2, h - 54);
+            // 9. Embossed gold EMV-style sanctuary chip (left side)
+            const cx = 104, cy = 360, cw = 152, ch = 114;
+            const chipGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+            chipGrad.addColorStop(0, '#8a6116');
+            chipGrad.addColorStop(0.35, '#fef3c7');
+            chipGrad.addColorStop(0.7, '#c7952d');
+            chipGrad.addColorStop(1, '#6b470b');
+            roundRectPath(cx, cy, cw, ch, 18);
+            ctx.fillStyle = chipGrad; ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = '#2c1d05'; ctx.stroke();
+            // Chip internal lines
+            ctx.strokeStyle = 'rgba(44, 29, 5, 0.72)'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + ch * 0.36); ctx.lineTo(cx + cw, cy + ch * 0.36);
+            ctx.moveTo(cx, cy + ch * 0.66); ctx.lineTo(cx + cw, cy + ch * 0.66);
+            ctx.moveTo(cx + cw * 0.34, cy); ctx.lineTo(cx + cw * 0.34, cy + ch);
+            ctx.moveTo(cx + cw * 0.66, cy); ctx.lineTo(cx + cw * 0.66, cy + ch);
+            ctx.stroke();
+
+            // 10. Brilliant-cut faceted Diamond centerpiece + 4 corner diamond accents
+            drawDiamond(w - 230, 505, 118, 0.98);
+            drawDiamond(94, 94, 22, 0.92);
+            drawDiamond(w - 94, 94, 22, 0.92);
+            drawDiamond(94, h - 94, 22, 0.92);
+            drawDiamond(w - 94, h - 94, 22, 0.92);
+
+            // 11. Engraved luxury card fields
+            const seqRaw = String(entry.seqNo || '#001').replace(/[^0-9]/g, '').padStart(5, '0');
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#fff3c4';
+            ctx.font = 'bold 48px Georgia, serif';
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 3;
+            ctx.fillText(`NO. ${seqRaw}`, 296, 418);
+
+            ctx.font = '600 22px Georgia, serif';
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText('소망 제목', 296, 488);
+            ctx.font = 'bold 38px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(String(entry.title || '나의 소망').slice(0, 22), 296, 536);
+
+            ctx.font = '600 22px Georgia, serif';
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText('목적지', 296, 606);
+            ctx.font = 'bold 34px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(String(entry.destName || '달 · 고요의 바다 기지').slice(0, 24), 296, 654);
+
+            // 12. Bottom sovereign metadata
+            ctx.shadowBlur = 4;
+            ctx.fillStyle = '#241704';
+            ctx.shadowColor = 'rgba(255,248,214,0.6)';
+            ctx.font = 'bold 18px Georgia, serif';
+            ctx.fillText('ARRIVAL DATE', 104, h - 142);
+            ctx.font = 'bold 28px Georgia, serif';
+            ctx.fillText(String(entry.arrivedAt || new Date().toISOString().slice(0, 10)), 104, h - 104);
+
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 22px Georgia, serif';
+            ctx.fillText('PRIVATE PERSONAL VAULT', w / 2, h - 122);
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText('안전히 도착 · 영원히 보관', w / 2, h - 84);
+
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 18px Georgia, serif';
+            ctx.fillText('EDITION', w - 104, h - 142);
+            ctx.font = 'bold 26px Georgia, serif';
+            ctx.fillText('24K · DIAMOND', w - 104, h - 104);
+
+            ctx.restore();
             return canvas.toDataURL('image/png');
         }
 
         window.showV21CertForIndex = function(idx) {
+            if (typeof window.renderV25CreditBanner === 'function') window.renderV25CreditBanner();
             const list = loadRealVault();
             const entry = list[idx];
             if (!entry) return;
@@ -17526,6 +17732,107 @@
             }
         };
 
+        window.__v25ServerBalanceKrw = 0;
+        window.__v25DbConfigured = false;
+        window.__v25LastCreditSummary = null;
+
+        window.renderV25CreditBanner = function() {
+            const el = document.getElementById('v25CertCreditBanner');
+            if (!el) return;
+            const sum = window.__v25LastCreditSummary;
+            if (!sum) {
+                el.classList.add('hidden');
+                return;
+            }
+            el.classList.remove('hidden');
+            el.innerHTML =
+                `<div class="flex flex-wrap justify-between gap-2">` +
+                `<span>보유/충전 금액: <strong>${Number(sum.previousBalanceKrw || 0).toLocaleString('ko-KR')}원</strong></span>` +
+                `<span>이번 엽서 차감: <strong class="text-amber-300">-${Number(sum.spentKrw || 0).toLocaleString('ko-KR')}원</strong></span>` +
+                `<span>남은 잔액: <strong class="text-emerald-300">${Number(sum.remainingKrw || 0).toLocaleString('ko-KR')}원</strong></span>` +
+                `</div>` +
+                `<div class="mt-1 text-[10.5px] text-amber-100/85">남은 잔액은 다음 엽서·다른 행성·600자 초과 글자 결제 때 언제든 이어서 사용하실 수 있습니다.</div>`;
+        };
+
+        function syncV25PayBalanceButton() {
+            const btn = document.getElementById('v25PayBalanceBtn');
+            if (!btn) return;
+            const sel = document.getElementById('planetSelect');
+            const tid = Number(sel?.value || 0);
+            const pl = PLANET_DESTINATIONS.find(p => p.id === tid) || PLANET_DESTINATIONS[0];
+            const eff = getEffectiveLegDue(pl);
+            const need = Number(eff.priceKrw || 0);
+            const canUse = window.__v25DbConfigured && !eff.isFreeMoon && need > 0 && window.__v25ServerBalanceKrw >= need;
+            btn.classList.toggle('hidden', !canUse);
+            if (canUse) {
+                btn.textContent = `잔액으로 결제하기 (${need.toLocaleString('ko-KR')}원 차감)`;
+            }
+        }
+
+        window.fetchV25CreditBalance = async function() {
+            const inp = document.getElementById('v25CreditEmailInput');
+            const st = document.getElementById('v25BalanceStatus');
+            const email = String(inp?.value || localStorage.getItem('wpu_v21_cert_email') || '').trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                if (st) st.textContent = '올바른 이메일 주소를 입력해 주세요.';
+                return;
+            }
+            try { localStorage.setItem('wpu_v21_cert_email', email); } catch (_) {}
+            if (st) st.textContent = '잔액 조회 중...';
+            try {
+                const r = await fetch(`/api/credits?email=${encodeURIComponent(email)}`);
+                const d = await r.json();
+                window.__v25DbConfigured = Boolean(d && d.configured);
+                window.__v25ServerBalanceKrw = Number((d && d.balanceKrw) || 0);
+                if (!d || !d.configured) {
+                    if (st) st.textContent = (d && d.note) ? d.note : 'Supabase 충전권 DB 연결 대기 중입니다.';
+                } else {
+                    if (st) st.innerHTML = `보유 잔액: <strong class="text-emerald-300">${window.__v25ServerBalanceKrw.toLocaleString('ko-KR')}원</strong> (${email})`;
+                }
+            } catch (_) {
+                if (st) st.textContent = '잔액 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+            }
+            syncV25PayBalanceButton();
+        };
+
+        window.spendV25CreditBalance = async function() {
+            const inp = document.getElementById('v25CreditEmailInput');
+            const st = document.getElementById('v25BalanceStatus');
+            const email = String(inp?.value || localStorage.getItem('wpu_v21_cert_email') || '').trim();
+            const sel = document.getElementById('planetSelect');
+            const planetId = Number(sel?.value || 0);
+            const charCount = (typeof v21GetWishCharCount === 'function') ? v21GetWishCharCount() : 0;
+            const wishTitle = ((document.getElementById('wishTextarea')?.value || '').trim().slice(0, 20)) || '소망 엽서';
+            if (st) st.textContent = '잔액 차감 처리 중...';
+            try {
+                const r = await fetch('/api/credits', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'spend', email, planetId, charCount, wishTitle })
+                });
+                const d = await r.json();
+                if (!r.ok || !d.ok) {
+                    if (st) st.textContent = d.error || '잔액 차감에 실패했습니다.';
+                    return;
+                }
+                window.__v25ServerBalanceKrw = Number(d.remainingKrw || 0);
+                window.__v25LastCreditSummary = {
+                    previousBalanceKrw: Number(d.previousBalanceKrw || (d.remainingKrw + d.spentKrw)),
+                    spentKrw: Number(d.spentKrw || 0),
+                    remainingKrw: Number(d.remainingKrw || 0)
+                };
+                window.closeV21PayModal && window.closeV21PayModal();
+                window.renderV25CreditBanner();
+                if (typeof window.triggerV23PostPaymentSequence === 'function') {
+                    window.triggerV23PostPaymentSequence();
+                } else if (typeof window.confirmV21FreeLaunch === 'function') {
+                    window.confirmV21FreeLaunch();
+                }
+            } catch (_) {
+                if (st) st.textContent = '네트워크 오류로 잔액 결제에 실패했습니다.';
+            }
+        };
+
         window.setV23PayTab = function(tab) {
             window.__v23PayTab = (tab === 'credit_pack') ? 'credit_pack' : 'single';
             updateV23PayModalView();
@@ -17565,6 +17872,12 @@
         };
 
         window.openV21PayModal = function() {
+            try {
+                const saved = localStorage.getItem('wpu_v21_cert_email') || '';
+                const inp = document.getElementById('v25CreditEmailInput');
+                if (inp && saved && !inp.value) inp.value = saved;
+            } catch (_) {}
+            setTimeout(() => { if (typeof syncV25PayBalanceButton === 'function') syncV25PayBalanceButton(); }, 20);
             window.__v23PayTab = 'single';
             updateV23PayModalView();
             document.getElementById('v21PayModal')?.classList.add('is-open');
