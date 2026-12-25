@@ -3,6 +3,22 @@ export const FREE_CHAR_LIMIT = 600;
 export const OVERAGE_STEP_CHARS = 1000;
 export const OVERAGE_USD_PER_STEP = 1;
 
+export const ALLOWED_PAY_CURRENCIES = [
+  'usdttrc20',
+  'usdtmatic',
+  'trx',
+  'ltc',
+  'xrp',
+  'btc',
+  'eth'
+];
+
+export const CREDIT_PACKS = {
+  pack_10k: { id: 'pack_10k', krw: 10000, label: '10,000원 충전권' },
+  pack_30k: { id: 'pack_30k', krw: 30000, label: '30,000원 충전권' },
+  pack_50k: { id: 'pack_50k', krw: 50000, label: '50,000원 충전권' }
+};
+
 export const KRW_PRICING_TABLE = {
   moon: 0,
   moon_extra: 1500,
@@ -43,6 +59,13 @@ export function krwToUsd(krw) {
   return Number((Number(krw || 0) / USD_TO_KRW).toFixed(2));
 }
 
+export function sanitizePayCurrency(payCurrency) {
+  if (typeof payCurrency !== 'string') return undefined;
+  const normalized = payCurrency.trim().toLowerCase();
+  if (!normalized || normalized === 'auto') return undefined;
+  return ALLOWED_PAY_CURRENCIES.includes(normalized) ? normalized : undefined;
+}
+
 export function calculateCharOverage(charCount) {
   const n = Math.max(0, Math.floor(Number(charCount) || 0));
   const extraChars = Math.max(0, n - FREE_CHAR_LIMIT);
@@ -50,6 +73,28 @@ export function calculateCharOverage(charCount) {
   const overageUsd = steps * OVERAGE_USD_PER_STEP;
   const overageKrw = overageUsd * USD_TO_KRW;
   return { charCount: n, extraChars, steps, overageUsd, overageKrw };
+}
+
+export function calculateCreditPackPrice(packId) {
+  const key = typeof packId === 'string' ? packId.trim().toLowerCase() : '';
+  const pack = CREDIT_PACKS[key];
+  if (!pack) {
+    return { error: `Unknown credit pack: ${key || 'missing'}`, status: 400 };
+  }
+  return {
+    orderType: 'credit_pack',
+    packId: pack.id,
+    label: pack.label,
+    baseKrw: pack.krw,
+    baseUsd: krwToUsd(pack.krw),
+    charCount: 0,
+    extraChars: 0,
+    steps: 0,
+    overageUsd: 0,
+    overageKrw: 0,
+    totalKrw: pack.krw,
+    totalUsd: krwToUsd(pack.krw)
+  };
 }
 
 export function calculateAuthoritativePrice({ destination, planetId, isMoonFree, moonUsedCount, charCount }) {
@@ -84,6 +129,7 @@ export function calculateAuthoritativePrice({ destination, planetId, isMoonFree,
   const totalUsd = Number((krwToUsd(baseKrw) + overage.overageUsd).toFixed(2));
 
   return {
+    orderType: 'single',
     destination: destKey,
     freeMoonEligible,
     baseKrw,
@@ -116,6 +162,9 @@ export default async function handler(req, res) {
     }
 
     const {
+      orderType,
+      packId,
+      payCurrency,
       destination,
       planetId,
       isMoonFree,
@@ -126,13 +175,16 @@ export default async function handler(req, res) {
       senderName
     } = body;
 
-    const quote = calculateAuthoritativePrice({
-      destination,
-      planetId,
-      isMoonFree,
-      moonUsedCount,
-      charCount
-    });
+    const isCreditPack = orderType === 'credit_pack' || Boolean(packId);
+    const quote = isCreditPack
+      ? calculateCreditPackPrice(packId)
+      : calculateAuthoritativePrice({
+          destination,
+          planetId,
+          isMoonFree,
+          moonUsedCount,
+          charCount
+        });
 
     if (quote.error) {
       return res.status(quote.status || 400).json({ error: quote.error });
@@ -145,29 +197,38 @@ export default async function handler(req, res) {
       });
     }
 
+    const cleanPayCurrency = sanitizePayCurrency(payCurrency);
     const proto = req.headers['x-forwarded-proto'] || 'https';
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     const origin = req.headers.origin || `${proto}://${host}`;
-    const orderId = `WPU-${Date.now()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
+    const prefix = isCreditPack ? 'WPU-CR' : 'WPU';
+    const orderId = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
 
     const overageLabel = quote.steps > 0 ? ` + ${quote.extraChars}자 (+$${quote.overageUsd})` : '';
+    const defaultDesc = isCreditPack
+      ? `WISH-POSTCARD UNIVERSALEON · ${quote.label} (${quote.totalKrw.toLocaleString('ko-KR')}원) · ${senderName || 'Traveler'}`
+      : `WISH-POSTCARD UNIVERSALEON · ${planetName || quote.destination} (${quote.totalKrw.toLocaleString('ko-KR')}원${overageLabel}) · ${senderName || 'Traveler'}`;
+
+    const invoicePayload = {
+      price_amount: quote.totalUsd,
+      price_currency: 'usd',
+      order_id: orderId,
+      order_description: orderDescription || defaultDesc,
+      ipn_callback_url: `${origin}/api/ipn`,
+      success_url: `${origin}/?payment=success&order_id=${encodeURIComponent(orderId)}`,
+      cancel_url: `${origin}/?payment=cancel&order_id=${encodeURIComponent(orderId)}`
+    };
+    if (cleanPayCurrency) {
+      invoicePayload.pay_currency = cleanPayCurrency;
+    }
+
     const response = await fetch('https://api.nowpayments.io/v1/invoice', {
       method: 'POST',
       headers: {
         'x-api-key': apiKey,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        price_amount: quote.totalUsd,
-        price_currency: 'usd',
-        order_id: orderId,
-        order_description:
-          orderDescription ||
-          `WISH-POSTCARD UNIVERSALEON · ${planetName || quote.destination} (${quote.totalKrw.toLocaleString('ko-KR')}원${overageLabel}) · ${senderName || 'Traveler'}`,
-        ipn_callback_url: `${origin}/api/ipn`,
-        success_url: `${origin}/?payment=success&order_id=${encodeURIComponent(orderId)}`,
-        cancel_url: `${origin}/?payment=cancel&order_id=${encodeURIComponent(orderId)}`
-      })
+      body: JSON.stringify(invoicePayload)
     });
 
     const rawText = await response.text();
@@ -189,7 +250,10 @@ export default async function handler(req, res) {
       invoice_url: data.invoice_url,
       paymentUrl: data.invoice_url,
       order_id: orderId,
-      destination: quote.destination,
+      order_type: quote.orderType,
+      pack_id: quote.packId || null,
+      pay_currency: cleanPayCurrency || null,
+      destination: quote.destination || null,
       base_krw: quote.baseKrw,
       overage_usd: quote.overageUsd,
       overage_krw: quote.overageKrw,
