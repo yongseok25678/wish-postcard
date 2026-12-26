@@ -17968,14 +17968,36 @@
     </div>
 
     <!-- V21 Dynamic Personal Vault (EXACT N real shelves + 1 Golden Book shelf — ZERO fake cards!) -->
-    <div id="v21VaultModal" role="dialog" aria-modal="true" aria-label="개인 소망 금고">
+    <div id="v21VaultModal" role="dialog" aria-modal="true" aria-label="소망 금고">
         <div class="v21-modal-card">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-amber-200/20">
                 <div>
-                    <h3 class="text-lg font-bold text-amber-200">🏛 개인 소망 금고</h3>
-                    <p class="text-[11px] text-slate-300/80">개인 금고는 본인 및 승인된 플랫폼 관리자만 열람할 수 있습니다.</p>
-                </div>
+                                                        </div>
                 <button type="button" onclick="closeV21VaultModal()" class="px-3 py-1 rounded-full bg-slate-800 text-slate-200 text-xs">✕</button>
+            </div>
+
+            
+            <!-- v33 Vault-Only Password Lock / Setup / Email Reset Gate -->
+            <div id="v33VaultAuthGate" class="hidden my-3 p-3.5 rounded-2xl bg-slate-900/95 border border-amber-300/35 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="v33VaultGateTitle" class="font-bold text-amber-200">🔐 금고 비밀번호 확인</span>
+                    <button type="button" onclick="v33ToggleResetMode()" id="v33ResetModeBtn" class="text-[11px] text-sky-300 underline cursor-pointer">비밀번호 잊음 · 이메일 재설정</button>
+                </div>
+                <input id="v33VaultEmail" type="email" placeholder="본인 이메일 주소" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" />
+                <div id="v33UnlockFields" class="space-y-2">
+                    <input id="v33VaultPassword" type="password" placeholder="금고 비밀번호 (4자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" />
+                    <div class="flex gap-2">
+                        <button type="button" onclick="v33UnlockVault()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-200 text-stone-950 font-extrabold cursor-pointer">금고 열기</button>
+                        <button type="button" onclick="v33SetVaultPassword()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-300/35 text-amber-100 font-bold cursor-pointer">처음 설정</button>
+                    </div>
+                </div>
+                <div id="v33ResetFields" class="hidden space-y-2">
+                    <button type="button" onclick="v33RequestVaultReset()" class="w-full py-2 rounded-xl bg-sky-900/85 hover:bg-sky-800 border border-sky-400/40 text-sky-100 font-bold cursor-pointer">이메일로 6자리 인증코드 받기</button>
+                    <input id="v33ResetCode" type="text" maxlength="6" placeholder="6자리 인증코드" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 tracking-widest" />
+                    <input id="v33ResetNewPw" type="password" placeholder="새 금고 비밀번호 (4자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" />
+                    <button type="button" onclick="v33ConfirmVaultReset()" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold cursor-pointer">인증코드 확인 · 새 비밀번호 저장</button>
+                </div>
+                <p id="v33VaultAuthMsg" class="text-[11px] text-amber-200/90"></p>
             </div>
 
             <!-- 1 Dedicated Shelf holding ONLY the Golden Book -->
@@ -17992,7 +18014,7 @@
 
             <div class="mt-5 pt-3 border-t border-amber-200/15 text-center space-y-1">
                 <div class="text-xs font-bold tracking-widest text-amber-200">안전히 도착 · 영원히 보관</div>
-                <div class="text-[10px] text-slate-400">🔒 비공개 개인 금고 (본인 및 승인된 관리자 전용)</div>
+                
             </div>
         </div>
     </div>
@@ -19383,6 +19405,7 @@
                     <button type="button" class="v27-admin-tab" data-tab="moderation" onclick="v27SwitchAdminTab('moderation')">삭제·수정 요청함</button>
                     <button type="button" class="v27-admin-tab" data-tab="credits" onclick="v27SwitchAdminTab('credits')">충전권·주문 현황</button>
                     <button type="button" class="v27-admin-tab" data-tab="staff" onclick="v27SwitchAdminTab('staff')">직원 권한 승인</button>
+                    <button type="button" class="v27-admin-tab" data-tab="vaults" onclick="v27SwitchAdminTab('vaults')">금고·보안 관리</button>
                     <button type="button" class="v27-admin-tab" data-tab="audit" onclick="v27SwitchAdminTab('audit')">관리 이력</button>
                     <button type="button" onclick="v27RefreshAdminOverview()" class="ml-auto px-3 py-1 rounded-full bg-slate-800 text-slate-200 text-[11px] cursor-pointer">새로고침</button>
                 </div>
@@ -19729,6 +19752,19 @@
                             <button type="button" onclick="v27AdminStaffDecision('${escapeHtml(st.email)}','revoked',false,false,false)" class="px-2 py-1 rounded bg-rose-950 text-rose-200 text-[10px] cursor-pointer">회수</button>
                         </div>
                     </div>`).join('') : '<div class="text-slate-400">직원 권한 요청이 없습니다.</div>';
+            } else if (v27AdminTab === 'vaults') {
+                const vs = d.vaultAccounts || [];
+                box.innerHTML = vs.length ? vs.map(v => `
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-amber-200">${escapeHtml(v.email)} <span class="text-[10px] ${v.is_locked ? 'text-rose-300' : 'text-emerald-300'}">[${v.is_locked ? '잠김' : '활성'} · v${v.password_version || 1}]</span></div>
+                            <div class="text-[10px] text-slate-400">변경: ${escapeHtml((v.last_changed_at || '').slice(0, 16).replace('T', ' '))} · 재설정 ${v.reset_count || 0}회</div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="button" onclick="v33AdminSendReset('${escapeHtml(v.email)}')" class="px-2 py-1 rounded bg-sky-900 text-sky-100 text-[10px] cursor-pointer">재설정 메일</button>
+                            <button type="button" onclick="v33AdminToggleLock('${escapeHtml(v.email)}', ${!v.is_locked})" class="px-2 py-1 rounded ${v.is_locked ? 'bg-emerald-900 text-emerald-100' : 'bg-rose-950 text-rose-200'} text-[10px] cursor-pointer">${v.is_locked ? '잠금 해제' : '잠금'}</button>
+                        </div>
+                    </div>`).join('') : '<div class="text-slate-400">등록된 금고 비밀번호 계정이 없습니다.</div>';
             } else {
                 const logs = d.auditLogs || [];
                 box.innerHTML = logs.length ? logs.map(l => `
@@ -19922,6 +19958,111 @@
             window.addEventListener('resize', () => requestAnimationFrame(window.v30SyncRealBookPages));
             setTimeout(() => window.v30SyncRealBookPages(), 260);
             setTimeout(() => window.v30SyncRealBookPages(), 950);
+        })();
+    </script>
+
+
+    <script>
+        /* === v33 Vault-Only Password Lock, Change, Email Reset & Admin Vault Mgmt === */
+        let v33ResetMode = false;
+        function v33IsUnlockedSession() {
+            if (window.v27AdminSession && window.v27AdminSession.role === 'owner' && window.v27AdminSession.freePass) return true;
+            try { return sessionStorage.getItem('wpu_v33_vault_unlocked') === '1'; } catch (_) { return false; }
+        }
+        function v33SyncVaultGate() {
+            const gate = document.getElementById('v33VaultAuthGate');
+            if (!gate) return;
+            const em = document.getElementById('v33VaultEmail');
+            if (em && !em.value) {
+                try { em.value = localStorage.getItem('wpu_v21_cert_email') || ''; } catch (_) {}
+            }
+            gate.classList.toggle('hidden', v33IsUnlockedSession());
+        }
+        function v33ToggleResetMode() {
+            v33ResetMode = !v33ResetMode;
+            document.getElementById('v33UnlockFields').classList.toggle('hidden', v33ResetMode);
+            document.getElementById('v33ResetFields').classList.toggle('hidden', !v33ResetMode);
+            document.getElementById('v33ResetModeBtn').textContent = v33ResetMode ? '비밀번호 입력으로 돌아가기' : '비밀번호 잊음 · 이메일 재설정';
+            document.getElementById('v33VaultAuthMsg').textContent = '';
+        }
+        async function v33CallVaultAuth(payload) {
+            const res = await fetch('/api/vault-auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            return { ok: res.ok && data.ok, data };
+        }
+        async function v33UnlockVault() {
+            const email = document.getElementById('v33VaultEmail').value.trim();
+            const password = document.getElementById('v33VaultPassword').value;
+            const msg = document.getElementById('v33VaultAuthMsg');
+            const { ok, data } = await v33CallVaultAuth({ action: 'unlock', email, password });
+            if (!ok) { msg.textContent = data.error || '잠금 해제 실패'; return; }
+            try { sessionStorage.setItem('wpu_v33_vault_unlocked', '1'); localStorage.setItem('wpu_v21_cert_email', email); } catch (_) {}
+            msg.textContent = '금고가 열렸습니다.';
+            v33SyncVaultGate();
+        }
+        async function v33SetVaultPassword() {
+            const email = document.getElementById('v33VaultEmail').value.trim();
+            const password = document.getElementById('v33VaultPassword').value;
+            const msg = document.getElementById('v33VaultAuthMsg');
+            const { ok, data } = await v33CallVaultAuth({ action: 'set-password', email, password });
+            if (!ok) { msg.textContent = data.error || '설정 실패'; return; }
+            try { sessionStorage.setItem('wpu_v33_vault_unlocked', '1'); localStorage.setItem('wpu_v21_cert_email', email); } catch (_) {}
+            msg.textContent = '금고 비밀번호가 안전하게 저장되었습니다.';
+            v33SyncVaultGate();
+        }
+        async function v33RequestVaultReset() {
+            const email = document.getElementById('v33VaultEmail').value.trim();
+            const msg = document.getElementById('v33VaultAuthMsg');
+            msg.textContent = '인증 이메일 발송 중…';
+            const { ok, data } = await v33CallVaultAuth({ action: 'request-reset', email });
+            msg.textContent = ok ? ('6자리 인증코드를 발송했습니다. ' + (data.note || '')) : (data.error || '발송 실패');
+        }
+        async function v33ConfirmVaultReset() {
+            const email = document.getElementById('v33VaultEmail').value.trim();
+            const code = document.getElementById('v33ResetCode').value.trim();
+            const newPassword = document.getElementById('v33ResetNewPw').value;
+            const msg = document.getElementById('v33VaultAuthMsg');
+            const { ok, data } = await v33CallVaultAuth({ action: 'confirm-reset', email, code, newPassword });
+            if (!ok) { msg.textContent = data.error || '재설정 실패'; return; }
+            try { sessionStorage.setItem('wpu_v33_vault_unlocked', '1'); } catch (_) {}
+            msg.textContent = '새 비밀번호가 자동 업데이트되었습니다.';
+            v33ToggleResetMode();
+            v33SyncVaultGate();
+        }
+        async function v33AdminSendReset(targetEmail) {
+            if (!window.v27AdminSession) return;
+            const s = window.v27AdminSession;
+            const r = await fetch('/api/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.token, 'X-Admin-Email': s.email },
+                body: JSON.stringify({ action: 'admin-send-vault-reset', targetEmail })
+            });
+            const d = await r.json();
+            alert(d.ok ? `${targetEmail} 로 재설정 코드를 발송했습니다.` : (d.error || '발송 실패'));
+            v27RefreshAdminOverview();
+        }
+        async function v33AdminToggleLock(targetEmail, isLocked) {
+            if (!window.v27AdminSession) return;
+            const s = window.v27AdminSession;
+            await fetch('/api/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.token, 'X-Admin-Email': s.email },
+                body: JSON.stringify({ action: 'admin-toggle-vault-lock', targetEmail, isLocked })
+            });
+            v27RefreshAdminOverview();
+        }
+        (function hookV33VaultOpen() {
+            const orig = window.openV21VaultModal;
+            if (typeof orig === 'function') {
+                window.openV21VaultModal = function() {
+                    orig.apply(this, arguments);
+                    setTimeout(v33SyncVaultGate, 30);
+                };
+            }
         })();
     </script>
 
