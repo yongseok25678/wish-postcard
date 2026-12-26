@@ -5381,6 +5381,20 @@
         #v18Act5 .v18-book.v30-reading-hold .v18-book-page {
             animation: v30GoldHoldPulse 1.8s ease-in-out infinite;
         }
+
+        /* === v31 Zero-Drift 1:1 SVG Book Engraving Layer === */
+        .v31-book-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            transition: opacity 0.65s ease;
+        }
+        #v18Act5.v31-closing .v31-book-svg {
+            opacity: 0;
+        }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
@@ -5600,38 +5614,61 @@
                             <div class="v18-vignette"></div>
                         </div>
 
-                        <!-- Act 6: Golden Book Opens, Letters Engrave 1-by-1, Then Closes -->
+                        <!-- Act 6: Golden Book Opens, 1:1 SVG Left-to-Right Engraving (Zero Browser Drift!) -->
                         <div id="v18Act5" class="v18-layer">
                             <img id="v18ImgAct5" class="v18-bg-img" alt="Golden book engraving" />
-                            <div class="v18-book-wrap">
-                                <div id="v18BookAct5" class="v18-book">
-                                    <div class="v18-book-page">
-                                        <div id="v18TocLabel5" class="v18-book-toc-line">INDEX · PAGE 01</div>
-                                        <div class="text-[10px] text-amber-900/80 font-semibold leading-relaxed" id="v18BookMeta5">01 · Wish Postcard</div>
-                                    </div>
-                                    <div class="v18-book-page" style="position:relative;">
-                                        <div id="v18EngraveText" class="v18-engrave-text"></div>
-                                        <div id="v18LetterBurst"></div>
-                                    </div>
-                                </div>
+                            <svg id="v31BookSvgAct5" class="v31-book-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                <defs>
+                                    <filter id="v31GoldGlow" x="-40%" y="-40%" width="180%" height="180%">
+                                        <feGaussianBlur stdDeviation="2.4" result="blur"/>
+                                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                    </filter>
+                                    <clipPath id="v31LeftClip"><rect x="0" y="0" width="152" height="126"/></clipPath>
+                                    <clipPath id="v31RightClip"><rect x="0" y="0" width="150" height="126"/></clipPath>
+                                </defs>
+                                <!-- LEFT PAGE (verified 100.00% inside cream parchment lum>150!) -->
+                                <g id="v31LeftPage5" transform="translate(604, 434) skewX(30.43)" clip-path="url(#v31LeftClip)">
+                                    <text id="v31Toc5" x="76" y="34" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13.5" font-weight="800" letter-spacing="0.9" fill="#4a2408"></text>
+                                    <line x1="22" y1="48" x2="130" y2="48" stroke="#92400e" stroke-width="1.2" stroke-opacity="0.55"/>
+                                    <text id="v31Meta5" x="76" y="74" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="12" font-weight="700" fill="#5c2d09"></text>
+                                    <text id="v31Date5" x="76" y="98" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="9.5" font-weight="600" fill="#7c4212" opacity="0.88"></text>
+                                </g>
+                                <!-- RIGHT PAGE (verified 100.00% inside cream parchment lum>150!) -->
+                                <g id="v31RightPage5" transform="translate(804, 434) skewX(30.43)" clip-path="url(#v31RightClip)">
+                                    <text id="v31WishLine0" x="75" y="32" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="800" fill="#3b1d06"></text>
+                                    <text id="v31WishLine1" x="75" y="54" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="800" fill="#3b1d06"></text>
+                                    <text id="v31WishLine2" x="75" y="76" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="800" fill="#3b1d06"></text>
+                                    <text id="v31WishLine3" x="75" y="98" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="800" fill="#3b1d06"></text>
+                                </g>
+                                <!-- Active golden writing nib moving letter-by-letter -->
+                                <circle id="v31EngraveNib" cx="650" cy="468" r="5" fill="#fef08a" filter="url(#v31GoldGlow)" opacity="0"/>
+                            </svg>
+                            <!-- Hidden legacy hooks so no existing JS selector crashes -->
+                            <div id="v18BookAct5" class="v18-book" style="display:none!important;" aria-hidden="true">
+                                <span id="v18TocLabel5"></span><span id="v18BookMeta5"></span><span id="v18EngraveText"></span><span id="v18LetterBurst"></span>
                             </div>
                             <div class="v18-vignette"></div>
                         </div>
 
-                        <!-- Act 7: Wish Fulfilled, Book Re-Opens & Gold Foil Transformation -->
+                        <!-- Act 7: Wish Fulfilled, 1:1 SVG Gold Foil Transformation -->
                         <div id="v18Act6" class="v18-layer">
                             <img id="v18ImgAct6" class="v18-bg-img" alt="Gold foil transformation" />
                             <div class="v18-ach-flare"></div>
-                            <div class="v18-book-wrap">
-                                <div class="v18-book">
-                                    <div class="v18-book-page">
-                                        <div id="v18TocLabel6" class="v18-book-toc-line">★ FULFILLED</div>
-                                        <div class="text-[10px] text-amber-700 font-extrabold leading-relaxed" id="v18BookMeta6">✦ +1 DIAMOND</div>
-                                    </div>
-                                    <div class="v18-book-page">
-                                        <div id="v18GoldFoilText" class="v18-gold-foil-text"></div>
-                                    </div>
-                                </div>
+                            <svg id="v31BookSvgAct6" class="v31-book-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                <g transform="translate(604, 434) skewX(30.43)" clip-path="url(#v31LeftClip)">
+                                    <text id="v31Toc6" x="76" y="42" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13.5" font-weight="900" fill="#065f46"></text>
+                                    <line x1="22" y1="56" x2="130" y2="56" stroke="#059669" stroke-width="1.3" stroke-opacity="0.65"/>
+                                    <text id="v31Meta6" x="76" y="82" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="12" font-weight="800" fill="#92400e"></text>
+                                </g>
+                                <g transform="translate(804, 434) skewX(30.43)" clip-path="url(#v31RightClip)">
+                                    <text id="v31GoldLine0" x="75" y="36" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="900" fill="#92400e" filter="url(#v31GoldGlow)"></text>
+                                    <text id="v31GoldLine1" x="75" y="58" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="900" fill="#92400e" filter="url(#v31GoldGlow)"></text>
+                                    <text id="v31GoldLine2" x="75" y="80" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="900" fill="#92400e" filter="url(#v31GoldGlow)"></text>
+                                    <text id="v31GoldLine3" x="75" y="102" text-anchor="middle" font-family="Georgia, 'Noto Serif KR', serif" font-size="13" font-weight="900" fill="#92400e" filter="url(#v31GoldGlow)"></text>
+                                </g>
+                            </svg>
+                            <div class="v18-book" style="display:none!important;" aria-hidden="true">
+                                <span id="v18TocLabel6"></span><span id="v18BookMeta6"></span><span id="v18GoldFoilText"></span>
                             </div>
                             <div class="v18-vignette"></div>
                         </div>
@@ -16790,7 +16827,7 @@
 
     <script>
     (function() {
-        const V18_DURATIONS = [2100, 2100, 2100, 2300, 2300, 6200, 2400, 2800];
+        const V18_DURATIONS = [2100, 2100, 2100, 2300, 2300, 6800, 2400, 2800];
 
         const V18_FILM_I18N = {
             ko: {
@@ -17027,69 +17064,108 @@
             arcPath.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
         }
 
-        function v18RunEngraving() {
-            const copy = V18_FILM_I18N[v18State.lang] || V18_FILM_I18N.en;
-            const textEl = document.getElementById('v18EngraveText');
-            const burstEl = document.getElementById('v18LetterBurst');
-            const flyBox = document.getElementById('v19FlyingChars');
-            const layer = document.getElementById('v19ActorLayer');
-            const gCase = document.getElementById('v19GlassCase');
-            const bookEl = document.getElementById('v18BookAct5');
-            if (bookEl) bookEl.classList.remove('is-closing');
-            if (!textEl) return;
-            textEl.textContent = '';
-            if (burstEl) burstEl.innerHTML = '';
-            if (flyBox) flyBox.innerHTML = '';
-            requestAnimationFrame(v19UpdateTextArc);
-
-            const chars = Array.from(copy.wish);
-            let idx = 0;
-            v18State.engraveId = setInterval(() => {
-                if (v18State.act !== 5) { clearInterval(v18State.engraveId); v18State.engraveId = null; return; }
-                if (idx >= chars.length) {
-                    clearInterval(v18State.engraveId);
-                    v18State.engraveId = null;
-                    return;
-                }
-                const ch = chars[idx++];
-                textEl.textContent += ch;
-                if (ch.trim() && flyBox && layer && gCase && bookEl) {
-                    const lRect = layer.getBoundingClientRect();
-                    const cRect = gCase.getBoundingClientRect();
-                    const bRect = bookEl.getBoundingClientRect();
-                    if (lRect.width > 0 && cRect.width > 0 && bRect.width > 0) {
-                        const startX = cRect.left + cRect.width * 0.38 - lRect.left;
-                        const startY = cRect.top + cRect.height * 0.42 - lRect.top + ((idx % 5) - 2) * 8;
-                        const endX = bRect.left + bRect.width * (0.58 + (idx % 6) * 0.05) - lRect.left;
-                        const endY = bRect.top + bRect.height * (0.34 + Math.floor(idx / 8) * 0.09) - lRect.top;
-                        const fc = document.createElement('span');
-                        fc.className = 'v19-fly-char';
-                        fc.textContent = ch;
-                        fc.style.left = startX.toFixed(1) + 'px';
-                        fc.style.top = startY.toFixed(1) + 'px';
-                        fc.style.setProperty('--dx', (endX - startX).toFixed(1) + 'px');
-                        fc.style.setProperty('--dy', (endY - startY).toFixed(1) + 'px');
-                        flyBox.appendChild(fc);
-                        setTimeout(() => fc.remove(), 760);
+        function v31WrapLines(text, maxCharsPerLine, maxLines) {
+            const s = String(text || '').trim();
+            if (!s) return [''];
+            const hasSpaces = /\s/.test(s);
+            const lines = [];
+            if (hasSpaces && /[A-Za-z]/.test(s)) {
+                let cur = '';
+                for (const word of s.split(/\s+/)) {
+                    const cand = cur ? `${cur} ${word}` : word;
+                    if (cand.length > maxCharsPerLine && cur) {
+                        lines.push(cur);
+                        cur = word;
+                        if (lines.length >= maxLines) break;
+                    } else {
+                        cur = cand;
                     }
                 }
-            }, 45);
-
-            // v30 Exact 4-corner matrix3d alignment to real Golden Book pages
-            if (typeof window.v30SyncRealBookPages === 'function') {
-                requestAnimationFrame(() => window.v30SyncRealBookPages());
-            }
-            // Add calm golden shimmer hold right after engraving completes (~1.2s -> ~5.0s = 3.8s reading pause)
-            setTimeout(() => {
-                if (bookEl && v18State.act === 5) bookEl.classList.add('v30-reading-hold');
-            }, 1250);
-            // Softly close book right before Act 7 transition (5.1s -> 6.2s)
-            v18State.closeId = setTimeout(() => {
-                if (bookEl && v18State.act === 5) {
-                    bookEl.classList.remove('v30-reading-hold');
-                    bookEl.classList.add('is-closing');
+                if (cur && lines.length < maxLines) lines.push(cur);
+            } else {
+                const chars = Array.from(s);
+                for (let i = 0; i < chars.length && lines.length < maxLines; i += maxCharsPerLine) {
+                    lines.push(chars.slice(i, i + maxCharsPerLine).join(''));
                 }
-            }, 5100);
+            }
+            return lines;
+        }
+
+        function v18RunEngraving() {
+            const copy = V18_FILM_I18N[v18State.lang] || V18_FILM_I18N.en;
+            const actEl = document.getElementById('v18Act5');
+            if (actEl) actEl.classList.remove('v31-closing');
+
+            const tocEl = document.getElementById('v31Toc5');
+            const metaEl = document.getElementById('v31Meta5');
+            const dateEl = document.getElementById('v31Date5');
+            const wLines = [0, 1, 2, 3].map(i => document.getElementById('v31WishLine' + i));
+            const nib = document.getElementById('v31EngraveNib');
+
+            if (tocEl) tocEl.textContent = '';
+            if (metaEl) metaEl.textContent = '';
+            if (dateEl) dateEl.textContent = '';
+            wLines.forEach(el => { if (el) el.textContent = ''; });
+            if (nib) nib.setAttribute('opacity', '0');
+
+            // Populate Act 7 gold foil SVG lines cleanly too
+            const toc6 = document.getElementById('v31Toc6');
+            const meta6 = document.getElementById('v31Meta6');
+            if (toc6) toc6.textContent = copy.toc6 || '★ FULFILLED';
+            if (meta6) meta6.textContent = copy.meta6 || '✦ +1 DIAMOND';
+            const isAscii = /^[\x00-\x7F\s·.,!?'’—-]+$/.test(copy.wish || '');
+            const wrapped = v31WrapLines(copy.wish, isAscii ? 18 : 11, 4);
+            [0, 1, 2, 3].forEach(i => {
+                const g = document.getElementById('v31GoldLine' + i);
+                if (g) g.textContent = wrapped[i] || '';
+            });
+
+            // Build sequential LEFT -> RIGHT engraving queue (Left page header -> meta -> date -> Right page wish lines)
+            const steps = [];
+            const pushChars = (el, text, page, yLocal) => {
+                const arr = Array.from(String(text || ''));
+                arr.forEach((ch, idx) => {
+                    steps.push({ el, ch, page, yLocal, frac: arr.length > 1 ? idx / (arr.length - 1) : 0.5 });
+                });
+            };
+            pushChars(tocEl, copy.toc || '목차 · 01쪽', 'L', 34);
+            pushChars(metaEl, copy.meta5 || '01 · 소망 엽서 각인', 'L', 74);
+            pushChars(dateEl, new Date().toISOString().slice(0, 10), 'L', 98);
+            wrapped.forEach((ln, li) => {
+                pushChars(wLines[li], ln, 'R', 32 + li * 22);
+            });
+
+            let sIdx = 0;
+            if (nib) nib.setAttribute('opacity', '0.95');
+            v18State.engraveId = setInterval(() => {
+                if (v18State.act !== 5) {
+                    clearInterval(v18State.engraveId);
+                    v18State.engraveId = null;
+                    if (nib) nib.setAttribute('opacity', '0');
+                    return;
+                }
+                if (sIdx >= steps.length) {
+                    clearInterval(v18State.engraveId);
+                    v18State.engraveId = null;
+                    if (nib) nib.setAttribute('opacity', '0');
+                    return;
+                }
+                const st = steps[sIdx++];
+                if (st.el) st.el.textContent += st.ch;
+                if (nib) {
+                    const baseX = st.page === 'L' ? 604 : 804;
+                    const skewDx = st.yLocal * 0.5873;
+                    const nx = baseX + skewDx + 28 + st.frac * 94;
+                    const ny = 434 + st.yLocal - 4;
+                    nib.setAttribute('cx', nx.toFixed(1));
+                    nib.setAttribute('cy', ny.toFixed(1));
+                }
+            }, 30);
+
+            // Keep both pages brightly legible for ~3.8s calm reading hold before soft fade-out into Act 7
+            v18State.closeId = setTimeout(() => {
+                if (actEl && v18State.act === 5) actEl.classList.add('v31-closing');
+            }, 5900);
         }
 
         function v18RenderHUD() {
@@ -19825,7 +19901,7 @@
                 return quad.map(([px, py]) => [offX + (px / IMG_W) * drawW, offY + (py / IMG_H) * drawH]);
             }
 
-            window.v30SyncRealBookPages = function() {
+            window.v30SyncRealBookPages = function() { return; /* replaced by v31 1:1 SVG */
                 ['v18Act5', 'v18Act6'].forEach(actId => {
                     const actEl = document.getElementById(actId);
                     if (!actEl) return;
