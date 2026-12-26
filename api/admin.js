@@ -338,14 +338,15 @@ async function handler(req, res) {
             const safeGet = async (p) => {
                 try { return await sbFetch(sb, p); } catch (_) { return []; }
             };
-            const [postcards, moderationRequests, creditAccounts, creditLedger, orders, staffPermissions, auditLogs] = await Promise.all([
+            const [postcards, moderationRequests, creditAccounts, creditLedger, orders, staffPermissions, auditLogs, vaultAccounts] = await Promise.all([
                 safeGet('postcards?order=created_at.desc&limit=200'),
                 safeGet('moderation_requests?order=created_at.desc&limit=200'),
                 safeGet('credit_accounts?order=updated_at.desc&limit=100'),
                 safeGet('credit_ledger?order=created_at.desc&limit=100'),
                 safeGet('postcard_orders?order=created_at.desc&limit=100'),
                 actor.role === 'owner' ? safeGet('staff_permissions?order=requested_at.desc&limit=100') : Promise.resolve([]),
-                safeGet('admin_audit_log?order=created_at.desc&limit=100')
+                safeGet('admin_audit_log?order=created_at.desc&limit=100'),
+                safeGet('vault_credentials?select=email,password_version,reset_count,is_locked,last_changed_at,last_unlocked_at,updated_at&order=updated_at.desc&limit=100')
             ]);
             return sendJson(res, 200, {
                 ok: true,
@@ -357,7 +358,8 @@ async function handler(req, res) {
                 creditLedger,
                 orders,
                 staffPermissions,
-                auditLogs
+                auditLogs,
+                vaultAccounts
             });
         }
 
@@ -433,6 +435,80 @@ async function handler(req, res) {
             });
             await writeAuditLog(sb, actor, 'staff-decision', 'staff', targetEmail, `status=${status}`);
             return sendJson(res, 200, { ok: true, targetEmail, status });
+        }
+
+
+        // ---- v33 Vault & Security Management (Owner / Approved Staff RBAC) ----
+        if (req.method === 'GET' && action === 'list-vaults') {
+            if (!actor.permissions.can_view_all) return sendJson(res, 403, { ok: false, error: '조회 권한이 없습니다.' });
+            if (!sb) return sendJson(res, 200, { ok: true, configured: false, vaults: [] });
+            const vaults = await sbFetch(sb, 'vault_credentials?select=email,password_version,reset_count,is_locked,last_changed_at,last_unlocked_at,updated_at&order=updated_at.desc&limit=200');
+            return sendJson(res, 200, { ok: true, configured: true, vaults });
+        }
+
+        if (req.method === 'POST' && action === 'admin-toggle-vault-lock') {
+            if (actor.role !== 'owner' && !actor.permissions.can_edit) {
+                return sendJson(res, 403, { ok: false, error: '금고 잠금 변경 권한이 없습니다.' });
+            }
+            const targetEmail = normalizeEmail(body.targetEmail || '');
+            const isLocked = Boolean(body.isLocked);
+            if (!targetEmail) return sendJson(res, 400, { ok: false, error: 'targetEmail required' });
+            if (!sb) return sendJson(res, 503, { ok: false, error: 'Supabase not configured' });
+            await sbFetch(sb, `vault_credentials?email=eq.${encodeURIComponent(targetEmail)}`, {
+                method: 'PATCH',
+                body: { is_locked: isLocked, updated_at: new Date().toISOString() }
+            });
+            await writeAuditLog(sb, actor, 'admin-toggle-vault-lock', 'vault', targetEmail, `is_locked=${isLocked}`);
+            return sendJson(res, 200, { ok: true, targetEmail, isLocked });
+        }
+
+        if (req.method === 'POST' && action === 'admin-reset-vault') {
+            if (actor.role !== 'owner') {
+                return sendJson(res, 403, { ok: false, error: '금고 초기화는 오너 전용 기능입니다.' });
+            }
+            const targetEmail = normalizeEmail(body.targetEmail || '');
+            if (!targetEmail) return sendJson(res, 400, { ok: false, error: 'targetEmail required' });
+            if (!sb) return sendJson(res, 503, { ok: false, error: 'Supabase not configured' });
+            await sbFetch(sb, `vault_credentials?email=eq.${encodeURIComponent(targetEmail)}`, {
+                method: 'DELETE',
+                prefer: 'return=minimal'
+            });
+            await writeAuditLog(sb, actor, 'admin-reset-vault', 'vault', targetEmail, 'cleared password credential');
+            return sendJson(res, 200, { ok: true, targetEmail, cleared: true });
+        }
+
+        if (req.method === 'POST' && action === 'admin-send-vault-reset') {
+            if (actor.role !== 'owner' && !actor.permissions.can_edit) {
+                return sendJson(res, 403, { ok: false, error: '재설정 메일 발송 권한이 없습니다.' });
+            }
+            const targetEmail = normalizeEmail(body.targetEmail || '');
+            if (!targetEmail) return sendJson(res, 400, { ok: false, error: 'targetEmail required' });
+            if (!sb) return sendJson(res, 503, { ok: false, error: 'Supabase not configured' });
+            const code = String(crypto.randomInt(100000, 1000000));
+            const salt = crypto.randomBytes(16).toString('hex');
+            const codeHash = crypto.scryptSync(code, salt, 64).toString('hex');
+            const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+            await sbFetch(sb, 'vault_reset_codes', {
+                method: 'POST',
+                prefer: 'return=minimal',
+                body: { email: targetEmail, code_hash: codeHash, code_salt: salt, attempts: 0, used: false, expires_at: expiresAt }
+            });
+            const apiKey = String(process.env.RESEND_API_KEY || '').trim();
+            const fromEmail = String(process.env.CERTIFICATE_FROM_EMAIL || 'onboarding@resend.dev').trim();
+            if (!apiKey) return sendJson(res, 503, { ok: false, error: 'RESEND_API_KEY 미설정' });
+            const mr = await fetch('https://api.resend.com/emails', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    from: fromEmail,
+                    to: [targetEmail],
+                    subject: '[WISH-POSTCARD] 관리자 발송 · 금고 비밀번호 재설정 인증코드',
+                    html: `<p>관리자 요청으로 발송된 6자리 인증코드입니다 (10분 유효):</p><h2>${code}</h2>`
+                })
+            });
+            await writeAuditLog(sb, actor, 'admin-send-vault-reset', 'vault', targetEmail, `ok=${mr.ok}`);
+            if (!mr.ok) return sendJson(res, 502, { ok: false, error: `Resend ${mr.status}` });
+            return sendJson(res, 200, { ok: true, targetEmail, expiresAt });
         }
 
         return sendJson(res, 400, { ok: false, error: `지원하지 않는 action입니다: ${action || '(empty)'}` });
