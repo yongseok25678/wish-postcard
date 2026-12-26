@@ -5309,6 +5309,78 @@
             border-color: rgba(146, 64, 14, 0.65);
             font-weight: 800;
         }
+
+        /* === v30 Exact 4-Corner Homography (matrix3d) Glued to Real Golden Book Photo === */
+        #v18Act5 .v18-book,
+        #v18Act6 .v18-book {
+            position: static !important;
+            transform: none !important;
+            display: block !important;
+            width: 0 !important;
+            height: 0 !important;
+            overflow: visible !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        #v18Act5 .v18-book-page,
+        #v18Act6 .v18-book-page {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 180px !important;
+            height: 130px !important;
+            transform-origin: 0 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 8px 10px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            text-align: center !important;
+            pointer-events: none;
+            will-change: transform, opacity;
+            transition: opacity 0.65s ease;
+        }
+        #v18Act5 .v18-book.is-closing .v18-book-page {
+            opacity: 0.0 !important;
+        }
+        #v18Act5 .v18-book-toc-line,
+        #v18Act6 .v18-book-toc-line {
+            color: #78350f !important;
+            border-bottom: 1px solid rgba(146, 64, 14, 0.42) !important;
+            text-shadow: 0 0 6px rgba(251, 191, 36, 0.85), 0 0 1px rgba(255, 251, 235, 0.9) !important;
+            font-size: 11px !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.08em !important;
+            margin-bottom: 6px !important;
+            padding-bottom: 4px !important;
+        }
+        #v18BookMeta5, #v18BookMeta6 {
+            color: #92400e !important;
+            text-shadow: 0 0 6px rgba(251, 191, 36, 0.82), 0 0 1px rgba(255, 251, 235, 0.9) !important;
+            font-size: 12px !important;
+            font-weight: 800 !important;
+            line-height: 1.4 !important;
+        }
+        #v18Act5 .v18-engrave-text,
+        #v18Act6 .v18-gold-foil-text {
+            color: #78350f !important;
+            font-size: 13.5px !important;
+            line-height: 1.52 !important;
+            font-weight: 800 !important;
+            text-shadow: 0 0 7px rgba(251, 191, 36, 0.94), 0 0 16px rgba(245, 158, 11, 0.55), 0 0 1px rgba(255, 251, 235, 0.95) !important;
+            word-break: keep-all;
+        }
+        @keyframes v30GoldHoldPulse {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(251,191,36,0.5)); }
+            50% { filter: drop-shadow(0 0 10px rgba(251,191,36,0.95)); }
+        }
+        #v18Act5 .v18-book.v30-reading-hold .v18-book-page {
+            animation: v30GoldHoldPulse 1.8s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
@@ -16718,7 +16790,7 @@
 
     <script>
     (function() {
-        const V18_DURATIONS = [2100, 2100, 2100, 2300, 2300, 3100, 2400, 2800];
+        const V18_DURATIONS = [2100, 2100, 2100, 2300, 2300, 6200, 2400, 2800];
 
         const V18_FILM_I18N = {
             ko: {
@@ -16946,8 +17018,10 @@
             const bRect = bookEl.getBoundingClientRect();
             const sx = ((cRect.left + cRect.width * 0.25 - lRect.left) / lRect.width) * 1000;
             const sy = ((cRect.top + cRect.height * 0.42 - lRect.top) / lRect.height) * 500;
-            const ex = ((bRect.left + bRect.width * 0.72 - lRect.left) / lRect.width) * 1000;
-            const ey = ((bRect.top + bRect.height * 0.48 - lRect.top) / lRect.height) * 500;
+            const rPageEl = document.querySelector('#v18Act5 .v18-book-page:last-child') || bookEl;
+            const pRect = rPageEl.getBoundingClientRect();
+            const ex = ((pRect.left + pRect.width * 0.50 - lRect.left) / lRect.width) * 1000;
+            const ey = ((pRect.top + pRect.height * 0.48 - lRect.top) / lRect.height) * 500;
             const cx = (sx + ex) * 0.5;
             const cy = Math.min(sy, ey) - 105;
             arcPath.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
@@ -17001,10 +17075,21 @@
                 }
             }, 45);
 
-            // Softly close book right before Act 7 transition
+            // v30 Exact 4-corner matrix3d alignment to real Golden Book pages
+            if (typeof window.v30SyncRealBookPages === 'function') {
+                requestAnimationFrame(() => window.v30SyncRealBookPages());
+            }
+            // Add calm golden shimmer hold right after engraving completes (~1.2s -> ~5.0s = 3.8s reading pause)
+            setTimeout(() => {
+                if (bookEl && v18State.act === 5) bookEl.classList.add('v30-reading-hold');
+            }, 1250);
+            // Softly close book right before Act 7 transition (5.1s -> 6.2s)
             v18State.closeId = setTimeout(() => {
-                if (bookEl && v18State.act === 5) bookEl.classList.add('is-closing');
-            }, 2350);
+                if (bookEl && v18State.act === 5) {
+                    bookEl.classList.remove('v30-reading-hold');
+                    bookEl.classList.add('is-closing');
+                }
+            }, 5100);
         }
 
         function v18RenderHUD() {
@@ -19672,6 +19757,94 @@
                 v29ShowNavBtns(false);
                 if (typeof origClose === 'function') origClose();
             };
+        })();
+    </script>
+
+
+    <script>
+        /* === v30 Exact 4-Corner Homography (object-fit: cover pixel-exact tracking) === */
+        (function initV30BookHomography() {
+            const IMG_W = 1600, IMG_H = 900;
+            const PLANE_W = 180, PLANE_H = 130;
+            // Exact pixel-verified safe-inset corners on v13GoldenBookBgImg (1600x900)
+            const LEFT_QUAD  = [[596, 436], [762, 436], [832, 562], [672, 562]];
+            const RIGHT_QUAD = [[800, 434], [956, 436], [1040, 556], [886, 560]];
+
+            function solveLinear8(A, b) {
+                const n = 8;
+                const M = A.map((row, i) => row.concat([b[i]]));
+                for (let col = 0; col < n; col++) {
+                    let pivot = col;
+                    for (let r = col + 1; r < n; r++) {
+                        if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+                    }
+                    const tmp = M[col]; M[col] = M[pivot]; M[pivot] = tmp;
+                    const div = M[col][col] || 1e-12;
+                    for (let c = col; c <= n; c++) M[col][c] /= div;
+                    for (let r = 0; r < n; r++) {
+                        if (r === col) continue;
+                        const factor = M[r][col];
+                        for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+                    }
+                }
+                return M.map(row => row[n]);
+            }
+
+            function computeMatrix3d(dstPts, w, h) {
+                const src = [[0, 0], [w, 0], [w, h], [0, h]];
+                const A = [], b = [];
+                for (let i = 0; i < 4; i++) {
+                    const [sx, sy] = src[i];
+                    const [dx, dy] = dstPts[i];
+                    A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]);
+                    b.push(dx);
+                    A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]);
+                    b.push(dy);
+                }
+                const h8 = solveLinear8(A, b);
+                // Column-major CSS matrix3d(a1,a2,a3,a4, b1,b2,b3,b4, c1,c2,c3,c4, d1,d2,d3,d4)
+                const [h0, h1, h2, h3, h4, h5, h6, h7] = h8;
+                return `matrix3d(${h0.toFixed(6)},${h3.toFixed(6)},0,${h6.toFixed(8)},${h1.toFixed(6)},${h4.toFixed(6)},0,${h7.toFixed(8)},0,0,1,0,${h2.toFixed(3)},${h5.toFixed(3)},0,1)`;
+            }
+
+            function mapQuadToContainer(quad, cw, ch) {
+                const imgAspect = IMG_W / IMG_H;
+                const boxAspect = cw / ch;
+                let drawW, drawH, offX, offY;
+                if (boxAspect > imgAspect) {
+                    drawW = cw;
+                    drawH = cw / imgAspect;
+                    offX = 0;
+                    offY = (ch - drawH) * 0.5;
+                } else {
+                    drawH = ch;
+                    drawW = ch * imgAspect;
+                    offX = (cw - drawW) * 0.5;
+                    offY = 0;
+                }
+                return quad.map(([px, py]) => [offX + (px / IMG_W) * drawW, offY + (py / IMG_H) * drawH]);
+            }
+
+            window.v30SyncRealBookPages = function() {
+                ['v18Act5', 'v18Act6'].forEach(actId => {
+                    const actEl = document.getElementById(actId);
+                    if (!actEl) return;
+                    const cw = actEl.clientWidth;
+                    const ch = actEl.clientHeight;
+                    if (!cw || !ch) return;
+                    const pages = actEl.querySelectorAll('.v18-book-page');
+                    if (pages.length < 2) return;
+                    const lDst = mapQuadToContainer(LEFT_QUAD, cw, ch);
+                    const rDst = mapQuadToContainer(RIGHT_QUAD, cw, ch);
+                    pages[0].style.transform = computeMatrix3d(lDst, PLANE_W, PLANE_H);
+                    pages[1].style.transform = computeMatrix3d(rDst, PLANE_W, PLANE_H);
+                });
+                if (typeof v19UpdateTextArc === 'function') v19UpdateTextArc();
+            };
+
+            window.addEventListener('resize', () => requestAnimationFrame(window.v30SyncRealBookPages));
+            setTimeout(() => window.v30SyncRealBookPages(), 260);
+            setTimeout(() => window.v30SyncRealBookPages(), 950);
         })();
     </script>
 
