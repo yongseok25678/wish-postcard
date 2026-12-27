@@ -5397,6 +5397,44 @@
             opacity: 0;
         }
     </style>
+    <style id="v36ComposerContrastCss">
+        /* V36: WCAG AA+ theme-aware readability on Korean Hanji & Spring Blossom vs Deep Space */
+        #postcardBackFace[data-paper-theme="hanji"] #v21CharGaugeNote,
+        #postcardBackFace[data-paper-theme="blossom"] #v21CharGaugeNote {
+            color: #92400e !important;
+            font-weight: 600 !important;
+        }
+        #postcardBackFace[data-paper-theme="starlight"] #v21CharGaugeNote {
+            color: #fde047 !important;
+            font-weight: 600 !important;
+        }
+        #postcardBackFace[data-paper-theme="hanji"] #charCount,
+        #postcardBackFace[data-paper-theme="blossom"] #charCount,
+        #postcardBackFace[data-paper-theme="hanji"] #wishPromptLabel,
+        #postcardBackFace[data-paper-theme="blossom"] #wishPromptLabel {
+            color: #44403c !important;
+            opacity: 1 !important;
+            font-weight: 600 !important;
+        }
+        #postcardBackFace[data-paper-theme="starlight"] #charCount,
+        #postcardBackFace[data-paper-theme="starlight"] #wishPromptLabel {
+            color: #fde68a !important;
+            opacity: 0.95 !important;
+            font-weight: 600 !important;
+        }
+        #postcardBackFace[data-paper-theme="hanji"] #senderInput::placeholder,
+        #postcardBackFace[data-paper-theme="blossom"] #senderInput::placeholder,
+        #postcardBackFace[data-paper-theme="hanji"] #wishTextarea::placeholder,
+        #postcardBackFace[data-paper-theme="blossom"] #wishTextarea::placeholder {
+            color: #78716c !important;
+            opacity: 0.9 !important;
+        }
+        #postcardBackFace[data-paper-theme="starlight"] #senderInput::placeholder,
+        #postcardBackFace[data-paper-theme="starlight"] #wishTextarea::placeholder {
+            color: #94a3b8 !important;
+            opacity: 0.85 !important;
+        }
+    </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
     <!-- =========================================================================
@@ -5902,7 +5940,7 @@
 
             <div class="postcard-scene">
                 <div id="postcardCard" class="postcard-card">
-                    <div id="postcardBackFace" class="postcard-face postcard-back paper-texture bg-[#fdf8ef] text-stone-800 p-5 sm:p-6 flex flex-col justify-between border-2 border-amber-900/15">
+                    <div id="postcardBackFace" data-paper-theme="hanji" class="postcard-face postcard-back paper-texture bg-[#fdf8ef] text-stone-800 p-5 sm:p-6 flex flex-col justify-between border-2 border-amber-900/15">
                         <div class="border-b border-current/15 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-1">
                                 <label for="recipientInput" id="toLabel" class="text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap">Recipient / Note :</label>
@@ -5915,7 +5953,7 @@
                             <div class="flex justify-between text-xs opacity-65 mb-1">
                                 <span id="wishPromptLabel">Write your wish with depth, height, and hope</span>
                                 <span id="charCount">0 / 600자 무료</span>
-                            </div><div class="mt-1.5 w-full h-1.5 rounded-full bg-stone-800 overflow-hidden"><div id="v21CharGaugeBar" class="h-full w-0 transition-all duration-200" style="background:linear-gradient(90deg,#34d399,#38bdf8);"></div></div><div id="v21CharGaugeNote" class="mt-1 text-[10px] text-amber-200/75 font-mono">600자까지 무료 · 이후 1,000자당 +$1 USD (~+1,380원)</div>
+                            </div><div class="mt-1.5 w-full h-1.5 rounded-full bg-stone-800 overflow-hidden"><div id="v21CharGaugeBar" class="h-full w-0 transition-all duration-200" style="background:linear-gradient(90deg,#34d399,#38bdf8);"></div></div><div id="v21CharGaugeNote" class="mt-1 text-[10.5px] font-mono" style="color:#92400e;font-weight:600;">600자까지 무료 · 이후 1,000자당 +$1 USD (~+1,380원)</div>
                             <textarea id="wishTextarea" maxlength="5000" oninput="updateCharCount()" placeholder="May this postcard travel across days of starlight toward distant planets and galaxies..." class="w-full flex-1 bg-transparent resize-none focus:outline-none font-serif-editorial text-base sm:text-lg leading-relaxed p-2 rounded-lg border border-dashed border-current/20"></textarea>
                         </div>
 
@@ -5955,7 +5993,7 @@
         <section id="stage-3" class="hidden w-full max-w-xl flex flex-col items-center text-center">
             <div class="mb-4">
                 <h2 id="sealStageTitle" class="text-2xl sm:text-3xl font-display font-bold text-amber-50 mb-1">Seal Your Wish in Wax</h2>
-                <p id="sealStageSubtitle" class="text-sm text-amber-100/80">Click the center of the envelope to stamp your seal, or go back to edit.</p>
+                <p id="sealStageSubtitle" class="text-sm text-amber-100/80">Your wish is automatically sealed in wax, or choose a wax color / edit.</p>
             </div>
 
             <div class="relative z-20 flex items-center gap-3 bg-stone-900/90 backdrop-blur px-4 py-2 rounded-full border border-amber-200/25 shadow-lg mb-3">
@@ -6123,7 +6161,38 @@
                         </div>
 
                         <svg id="galaxySvgMap" viewBox="0 0 520 175" class="w-full h-40 rounded-xl bg-gradient-to-b from-slate-950 via-indigo-950/75 to-slate-950 border border-indigo-500/20">
-                            <path id="fullGalaxyPath" d="M 28 146 Q 115 104, 185 116 T 345 74 T 492 24" fill="none" stroke="rgba(165, 180, 252, 0.35)" stroke-width="2.2" stroke-dasharray="4 4"/>
+                            <defs>
+                                <linearGradient id="v38LightBeamGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.15"/>
+                                    <stop offset="48%" stop-color="#fde047" stop-opacity="0.88"/>
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+                                </linearGradient>
+                                <radialGradient id="v38CometGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                                    <stop offset="35%" stop-color="#fef08a" stop-opacity="0.92"/>
+                                    <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.38"/>
+                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                                </radialGradient>
+                                <filter id="v38BeamGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="2.6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <path id="fullGalaxyPath" d="M 28 146 Q 115 104, 185 116 T 345 74 T 492 24" fill="none" stroke="rgba(165, 180, 252, 0.32)" stroke-width="2.2" stroke-dasharray="4 4"/>
+                            <!-- V38: Luminous postcard light beam gliding along the galaxy curve -->
+                            <path id="v38LightBeamOuter" class="v38-beam-trail-outer" d="M 28 146 Q 115 104, 185 116 T 345 74 T 492 24" fill="none" stroke="url(#v38LightBeamGrad)" stroke-width="5.2" stroke-linecap="round" opacity="0.48" filter="url(#v38BeamGlow)"/>
+                            <path id="v38LightBeamCore" class="v38-beam-trail-core" d="M 28 146 Q 115 104, 185 116 T 345 74 T 492 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.96"/>
+                            <g id="v38BeamCometHead" pointer-events="none" style="opacity:0.98;">
+                                <circle r="11" fill="url(#v38CometGlow)"/>
+                                <circle r="3.4" fill="#ffffff"/>
+                                <path d="M -18 0 L 0 -1.6 L 0 1.6 Z" fill="url(#v38LightBeamGrad)" opacity="0.9"/>
+                                <animateMotion dur="5.2s" repeatCount="indefinite" rotate="auto" keySplines="0.4 0 0.2 1" calcMode="spline" keyTimes="0;1">
+                                    <mpath href="#fullGalaxyPath"/>
+                                </animateMotion>
+                            </g>
                             <g id="planetNodesLayer"></g>
                             <g id="publicTravelersMapLayer"></g>
                             <circle id="wishBeaconDot" cx="28" cy="146" r="6.5" fill="#fef08a" stroke="#f97316" stroke-width="2.2"/>
@@ -8643,6 +8712,12 @@
             if (!face || !themeMap[themeKey]) return;
             face.style.backgroundColor = themeMap[themeKey].bg;
             face.style.color = themeMap[themeKey].color;
+            face.setAttribute('data-paper-theme', themeKey);
+            const gNote = document.getElementById('v21CharGaugeNote');
+            if (gNote) {
+                gNote.style.color = themeKey === 'starlight' ? '#fde047' : '#92400e';
+                gNote.style.fontWeight = '600';
+            }
             document.querySelectorAll('.theme-btn').forEach(btn => {
                 const active = btn.dataset.theme === themeKey;
                 btn.classList.toggle('ring-2', active);
@@ -8717,11 +8792,24 @@
             btn.className = 'px-6 py-3 rounded-full bg-stone-700 text-stone-400 font-bold text-sm transition cursor-not-allowed';
 
             showStage(3);
+            if (window.__v36AutoSealTimer) clearTimeout(window.__v36AutoSealTimer);
+            window.__v36AutoSealTimer = setTimeout(() => {
+                const s3 = document.getElementById('stage-3');
+                if (s3 && !s3.classList.contains('hidden') && !isSealed) {
+                    stampWaxSeal();
+                }
+            }, 650);
         }
 
         function selectWaxColor(colorKey) {
             selectedWaxColor = colorKey;
-            document.getElementById('waxSealStamp').style.background = waxStyles[colorKey];
+            const sealEl = document.getElementById('waxSealStamp');
+            sealEl.style.background = waxStyles[colorKey];
+            if (isSealed) {
+                sealEl.classList.remove('stamped');
+                void sealEl.offsetWidth;
+                sealEl.classList.add('stamped');
+            }
             document.querySelectorAll('.wax-color-btn').forEach(btn => {
                 const active = btn.dataset.wax === colorKey;
                 btn.classList.toggle('ring-2', active);
@@ -18008,7 +18096,7 @@
                 </div>
                 <input id="v33VaultEmail" type="email" placeholder="본인 이메일 주소" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" />
                 <div id="v33UnlockFields" class="space-y-2">
-                    <input id="v33VaultPassword" type="password" placeholder="금고 비밀번호 (4자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" />
+                    <div class="v37-pw-wrap"><input style="padding-right:44px;" id="v33VaultPassword" type="password" placeholder="금고 비밀번호 (4자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" /><button type="button" class="v37-pw-toggle" data-pw-target="v33VaultPassword" onclick="v37TogglePassword('v33VaultPassword', this)" aria-label="비밀번호 보기" title="비밀번호 보기" aria-pressed="false"><svg class="v37-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="v37-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
                     <div class="flex gap-2">
                         <button type="button" onclick="v33UnlockVault()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-200 text-stone-950 font-extrabold cursor-pointer">금고 열기</button>
                         <button type="button" onclick="v33SetVaultPassword()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-300/35 text-amber-100 font-bold cursor-pointer">처음 설정</button>
@@ -18017,10 +18105,40 @@
                 <div id="v33ResetFields" class="hidden space-y-2">
                     <button type="button" onclick="v33RequestVaultReset()" class="w-full py-2 rounded-xl bg-sky-900/85 hover:bg-sky-800 border border-sky-400/40 text-sky-100 font-bold cursor-pointer">이메일로 6자리 인증코드 받기</button>
                     <input id="v33ResetCode" type="text" maxlength="6" placeholder="6자리 인증코드" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 tracking-widest" />
-                    <input id="v33ResetNewPw" type="password" placeholder="새 금고 비밀번호 (4자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" />
+                    <div class="v37-pw-wrap"><input style="padding-right:44px;" id="v33ResetNewPw" type="password" placeholder="새 금고 비밀번호 (4자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" /><button type="button" class="v37-pw-toggle" data-pw-target="v33ResetNewPw" onclick="v37TogglePassword('v33ResetNewPw', this)" aria-label="비밀번호 보기" title="비밀번호 보기" aria-pressed="false"><svg class="v37-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="v37-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
                     <button type="button" onclick="v33ConfirmVaultReset()" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold cursor-pointer">인증코드 확인 · 새 비밀번호 저장</button>
                 </div>
                 <p id="v33VaultAuthMsg" class="text-[11px] text-amber-200/90"></p>
+            </div>
+
+                        <!-- V39: Pure Graphic Vault Interior (ZERO flat text cards, ZERO scrollbars) -->
+            <div id="v39GraphicVaultStage" class="v39-graphic-vault-stage">
+                <img id="v39GraphicVaultBg" class="v39-gv-bg" alt="" />
+                <div class="v39-gv-aura" aria-hidden="true"></div>
+                <div class="v39-gv-ring" aria-hidden="true"></div>
+                <!-- Central Upright Floating Golden Book -->
+                <button type="button" id="v39VaultGoldenBook" class="v39-gv-book" onclick="v39ToggleVaultBookPreview()" aria-label="황금 책 열기">
+                    <span class="v39-gv-book-spine"></span>
+                    <span class="v39-gv-book-cover">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#451a03" stroke-width="1.8" aria-hidden="true">
+                            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+                        </svg>
+                    </span>
+                </button>
+                <!-- Exact N real wish relics orbiting around the Golden Book -->
+                <div id="v39OrbitalRelicsLayer" class="v39-gv-relics"></div>
+                <!-- Minimal compact popover when clicking a single relic -->
+                <div id="v39RelicPopover" class="v39-gv-popover hidden">
+                    <div class="v39-gv-pop-top">
+                        <span id="v39RelicPopSeq" class="font-mono text-[10px] text-amber-300 font-bold">#001</span>
+                        <button type="button" onclick="v39CloseRelicPopover()" class="text-slate-300 hover:text-white text-xs cursor-pointer">✕</button>
+                    </div>
+                    <div id="v39RelicPopTitle" class="text-xs font-bold text-amber-50 truncate"></div>
+                    <div class="flex gap-1.5 mt-2">
+                        <button type="button" id="v39RelicPopFulfillBtn" class="flex-1 py-1 px-2 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer">다이아</button>
+                        <button type="button" id="v39RelicPopCertBtn" class="flex-1 py-1 px-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-bold cursor-pointer">인증카드</button>
+                    </div>
+                </div>
             </div>
 
             <!-- 1 Dedicated Shelf holding ONLY the Golden Book -->
@@ -18569,6 +18687,9 @@
                     v34CertSentKeys.add(dedupKey);
                     if (btn) { btn.disabled = true; btn.textContent = '발송 완료'; }
                     if (st) st.textContent = data.alreadySent ? '이미 발송된 인증 카드입니다 (중복 발송 방지).' : '✅ 인증 카드가 이메일로 발송되었습니다!';
+                    if (!data.alreadySent && typeof window.playV39VaultArrivalCinematic === 'function') {
+                        setTimeout(() => window.playV39VaultArrivalCinematic(), 900);
+                    }
                 } else {
                     if (btn) { btn.disabled = false; btn.textContent = '이메일 발송'; }
                     if (st) st.textContent = data.message || data.error || '서버 이메일 설정이 아직 완료되지 않았습니다. PNG 다운로드를 이용해 주세요.';
@@ -19428,7 +19549,7 @@
                 <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-300/30 space-y-3">
                     <h3 class="text-sm font-bold text-amber-200">오너 · 승인 직원 로그인</h3>
                     <input id="v27AdminEmailInput" type="email" placeholder="이메일 (예: yongseok25678@gmail.com)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" />
-                    <input id="v27AdminTokenInput" type="password" placeholder="서버 관리자 토큰 (ADMIN_ACCESS_TOKEN)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" />
+                    <div class="v37-pw-wrap"><input style="padding-right:44px;" id="v27AdminTokenInput" type="password" placeholder="서버 관리자 토큰 (ADMIN_ACCESS_TOKEN)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" /><button type="button" class="v37-pw-toggle" data-pw-target="v27AdminTokenInput" onclick="v37TogglePassword('v27AdminTokenInput', this)" aria-label="비밀번호 보기" title="비밀번호 보기" aria-pressed="false"><svg class="v37-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="v37-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
                     <button type="button" onclick="v27AdminLogin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-200 text-stone-950 text-xs font-extrabold cursor-pointer">서버 인증 후 접속</button>
                     <p id="v27AdminLoginMsg" class="text-[11px] text-rose-300"></p>
                 </div>
@@ -19436,7 +19557,7 @@
                     <h3 class="text-sm font-bold text-sky-200">직원 권한 신청 (오너 승인 대기)</h3>
                     <input id="v27StaffReqEmail" type="email" placeholder="직원 이메일" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" />
                     <input id="v27StaffReqName" type="text" placeholder="이름 / 담당 역할" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" />
-                    <input id="v27StaffReqToken" type="password" placeholder="접속용 비밀번호 (6자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" />
+                    <div class="v37-pw-wrap"><input style="padding-right:44px;" id="v27StaffReqToken" type="password" placeholder="접속용 비밀번호 (6자 이상)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100" /><button type="button" class="v37-pw-toggle" data-pw-target="v27StaffReqToken" onclick="v37TogglePassword('v27StaffReqToken', this)" aria-label="비밀번호 보기" title="비밀번호 보기" aria-pressed="false"><svg class="v37-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="v37-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
                     <button type="button" onclick="v27SubmitStaffRequest()" class="w-full py-2 rounded-xl bg-sky-900/80 hover:bg-sky-800 border border-sky-400/40 text-sky-100 text-xs font-bold cursor-pointer">오너에게 승인 요청 보내기</button>
                     <p id="v27StaffReqMsg" class="text-[11px] text-emerald-300"></p>
                 </div>
@@ -20247,6 +20368,596 @@
                 }
                 updateBtn();
                 scheduleNext();
+            }
+        })();
+    </script>
+    <style id="v37PasswordToggleCss">
+        .v37-pw-wrap {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .v37-pw-wrap > input {
+            padding-right: 44px !important;
+            width: 100%;
+        }
+        .v37-pw-toggle {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #fde68a;
+            opacity: 0.78;
+            cursor: pointer;
+            transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+            padding: 0;
+        }
+        .v37-pw-toggle:hover,
+        .v37-pw-toggle:focus-visible {
+            opacity: 1;
+            background: rgba(251, 191, 36, 0.14);
+            border-color: rgba(251, 191, 36, 0.35);
+            outline: none;
+        }
+        .v37-pw-toggle .hidden {
+            display: none !important;
+        }
+    </style>
+    <script id="v37PasswordToggleJs">
+        window.v37TogglePassword = function(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const start = inp.selectionStart;
+            const end = inp.selectionEnd;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            try {
+                inp.focus({ preventScroll: true });
+                if (typeof start === 'number' && typeof end === 'number') {
+                    inp.setSelectionRange(start, end);
+                }
+            } catch (_) {}
+            if (btn) {
+                btn.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+                btn.setAttribute('title', show ? '비밀번호 숨기기' : '비밀번호 보기');
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                const openIcon = btn.querySelector('.v37-eye-open');
+                const closedIcon = btn.querySelector('.v37-eye-closed');
+                if (openIcon) openIcon.classList.toggle('hidden', show);
+                if (closedIcon) closedIcon.classList.toggle('hidden', !show);
+            }
+        };
+    </script>
+    <style id="v38GalaxyBeamCss">
+        /* V38: Smooth luminous light-beam streak along #fullGalaxyPath */
+        .v38-beam-trail-outer {
+            stroke-dasharray: 120 620;
+            stroke-dashoffset: 120;
+            animation: v38BeamGlide 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            pointer-events: none;
+        }
+        .v38-beam-trail-core {
+            stroke-dasharray: 64 676;
+            stroke-dashoffset: 64;
+            animation: v38BeamGlide 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            pointer-events: none;
+        }
+        @keyframes v38BeamGlide {
+            0%   { stroke-dashoffset: 120; opacity: 0; }
+            8%   { opacity: 0.95; }
+            88%  { opacity: 0.95; }
+            100% { stroke-dashoffset: -620; opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .v38-beam-trail-outer,
+            .v38-beam-trail-core {
+                animation: none !important;
+                stroke-dasharray: none !important;
+                stroke-dashoffset: 0 !important;
+                opacity: 0.55 !important;
+            }
+            #v38BeamCometHead animateMotion {
+                display: none;
+            }
+        }
+    </style>
+    <script id="v38GalaxyBeamJs">
+        (function() {
+            function initV38BeamLength() {
+                const base = document.getElementById('fullGalaxyPath');
+                const outer = document.getElementById('v38LightBeamOuter');
+                const core = document.getElementById('v38LightBeamCore');
+                if (!base || !outer || !core || typeof base.getTotalLength !== 'function') return;
+                const total = Math.max(200, Math.round(base.getTotalLength()));
+                const tailO = Math.round(total * 0.24);
+                const tailC = Math.round(total * 0.13);
+                outer.style.strokeDasharray = tailO + ' ' + (total + 80);
+                core.style.strokeDasharray = tailC + ' ' + (total + 80);
+                let styleEl = document.getElementById('v38BeamDynKeyframes');
+                if (!styleEl) {
+                    styleEl = document.createElement('style');
+                    styleEl.id = 'v38BeamDynKeyframes';
+                    document.head.appendChild(styleEl);
+                }
+                styleEl.textContent =
+                    '@keyframes v38BeamGlide{' +
+                    '0%{stroke-dashoffset:' + tailO + ';opacity:0;}' +
+                    '8%{opacity:0.96;}' +
+                    '88%{opacity:0.96;}' +
+                    '100%{stroke-dashoffset:-' + (total + 40) + ';opacity:0;}}';
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initV38BeamLength);
+            } else {
+                initV38BeamLength();
+            }
+        })();
+    </script>
+    <!-- V39: 4-Phase Pure Graphic Base -> Vault Door -> Golden Book Engrave -> Pedestal Settle Cinematic -->
+    <div id="v39CinematicOverlay" class="v39-cine-overlay hidden" role="dialog" aria-modal="true" aria-label="Vault Arrival">
+        <img id="v39CineBg" class="v39-cine-bg" alt="" />
+        <div class="v39-cine-light-burst" aria-hidden="true"></div>
+        <div class="v39-cine-door-left" aria-hidden="true"></div>
+        <div class="v39-cine-door-right" aria-hidden="true"></div>
+        <div class="v39-cine-stage" aria-hidden="true">
+            <div class="v39-cine-book">
+                <div class="v39-cine-page left"></div>
+                <div class="v39-cine-page right">
+                    <svg viewBox="0 0 120 70" class="w-full h-full">
+                        <path id="v39CineEngravePath1" d="M 14 22 L 106 22" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                        <path id="v39CineEngravePath2" d="M 14 36 L 94 36" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/>
+                        <path id="v39CineEngravePath3" d="M 14 50 L 78 50" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle id="v39CineEngraveNib" cx="14" cy="22" r="3.2" fill="#fef08a" stroke="#f59e0b" stroke-width="1.2"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="v39-cine-pedestal"></div>
+            <div class="v39-cine-flying-card"></div>
+        </div>
+        <button type="button" onclick="v39FinishCinematic()" class="v39-cine-skip" aria-label="Skip">✕</button>
+    </div>
+
+    <style id="v39CleanGraphicCss">
+        /* V39: Zero scrollbars, zero cluttering overlay text, razor-sharp crisp artwork */
+        #v21VaultModal .v21-modal-card {
+            max-width: min(94vw, 760px) !important;
+            padding: 12px !important;
+            overflow: hidden !important;
+            background: rgba(6, 10, 22, 0.96) !important;
+        }
+        /* Hide old flat text-heavy shelves/TOC cards inside modal — graphic vault only! */
+        #v21VaultModal.v39-graphic-mode .mt-4.p-3\.5.rounded-2xl,
+        #v21VaultModal.v39-graphic-mode #v21RealShelves,
+        #v21VaultModal.v39-graphic-mode .mt-5.pt-3.border-t {
+            display: none !important;
+        }
+        .v39-graphic-vault-stage {
+            position: relative;
+            width: 100%;
+            height: min(62vh, 460px);
+            min-height: 300px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            background: #070b18;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+        .v39-gv-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.95;
+            filter: brightness(1.12) contrast(1.08) saturate(1.10);
+            transform: scale(1.02);
+        }
+        .v39-gv-aura {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.22) 0%, rgba(15, 23, 42, 0.10) 42%, rgba(2, 6, 23, 0.56) 100%);
+        }
+        .v39-gv-ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: min(76%, 430px);
+            height: min(76%, 320px);
+            transform: translate(-50%, -50%);
+            border-radius: 999px;
+            border: 1px dashed rgba(251, 191, 36, 0.38);
+            box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.12);
+            pointer-events: none;
+        }
+        .v39-gv-book {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 78px;
+            height: 104px;
+            transform: translate(-50%, -50%);
+            border-radius: 6px 12px 12px 6px;
+            background: linear-gradient(145deg, #fef08a 0%, #f59e0b 48%, #b45309 100%);
+            border: 2px solid rgba(255, 251, 235, 0.72);
+            box-shadow: 0 18px 42px rgba(245, 158, 11, 0.45), 0 0 0 6px rgba(251, 191, 36, 0.14);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6;
+            animation: v39BookFloat 4.2s ease-in-out infinite;
+        }
+        .v39-gv-book-spine {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            background: linear-gradient(180deg, #92400e, #78350f);
+            border-radius: 6px 0 0 6px;
+        }
+        .v39-gv-book-cover {
+            margin-left: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @keyframes v39BookFloat {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+            50%      { transform: translate(-50%, -50%) translateY(-8px); }
+        }
+        .v39-gv-relics {
+            position: absolute;
+            inset: 0;
+            z-index: 8;
+            pointer-events: none;
+        }
+        .v39-relic-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(253, 224, 71, 0.72);
+            background: radial-gradient(circle at 35% 30%, rgba(254, 249, 195, 0.95), rgba(245, 158, 11, 0.72) 55%, rgba(120, 53, 15, 0.85));
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .v39-relic-btn:hover {
+            transform: translate(-50%, -50%) scale(1.16);
+            box-shadow: 0 0 24px rgba(254, 240, 138, 0.85);
+        }
+        .v39-relic-btn.is-emerald {
+            border-color: rgba(110, 231, 183, 0.95);
+            background: radial-gradient(circle at 35% 30%, #d1fae5, #10b981 55%, #064e3b);
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.72), 0 8px 20px rgba(6, 78, 59, 0.65);
+        }
+        .v39-gv-popover {
+            position: absolute;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            width: min(88%, 260px);
+            border-radius: 14px;
+            padding: 10px 12px;
+            background: rgba(9, 13, 30, 0.94);
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+            z-index: 20;
+        }
+        .v39-gv-pop-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        /* Zero scrollbars across all base/vault graphic stages + razor-sharp contrast */
+        #sanctuaryModal .sc-world-frame,
+        #sc360CanvasContainer,
+        #v10DuplexViewport,
+        #v10VaultLockedPanel,
+        #v28VaultViewport,
+        #v21VaultModal {
+            overflow: hidden !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        #sc360CanvasContainer canvas,
+        #v11IndoorSphereCanvas,
+        #v10VaultChamberImg,
+        #v10BiometricDoorImg {
+            filter: contrast(1.06) saturate(1.08) !important;
+        }
+        /* Hide cluttering text labels inside base & vault graphic frames */
+        #sc360Overlay,
+        .sc-360-badge,
+        #v10VaultLockedPanel .drop-shadow,
+        #v10ScanStatusText {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* 4-Phase Cinematic Overlay */
+        .v39-cine-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 12050;
+            background: #020617;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .v39-cine-overlay.hidden { display: none !important; }
+        .v39-cine-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.0);
+            transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: contrast(1.08) saturate(1.10);
+        }
+        .v39-cine-overlay.phase-1 .v39-cine-bg { transform: scale(1.18); }
+        .v39-cine-light-burst {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(254,240,138,0.85), rgba(245,158,11,0.18) 38%, transparent 72%);
+            opacity: 0;
+            transition: opacity 0.9s ease;
+            pointer-events: none;
+        }
+        .v39-cine-overlay.phase-2 .v39-cine-light-burst,
+        .v39-cine-overlay.phase-3 .v39-cine-light-burst { opacity: 1; }
+        .v39-cine-door-left,
+        .v39-cine-door-right {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #1e1b18 100%);
+            border: 3px solid rgba(251, 191, 36, 0.55);
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.85);
+            transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 4;
+        }
+        .v39-cine-door-left { left: 0; transform: translateX(0%); }
+        .v39-cine-door-right { right: 0; transform: translateX(0%); }
+        .v39-cine-overlay.phase-2 .v39-cine-door-left,
+        .v39-cine-overlay.phase-3 .v39-cine-door-left,
+        .v39-cine-overlay.phase-4 .v39-cine-door-left { transform: translateX(-102%); }
+        .v39-cine-overlay.phase-2 .v39-cine-door-right,
+        .v39-cine-overlay.phase-3 .v39-cine-door-right,
+        .v39-cine-overlay.phase-4 .v39-cine-door-right { transform: translateX(102%); }
+        .v39-cine-stage {
+            position: relative;
+            z-index: 6;
+            width: 320px;
+            height: 220px;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        .v39-cine-overlay.phase-3 .v39-cine-stage,
+        .v39-cine-overlay.phase-4 .v39-cine-stage { opacity: 1; }
+        .v39-cine-book {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            transform: translate(-50%, -50%);
+            width: 220px;
+            height: 120px;
+            display: flex;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #d97706, #92400e);
+            padding: 8px;
+            gap: 6px;
+            box-shadow: 0 22px 60px rgba(245, 158, 11, 0.55);
+        }
+        .v39-cine-page {
+            flex: 1;
+            border-radius: 5px;
+            background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+            overflow: hidden;
+        }
+        #v39CineEngravePath1, #v39CineEngravePath2, #v39CineEngravePath3 {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            transition: stroke-dashoffset 0.7s ease;
+        }
+        .v39-cine-overlay.phase-3 #v39CineEngravePath1,
+        .v39-cine-overlay.phase-4 #v39CineEngravePath1 { stroke-dashoffset: 0; }
+        .v39-cine-overlay.phase-3 #v39CineEngravePath2,
+        .v39-cine-overlay.phase-4 #v39CineEngravePath2 { stroke-dashoffset: 0; transition-delay: 0.45s; }
+        .v39-cine-overlay.phase-3 #v39CineEngravePath3,
+        .v39-cine-overlay.phase-4 #v39CineEngravePath3 { stroke-dashoffset: 0; transition-delay: 0.85s; }
+        .v39-cine-pedestal {
+            position: absolute;
+            right: -34px;
+            bottom: 34px;
+            width: 54px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(251,191,36,0.2), rgba(254,240,138,0.85), rgba(251,191,36,0.2));
+            border: 1px solid rgba(254,240,138,0.8);
+            box-shadow: 0 0 20px rgba(251,191,36,0.55);
+        }
+        .v39-cine-flying-card {
+            position: absolute;
+            left: 50%;
+            top: -10px;
+            width: 44px;
+            height: 30px;
+            transform: translate(-50%, 0) scale(0.9);
+            border-radius: 6px;
+            background: linear-gradient(135deg, #fffbeb, #fde047 55%, #f59e0b);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 0 26px rgba(254,240,138,0.95);
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+        }
+        .v39-cine-overlay.phase-3 .v39-cine-flying-card {
+            transform: translate(-50%, 96px) scale(0.65);
+        }
+        .v39-cine-overlay.phase-4 .v39-cine-flying-card {
+            transform: translate(148px, 134px) scale(0.86);
+            box-shadow: 0 0 32px rgba(16, 185, 129, 0.9);
+            background: linear-gradient(135deg, #d1fae5, #34d399 55%, #059669);
+        }
+        .v39-cine-skip {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 12060;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fef3c7;
+            cursor: pointer;
+            font-size: 13px;
+        }
+    </style>
+
+    <script id="v39GraphicVaultJs">
+        (function() {
+            let cineTimers = [];
+            function clearCineTimers() {
+                cineTimers.forEach(t => clearTimeout(t));
+                cineTimers = [];
+            }
+            window.v39RenderGraphicVault = function() {
+                const bg = document.getElementById('v39GraphicVaultBg');
+                const chamber = document.getElementById('v10VaultChamberImg');
+                if (bg && chamber && chamber.src && !bg.src) bg.src = chamber.src;
+                const layer = document.getElementById('v39OrbitalRelicsLayer');
+                if (!layer || typeof loadRealVault !== 'function') return;
+                const list = loadRealVault() || [];
+                layer.innerHTML = '';
+                const n = list.length;
+                if (n === 0) return;
+                // Place EXACTLY N relics in a balanced orbital arc ring around the central Golden Book
+                list.forEach((item, idx) => {
+                    const angle = (-Math.PI / 2) + (idx * 2 * Math.PI / n);
+                    const rx = 38; // % width radius
+                    const ry = 35; // % height radius
+                    const left = 50 + Math.cos(angle) * rx;
+                    const top = 50 + Math.sin(angle) * ry;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'v39-relic-btn' + (item.fulfilled ? ' is-emerald' : '');
+                    btn.style.left = left.toFixed(2) + '%';
+                    btn.style.top = top.toFixed(2) + '%';
+                    btn.setAttribute('aria-label', item.seqNo || ('#' + (idx + 1)));
+                    btn.innerHTML = item.fulfilled
+                        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="#ecfdf5" aria-hidden="true"><path d="M12 2l9 7-9 13L3 9l9-7z"/></svg>'
+                        : '<svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#451a03" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="2" fill="#fffbeb"/><path d="M2 2l10 8L22 2"/></svg>';
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        window.v39OpenRelicPopover(idx);
+                    };
+                    layer.appendChild(btn);
+                });
+            };
+            window.v39OpenRelicPopover = function(idx) {
+                if (typeof loadRealVault !== 'function') return;
+                const list = loadRealVault() || [];
+                const item = list[idx];
+                if (!item) return;
+                const pop = document.getElementById('v39RelicPopover');
+                if (!pop) return;
+                document.getElementById('v39RelicPopSeq').textContent = item.seqNo || ('#' + String(idx + 1).padStart(3, '0'));
+                document.getElementById('v39RelicPopTitle').textContent = item.title || item.destName || '';
+                const fBtn = document.getElementById('v39RelicPopFulfillBtn');
+                if (fBtn) {
+                    fBtn.textContent = item.fulfilled ? '이루어짐 ✓' : '소망 이루어짐';
+                    fBtn.onclick = () => {
+                        if (typeof toggleV21WishFulfilled === 'function') toggleV21WishFulfilled(idx);
+                        window.v39RenderGraphicVault();
+                        window.v39CloseRelicPopover();
+                    };
+                }
+                const cBtn = document.getElementById('v39RelicPopCertBtn');
+                if (cBtn) {
+                    cBtn.onclick = () => {
+                        if (typeof closeV21VaultModal === 'function') closeV21VaultModal();
+                        if (typeof openV21CertModal === 'function') openV21CertModal(item);
+                    };
+                }
+                pop.classList.remove('hidden');
+            };
+            window.v39CloseRelicPopover = function() {
+                document.getElementById('v39RelicPopover')?.classList.add('hidden');
+            };
+            window.v39ToggleVaultBookPreview = function() {
+                if (typeof openV28InVaultBookEngraving === 'function') {
+                    if (typeof closeV21VaultModal === 'function') closeV21VaultModal();
+                    if (typeof switchSanctuaryMode === 'function') switchSanctuaryMode('vault');
+                    setTimeout(() => { try { openV28InVaultBookEngraving(); } catch (_) {} }, 250);
+                }
+            };
+            window.v39FinishCinematic = function() {
+                clearCineTimers();
+                const ov = document.getElementById('v39CinematicOverlay');
+                if (ov) {
+                    ov.classList.add('hidden');
+                    ov.classList.remove('phase-1', 'phase-2', 'phase-3', 'phase-4');
+                }
+                if (typeof openV21VaultModal === 'function') openV21VaultModal();
+            };
+            window.playV39VaultArrivalCinematic = function() {
+                clearCineTimers();
+                if (typeof closeV21CertModal === 'function') closeV21CertModal();
+                const ov = document.getElementById('v39CinematicOverlay');
+                const bg = document.getElementById('v39CineBg');
+                const chamber = document.getElementById('v10VaultChamberImg');
+                if (bg && chamber && chamber.src) bg.src = chamber.src;
+                if (!ov) return;
+                ov.classList.remove('hidden', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
+                // Phase 1: Base -> Vault approach
+                void ov.offsetWidth;
+                ov.classList.add('phase-1');
+                // Phase 2: Vault door opens
+                cineTimers.push(setTimeout(() => ov.classList.add('phase-2'), 1600));
+                // Phase 3: Wish postcard glides into open Golden Book & engraves
+                cineTimers.push(setTimeout(() => ov.classList.add('phase-3'), 3000));
+                // Phase 4: Moves to pedestal/shelf beside Golden Book & settles
+                cineTimers.push(setTimeout(() => ov.classList.add('phase-4'), 5200));
+                // Finish -> Live graphic Vault Interior
+                cineTimers.push(setTimeout(() => window.v39FinishCinematic(), 6800));
+            };
+
+            // Upgrade openV21VaultModal to display pure graphic vault mode while preserving v33 password gate!
+            function hookV39Vault() {
+                const origOpen = window.openV21VaultModal;
+                if (typeof origOpen === 'function') {
+                    window.openV21VaultModal = function() {
+                        origOpen.apply(this, arguments);
+                        const modal = document.getElementById('v21VaultModal');
+                        if (modal) modal.classList.add('v39-graphic-mode');
+                        window.v39RenderGraphicVault();
+                    };
+                }
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', hookV39Vault);
+            } else {
+                hookV39Vault();
             }
         })();
     </script>
