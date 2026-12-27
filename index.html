@@ -6570,7 +6570,11 @@
                             <button type="button" id="sanctuaryFilterPlanetBtn" onclick="setSanctuaryListFilter('planet')" class="flex-1 py-1 px-2 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer">이 행성만</button>
                             <button type="button" id="sanctuaryFilterAllBtn" onclick="setSanctuaryListFilter('all')" class="flex-1 py-1 px-2 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer">전체 보기</button>
                         </div>
-                        <div id="sanctuaryWishList" class="flex-1 overflow-y-auto sanctuary-panel-scroll space-y-2.5 pr-1"></div>
+                        <button type="button" id="v35WishListToggleBtn" onclick="toggleV35WishList()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-cyan-300/35 text-cyan-100 text-xs font-bold flex items-center justify-between cursor-pointer transition">
+                            <span>내 소망 목록 보기</span>
+                            <span id="v35WishListArrow">▾</span>
+                        </button>
+                        <div id="sanctuaryWishList" class="hidden mt-2.5 flex-1 overflow-y-auto sanctuary-panel-scroll space-y-2.5 pr-1"></div>
                     </div>
                 </div>
 
@@ -7535,8 +7539,8 @@
             pitch: 0.04,
             targetYaw: 0.35,
             targetPitch: 0.04,
-            fov: 68,
-            targetFov: 68,
+            fov: 78,
+            targetFov: 78,
             autoOrbit: true,
             dragging: false,
             lastX: 0,
@@ -12730,7 +12734,7 @@
 
                     const geo = new THREE.SphereGeometry(500, 48, 32);
                     geo.scale(-1, 1, 1);
-                    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                    const mat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
                     const sphere = new THREE.Mesh(geo, mat);
                     scene.add(sphere);
 
@@ -12840,9 +12844,10 @@
                     if (!sc360State.textureCache[id]) {
                         const cvs = generatePlanetPanoramaCanvas(id);
                         const tex = new THREE.CanvasTexture(cvs);
-                        tex.generateMipmaps = false;
-                        tex.minFilter = THREE.LinearFilter;
+                        tex.generateMipmaps = true;
+                        tex.minFilter = THREE.LinearMipmapLinearFilter;
                         tex.magFilter = THREE.LinearFilter;
+                        if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
                         if (sc360State.renderer && sc360State.renderer.capabilities && typeof sc360State.renderer.capabilities.getMaxAnisotropy === 'function') {
                     tex.anisotropy = sc360State.renderer.capabilities.getMaxAnisotropy();
                 }
@@ -14615,8 +14620,8 @@
             pitch: 0.02,
             targetYaw: Math.PI,
             targetPitch: 0.02,
-            fov: 68,
-            targetFov: 68,
+            fov: 78,
+            targetFov: 78,
             autoOrbit: false,
             dragging: false,
             lastX: 0,
@@ -14880,6 +14885,8 @@
             v28DrawDistinctIndoorWings(ctx, W, drawY, drawH, v28GetProfile(o.planetId ?? 0));
 
             // CENTER: Draw the real arched balcony Earth view ONCE with feathered edges
+            const centerW = Math.round(W * 0.56);
+            const centerX = Math.round((W - centerW) * 0.5);
             const tmpC = document.createElement('canvas');
             tmpC.width = centerW;
             tmpC.height = drawH;
@@ -14942,7 +14949,7 @@
 
                     const geo = new THREE.SphereGeometry(500, 48, 32);
                     geo.scale(-1, 1, 1);
-                    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                    const mat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
                     const sphere = new THREE.Mesh(geo, mat);
                     scene.add(sphere);
 
@@ -15039,6 +15046,7 @@
             if (!baseImg) return;
 
             const buildAndSet = (planetImg) => {
+                try {
                 const pf = v28GetProfile(id);
                 const cv = buildSeamlessEquirectCanvas(baseImg, {
                     planetId: id,
@@ -15050,15 +15058,25 @@
                     windowPlanetImg: planetImg || null
                 });
                 const tex = new THREE.CanvasTexture(cv);
-                tex.generateMipmaps = false;
-                tex.minFilter = THREE.LinearFilter;
+                tex.generateMipmaps = true;
+                tex.minFilter = THREE.LinearMipmapLinearFilter;
                 tex.magFilter = THREE.LinearFilter;
+                if (v11Indoor.renderer && v11Indoor.renderer.capabilities && typeof v11Indoor.renderer.capabilities.getMaxAnisotropy === 'function') {
+                    tex.anisotropy = v11Indoor.renderer.capabilities.getMaxAnisotropy();
+                }
+                if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
                 tex.needsUpdate = true;
                 v11Indoor.texCache[id] = tex;
                 v11Indoor.sphere.material.map = tex;
                 v11Indoor.sphere.material.needsUpdate = true;
                 v11Indoor.lastComposedPlanetId = id;
                 v11Indoor.needsRender = true;
+                } catch (err) {
+                    console.error('v35 indoor texture error:', err);
+                    v11Indoor.useFallback = true;
+                    const fb = document.getElementById('v10DuplexRealImg');
+                    if (fb) fb.classList.remove('opacity-0');
+                }
             };
 
             const applyWhenBaseReady = () => {
@@ -15333,9 +15351,13 @@
                     windowPlanetImg: (tierInfo.source === 'duplex' ? (planetImg || null) : null)
                 });
                 const tex = new THREE.CanvasTexture(cv);
-                tex.generateMipmaps = false;
-                tex.minFilter = THREE.LinearFilter;
+                tex.generateMipmaps = true;
+                tex.minFilter = THREE.LinearMipmapLinearFilter;
                 tex.magFilter = THREE.LinearFilter;
+                if (v11Indoor.renderer && v11Indoor.renderer.capabilities && typeof v11Indoor.renderer.capabilities.getMaxAnisotropy === 'function') {
+                    tex.anisotropy = v11Indoor.renderer.capabilities.getMaxAnisotropy();
+                }
+                if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
                 tex.needsUpdate = true;
                 v11Indoor.texCache[id] = tex;
                 v11Indoor.sphere.material.map = tex;
@@ -20091,6 +20113,10 @@
 
     <style id="v34VisualPolishCss">
         /* V34: Pure unobstructed indoor & vault visuals (zero cluttering overlays & zero inner scrollbars) */
+        #v10DuplexViewport .v10-hud-top,
+        #v10DuplexViewport .v10-hud-bottom,
+        #v10DuplexViewport .v10-hotspot,
+        #v10DuplexViewport .v11-dpad,
         #v10DuplexStage .v10-hud-top,
         #v10DuplexStage .v10-hud-bottom,
         #v10DuplexStage .v10-hotspot,
@@ -20134,6 +20160,19 @@
         #v28VaultViewport {
             background: radial-gradient(circle at 50% 44%, rgba(254, 243, 199, 0.22), rgba(15, 23, 42, 0.45) 70%) !important;
         }
+        /* V35: Crisp Outside 360° rendering + prevent top-right header pill overlap */
+        #sc360CanvasContainer canvas {
+            filter: brightness(1.06) contrast(1.10) saturate(1.10);
+        }
+        #sanctuaryModal .v10-duplex-viewport {
+            background: #0b1224 !important;
+        }
+        #sanctuaryModal .sc-modal-header,
+        #sanctuaryModal header {
+            padding-right: 112px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
     </style>
     <script id="v34AutoSceneScript">
         (function() {
@@ -20163,6 +20202,14 @@
                 }, 4500);
             }
 
+            window.toggleV35WishList = function() {
+                const list = document.getElementById('sanctuaryWishList');
+                const arrow = document.getElementById('v35WishListArrow');
+                if (!list) return;
+                const willOpen = list.classList.contains('hidden');
+                list.classList.toggle('hidden', !willOpen);
+                if (arrow) arrow.textContent = willOpen ? '▴' : '▾';
+            };
             window.toggleV34AutoScene = function() {
                 if (pausedByTouch) {
                     pausedByTouch = false;
