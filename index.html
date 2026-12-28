@@ -5620,6 +5620,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
     <link id="v50WebFonts" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>window.__v54BlockLegacyIntroCopy = true;</script>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
     <!-- =========================================================================
@@ -16629,7 +16630,7 @@
             return 'en';
         }
 
-        function renderV16IntroBeat(animateFade) {
+        function renderV16IntroBeat(animateFade) { if (window.__v54BlockLegacyIntroCopy) return;
             const pack = V16_INTRO_COPY[v16IntroState.lang] || V16_INTRO_COPY.en;
             const b = pack.beats[v16IntroState.beat] || pack.beats[0];
             const wrap = document.getElementById('v16SubWrap');
@@ -25732,6 +25733,592 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
         initV53();
     }
     setTimeout(() => { ensureVaultPortal(); ensureMenuAdminBar(); }, 300);
+})();
+</script>
+
+
+<style id="v54RefinedIntroCss">
+/* ============================================================
+   v54 Fix 1: Halve Intro Text Size & Eliminate Old Long Copy
+   ============================================================ */
+#v16IntroOverlay #v16IntroTitle,
+#v16IntroOverlay #v16IntroSub,
+#v16IntroOverlay #v16IntroBar,
+#v16IntroOverlay .w-48.h-1.rounded-full,
+#v16IntroOverlay .sm\:w-64.h-1.rounded-full {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+#v16IntroOverlay #v16SubWrap {
+    min-height: 46px !important;
+    margin-top: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+#v54PhraseText {
+    font-family: 'Noto Sans KR', 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important;
+    font-size: clamp(15px, 1.5vw, 22px) !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.55 !important;
+    color: #fef9c3 !important;
+    -webkit-text-fill-color: #fef9c3 !important;
+    text-align: center !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+    text-shadow: 0 2px 14px rgba(2, 6, 23, 0.92), 0 0 16px rgba(253, 224, 71, 0.28) !important;
+    transition: opacity 1.0s ease, transform 1.0s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    opacity: 0;
+    transform: translateY(6px);
+    margin: 0 !important;
+}
+#v54PhraseText.is-visible {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+#v54PhraseText.is-fading-out {
+    opacity: 0 !important;
+    transform: translateY(-6px) !important;
+}
+
+/* ============================================================
+   v54 Fix 2: Move 6 Language Pills to Bottom Edge Beside ←/→
+   ============================================================ */
+#v16IntroOverlay > div:has(.v16-lang-chip),
+#v16IntroOverlay .v54-lang-bar-bottom {
+    position: fixed !important;
+    bottom: 16px !important;
+    left: 92px !important;
+    margin: 0 !important;
+    z-index: 40 !important;
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 3px 6px !important;
+    border-radius: 9999px !important;
+    background: rgba(10, 15, 36, 0.62) !important;
+    border: 1px solid rgba(148, 163, 184, 0.26) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    max-width: calc(100vw - 112px) !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+}
+#v16IntroOverlay .v16-lang-chip {
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    border-radius: 9999px !important;
+    line-height: 1.2 !important;
+}
+
+/* ============================================================
+   v54 Fix 3: Sharper Richer Outer Cosmos Warp Canvas
+   ============================================================ */
+#v52WarpCanvas {
+    display: none !important;
+}
+#v54WarpCanvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    display: block !important;
+}
+
+/* ============================================================
+   v54 Fix 4: Animated Postcard → Golden Book Engraving in Portal
+   ============================================================ */
+#v53VaultPortalInner {
+    position: relative !important;
+}
+#v54PortalEngraveLayer {
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+}
+.v54-mini-postcard {
+    position: absolute;
+    left: 16%;
+    top: 24%;
+    width: 34px;
+    height: 22px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, rgba(254, 249, 195, 0.96), rgba(253, 224, 71, 0.85));
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 14px rgba(253, 224, 71, 0.78);
+    animation: v54PostcardGlide 4.8s ease-in-out infinite;
+}
+.v54-engrave-svg {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: 68%;
+    height: 28%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.85));
+}
+.v54-engrave-line {
+    fill: none;
+    stroke: #fef08a;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    animation: v54EngraveDraw 4.2s ease-in-out infinite;
+}
+.v54-engrave-line.l2 { animation-delay: 0.45s; stroke: #fef9c3; }
+.v54-engrave-line.l3 { animation-delay: 0.9s; stroke: #fde047; }
+.v54-sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fef9c3;
+    box-shadow: 0 0 8px #fde047, 0 0 14px rgba(103, 232, 249, 0.7);
+    opacity: 0;
+    animation: v54SparkleRise 3.6s ease-out infinite;
+}
+.v54-sparkle.s1 { left: 36%; bottom: 32%; animation-delay: 0.2s; }
+.v54-sparkle.s2 { left: 49%; bottom: 28%; animation-delay: 1.1s; }
+.v54-sparkle.s3 { left: 61%; bottom: 34%; animation-delay: 2.0s; }
+.v54-sparkle.s4 { left: 44%; bottom: 38%; animation-delay: 2.8s; }
+
+@keyframes v54PostcardGlide {
+    0%   { opacity: 0; transform: translate(-18px, -14px) rotate(-14deg) scale(0.92); }
+    20%  { opacity: 1; }
+    62%  { opacity: 0.96; transform: translate(58px, 38px) rotate(4deg) scale(0.55); }
+    82%  { opacity: 0; transform: translate(72px, 46px) rotate(8deg) scale(0.28); }
+    100% { opacity: 0; transform: translate(-18px, -14px) rotate(-14deg) scale(0.92); }
+}
+@keyframes v54EngraveDraw {
+    0%   { stroke-dashoffset: 120; opacity: 0.15; }
+    35%  { stroke-dashoffset: 0; opacity: 1; }
+    75%  { stroke-dashoffset: 0; opacity: 0.85; }
+    100% { stroke-dashoffset: -120; opacity: 0; }
+}
+@keyframes v54SparkleRise {
+    0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+    30%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-44px) scale(1.25); }
+}
+</style>
+
+<script id="v54RefinedIntroScript">
+(function() {
+    window.__v54BlockLegacyIntroCopy = true;
+
+    const V54_LINES = {
+        ko: [
+            '소망과 하고 싶은',
+            '나만의 이야기를 담아',
+            '우주로 보내',
+            '나만의 우주 금고에 보관하고',
+            '이루어지기를 기원해요'
+        ],
+        en: [
+            'Hold your dearest wish',
+            'and your own unspoken story',
+            'send it across the cosmos',
+            'keep it safe in your space vault',
+            'and wish for it to come true'
+        ],
+        ja: [
+            '願いと伝えたい',
+            'あなただけの物語を込めて',
+            '宇宙へと送り',
+            '自分だけの宇宙金庫に保管して',
+            '叶うことを祈りましょう'
+        ],
+        zh: [
+            '将心愿与想说的',
+            '属于你的故事装入其中',
+            '寄往浩瀚宇宙',
+            '珍藏于专属宇宙金库',
+            '祈愿梦想成真'
+        ],
+        es: [
+            'Guarda tu deseo más sincero',
+            'y tu propia historia',
+            'envíalo hacia el cosmos',
+            'consérvalo en tu bóveda espacial',
+            'y sueña con verlo cumplido'
+        ],
+        fr: [
+            'Déposez votre vœu le plus cher',
+            'et votre propre histoire',
+            'envoyez-le dans le cosmos',
+            'gardez-le dans votre coffre spatial',
+            'et espérez qu’il se réalise'
+        ]
+    };
+    window.__v54Lines = V54_LINES;
+
+    let lang = 'ko';
+    let idx = 0;
+    let holdTimer = null;
+    let fadeTimer = null;
+    let autoDone = false;
+    let rafId = null;
+    let warpRunning = false;
+
+    function isIntroVisible() {
+        const intro = document.getElementById('v16IntroOverlay');
+        return !!(intro && !intro.classList.contains('v16-hidden') && intro.style.display !== 'none');
+    }
+
+    function clearTimers() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+    }
+
+    // 1. Move language bar cleanly down to bottom beside ← / → capsule
+    function moveLangBarBottom() {
+        const intro = document.getElementById('v16IntroOverlay');
+        if (!intro) return;
+        const firstChip = intro.querySelector ? intro.querySelector('.v16-lang-chip') : null;
+        if (firstChip && firstChip.parentNode) {
+            firstChip.parentNode.classList.add('v54-lang-bar-bottom');
+        }
+    }
+
+    // 2. Ensure dedicated #v54PhraseText (isolated from legacy #v16IntroTitle!)
+    function ensurePhraseEl() {
+        const wrap = document.getElementById('v16SubWrap');
+        if (!wrap) return null;
+        let el = document.getElementById('v54PhraseText');
+        if (!el) {
+            el = document.createElement('p');
+            el.id = 'v54PhraseText';
+            wrap.appendChild(el);
+        }
+        return el;
+    }
+
+    function syncDots() {
+        const dots = document.getElementById('v52PhraseDots');
+        if (!dots || !dots.children) return;
+        for (let i = 0; i < dots.children.length; i++) {
+            dots.children[i].classList.toggle('is-active', i === idx);
+            dots.children[i].onclick = function() { playLine(i); };
+        }
+    }
+
+    // Exact comfortable timing: 1.0s fade-in + 3.2s hold -> 1.0s fade-out -> auto-advance after line 5
+    function playLine(nextIdx) {
+        clearTimers();
+        const list = V54_LINES[lang] || V54_LINES.ko;
+        if (nextIdx >= list.length) {
+            if (!autoDone) {
+                autoDone = true;
+                if (typeof window.closeV16Intro === 'function') window.closeV16Intro(false);
+            }
+            return;
+        }
+        idx = Math.max(0, nextIdx);
+        const el = ensurePhraseEl();
+        if (!el) return;
+
+        el.classList.remove('is-visible', 'is-fading-out');
+        el.textContent = list[idx];
+        syncDots();
+
+        fadeTimer = setTimeout(() => {
+            el.classList.add('is-visible');
+            // 1.0s fade-in + 3.2s calm hold = 4200ms
+            holdTimer = setTimeout(() => {
+                if (!isIntroVisible()) return;
+                el.classList.remove('is-visible');
+                el.classList.add('is-fading-out');
+                // 1.0s fade-out = 1000ms
+                fadeTimer = setTimeout(() => {
+                    if (!isIntroVisible()) return;
+                    playLine(idx + 1);
+                }, 1000);
+            }, 4200);
+        }, 60);
+    }
+    window.v54PlayLine = playLine;
+    window.v54GetCurrentLine = function() {
+        const list = V54_LINES[lang] || V54_LINES.ko;
+        return list[idx];
+    };
+
+    // Neutralize v53PlayLine / v52ShowPhrase so only v54 runs
+    window.v53PlayLine = playLine;
+    window.v52ShowPhrase = playLine;
+
+    // 3. Delicate Postcard -> Golden Book Engraving SVG/CSS Layer inside circular portal
+    function ensurePortalEngraving() {
+        const inner = document.getElementById('v53VaultPortalInner');
+        if (!inner || document.getElementById('v54PortalEngraveLayer')) return;
+        const layer = document.createElement('div');
+        layer.id = 'v54PortalEngraveLayer';
+        layer.setAttribute('aria-hidden', 'true');
+        layer.innerHTML = `
+            <div class="v54-mini-postcard"></div>
+            <svg class="v54-engrave-svg" viewBox="0 0 180 64">
+                <path class="v54-engrave-line" d="M 24 20 Q 60 12 90 22 T 156 18" />
+                <path class="v54-engrave-line l2" d="M 28 34 Q 65 26 92 36 T 150 32" />
+                <path class="v54-engrave-line l3" d="M 38 48 Q 72 41 96 48 T 142 45" />
+            </svg>
+            <span class="v54-sparkle s1"></span>
+            <span class="v54-sparkle s2"></span>
+            <span class="v54-sparkle s3"></span>
+            <span class="v54-sparkle s4"></span>
+        `;
+        inner.appendChild(layer);
+    }
+
+    // 4. Richer, Sharper Outer Cosmos Warp Canvas (5 distinct planets + pinpoint stars + comets)
+    function initV54WarpCanvas() {
+        const intro = document.getElementById('v16IntroOverlay');
+        if (!intro || document.getElementById('v54WarpCanvas')) return;
+        const canvas = document.createElement('canvas');
+        canvas.id = 'v54WarpCanvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        if (intro.firstChild && typeof intro.insertBefore === 'function') {
+            intro.insertBefore(canvas, intro.firstChild);
+        } else {
+            intro.appendChild(canvas);
+        }
+        const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+        if (!ctx) return;
+
+        const reduced = (() => {
+            try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+            catch (_) { return false; }
+        })();
+
+        let w = 1280, h = 720, dpr = 1;
+        function resize() {
+            dpr = Math.min(2, (typeof window.devicePixelRatio === 'number' && window.devicePixelRatio) || 1);
+            w = window.innerWidth || 1280;
+            h = window.innerHeight || 720;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        if (window.addEventListener) window.addEventListener('resize', resize);
+
+        const stars = [];
+        for (let i = 0; i < 320; i++) {
+            const palette = ['255,255,255', '253,224,71', '103,232,249', '196,181,253', '254,205,211'];
+            stars.push({
+                x: (Math.random() - 0.5) * 2.4,
+                y: (Math.random() - 0.5) * 2.0,
+                z: Math.random() * 1.1 + 0.04,
+                hue: palette[i % palette.length],
+                size: 0.75 + Math.random() * 1.7,
+                tw: Math.random() * Math.PI * 2
+            });
+        }
+
+        // 5 sharp diverse glowing planets around outer perimeter
+        const planets = [
+            { x: -0.78, y: -0.46, z: 0.92, r: 42, c1: '#fef08a', c2: '#78350f', ring: true, ringColor: 'rgba(253,224,71,0.72)' }, // Golden-ringed Saturn
+            { x:  0.76, y: -0.44, z: 0.88, r: 30, c1: '#38bdf8', c2: '#064e3b', ring: false }, // Blue-emerald Earth-like globe
+            { x:  0.80, y:  0.40, z: 0.95, r: 34, c1: '#fb923c', c2: '#7c2d12', ring: false }, // Warm amber-rust planet
+            { x: -0.74, y:  0.44, z: 1.02, r: 26, c1: '#67e8f9', c2: '#0e7490', ring: true, ringColor: 'rgba(165,243,252,0.58)' }, // Aquamarine ice world
+            { x: -0.34, y: -0.62, z: 1.18, r: 16, c1: '#e9d5ff', c2: '#4c1d95', ring: false }  // Pearl-violet moon
+        ];
+
+        const comets = [
+            { x: -0.65, y: -0.65, vx: 0.008, vy: 0.0038, life: 0.15 },
+            { x:  0.55, y: -0.68, vx: -0.0072, vy: 0.0036, life: 0.62 },
+            { x: -0.10, y: -0.74, vx: 0.0062, vy: 0.0042, life: 0.88 }
+        ];
+
+        function draw(ts) {
+            const bg = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, Math.max(w, h) * 0.9);
+            bg.addColorStop(0, '#0d1a40');
+            bg.addColorStop(0.45, '#070e28');
+            bg.addColorStop(1, '#020512');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w * 0.5;
+            const cy = h * 0.46;
+            const scale = Math.max(w, h) * 0.62;
+            const t = (ts || 0) * 0.003;
+
+            // Crisp pinpoint twinkling stars + warp streaks
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                const prevZ = s.z;
+                if (!reduced) {
+                    s.z -= 0.0048;
+                    if (s.z <= 0.02) {
+                        s.z = 1.1;
+                        s.x = (Math.random() - 0.5) * 2.4;
+                        s.y = (Math.random() - 0.5) * 2.0;
+                        continue;
+                    }
+                }
+                const sx = cx + (s.x / s.z) * scale;
+                const sy = cy + (s.y / s.z) * scale;
+                const px = cx + (s.x / prevZ) * scale;
+                const py = cy + (s.y / prevZ) * scale;
+                if (sx < -30 || sx > w + 30 || sy < -30 || sy > h + 30) continue;
+
+                const tw = 0.72 + 0.28 * Math.sin(t + s.tw);
+                const alpha = Math.max(0.18, Math.min(1, (1.2 - s.z * 0.9) * tw));
+                const r = Math.max(0.7, s.size * (1.25 - s.z * 0.68));
+
+                ctx.strokeStyle = `rgba(${s.hue},${alpha * 0.68})`;
+                ctx.lineWidth = Math.max(0.7, r * 0.55);
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+                ctx.stroke();
+
+                ctx.fillStyle = `rgba(${s.hue},${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, r * 0.62, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Sharp distant diverse planets around outer perimeter
+            for (let i = 0; i < planets.length; i++) {
+                const p = planets[i];
+                if (!reduced) {
+                    p.z -= 0.00075;
+                    if (p.z <= 0.35) p.z = 1.25;
+                }
+                const px = cx + (p.x / p.z) * scale * 0.56;
+                const py = cy + (p.y / p.z) * scale * 0.52;
+                const pr = p.r / p.z;
+                const alpha = Math.max(0.32, Math.min(0.98, 1.3 - p.z * 0.55));
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                const pg = ctx.createRadialGradient(px - pr * 0.32, py - pr * 0.32, pr * 0.08, px, py, pr);
+                pg.addColorStop(0, p.c1);
+                pg.addColorStop(1, p.c2);
+                ctx.fillStyle = pg;
+                ctx.beginPath();
+                ctx.arc(px, py, Math.max(2, pr), 0, Math.PI * 2);
+                ctx.fill();
+
+                if (p.ring && ctx.ellipse) {
+                    ctx.strokeStyle = p.ringColor || 'rgba(253,224,71,0.65)';
+                    ctx.lineWidth = Math.max(1.5, pr * 0.13);
+                    ctx.beginPath();
+                    ctx.ellipse(px, py, pr * 1.9, pr * 0.42, -0.28, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Golden comet streaks
+            if (!reduced) {
+                for (let i = 0; i < comets.length; i++) {
+                    const c = comets[i];
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.life += 0.0065;
+                    if (c.life > 1.2) {
+                        c.life = 0;
+                        c.x = (Math.random() - 0.5) * 0.9;
+                        c.y = -0.58;
+                    }
+                    const sx = cx + c.x * w;
+                    const sy = cy + c.y * h;
+                    const alpha = Math.max(0, Math.sin(Math.min(1, c.life) * Math.PI) * 0.85);
+                    const cg = ctx.createLinearGradient(sx, sy, sx - c.vx * 18000, sy - c.vy * 18000);
+                    cg.addColorStop(0, `rgba(254, 240, 138, ${alpha})`);
+                    cg.addColorStop(1, 'transparent');
+                    ctx.strokeStyle = cg;
+                    ctx.lineWidth = 2.0;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx - c.vx * 18000, sy - c.vy * 18000);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function loop(ts) {
+            if (!isIntroVisible()) { warpRunning = false; rafId = null; return; }
+            draw(ts || 0);
+            if (!reduced && typeof window.requestAnimationFrame === 'function') {
+                rafId = window.requestAnimationFrame(loop);
+            }
+        }
+
+        window.__v54StartWarp = function() { if (warpRunning) return; warpRunning = true; loop(0); };
+        window.__v54StopWarp = function() {
+            warpRunning = false;
+            if (rafId && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        };
+        if (isIntroVisible()) window.__v54StartWarp();
+    }
+
+    function hookV54() {
+        if (window.__v54Hooked) return;
+        window.__v54Hooked = true;
+        if (typeof window.setV16IntroLang === 'function') {
+            const orig = window.setV16IntroLang;
+            window.setV16IntroLang = function(l) {
+                const res = orig.apply(this, arguments);
+                if (V54_LINES[l]) { lang = l; autoDone = false; playLine(0); }
+                return res;
+            };
+        }
+        if (typeof window.replayV16Intro === 'function') {
+            const orig = window.replayV16Intro;
+            window.replayV16Intro = function() {
+                autoDone = false;
+                const res = orig.apply(this, arguments);
+                moveLangBarBottom();
+                ensurePortalEngraving();
+                if (typeof window.__v54StartWarp === 'function') window.__v54StartWarp();
+                playLine(0);
+                return res;
+            };
+        }
+        if (typeof window.closeV16Intro === 'function') {
+            const orig = window.closeV16Intro;
+            window.closeV16Intro = function() {
+                clearTimers();
+                if (typeof window.__v54StopWarp === 'function') window.__v54StopWarp();
+                return orig.apply(this, arguments);
+            };
+        }
+    }
+
+    function initV54() {
+        moveLangBarBottom();
+        ensurePortalEngraving();
+        ensurePhraseEl();
+        initV54WarpCanvas();
+        hookV54();
+        try {
+            const saved = localStorage.getItem('wpu_v16_intro_lang');
+            if (saved && V54_LINES[saved]) lang = saved;
+        } catch (_) {}
+        if (isIntroVisible()) playLine(0);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV54);
+    } else {
+        initV54();
+    }
+    setTimeout(() => { moveLangBarBottom(); ensurePortalEngraving(); }, 300);
 })();
 </script>
 
