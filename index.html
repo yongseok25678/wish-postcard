@@ -5619,6 +5619,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link id="v50WebFonts" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body class="flex flex-col justify-between min-h-screen">
     <!-- =========================================================================
@@ -21332,11 +21333,13 @@
     font-weight: 700 !important;
 }
 #v16IntroTitle {
-    background: linear-gradient(135deg, #ffffff 0%, #fef08a 48%, #a5f3fc 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent !important;
-    filter: drop-shadow(0 4px 24px rgba(253, 224, 71, 0.35));
+    color: #fef9c3 !important;
+    -webkit-text-fill-color: #fef9c3 !important;
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    text-shadow: 0 3px 18px rgba(7, 11, 43, 0.85), 0 0 24px rgba(253, 224, 71, 0.35) !important;
+    filter: none !important;
 }
 #v16IntroSub {
     color: #f8fafc !important;
@@ -21625,14 +21628,21 @@ button[onclick*="selectV18FilmPlanet"],
         setOpeningClean(false);
     }
 
-    window.toggleV42Menu = function() {
+    window.toggleV42Menu = function(forceOpen) {
         revealV42Controls();
+        const drawer = document.getElementById('v17MenuDrawer');
+        const back = document.getElementById('v17MenuBackdrop');
+        const isOpen = drawer ? drawer.classList.contains('is-open') : false;
+        const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : !isOpen;
         if (typeof toggleV17Menu === 'function') {
-            try { toggleV17Menu(); } catch (_) {}
+            try { toggleV17Menu(nextOpen); } catch (_) {}
         }
+        // Always ensure DOM class state matches nextOpen even if closure differs
+        if (drawer) drawer.classList.toggle('is-open', nextOpen);
+        if (back) back.classList.toggle('is-open', nextOpen);
         const sanc = document.getElementById('sanctuaryModal');
-        if (sanc && !sanc.classList.contains('hidden')) {
-            sanc.classList.toggle('v42-sanc-ui-open');
+        if (sanc && !sanc.classList.contains('hidden') && !nextOpen) {
+            sanc.classList.remove('v42-sanc-ui-open');
         }
     };
 
@@ -23861,6 +23871,436 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
     } else {
         initV49();
     }
+})();
+</script>
+
+
+<style id="v50FixesCss">
+/* ============================================================
+   v50 Fix 1: First Entry Screen (#v16IntroOverlay) Crystal-Clear
+   Text, Icons & Always-Visible Owner Admin Button
+   ============================================================ */
+#v16IntroOverlay {
+    font-family: 'Noto Sans KR', 'Plus Jakarta Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif !important;
+    z-index: 9999 !important;
+}
+#v16IntroOverlay .v16-starfield,
+#v16IntroOverlay .v16-orbit-ring {
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+#v16IntroOverlay > *:not(.v16-starfield):not(.v16-orbit-ring):not(#v50IntroAdminBtn) {
+    position: relative !important;
+    z-index: 10 !important;
+}
+/* Protect all non-icon text from missing-font or Pretendard override */
+#v16IntroOverlay :not(i):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+    font-family: 'Noto Sans KR', 'Plus Jakarta Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+}
+/* Restore FontAwesome 6 icon glyph inside #v16BeatIcon */
+#v16IntroOverlay i.fa-solid,
+#v16IntroOverlay i.fa-regular,
+#v16IntroOverlay i.fa-brands,
+#v16BeatIconGlyph {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+    font-style: normal !important;
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    font-size: 28px !important;
+    line-height: 1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: inline-block !important;
+}
+#v16IntroOverlay .v16-lang-chip {
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+#v16IntroOverlay .v16-lang-chip.is-active {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+#v16IntroKicker {
+    font-family: 'Outfit', 'Space Grotesk', 'Noto Sans KR', system-ui, sans-serif !important;
+    color: #a5f3fc !important;
+    -webkit-text-fill-color: #a5f3fc !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2em !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: 0 2px 14px rgba(103, 232, 249, 0.55) !important;
+}
+#v16IntroTitle {
+    font-family: 'Noto Sans KR', 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important;
+    color: #fef9c3 !important;
+    -webkit-text-fill-color: #fef9c3 !important;
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    font-size: clamp(22px, 3.6vw, 38px) !important;
+    font-weight: 800 !important;
+    line-height: 1.38 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    text-shadow: 0 3px 20px rgba(7, 11, 43, 0.9), 0 0 22px rgba(253, 224, 71, 0.35) !important;
+}
+#v16IntroSub {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    font-size: clamp(13px, 1.8vw, 16px) !important;
+    font-weight: 500 !important;
+    line-height: 1.62 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: 0 2px 12px rgba(7, 11, 43, 0.85) !important;
+}
+#v16EnterBtn {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    line-height: 1.25 !important;
+}
+#v16SkipBtn {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    line-height: 1.25 !important;
+}
+/* Compact always-visible Owner Admin button on #v16IntroOverlay */
+#v50IntroAdminBtn {
+    position: fixed !important;
+    top: 16px !important;
+    right: 16px !important;
+    z-index: 30 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 7px 13px !important;
+    border-radius: 9999px !important;
+    background: linear-gradient(135deg, rgba(15, 23, 66, 0.88), rgba(76, 29, 149, 0.82)) !important;
+    border: 1px solid rgba(253, 224, 71, 0.65) !important;
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 6px 22px rgba(7, 11, 43, 0.55), 0 0 16px rgba(253, 224, 71, 0.22) !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: transform 0.16s ease, border-color 0.16s ease !important;
+}
+#v50IntroAdminBtn:hover {
+    transform: translateY(-1px) scale(1.04) !important;
+    border-color: rgba(254, 249, 195, 0.95) !important;
+}
+/* Ensure Owner Sovereign Room opens ON TOP of #v16IntroOverlay */
+#v49OwnerRoomOverlay {
+    z-index: 100020 !important;
+}
+
+/* ============================================================
+   v50 Fix 2: Top-Right Menu Button & Drawer Stacking / Toggling
+   ============================================================ */
+#v17MenuBackdrop {
+    z-index: 99994 !important;
+}
+#v17MenuBackdrop.is-open {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+#v17MenuDrawer {
+    z-index: 99995 !important;
+    pointer-events: auto !important;
+}
+#v17MenuDrawer.is-open {
+    transform: translateX(0) !important;
+}
+#v42MenuToggleBtn {
+    z-index: 99996 !important;
+    pointer-events: auto !important;
+}
+
+/* ============================================================
+   v50 Fix 3: Tiny Translucent Bottom-Left Back/Forward Capsule
+   ============================================================ */
+#v50CornerNav {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 99990;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.48);
+    pointer-events: auto;
+}
+#v50CornerNav button {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    padding: 0;
+}
+#v50CornerNav button:hover:not(:disabled) {
+    background: rgba(253, 224, 71, 0.22);
+    color: #fef08a;
+}
+#v50CornerNav button:disabled {
+    opacity: 0.32;
+    cursor: default;
+}
+</style>
+
+<div id="v50CornerNav" role="navigation" aria-label="화면 이전/다음 이동">
+    <button type="button" id="v50NavBackBtn" onclick="window.v50NavBack()" title="이전 화면" aria-label="이전 화면">←</button>
+    <button type="button" id="v50NavFwdBtn" onclick="window.v50NavForward()" title="다음 화면" aria-label="다음 화면">→</button>
+</div>
+
+<script id="v50FixesScript">
+(function() {
+    // 1. Ensure sleek 👑 관리자 button is always inside #v16IntroOverlay
+    function ensureV50IntroAdminBtn() {
+        const intro = document.getElementById('v16IntroOverlay');
+        if (!intro || document.getElementById('v50IntroAdminBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v50IntroAdminBtn';
+        btn.setAttribute('aria-label', '관리자 방 열기');
+        btn.innerHTML = '<span>👑</span><span>관리자</span>';
+        btn.onclick = function(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (typeof window.openV49OwnerRoom === 'function') {
+                window.openV49OwnerRoom();
+            }
+        };
+        intro.appendChild(btn);
+    }
+
+    // Ensure #v16IntroTitle / #v16IntroSub never sit empty on first render
+    function ensureV50IntroCopyFallback() {
+        const t = document.getElementById('v16IntroTitle');
+        const s = document.getElementById('v16IntroSub');
+        if (t && !String(t.textContent || '').trim()) {
+            t.textContent = '당신의 소망이 우주의 별이 됩니다';
+        }
+        if (s && !String(s.textContent || '').trim()) {
+            s.textContent = '소망 엽서를 쓰고 봉인하여 달과 은하의 금고에 영원히 간직하세요.';
+        }
+    }
+
+    // 2. Real Navigation History Stack for bottom-left ← / → capsule
+    const historyStack = ['intro'];
+    let historyIdx = 0;
+    let isRestoring = false;
+    window.__v50NavHistory = historyStack;
+
+    function updateNavButtons() {
+        const backBtn = document.getElementById('v50NavBackBtn');
+        const fwdBtn = document.getElementById('v50NavFwdBtn');
+        if (backBtn) backBtn.disabled = historyIdx <= 0;
+        if (fwdBtn) fwdBtn.disabled = historyIdx >= historyStack.length - 1;
+    }
+
+    function pushView(view) {
+        if (isRestoring || !view) return;
+        if (historyStack[historyIdx] === view) {
+            updateNavButtons();
+            return;
+        }
+        if (historyIdx < historyStack.length - 1) {
+            historyStack.splice(historyIdx + 1);
+        }
+        historyStack.push(view);
+        if (historyStack.length > 40) {
+            historyStack.shift();
+        }
+        historyIdx = historyStack.length - 1;
+        updateNavButtons();
+    }
+
+    function applyView(view) {
+        isRestoring = true;
+        try {
+            if (view === 'intro') {
+                if (typeof closeSanctuaryModal === 'function') {
+                    const sm = document.getElementById('sanctuaryModal');
+                    if (sm && !sm.classList.contains('hidden')) closeSanctuaryModal();
+                }
+                if (typeof replayV16Intro === 'function') {
+                    replayV16Intro();
+                } else {
+                    const intro = document.getElementById('v16IntroOverlay');
+                    if (intro) intro.classList.remove('v16-hidden');
+                }
+            } else if (view.startsWith('stage:')) {
+                const num = parseInt(view.split(':')[1], 10) || 1;
+                if (typeof closeV16Intro === 'function') {
+                    const intro = document.getElementById('v16IntroOverlay');
+                    if (intro && !intro.classList.contains('v16-hidden')) closeV16Intro(true);
+                }
+                const sm = document.getElementById('sanctuaryModal');
+                if (sm && !sm.classList.contains('hidden') && typeof closeSanctuaryModal === 'function') {
+                    closeSanctuaryModal();
+                }
+                if (typeof showStage === 'function') showStage(num);
+            } else if (view.startsWith('sanctuary:')) {
+                const mode = view.split(':')[1] || 'outdoor';
+                const intro = document.getElementById('v16IntroOverlay');
+                if (intro && !intro.classList.contains('v16-hidden') && typeof closeV16Intro === 'function') {
+                    closeV16Intro(true);
+                }
+                const sm = document.getElementById('sanctuaryModal');
+                if ((!sm || sm.classList.contains('hidden')) && typeof openSanctuaryModal === 'function') {
+                    openSanctuaryModal();
+                }
+                if (mode === 'vault' && typeof openV21VaultModal === 'function') {
+                    openV21VaultModal();
+                } else if (typeof setSanctuaryViewMode === 'function') {
+                    setSanctuaryViewMode(mode);
+                }
+            }
+        } catch (_) {}
+        finally {
+            isRestoring = false;
+            updateNavButtons();
+        }
+    }
+
+    window.v50NavPush = pushView;
+    window.v50NavGo = function(view) {
+        pushView(view);
+        applyView(view);
+    };
+    window.v50NavBack = function() {
+        if (historyIdx <= 0) return;
+        historyIdx -= 1;
+        applyView(historyStack[historyIdx]);
+    };
+    window.v50NavForward = function() {
+        if (historyIdx >= historyStack.length - 1) return;
+        historyIdx += 1;
+        applyView(historyStack[historyIdx]);
+    };
+
+    function wrapNavHooks() {
+        if (window.__v50NavWrapped) return;
+        window.__v50NavWrapped = true;
+
+        if (typeof window.closeV16Intro === 'function') {
+            const orig = window.closeV16Intro;
+            window.closeV16Intro = function() {
+                const res = orig.apply(this, arguments);
+                pushView('stage:1');
+                return res;
+            };
+        }
+        if (typeof window.replayV16Intro === 'function') {
+            const orig = window.replayV16Intro;
+            window.replayV16Intro = function() {
+                const res = orig.apply(this, arguments);
+                pushView('intro');
+                return res;
+            };
+        }
+        if (typeof window.showStage === 'function') {
+            const orig = window.showStage;
+            window.showStage = function(n) {
+                const res = orig.apply(this, arguments);
+                if (n >= 1 && n <= 4) pushView('stage:' + n);
+                return res;
+            };
+        }
+        if (typeof window.openSanctuaryModal === 'function') {
+            const orig = window.openSanctuaryModal;
+            window.openSanctuaryModal = function() {
+                const res = orig.apply(this, arguments);
+                pushView('sanctuary:outdoor');
+                return res;
+            };
+        }
+        if (typeof window.closeSanctuaryModal === 'function') {
+            const orig = window.closeSanctuaryModal;
+            window.closeSanctuaryModal = function() {
+                const res = orig.apply(this, arguments);
+                pushView('stage:1');
+                return res;
+            };
+        }
+        if (typeof window.setSanctuaryViewMode === 'function') {
+            const orig = window.setSanctuaryViewMode;
+            window.setSanctuaryViewMode = function(mode) {
+                const res = orig.apply(this, arguments);
+                if (mode === 'outdoor' || mode === 'indoor' || mode === 'vault') {
+                    pushView('sanctuary:' + mode);
+                }
+                return res;
+            };
+        }
+        if (typeof window.openV21VaultModal === 'function') {
+            const orig = window.openV21VaultModal;
+            window.openV21VaultModal = function() {
+                const res = orig.apply(this, arguments);
+                pushView('sanctuary:vault');
+                return res;
+            };
+        }
+    }
+
+    function initV50() {
+        ensureV50IntroAdminBtn();
+        ensureV50IntroCopyFallback();
+        wrapNavHooks();
+        // Sync initial view state if intro already hidden
+        const intro = document.getElementById('v16IntroOverlay');
+        if (!intro || intro.classList.contains('v16-hidden') || intro.style.display === 'none') {
+            historyStack[0] = 'stage:1';
+            historyIdx = 0;
+        }
+        updateNavButtons();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV50);
+    } else {
+        initV50();
+    }
+    setTimeout(initV50, 250);
 })();
 </script>
 
