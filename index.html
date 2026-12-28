@@ -5614,6 +5614,11 @@
             }
         };
     </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body class="flex flex-col justify-between min-h-screen">
     <!-- =========================================================================
@@ -22677,6 +22682,448 @@ body:not(.v44-dock-visible) #v20AutoBar {
     }
 })();
 </script>
+
+
+<!-- ============================================================
+     WISH-POSTCARD UNIVERSALEON v47 — Ultra-Clean Vault & 14-Planet Grand Symphony Engine
+     ============================================================ -->
+<style id="v47CleanVaultCss">
+/* Force-hide ALL remaining red-circled bars/badges on Vault (image_8ff69f.jpg) & across views */
+#sanctuaryModal:not(.v42-sanc-ui-open) #sanctuaryPlanetSwitcher,
+#sanctuaryModal:not(.v42-sanc-ui-open) #sanctuaryModalHeader,
+#sanctuaryModal:not(.v42-sanc-ui-open) #sanctuaryTerritoryBadge,
+#sanctuaryModal:not(.v42-sanc-ui-open) .sanc-tab-bar,
+#sanctuaryModal:not(.v42-sanc-ui-open) #v28VaultSubHeader,
+#sanctuaryModal:not(.v42-sanc-ui-open) button[onclick*="toggleVaultLockState"],
+#sanctuaryModal:not(.v42-sanc-ui-open) button[onclick*="startBiometricVaultScan"]:not(.v28-scan-pad):not([class*="palm"]):not([class*="scan-pad"]),
+#sanctuaryModal:not(.v42-sanc-ui-open) #v28VaultScanPercent,
+#sanctuaryModal:not(.v42-sanc-ui-open) #v28ScanLabel,
+#sanctuaryModal:not(.v42-sanc-ui-open) .v28-scan-status,
+#sanctuaryModal:not(.v42-sanc-ui-open) .v28-scan-caption,
+#v28VaultViewport .v28-scan-caption,
+#v28VaultViewport button[onclick*="startBiometricVaultScan"]:not(.v28-scan-pad),
+#sanctuaryModal:not(.v42-sanc-ui-open) ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+/* Keep full-bleed scrollbar-free vault viewport */
+#sanctuaryModal,
+#sanctuaryVaultView,
+#v28VaultViewport {
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+}
+/* Music controls inside 메뉴 drawer */
+.v47-music-box {
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(15, 23, 66, 0.85), rgba(76, 29, 149, 0.55));
+    border: 1px solid rgba(103, 232, 249, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.v47-music-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.v47-music-btn {
+    padding: 5px 12px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(253, 224, 71, 0.9), rgba(103, 232, 249, 0.85));
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+}
+.v47-vol-slider {
+    width: 100%;
+    accent-color: #fde047;
+    cursor: pointer;
+}
+</style>
+
+<script id="v47SymphonyScript">
+(function() {
+    // 14 genuinely distinct uplifting, hopeful, grand orchestral planet arrangements
+    const V47_ARRANGEMENTS = {
+        moon:           { name: 'Moon · Serene Crystalline',     bpm: 92,  chords: [[261.63,329.63,392.00,493.88],[220.00,261.63,329.63,392.00],[174.61,220.00,261.63,329.63],[196.00,246.94,293.66,392.00]], brass: 0.22, strings: 0.40, arp: 0.38, choir: 0.25, timp: 0.14 },
+        venus:          { name: 'Venus · Rose-Gold Lydian',      bpm: 98,  chords: [[174.61,220.00,261.63,329.63],[196.00,246.94,293.66,392.00],[220.00,261.63,329.63,440.00],[261.63,329.63,392.00,493.88]], brass: 0.20, strings: 0.45, arp: 0.42, choir: 0.30, timp: 0.12 },
+        mars:           { name: 'Mars · Heroic Horizon',         bpm: 114, chords: [[293.66,369.99,440.00],[220.00,277.18,329.63],[246.94,293.66,369.99],[196.00,246.94,293.66]], brass: 0.42, strings: 0.38, arp: 0.28, choir: 0.22, timp: 0.30 },
+        mercury:        { name: 'Mercury · Radiant Solar',       bpm: 122, chords: [[220.00,277.18,329.63],[293.66,369.99,440.00],[329.63,415.30,493.88],[220.00,277.18,329.63]], brass: 0.30, strings: 0.34, arp: 0.48, choir: 0.20, timp: 0.24 },
+        jupiter:        { name: 'Jupiter · Majestic Brass',      bpm: 106, chords: [[196.00,246.94,293.66,392.00],[261.63,329.63,392.00,493.88],[293.66,369.99,440.00,587.33],[196.00,246.94,293.66,493.88]], brass: 0.46, strings: 0.42, arp: 0.24, choir: 0.34, timp: 0.32 },
+        saturn:         { name: 'Saturn · Imperial Cathedral',   bpm: 96,  chords: [[311.13,392.00,466.16],[233.08,293.66,349.23],[261.63,311.13,392.00],[207.65,261.63,311.13]], brass: 0.38, strings: 0.42, arp: 0.34, choir: 0.40, timp: 0.22 },
+        uranus:         { name: 'Uranus · Ethereal Aurora',      bpm: 100, chords: [[329.63,415.30,493.88],[277.18,329.63,415.30],[220.00,277.18,329.63],[246.94,311.13,369.99]], brass: 0.18, strings: 0.44, arp: 0.46, choir: 0.36, timp: 0.12 },
+        neptune:        { name: 'Neptune · Sapphire Soar',       bpm: 108, chords: [[233.08,293.66,349.23],[174.61,220.00,261.63],[196.00,233.08,293.66],[155.56,196.00,233.08]], brass: 0.32, strings: 0.46, arp: 0.40, choir: 0.32, timp: 0.24 },
+        pluto:          { name: 'Pluto · Hopeful Wonder',        bpm: 94,  chords: [[207.65,261.63,311.13],[155.56,196.00,233.08],[174.61,207.65,261.63],[138.59,174.61,207.65]], brass: 0.20, strings: 0.44, arp: 0.42, choir: 0.34, timp: 0.14 },
+        alpha_centauri: { name: 'Alpha Centauri · Twin-Sun',     bpm: 118, chords: [[293.66,369.99,440.00,554.37],[329.63,415.30,493.88,659.25],[246.94,293.66,369.99,440.00],[196.00,246.94,293.66,392.00]], brass: 0.44, strings: 0.40, arp: 0.36, choir: 0.32, timp: 0.28 },
+        sirius:         { name: 'Sirius · Diamond Brilliance',   bpm: 124, chords: [[246.94,311.13,369.99,493.88],[329.63,415.30,493.88,622.25],[369.99,466.16,554.37,659.25],[246.94,311.13,369.99,493.88]], brass: 0.34, strings: 0.42, arp: 0.50, choir: 0.38, timp: 0.22 },
+        orion_nebula:   { name: 'Orion Nebula · Mythic Awe',     bpm: 104, chords: [[164.81,207.65,246.94,329.63],[220.00,277.18,329.63,415.30],[246.94,311.13,369.99,493.88],[207.65,246.94,311.13,415.30]], brass: 0.40, strings: 0.48, arp: 0.34, choir: 0.44, timp: 0.28 },
+        ewha_blossom:   { name: 'Ewha Blossom · Spring Triumph', bpm: 102, chords: [[196.00,246.94,293.66,369.99],[220.00,261.63,329.63,392.00],[246.94,293.66,369.99,493.88],[261.63,329.63,392.00,493.88]], brass: 0.22, strings: 0.46, arp: 0.48, choir: 0.32, timp: 0.16 },
+        galaxy_edge:    { name: 'Galaxy Edge · Sovereign Finale',bpm: 112, chords: [[261.63,329.63,392.00,493.88],[293.66,369.99,440.00,587.33],[329.63,415.30,493.88,659.25],[261.63,329.63,392.00,523.25]], brass: 0.50, strings: 0.50, arp: 0.44, choir: 0.48, timp: 0.36 }
+    };
+
+    const KEY_ALIAS = {
+        alpha: 'alpha_centauri',
+        orion: 'orion_nebula',
+        ewha: 'ewha_blossom',
+        galaxy: 'galaxy_edge'
+    };
+
+    function normalizeKey(k) {
+        const s = String(k || 'moon').toLowerCase().replace(/[^a-z_]/g, '');
+        if (V47_ARRANGEMENTS[s]) return s;
+        if (KEY_ALIAS[s]) return KEY_ALIAS[s];
+        return Object.keys(V47_ARRANGEMENTS).find(x => s.includes(x.split('_')[0])) || 'moon';
+    }
+
+    const state = {
+        ctx: null,
+        masterGain: null,
+        playing: false,
+        volume: 0.42,
+        planetKey: 'moon',
+        timer: null,
+        barIdx: 0
+    };
+
+    function ensureAudio() {
+        if (state.ctx) return true;
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            state.ctx = new AC();
+            state.masterGain = state.ctx.createGain();
+            state.masterGain.gain.setValueAtTime(state.volume, state.ctx.currentTime);
+            state.masterGain.connect(state.ctx.destination);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function playChordBar() {
+        if (!state.playing || !state.ctx || !state.masterGain) return;
+        const arr = V47_ARRANGEMENTS[state.planetKey] || V47_ARRANGEMENTS.moon;
+        const chord = arr.chords[state.barIdx % arr.chords.length];
+        const beatSec = 60 / arr.bpm;
+        const barSec = beatSec * 4;
+        const t0 = state.ctx.currentTime;
+
+        try {
+            // 1. Warm Strings + Choir Pad
+            chord.forEach((freq, i) => {
+                const osc = state.ctx.createOscillator();
+                const g = state.ctx.createGain();
+                osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(freq, t0);
+                const amp = (arr.strings * 0.045) + (arr.choir * 0.02);
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(amp, t0 + barSec * 0.25);
+                g.gain.linearRampToValueAtTime(0.0001, t0 + barSec * 0.98);
+                osc.connect(g); g.connect(state.masterGain);
+                osc.start(t0); osc.stop(t0 + barSec);
+            });
+
+            // 2. Heroic Warm Brass/French Horn swell (fundamental octave)
+            const rootOsc = state.ctx.createOscillator();
+            const rootGain = state.ctx.createGain();
+            rootOsc.type = 'sawtooth';
+            rootOsc.frequency.setValueAtTime(chord[0] * 0.5, t0);
+            const filter = state.ctx.createBiquadFilter ? state.ctx.createBiquadFilter() : null;
+            rootGain.gain.setValueAtTime(0.0001, t0);
+            rootGain.gain.linearRampToValueAtTime(arr.brass * 0.055, t0 + barSec * 0.35);
+            rootGain.gain.linearRampToValueAtTime(0.0001, t0 + barSec * 0.96);
+            if (filter) {
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(620, t0);
+                rootOsc.connect(filter); filter.connect(rootGain);
+            } else {
+                rootOsc.connect(rootGain);
+            }
+            rootGain.connect(state.masterGain);
+            rootOsc.start(t0); rootOsc.stop(t0 + barSec);
+
+            // 3. Sparkling Celesta / Harp Arpeggio
+            for (let step = 0; step < 4; step++) {
+                const nf = chord[step % chord.length] * 2;
+                const nt = t0 + step * beatSec;
+                const ao = state.ctx.createOscillator();
+                const ag = state.ctx.createGain();
+                ao.type = 'sine';
+                ao.frequency.setValueAtTime(nf, nt);
+                ag.gain.setValueAtTime(0.0001, nt);
+                ag.gain.linearRampToValueAtTime(arr.arp * 0.06, nt + 0.02);
+                ag.gain.linearRampToValueAtTime(0.0001, nt + beatSec * 0.9);
+                ao.connect(ag); ag.connect(state.masterGain);
+                ao.start(nt); ao.stop(nt + beatSec);
+            }
+
+            // 4. Gentle Optimistic Timpani Pulse
+            const timpOsc = state.ctx.createOscillator();
+            const timpGain = state.ctx.createGain();
+            timpOsc.type = 'sine';
+            timpOsc.frequency.setValueAtTime(chord[0] * 0.25, t0);
+            if (timpOsc.frequency.exponentialRampToValueAtTime) {
+                timpOsc.frequency.exponentialRampToValueAtTime(Math.max(40, chord[0] * 0.16), t0 + 0.32);
+            }
+            timpGain.gain.setValueAtTime(arr.timp * 0.09, t0);
+            timpGain.gain.linearRampToValueAtTime(0.0001, t0 + 0.38);
+            timpOsc.connect(timpGain); timpGain.connect(state.masterGain);
+            timpOsc.start(t0); timpOsc.stop(t0 + 0.42);
+        } catch (_) {}
+
+        state.barIdx++;
+        state.timer = setTimeout(playChordBar, Math.round(barSec * 1000));
+    }
+
+    window.V47Symphony = {
+        arrangements: V47_ARRANGEMENTS,
+        count: Object.keys(V47_ARRANGEMENTS).length,
+        getCurrentKey: () => state.planetKey,
+        isPlaying: () => state.playing,
+        setPlanet(key) {
+            state.planetKey = normalizeKey(key);
+            state.barIdx = 0;
+            const lbl = document.getElementById('v47MusicLabel');
+            if (lbl) lbl.textContent = V47_ARRANGEMENTS[state.planetKey].name;
+            if (state.playing) {
+                if (state.timer) clearTimeout(state.timer);
+                playChordBar();
+            }
+        },
+        setVolume(v) {
+            state.volume = Math.max(0, Math.min(1, Number(v) || 0));
+            if (state.masterGain && state.ctx) {
+                try { state.masterGain.gain.setValueAtTime(state.volume, state.ctx.currentTime); } catch (_) {}
+            }
+        },
+        start(planetKey) {
+            if (planetKey) state.planetKey = normalizeKey(planetKey);
+            if (!ensureAudio()) return false;
+            try { if (state.ctx.resume) state.ctx.resume(); } catch (_) {}
+            state.playing = true;
+            if (state.timer) clearTimeout(state.timer);
+            playChordBar();
+            updateMusicBtn();
+            return true;
+        },
+        stop() {
+            state.playing = false;
+            if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+            updateMusicBtn();
+        },
+        toggle() {
+            if (state.playing) this.stop();
+            else this.start();
+        }
+    };
+
+    function updateMusicBtn() {
+        const btn = document.getElementById('v47MusicToggleBtn');
+        if (btn) btn.textContent = state.playing ? '🔊 음악 끄기' : '🎵 음악 켜기';
+    }
+
+    // Hide remaining dynamic stray bottom pill / scan text badges on Vault screen
+    function cleanStrayVaultText() {
+        try {
+            document.querySelectorAll('div, nav, button, span').forEach(el => {
+                if (el.id === 'v17MenuDrawer' || el.id === 'v42MenuToggleBtn') return;
+                const txt = (el.textContent || '').replace(/\s+/g, '');
+                if ((txt === '0%·스캔대기' || txt === '손바닥지문·홍채생체스캔으로금고열기') && el.children.length === 0) {
+                    el.style.setProperty('display', 'none', 'important');
+                }
+                if (txt.includes('외부') && txt.includes('실내') && txt.includes('금고') && txt.includes('황금책') && txt.length < 40) {
+                    el.style.setProperty('display', 'none', 'important');
+                }
+            });
+        } catch (_) {}
+    }
+
+    function enrichV47Menu() {
+        const drawer = document.getElementById('v17MenuDrawer');
+        if (!drawer || document.getElementById('v47MusicPanel')) return;
+        const box = document.createElement('div');
+        box.id = 'v47MusicPanel';
+        box.className = 'v47-music-box mt-3';
+        box.innerHTML = `
+            <div class="v47-music-row">
+                <span id="v47MusicLabel" style="font-size:11px;font-weight:700;color:#fef9c3;">${V47_ARRANGEMENTS.moon.name}</span>
+                <button type="button" id="v47MusicToggleBtn" class="v47-music-btn">🎵 음악 켜기</button>
+            </div>
+            <input type="range" id="v47VolSlider" class="v47-vol-slider" min="0" max="1" step="0.05" value="0.42" aria-label="음악 볼륨" />
+            <button type="button" class="v17-drawer-item" style="margin-top:2px;" onclick="toggleV17Menu(false); if(typeof toggleVaultLockState==='function')toggleVaultLockState();">
+                <span>🔐 금고 잠그기 / 다시 스캔하기</span>
+            </button>
+        `;
+        drawer.insertBefore(box, drawer.children[1] || null);
+        const tbtn = document.getElementById('v47MusicToggleBtn');
+        if (tbtn) tbtn.addEventListener('click', () => window.V47Symphony.toggle());
+        const sl = document.getElementById('v47VolSlider');
+        if (sl) sl.addEventListener('input', (e) => window.V47Symphony.setVolume(e.target.value));
+    }
+
+    function hookV46PlanetSwitch() {
+        if (typeof window.v46ApplyPlanetVisual === 'function' && !window.v46ApplyPlanetVisual._v47Hooked) {
+            const orig = window.v46ApplyPlanetVisual;
+            const wrapped = function(arg) {
+                orig.apply(this, arguments);
+                try { window.V47Symphony.setPlanet(arg); } catch (_) {}
+            };
+            wrapped._v47Hooked = true;
+            window.v46ApplyPlanetVisual = wrapped;
+        }
+    }
+
+    function initV47() {
+        enrichV47Menu();
+        hookV46PlanetSwitch();
+        cleanStrayVaultText();
+        setTimeout(cleanStrayVaultText, 1200);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV47);
+    } else {
+        initV47();
+    }
+})();
+</script>
+
+
+<style id="v47ManualCss">
+/* Global clean-viewport guarantee across Intro, Outside, Inside, Vault, Golden Book, Voyage */
+body:not(.v47-hints-open) .v23-privacy-note,
+body:not(.v47-hints-open) #v28VaultBookHint,
+body:not(.v47-hints-open) #v18FilmHeaderMeta,
+body:not(.v47-hints-open) #heroFlightStatus {
+    display: none !important;
+}
+.v47-manual-details {
+    margin-top: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(253, 224, 71, 0.32);
+    background: rgba(15, 23, 66, 0.72);
+    overflow: hidden;
+}
+.v47-manual-summary {
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fef08a;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.v47-manual-list {
+    padding: 0 12px 10px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #e2e8f0;
+}
+.v47-manual-list li {
+    list-style: none;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(30, 41, 90, 0.55);
+    border-left: 2px solid #67e8f9;
+}
+</style>
+<script id="v47ManualScript">
+(function() {
+    function mountV47Manual() {
+        const drawer = document.getElementById('v17MenuDrawer');
+        if (!drawer || document.getElementById('v47ManualSection')) return;
+        const wrap = document.createElement('details');
+        wrap.id = 'v47ManualSection';
+        wrap.className = 'v47-manual-details';
+        wrap.innerHTML = `
+            <summary class="v47-manual-summary">
+                <span>📖 사용 안내 / 매뉴얼</span>
+                <span>▾</span>
+            </summary>
+            <ul class="v47-manual-list">
+                <li><strong>1. 엽서 작성·자동 봉인</strong> — 소망을 적고 3단계로 이동하면 왁스 인장이 자동으로 봉인됩니다.</li>
+                <li><strong>2. 행성 선택·이메일 인증 카드</strong> — 14개 행성 중 목적지를 선택해 발송하면 VVIP 인증 카드가 발급됩니다.</li>
+                <li><strong>3. 앞·뒤·좌·우 드래그 탐색</strong> — 기지 밖·실내 화면을 마우스/터치로 드래그하거나 휠로 확대·축소할 수 있습니다(더블클릭 초기화).</li>
+                <li><strong>4. 황금 금고 통로 입장</strong> — 실내 우측의 황금 원형 문을 클릭하면 통로 이동 → 자동문 개방 → 생체 스캔으로 이어집니다.</li>
+                <li><strong>5. 황금 책·에메랄드 다이아</strong> — 보관된 소망은 중앙 황금 책과 주변 다이아로 표시되며, 달성 시 에메랄드빛으로 빛납니다.</li>
+                <li><strong>6. 행성별 오케스트라 감상</strong> — 메뉴 상단에서 14개 행성 고유 음악을 켜거나 끄고 볼륨을 조절할 수 있습니다.</li>
+            </ul>
+        `;
+        drawer.appendChild(wrap);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountV47Manual);
+    } else {
+        mountV47Manual();
+    }
+})();
+</script>
+
+
+<style id="v47TypographyCss">
+:root {
+    --v47-font-sans: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    --v47-font-display: "Outfit", "Space Grotesk", "Pretendard", "Noto Sans KR", sans-serif;
+}
+#v16IntroOverlay,
+#v16IntroOverlay *,
+#voyageTitle,
+#voyageSub,
+#step4,
+#step4 *,
+#v42DestToggleBtn,
+#v42DestDetailsWrap,
+#v42DestDetailsWrap *,
+#v17MenuDrawer,
+#v17MenuDrawer *,
+#v47ManualSection,
+#v47ManualSection * {
+    font-family: var(--v47-font-sans) !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
+}
+#v16IntroKicker,
+#v16IntroTitle,
+#voyageTitle,
+#v42DestToggleBtn {
+    font-family: var(--v47-font-display) !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.48 !important;
+}
+#v16IntroSub,
+#voyageSub,
+#v47ManualSection li {
+    line-height: 1.62 !important;
+    letter-spacing: -0.005em !important;
+    text-shadow: none !important;
+}
+#v16IntroKicker {
+    letter-spacing: 0.14em !important;
+}
+/* Ensure intro copy & payment/checkout remain 100% visible and razor-sharp */
+#v16IntroTitle,
+#v16IntroSub,
+#voyageTitle,
+#voyageSub,
+#v42DestToggleBtn,
+#launchVoyageBtn {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+</style>
 
 </body>
 </html>
