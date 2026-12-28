@@ -23334,5 +23334,535 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
 })();
 </script>
 
+
+<!-- ============================================================
+     WISH-POSTCARD UNIVERSALEON v49 — Owner Sovereign Control Room (관리자 방)
+     NO secrets stored in client code. Server verifies email + ADMIN_ACCESS_TOKEN.
+     ============================================================ -->
+<style id="v49OwnerRoomCss">
+#v49OwnerBadgeBtn {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    z-index: 9500;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(15, 23, 66, 0.88), rgba(146, 64, 14, 0.72));
+    border: 1px solid rgba(254, 240, 138, 0.72);
+    color: #fef9c3;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(253, 224, 71, 0.25);
+}
+#v49OwnerBadgeBtn.is-visible { display: inline-flex; }
+
+#v49OwnerRoomOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9920;
+    display: none;
+    flex-direction: column;
+    background: linear-gradient(160deg, #050a1f 0%, #0f1738 48%, #091229 100%);
+    color: #f8fafc;
+    font-family: "Pretendard", "Noto Sans KR", -apple-system, sans-serif;
+    overflow: hidden;
+}
+#v49OwnerRoomOverlay.is-open { display: flex; }
+
+.v49-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(253, 224, 71, 0.25);
+    background: rgba(5, 10, 31, 0.85);
+}
+.v49-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.16);
+    background: rgba(10, 18, 48, 0.7);
+}
+.v49-tab-btn {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(103, 232, 249, 0.26);
+    background: rgba(15, 23, 66, 0.65);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.v49-tab-btn.is-active {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #0f172a;
+    border-color: #fef08a;
+}
+.v49-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 28px;
+}
+.v49-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.v49-card {
+    background: rgba(15, 23, 56, 0.82);
+    border: 1px solid rgba(103, 232, 249, 0.22);
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+.v49-kpi-label { font-size: 11px; color: #94a3b8; }
+.v49-kpi-val { font-size: 19px; font-weight: 800; color: #fef08a; margin-top: 4px; }
+.v49-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.v49-table th, .v49-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    text-align: left;
+}
+.v49-table th { color: #fde68a; font-weight: 700; }
+.v49-btn {
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(253, 224, 71, 0.45);
+    background: rgba(30, 41, 90, 0.9);
+    color: #fef9c3;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.v49-btn.primary {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #0f172a;
+    border-color: #fef08a;
+}
+.v49-input, .v49-select, .v49-textarea {
+    background: rgba(9, 15, 38, 0.92);
+    border: 1px solid rgba(103, 232, 249, 0.34);
+    border-radius: 10px;
+    padding: 8px 11px;
+    color: #f8fafc;
+    font-size: 12px;
+}
+.v49-alert {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
+    border: 1px solid rgba(52, 211, 153, 0.65);
+    color: #d1fae5;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: none;
+}
+</style>
+
+<button type="button" id="v49OwnerBadgeBtn" onclick="window.openV49OwnerRoom()">👑 관리자 방</button>
+
+<div id="v49OwnerRoomOverlay" role="dialog" aria-modal="true" aria-label="오너 관리자 방">
+    <div class="v49-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:16px;font-weight:800;color:#fef08a;">👑 오너 관리자 방</span>
+            <span id="v49OwnerEmailChip" style="font-size:11px;color:#67e8f9;"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="v49-btn" onclick="window.v49RefreshSummary()">↻ 새로고침</button>
+            <button type="button" class="v49-btn" onclick="window.v49LockOwner()">관리자 잠그기</button>
+            <button type="button" class="v49-btn" onclick="window.closeV49OwnerRoom()">닫기 ✕</button>
+        </div>
+    </div>
+
+    <div id="v49LoginView" class="v49-body" style="display:flex;align-items:center;justify-content:center;">
+        <div class="v49-card" style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:15px;font-weight:800;color:#fef08a;">오너 인증 (서버 검증)</div>
+            <div style="font-size:11px;color:#94a3b8;line-height:1.5;">보안을 위해 이메일과 <code>ADMIN_ACCESS_TOKEN</code>을 서버에서 검증합니다. 한 번 인증하면 이 기기에서 자동 관리자 방 배지가 표시됩니다.</div>
+            <input id="v49OwnerEmailInput" class="v49-input" type="email" value="yongseok25678@gmail.com" placeholder="오너 이메일" />
+            <div style="position:relative;display:flex;align-items:center;">
+                <input id="v49OwnerTokenInput" class="v49-input" type="password" style="width:100%;padding-right:42px;" placeholder="ADMIN_ACCESS_TOKEN" />
+                <button type="button" onclick="const el=document.getElementById('v49OwnerTokenInput'); if(el) el.type=el.type==='password'?'text':'password';" style="position:absolute;right:8px;background:none;border:none;color:#fde68a;cursor:pointer;font-size:14px;" aria-label="비밀번호 보기">👁</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#cbd5e1;cursor:pointer;">
+                <input type="radio" name="v49LoginMode" id="v49ModeSecure" value="secure" checked onchange="window.v49SetLoginMode('secure')" />
+                <span>보안 모드 (매번 비밀번호 입력 · 기본)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#fde68a;cursor:pointer;">
+                <input type="radio" name="v49LoginMode" id="v49ModeAuto" value="auto" onchange="window.v49SetLoginMode('auto')" />
+                <span>자동 로그인 유지 (개인 기기 전용)</span>
+            </label>
+            <button type="button" class="v49-btn primary" onclick="window.v49AuthenticateOwner()">인증 후 관리자 방 입장</button>
+            <div id="v49LoginMsg" style="font-size:11px;color:#fca5a5;"></div>
+        </div>
+    </div>
+
+    <div id="v49DashView" style="display:none;flex:1;flex-direction:column;overflow:hidden;">
+        <div class="v49-tabs">
+            <button type="button" class="v49-tab-btn is-active" data-v49-tab="live" onclick="window.v49SwitchTab('live')">실시간 현황 · 알림</button>
+            <button type="button" class="v49-tab-btn" data-v49-tab="requests" onclick="window.v49SwitchTab('requests')">고객 요청 · 메일</button>
+            <button type="button" class="v49-tab-btn" data-v49-tab="payments" onclick="window.v49SwitchTab('payments')">결제 · 암호화폐 지갑</button>
+            <button type="button" class="v49-tab-btn" data-v49-tab="tax" onclick="window.v49SwitchTab('tax')">일·주·월·년 정산 · 세무</button>
+            <button type="button" class="v49-tab-btn" data-v49-tab="health" onclick="window.v49SwitchTab('health')">운영 점검 · 예방</button>
+            <button type="button" class="v49-tab-btn" data-v49-tab="notes" onclick="window.v49SwitchTab('notes')">실시간 의견 보드</button>
+        </div>
+        <div class="v49-body">
+            <div id="v49LiveAlertBanner" class="v49-alert"></div>
+            <div id="v49TabContent"></div>
+        </div>
+    </div>
+</div>
+
+<script id="v49OwnerRoomScript">
+(function() {
+    const STORAGE_KEY = 'wpu_v49_owner_session';
+    const MODE_KEY = 'wpu_v49_login_mode';
+    function getLoginMode() {
+        try { return localStorage.getItem(MODE_KEY) === 'auto' ? 'auto' : 'secure'; } catch (_) { return 'secure'; }
+    }
+    window.v49SetLoginMode = function(mode) {
+        const m = mode === 'auto' ? 'auto' : 'secure';
+        try { localStorage.setItem(MODE_KEY, m); } catch (_) {}
+        if (m === 'secure') {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        } else if (session) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch (_) {}
+        }
+        const rSec = document.getElementById('v49ModeSecure');
+        const rAuto = document.getElementById('v49ModeAuto');
+        if (rSec) rSec.checked = m === 'secure';
+        if (rAuto) rAuto.checked = m === 'auto';
+    };
+    let session = null;
+    let summary = null;
+    let notes = [];
+    let currentTab = 'live';
+    let rollupMode = 'daily';
+    let pollTimer = null;
+    let lastKnownOrderCount = -1;
+
+    function loadSession() {
+        const mode = getLoginMode();
+        const rSec = document.getElementById('v49ModeSecure');
+        const rAuto = document.getElementById('v49ModeAuto');
+        if (rSec) rSec.checked = mode === 'secure';
+        if (rAuto) rAuto.checked = mode === 'auto';
+        if (mode !== 'auto') return null;
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            return (parsed && parsed.email && parsed.token) ? parsed : null;
+        } catch (_) { return null; }
+    }
+
+    function saveSession(email, token) {
+        session = { email, token };
+        if (getLoginMode() === 'auto') {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch (_) {}
+        } else {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        }
+        updateBadge();
+    }
+
+    function updateBadge() {
+        const b = document.getElementById('v49OwnerBadgeBtn');
+        if (b) b.classList.toggle('is-visible', Boolean(session));
+        const chip = document.getElementById('v49OwnerEmailChip');
+        if (chip) chip.textContent = session ? session.email : '';
+    }
+
+    async function callAdmin(action, extra = {}) {
+        if (!session) throw new Error('인증이 필요합니다.');
+        const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, email: session.email, token: session.token, ...extra })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+        return data;
+    }
+
+    function playChime() {
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            const ctx = new AC();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(880, ctx.currentTime);
+            g.gain.setValueAtTime(0.06, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(); o.stop(ctx.currentTime + 0.42);
+        } catch (_) {}
+    }
+
+    function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function renderTab() {
+        const box = document.getElementById('v49TabContent');
+        if (!box) return;
+        const s = summary || { rollups: { today:{}, thisWeek:{}, thisMonth:{}, thisYear:{}, daily:[], weekly:[], monthly:[], yearly:[] }, counts: {}, orders: [], moderationRequests: [], nowPayments: {}, health: {} };
+        const r = s.rollups || {};
+
+        if (currentTab === 'live') {
+            box.innerHTML = `
+                <div class="v49-kpi-grid">
+                    <div class="v49-card"><div class="v49-kpi-label">오늘 결제액</div><div class="v49-kpi-val">$${r.today?.usd || 0}</div><div class="v49-kpi-label">~${(r.today?.krw || 0).toLocaleString()}원 (${r.today?.paidOrders || 0}건)</div></div>
+                    <div class="v49-card"><div class="v49-kpi-label">이번 주 결제액</div><div class="v49-kpi-val">$${r.thisWeek?.usd || 0}</div><div class="v49-kpi-label">~${(r.thisWeek?.krw || 0).toLocaleString()}원</div></div>
+                    <div class="v49-card"><div class="v49-kpi-label">이번 달 결제액</div><div class="v49-kpi-val">$${r.thisMonth?.usd || 0}</div><div class="v49-kpi-label">~${(r.thisMonth?.krw || 0).toLocaleString()}원</div></div>
+                    <div class="v49-card"><div class="v49-kpi-label">올해 누적 결제액</div><div class="v49-kpi-val">$${r.thisYear?.usd || 0}</div><div class="v49-kpi-label">~${(r.thisYear?.krw || 0).toLocaleString()}원</div></div>
+                    <div class="v49-card"><div class="v49-kpi-label">총 주문 / 대기 요청</div><div class="v49-kpi-val">${s.counts?.totalOrders || 0} / ${s.counts?.pendingModeration || 0}</div><div class="v49-kpi-label">25초 자동 실시간 감지</div></div>
+                </div>
+                <div class="v49-card">
+                    <div style="font-weight:800;color:#fef08a;margin-bottom:8px;">최근 주문 5건</div>
+                    <table class="v49-table"><thead><tr><th>날짜</th><th>행성</th><th>금액</th><th>상태</th></tr></thead>
+                    <tbody>${(s.orders || []).slice(0, 5).map(o => `<tr><td>${escapeHtml(String(o.created_at || '').slice(0, 16))}</td><td>${escapeHtml(o.destination || o.planet || '-')}</td><td>$${Number(o.amount_usd || o.price_usd || 0)}</td><td>${escapeHtml(o.status || o.payment_status || '-')}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#94a3b8;">주문 내역 없음</td></tr>'}</tbody></table>
+                </div>`;
+        } else if (currentTab === 'requests') {
+            box.innerHTML = `
+                <div class="v49-card" style="margin-bottom:12px;">
+                    <div style="font-weight:800;color:#fef08a;">이메일 발송 상태</div>
+                    <div style="font-size:12px;margin-top:6px;">${escapeHtml(s.health?.resend?.label || '확인 중')}</div>
+                    ${s.health?.resend?.isTestSender ? '<div style="font-size:11px;color:#fde68a;margin-top:4px;">도메인 연결 전까지 테스트 모드에서는 운영자 메일(yongseok25678@gmail.com)로만 발송됩니다.</div>' : ''}
+                </div>
+                <div class="v49-card">
+                    <div style="font-weight:800;color:#fef08a;margin-bottom:8px;">고객 요청 · 수정/삭제 접수</div>
+                    <table class="v49-table"><thead><tr><th>날짜</th><th>유형</th><th>내용</th><th>상태</th></tr></thead>
+                    <tbody>${(s.moderationRequests || []).map(m => `<tr><td>${escapeHtml(String(m.created_at || '').slice(0, 10))}</td><td>${escapeHtml(m.request_type || '-')}</td><td>${escapeHtml(m.reason || m.new_text || '-')}</td><td>${escapeHtml(m.status || 'pending')}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#94a3b8;">접수된 요청이 없습니다.</td></tr>'}</tbody></table>
+                </div>`;
+        } else if (currentTab === 'payments') {
+            const np = s.nowPayments || {};
+            const balEntries = np.balances && typeof np.balances === 'object' ? Object.entries(np.balances) : [];
+            box.innerHTML = `
+                <div class="v49-card" style="margin-bottom:12px;">
+                    <div style="font-weight:800;color:#fef08a;margin-bottom:8px;">암호화폐 지갑 실시간 잔액 (NOWPayments)</div>
+                    ${balEntries.length ? `<div class="v49-kpi-grid">${balEntries.map(([coin, v]) => `<div class="v49-card"><div class="v49-kpi-label">${escapeHtml(coin.toUpperCase())}</div><div class="v49-kpi-val" style="font-size:16px;">${escapeHtml(typeof v === 'object' ? (v.amount ?? JSON.stringify(v)) : v)}</div></div>`).join('')}</div>` : `<div style="font-size:12px;color:#fde68a;">${escapeHtml(np.statusNote || '잔액 정보 없음 또는 API 권한 확인 필요')}</div>`}
+                </div>
+                <div class="v49-card">
+                    <div style="font-weight:800;color:#fef08a;margin-bottom:8px;">전체 결제 주문 내역</div>
+                    <table class="v49-table"><thead><tr><th>날짜</th><th>이메일</th><th>행성</th><th>금액(USD)</th><th>상태</th></tr></thead>
+                    <tbody>${(s.orders || []).slice(0, 30).map(o => `<tr><td>${escapeHtml(String(o.created_at || '').slice(0, 16))}</td><td>${escapeHtml(o.email || o.customer_email || '-')}</td><td>${escapeHtml(o.destination || '-')}</td><td>$${Number(o.amount_usd || o.price_usd || 0)}</td><td>${escapeHtml(o.status || o.payment_status || '-')}</td></tr>`).join('') || '<tr><td colspan="5" style="color:#94a3b8;">결제 내역 없음</td></tr>'}</tbody></table>
+                </div>`;
+        } else if (currentTab === 'tax') {
+            const rows = r[rollupMode] || [];
+            box.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
+                    ${['daily','weekly','monthly','yearly'].map(m => `<button type="button" class="v49-btn ${rollupMode===m?'primary':''}" onclick="window.v49SetRollup('${m}')">${{daily:'일별',weekly:'주별',monthly:'월별',yearly:'연별'}[m]}</button>`).join('')}
+                    <button type="button" class="v49-btn" onclick="window.v49ExportTaxCsv()">⬇ 세무용 CSV 다운로드</button>
+                </div>
+                <div class="v49-card" style="margin-bottom:12px;">
+                    <table class="v49-table"><thead><tr><th>기간</th><th>주문수</th><th>결제완료</th><th>USD 합계</th><th>원화 환산(1,380원 기준)</th></tr></thead>
+                    <tbody>${rows.map(x => `<tr><td>${escapeHtml(x.period)}</td><td>${x.orders}</td><td>${x.paidOrders}</td><td>$${x.usd}</td><td>${x.krw.toLocaleString()}원</td></tr>`).join('') || '<tr><td colspan="5" style="color:#94a3b8;">정산 데이터 없음</td></tr>'}</tbody></table>
+                </div>
+                <div class="v49-card">
+                    <div style="font-weight:800;color:#fef08a;margin-bottom:6px;">대한민국 세무 신고 체크리스트</div>
+                    <ul style="font-size:12px;line-height:1.7;color:#e2e8f0;padding-left:18px;margin:0;">
+                        <li><strong>부가가치세:</strong> 1월 / 7월 확정 신고 (예정 신고 대상 여부 확인)</li>
+                        <li><strong>종합소득세:</strong> 매년 5월 신고 (연간 매출·필요경비 정리)</li>
+                        <li><strong>암호화폐 해외 매출:</strong> 입금 시점 원화 환산 증빙 및 인보이스 백업</li>
+                        <li><strong>결제·환불 원장:</strong> CSV 정기 백업 및 거래내역 보관</li>
+                    </ul>
+                    <div style="font-size:11px;color:#fde68a;margin-top:8px;">※ 최종 세무 신고 및 절세 판단은 담당 세무사와 확인해 주세요.</div>
+                </div>`;
+        } else if (currentTab === 'health') {
+            const h = s.health || {};
+            const items = [
+                ['Supabase DB', h.supabase],
+                ['NOWPayments 결제·잔액 API', h.nowPayments],
+                ['Resend 이메일 발송', h.resend],
+                ['금고 비밀번호(scrypt)', h.vaultAuth]
+            ];
+            box.innerHTML = `
+                <div class="v49-kpi-grid">${items.map(([k, v]) => `<div class="v49-card"><div class="v49-kpi-label">${escapeHtml(k)}</div><div style="font-size:14px;font-weight:800;margin-top:6px;color:${v?.ok ? '#6ee7b7' : '#fca5a5'};">${v?.ok ? '● 정상' : '▲ 확인 필요'}</div><div class="v49-kpi-label" style="margin-top:4px;">${escapeHtml(v?.label || '-')}</div></div>`).join('')}</div>
+                <div class="v49-card" style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button type="button" class="v49-btn" onclick="window.closeV49OwnerRoom(); if(typeof openV27AdminModal==='function') openV27AdminModal();">기존 직원 권한·감사 로그 열기</button>
+                    <button type="button" class="v49-btn" onclick="window.v49RefreshSummary()">전체 상태 재점검</button>
+                    <button type="button" class="v49-btn" onclick="window.v49SetLoginMode(localStorage.getItem('wpu_v49_login_mode')==='auto'?'secure':'auto'); renderTab();">로그인 모드 전환 (보안/자동)</button>
+                </div>`;
+        } else if (currentTab === 'notes') {
+            box.innerHTML = `
+                <div class="v49-card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <select id="v49NoteAuthor" class="v49-select"><option>고객 요청</option><option selected>오너 의견</option><option>AI 제안</option></select>
+                    <select id="v49NotePriority" class="v49-select"><option>높음</option><option selected>보통</option><option>낮음</option></select>
+                    <select id="v49NoteStatus" class="v49-select"><option selected>접수</option><option>진행 중</option><option>완료</option></select>
+                    <input id="v49NoteText" class="v49-input" style="flex:1;min-width:220px;" placeholder="고객 요구사항 · 내 의견 · AI 제안을 기록하세요" />
+                    <button type="button" class="v49-btn primary" onclick="window.v49SaveNote()">저장</button>
+                </div>
+                <div class="v49-card">
+                    <table class="v49-table"><thead><tr><th>구분</th><th>중요도</th><th>상태</th><th>내용</th><th>관리</th></tr></thead>
+                    <tbody>${notes.map(n => `<tr><td>${escapeHtml(n.author)}</td><td>${escapeHtml(n.priority)}</td><td>${escapeHtml(n.status)}</td><td>${escapeHtml(n.text)}</td><td><button type="button" class="v49-btn" style="padding:3px 8px;font-size:11px;" onclick="window.v49DeleteNote('${escapeHtml(n.id)}')">삭제</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:#94a3b8;">등록된 의견이 없습니다.</td></tr>'}</tbody></table>
+                </div>`;
+        }
+    }
+
+    window.v49SwitchTab = function(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.v49-tab-btn').forEach(b => b.classList.toggle('is-active', b.getAttribute('data-v49-tab') === tab));
+        renderTab();
+    };
+
+    window.v49SetRollup = function(mode) { rollupMode = mode; renderTab(); };
+
+    window.v49RefreshSummary = async function() {
+        try {
+            const data = await callAdmin('owner_room_summary');
+            const newCount = data.counts?.totalOrders || 0;
+            if (lastKnownOrderCount >= 0 && newCount > lastKnownOrderCount) {
+                const banner = document.getElementById('v49LiveAlertBanner');
+                if (banner) {
+                    banner.textContent = `🔔 새 결제/주문이 감지되었습니다! (+${newCount - lastKnownOrderCount}건)`;
+                    banner.style.display = 'block';
+                }
+                playChime();
+            }
+            lastKnownOrderCount = newCount;
+            summary = data;
+            const nData = await callAdmin('owner_notes_list').catch(() => ({ notes: [] }));
+            notes = Array.isArray(nData.notes) ? nData.notes : [];
+            renderTab();
+        } catch (e) {
+            const box = document.getElementById('v49TabContent');
+            if (box) box.innerHTML = `<div class="v49-card" style="color:#fca5a5;">조회 실패: ${escapeHtml(e.message)}</div>`;
+        }
+    };
+
+    window.v49SaveNote = async function() {
+        const text = (document.getElementById('v49NoteText')?.value || '').trim();
+        if (!text) return;
+        const author = document.getElementById('v49NoteAuthor')?.value || '오너 의견';
+        const priority = document.getElementById('v49NotePriority')?.value || '보통';
+        const status = document.getElementById('v49NoteStatus')?.value || '접수';
+        try {
+            await callAdmin('owner_notes_save', { author, priority, status, text });
+            await window.v49RefreshSummary();
+        } catch (e) {
+            notes.unshift({ id: `local_${Date.now()}`, author, priority, status, text });
+            renderTab();
+        }
+    };
+
+    window.v49DeleteNote = async function(id) {
+        try { await callAdmin('owner_notes_delete', { id }); } catch (_) {}
+        notes = notes.filter(n => String(n.id) !== String(id));
+        renderTab();
+    };
+
+    window.v49ExportTaxCsv = async function() {
+        try {
+            const data = await callAdmin('owner_tax_export');
+            const header = ['date','orderId','planet','email','currency','amountUsd','amountKrw','status','paymentId'];
+            const lines = [header.join(','), ...(data.rows || []).map(r => header.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))];
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `wish-postcard-tax-${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (e) { alert('CSV 내보내기 실패: ' + e.message); }
+    };
+
+    window.v49AuthenticateOwner = async function() {
+        const email = (document.getElementById('v49OwnerEmailInput')?.value || '').trim().toLowerCase();
+        const token = (document.getElementById('v49OwnerTokenInput')?.value || '').trim();
+        const msg = document.getElementById('v49LoginMsg');
+        if (!email || !token) { if (msg) msg.textContent = '이메일과 ADMIN_ACCESS_TOKEN을 입력해 주세요.'; return; }
+        session = { email, token };
+        try {
+            const data = await callAdmin('owner_room_summary');
+            saveSession(email, token);
+            summary = data;
+            document.getElementById('v49LoginView').style.display = 'none';
+            document.getElementById('v49DashView').style.display = 'flex';
+            await window.v49RefreshSummary();
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(() => {
+                const ov = document.getElementById('v49OwnerRoomOverlay');
+                if (ov && ov.classList.contains('is-open')) window.v49RefreshSummary();
+            }, 25000);
+        } catch (e) {
+            session = null;
+            if (msg) msg.textContent = '인증 실패: ' + e.message;
+        }
+    };
+
+    window.v49LockOwner = function() {
+        session = null;
+        summary = null;
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        updateBadge();
+        document.getElementById('v49LoginView').style.display = 'flex';
+        document.getElementById('v49DashView').style.display = 'none';
+    };
+
+    window.openV49OwnerRoom = function() {
+        const ov = document.getElementById('v49OwnerRoomOverlay');
+        if (!ov) return;
+        ov.classList.add('is-open');
+        if (session) {
+            document.getElementById('v49LoginView').style.display = 'none';
+            document.getElementById('v49DashView').style.display = 'flex';
+            window.v49RefreshSummary();
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(() => {
+                if (ov.classList.contains('is-open')) window.v49RefreshSummary();
+            }, 25000);
+        } else {
+            document.getElementById('v49LoginView').style.display = 'flex';
+            document.getElementById('v49DashView').style.display = 'none';
+        }
+    };
+
+    window.closeV49OwnerRoom = function() {
+        const ov = document.getElementById('v49OwnerRoomOverlay');
+        if (ov) ov.classList.remove('is-open');
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    };
+
+    function addOwnerRoomToMenu() {
+        const drawer = document.getElementById('v17MenuDrawer');
+        if (!drawer || document.getElementById('v49MenuOwnerBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v49MenuOwnerBtn';
+        btn.className = 'v17-drawer-item';
+        btn.innerHTML = '<span>👑 오너 관리자 방</span>';
+        btn.addEventListener('click', () => {
+            if (typeof toggleV17Menu === 'function') toggleV17Menu(false);
+            window.openV49OwnerRoom();
+        });
+        drawer.appendChild(btn);
+    }
+
+    function initV49() {
+        session = loadSession();
+        updateBadge();
+        addOwnerRoomToMenu();
+        if (/[?&]admin=1\b/.test(location.search || '')) {
+            window.openV49OwnerRoom();
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV49);
+    } else {
+        initV49();
+    }
+})();
+</script>
+
 </body>
 </html>
