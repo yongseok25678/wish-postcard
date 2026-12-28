@@ -23125,5 +23125,214 @@ body:not(.v47-hints-open) #heroFlightStatus {
 }
 </style>
 
+
+<!-- ============================================================
+     WISH-POSTCARD UNIVERSALEON v48 — Closed Vault Exterior Door, Ultra-Compact Bottom Auth Bar & Auto-Door Reveal
+     ============================================================ -->
+<style id="v48VaultDoorCss">
+/* Strictly HIDE vault interior & floating book while locked (never visible behind password gate!) */
+body.v48-vault-locked #v39GraphicVaultStage,
+body.v48-vault-locked .v39-gv-book,
+body.v48-vault-locked #v39GraphicVaultBg {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* Closed Golden Vault Exterior Door backdrop behind the slim bottom password dock */
+#v48ExteriorDoorWrap {
+    position: fixed;
+    inset: 0;
+    z-index: 9750;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 44%, rgba(254, 240, 138, 0.28) 0%, rgba(245, 158, 11, 0.14) 30%, rgba(12, 18, 44, 0.96) 72%, #050816 100%);
+    pointer-events: none;
+}
+body.v48-vault-locked #v48ExteriorDoorWrap,
+#v48ExteriorDoorWrap.is-opening {
+    display: flex !important;
+}
+.v48-door-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background:
+        radial-gradient(circle at 100% 44%, rgba(253, 224, 71, 0.24) 0%, rgba(30, 41, 59, 0.96) 54%, #0f172a 100%);
+    border-top: 2px solid rgba(253, 224, 71, 0.55);
+    border-bottom: 2px solid rgba(253, 224, 71, 0.55);
+    transition: transform 1.25s cubic-bezier(0.22, 0.68, 0.2, 1), opacity 0.45s ease 0.95s;
+}
+.v48-door-panel.left {
+    left: 0;
+    border-right: 3px solid rgba(253, 224, 71, 0.85);
+    box-shadow: inset -24px 0 60px rgba(251, 191, 36, 0.18);
+}
+.v48-door-panel.right {
+    right: 0;
+    border-left: 3px solid rgba(253, 224, 71, 0.85);
+    background:
+        radial-gradient(circle at 0% 44%, rgba(253, 224, 71, 0.24) 0%, rgba(30, 41, 59, 0.96) 54%, #0f172a 100%);
+    box-shadow: inset 24px 0 60px rgba(251, 191, 36, 0.18);
+}
+.v48-door-wheel {
+    position: relative;
+    z-index: 2;
+    width: min(320px, 60vw);
+    height: min(320px, 60vw);
+    border-radius: 9999px;
+    border: 8px solid rgba(253, 224, 71, 0.88);
+    background:
+        radial-gradient(circle, rgba(254, 249, 195, 0.25) 0%, rgba(217, 119, 6, 0.28) 46%, rgba(15, 23, 42, 0.85) 84%);
+    box-shadow:
+        0 0 85px rgba(253, 224, 71, 0.42),
+        0 0 140px rgba(56, 189, 248, 0.18),
+        inset 0 0 38px rgba(254, 240, 138, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 56px;
+    transition: transform 0.7s ease, opacity 0.45s ease;
+}
+.v48-door-wheel::before {
+    content: "";
+    position: absolute;
+    inset: 14%;
+    border-radius: 9999px;
+    border: 3px dashed rgba(254, 240, 138, 0.65);
+}
+.v48-door-wheel::after {
+    content: "✦";
+    font-size: 52px;
+    color: #fef08a;
+    text-shadow: 0 0 28px rgba(253, 224, 71, 0.85);
+}
+.v48-light-burst {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.96) 0%, rgba(254, 240, 138, 0.68) 32%, transparent 68%);
+    opacity: 0;
+    transition: opacity 0.75s ease;
+}
+#v48ExteriorDoorWrap.is-opening .v48-door-wheel {
+    transform: rotate(90deg) scale(1.18);
+    opacity: 0;
+}
+#v48ExteriorDoorWrap.is-opening .v48-door-panel.left {
+    transform: translateX(-104%);
+    opacity: 0;
+}
+#v48ExteriorDoorWrap.is-opening .v48-door-panel.right {
+    transform: translateX(104%);
+    opacity: 0;
+}
+#v48ExteriorDoorWrap.is-opening .v48-light-burst {
+    opacity: 0.9;
+}
+
+/* Ultra-compact, sleek translucent frosted-glass password dock anchored at bottom (does NOT block golden vault door!) */
+#v33VaultAuthGate:not(.hidden) {
+    position: fixed !important;
+    bottom: 24px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(560px, 92vw) !important;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    border-radius: 18px !important;
+    background: rgba(10, 15, 36, 0.72) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(253, 224, 71, 0.42) !important;
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55) !important;
+    z-index: 9780 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    font-family: "Pretendard", "Noto Sans KR", sans-serif !important;
+}
+#v33VaultAuthGate #v33VaultGateTitle {
+    font-size: 11px !important;
+    opacity: 0.9;
+}
+#v33VaultAuthGate #v33ResetModeBtn {
+    font-size: 10px !important;
+}
+/* Cleanly balance the floating orange Golden Book inside the unlocked Vault Interior */
+.v39-gv-book {
+    transform: translate(-50%, -50%) scale(0.76) !important;
+    opacity: 0.95 !important;
+}
+</style>
+
+<div id="v48ExteriorDoorWrap" aria-hidden="true">
+    <div class="v48-light-burst"></div>
+    <div class="v48-door-panel left"></div>
+    <div class="v48-door-panel right"></div>
+    <div class="v48-door-wheel"></div>
+</div>
+
+<script id="v48VaultDoorScript">
+(function() {
+    let wasLocked = false;
+    let openingTimer = null;
+
+    function isGateVisible() {
+        const gate = document.getElementById('v33VaultAuthGate');
+        return Boolean(gate && !gate.classList.contains('hidden'));
+    }
+
+    function playV48DoorOpen() {
+        const wrap = document.getElementById('v48ExteriorDoorWrap');
+        if (!wrap) return;
+        wrap.classList.add('is-opening');
+        if (openingTimer) clearTimeout(openingTimer);
+        openingTimer = setTimeout(() => {
+            wrap.classList.remove('is-opening');
+            document.body.classList.remove('v48-vault-locked');
+        }, 1400);
+    }
+
+    window.v48SyncVaultLockState = function() {
+        const lockedNow = isGateVisible();
+        if (lockedNow) {
+            if (openingTimer) { clearTimeout(openingTimer); openingTimer = null; }
+            const wrap = document.getElementById('v48ExteriorDoorWrap');
+            if (wrap) wrap.classList.remove('is-opening');
+            document.body.classList.add('v48-vault-locked');
+            wasLocked = true;
+        } else if (wasLocked) {
+            wasLocked = false;
+            playV48DoorOpen();
+        } else {
+            document.body.classList.remove('v48-vault-locked');
+        }
+    };
+
+    window.v48PlayDoorOpen = playV48DoorOpen;
+
+    function observeGate() {
+        const gate = document.getElementById('v33VaultAuthGate');
+        if (!gate) return;
+        window.v48SyncVaultLockState();
+        try {
+            const mo = new MutationObserver(() => window.v48SyncVaultLockState());
+            mo.observe(gate, { attributes: true, attributeFilter: ['class', 'style'] });
+        } catch (_) {}
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', observeGate);
+    } else {
+        observeGate();
+    }
+})();
+</script>
+
 </body>
 </html>
