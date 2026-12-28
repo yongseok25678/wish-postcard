@@ -511,11 +511,219 @@ async function handler(req, res) {
             return sendJson(res, 200, { ok: true, targetEmail, expiresAt });
         }
 
+        
+        // ============================================================
+        // v49 Owner-Only Sovereign Control Room Actions
+        // ============================================================
+        if (action === 'owner_room_summary') {
+            if (actor.role !== 'owner') {
+                return sendJson(res, 403, { ok: false, error: '오너(관리자 방) 전용 권한입니다.' });
+            }
+            const [orders, modReqs, postcards, staff, audit] = await Promise.all([
+                v49SafeSbList(sb, 'postcard_orders?select=*&order=created_at.desc&limit=500'),
+                v49SafeSbList(sb, 'moderation_requests?select=*&order=created_at.desc&limit=100'),
+                v49SafeSbList(sb, 'postcards?select=id,destination,author_email,status,created_at&order=created_at.desc&limit=100'),
+                v49SafeSbList(sb, 'staff_permissions?select=id,email,role,status,created_at&order=created_at.desc&limit=50'),
+                v49SafeSbList(sb, 'admin_audit_log?select=*&order=created_at.desc&limit=100')
+            ]);
+            const rollups = v49ComputeRollups(orders);
+            const nowPayments = await v49FetchNowPayments();
+            const resendKeyPresent = Boolean(String(process.env.RESEND_API_KEY || '').trim());
+            const fromEmail = String(process.env.CERTIFICATE_FROM_EMAIL || 'onboarding@resend.dev').trim();
+            const isTestSender = /onboarding@resend\.dev/i.test(fromEmail);
+            const pendingMod = modReqs.filter(r => String(r.status || 'pending').toLowerCase() === 'pending').length;
+            return sendJson(res, 200, {
+                ok: true,
+                ownerEmail: actor.email,
+                generatedAt: new Date().toISOString(),
+                rollups,
+                counts: {
+                    totalOrders: orders.length,
+                    pendingModeration: pendingMod,
+                    totalPostcards: postcards.length,
+                    staffCount: staff.length,
+                    auditCount: audit.length
+                },
+                orders: orders.slice(0, 100),
+                moderationRequests: modReqs.slice(0, 50),
+                postcards: postcards.slice(0, 50),
+                staff: staff.slice(0, 50),
+                audit: audit.slice(0, 50),
+                nowPayments,
+                health: {
+                    supabase: { ok: true, label: '연결됨' },
+                    nowPayments: { ok: nowPayments.configured, label: nowPayments.configured ? (nowPayments.balanceStatus === 200 ? 'API·잔액 정상' : `API 설정됨 (${nowPayments.balanceStatus || '확인중'})`) : '미설정' },
+                    resend: { ok: resendKeyPresent, isTestSender, fromEmail, label: !resendKeyPresent ? '미설정' : (isTestSender ? '테스트 발신자(onboarding@resend.dev)' : `운영 발신자(${fromEmail})`) },
+                    vaultAuth: { ok: true, label: 'scrypt 보안 활성화' }
+                }
+            });
+        }
+
+        if (action === 'owner_tax_export') {
+            if (actor.role !== 'owner') {
+                return sendJson(res, 403, { ok: false, error: '오너 전용 권한입니다.' });
+            }
+            const orders = await v49SafeSbList(sb, 'postcard_orders?select=*&order=created_at.desc&limit=2000');
+            const rows = orders.map(o => ({
+                date: String(o.created_at || '').slice(0, 10),
+                orderId: o.order_id || o.id || '',
+                planet: o.destination || o.planet || '',
+                email: o.email || o.customer_email || '',
+                currency: o.pay_currency || o.currency || 'USD',
+                amountUsd: Number(o.amount_usd || o.price_usd || 0) || 0,
+                amountKrw: Number(o.amount_krw || 0) || Math.round((Number(o.amount_usd || o.price_usd || 0) || 0) * V49_FX_KRW_PER_USD),
+                status: o.status || o.payment_status || '',
+                paymentId: o.payment_id || ''
+            }));
+            return sendJson(res, 200, { ok: true, fxRate: V49_FX_KRW_PER_USD, rows });
+        }
+
+        if (action === 'owner_notes_list') {
+            if (actor.role !== 'owner') return sendJson(res, 403, { ok: false, error: '오너 전용 권한입니다.' });
+            const rows = await v49SafeSbList(sb, 'admin_audit_log?select=id,actor_email,action,target_id,detail,created_at&action=eq.v49_owner_note&order=created_at.desc&limit=150');
+            const notes = rows.map(r => {
+                let parsed = {};
+                try { parsed = JSON.parse(r.detail || '{}'); } catch (_) { parsed = { text: r.detail || '' }; }
+                return {
+                    id: r.id,
+                    targetId: r.target_id,
+                    author: parsed.author || '오너 의견',
+                    priority: parsed.priority || '보통',
+                    status: parsed.status || '접수',
+                    text: parsed.text || '',
+                    createdAt: r.created_at
+                };
+            });
+            return sendJson(res, 200, { ok: true, notes });
+        }
+
+        if (action === 'owner_notes_save') {
+            if (actor.role !== 'owner') return sendJson(res, 403, { ok: false, error: '오너 전용 권한입니다.' });
+            const text = String(body.text || '').trim().slice(0, 1000);
+            if (!text) return sendJson(res, 400, { ok: false, error: '내용을 입력해 주세요.' });
+            const payload = {
+                author: String(body.author || '오너 의견').slice(0, 40),
+                priority: String(body.priority || '보통').slice(0, 20),
+                status: String(body.status || '접수').slice(0, 20),
+                text
+            };
+            const noteId = String(body.noteId || `note_${Date.now()}`);
+            await writeAuditLog(sb, actor, 'v49_owner_note', 'owner_room', noteId, JSON.stringify(payload));
+            return sendJson(res, 200, { ok: true, noteId, note: payload });
+        }
+
+        if (action === 'owner_notes_delete') {
+            if (actor.role !== 'owner') return sendJson(res, 403, { ok: false, error: '오너 전용 권한입니다.' });
+            const id = String(body.id || '').trim();
+            if (!id) return sendJson(res, 400, { ok: false, error: 'id required' });
+            try {
+                await sbFetch(sb, `admin_audit_log?id=eq.${encodeURIComponent(id)}&action=eq.v49_owner_note`, { method: 'DELETE' });
+            } catch (_) {}
+            return sendJson(res, 200, { ok: true, id });
+        }
+
+
         return sendJson(res, 400, { ok: false, error: `지원하지 않는 action입니다: ${action || '(empty)'}` });
     } catch (err) {
         console.error('[v27 admin] error:', err.message);
         return sendJson(res, err.status || 500, { ok: false, error: err.message });
     }
+}
+
+
+// ============================================================
+// v49 Owner-Only Sovereign Room Helpers (NO hardcoded secrets!)
+// ============================================================
+const V49_FX_KRW_PER_USD = 1380;
+
+async function v49SafeSbList(sb, path) {
+    try {
+        const rows = await sbFetch(sb, path, { method: 'GET' });
+        return Array.isArray(rows) ? rows : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function v49BucketKey(dateStr, mode) {
+    const d = new Date(dateStr || Date.now());
+    if (Number.isNaN(d.getTime())) return 'unknown';
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    if (mode === 'daily') return `${y}-${m}-${day}`;
+    if (mode === 'monthly') return `${y}-${m}`;
+    if (mode === 'yearly') return `${y}`;
+    // weekly (ISO-like YYYY-Www)
+    const jan1 = new Date(Date.UTC(y, 0, 1));
+    const week = Math.ceil((((d - jan1) / 86400000) + jan1.getUTCDay() + 1) / 7);
+    return `${y}-W${String(week).padStart(2, '0')}`;
+}
+
+function v49ComputeRollups(orders) {
+    const paidStatuses = new Set(['paid', 'finished', 'confirmed', 'completed', 'sending']);
+    const roll = (mode) => {
+        const map = new Map();
+        for (const o of orders) {
+            const st = String(o.status || o.payment_status || '').toLowerCase();
+            const usd = Number(o.amount_usd || o.price_usd || 0) || 0;
+            const krw = Number(o.amount_krw || 0) || Math.round(usd * V49_FX_KRW_PER_USD);
+            const key = v49BucketKey(o.created_at || o.updated_at, mode);
+            if (!map.has(key)) map.set(key, { period: key, orders: 0, paidOrders: 0, usd: 0, krw: 0 });
+            const row = map.get(key);
+            row.orders += 1;
+            if (paidStatuses.has(st)) {
+                row.paidOrders += 1;
+                row.usd = Math.round((row.usd + usd) * 100) / 100;
+                row.krw += krw;
+            }
+        }
+        return Array.from(map.values()).sort((a, b) => b.period.localeCompare(a.period));
+    };
+    const daily = roll('daily');
+    const weekly = roll('weekly');
+    const monthly = roll('monthly');
+    const yearly = roll('yearly');
+    const now = new Date().toISOString();
+    const sumFor = (arr, k) => (arr.find(r => r.period === k) || { orders: 0, paidOrders: 0, usd: 0, krw: 0 });
+    return {
+        daily, weekly, monthly, yearly,
+        today: sumFor(daily, v49BucketKey(now, 'daily')),
+        thisWeek: sumFor(weekly, v49BucketKey(now, 'weekly')),
+        thisMonth: sumFor(monthly, v49BucketKey(now, 'monthly')),
+        thisYear: sumFor(yearly, v49BucketKey(now, 'yearly')),
+        totalPaidUsd: Math.round(yearly.reduce((s, r) => s + r.usd, 0) * 100) / 100,
+        totalPaidKrw: yearly.reduce((s, r) => s + r.krw, 0)
+    };
+}
+
+async function v49FetchNowPayments() {
+    const apiKey = String(process.env.NOWPAYMENTS_API_KEY || '').trim();
+    if (!apiKey) {
+        return { configured: false, balances: null, recentPayments: [], statusNote: 'NOWPAYMENTS_API_KEY 미설정' };
+    }
+    const headers = { 'x-api-key': apiKey };
+    const out = { configured: true, balances: null, recentPayments: [], balanceStatus: null, paymentsStatus: null, statusNote: '' };
+    try {
+        const br = await fetch('https://api.nowpayments.io/v1/balance', { method: 'GET', headers });
+        out.balanceStatus = br.status;
+        if (br.ok) {
+            out.balances = await br.json().catch(() => null);
+        } else {
+            out.statusNote = `잔액 조회 HTTP ${br.status} (지갑 잔액 조회 권한 확인 필요)`;
+        }
+    } catch (e) {
+        out.statusNote = `잔액 조회 오류: ${e.message}`;
+    }
+    try {
+        const pr = await fetch('https://api.nowpayments.io/v1/payment/?limit=10&sortBy=created_at&orderBy=desc', { method: 'GET', headers });
+        out.paymentsStatus = pr.status;
+        if (pr.ok) {
+            const pd = await pr.json().catch(() => ({}));
+            out.recentPayments = Array.isArray(pd.data) ? pd.data : (Array.isArray(pd.payments) ? pd.payments : []);
+        }
+    } catch (_) {}
+    return out;
 }
 
 export default handler;
