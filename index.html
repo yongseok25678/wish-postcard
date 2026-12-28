@@ -24666,5 +24666,595 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
 })();
 </script>
 
+
+<style id="v52CosmosUpgradeCss">
+/* ============================================================
+   v52 Fix 1: Remove Overlapping Top-Right #v50IntroAdminBtn
+   & Pin Clean 👑 관리자 Section at Very Bottom of ≡ 메뉴
+   ============================================================ */
+#v50IntroAdminBtn {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+#v17MenuDrawer {
+    display: flex !important;
+    flex-direction: column !important;
+}
+#v49MenuOwnerBtn {
+    display: none !important;
+}
+#v52MenuAdminFooter {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+    border-top: 1px solid rgba(253, 224, 71, 0.35) !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    background: linear-gradient(180deg, rgba(7, 11, 24, 0.92), rgba(7, 11, 24, 0.99)) !important;
+    z-index: 20 !important;
+}
+#v52MenuAdminBtn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 13px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(88, 28, 135, 0.55));
+    border: 1px solid rgba(253, 224, 71, 0.62);
+    color: #fef08a;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(253, 224, 71, 0.14);
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+#v52MenuAdminBtn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(254, 249, 195, 0.95);
+    background: linear-gradient(135deg, rgba(49, 46, 129, 0.96), rgba(107, 33, 168, 0.68));
+}
+
+/* ============================================================
+   v52 Fix 2: Full-Screen Spacetime Warp Canvas Backdrop
+   ============================================================ */
+#v16IntroOverlay {
+    background:
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(14, 28, 78, 0.68) 0%, rgba(7, 11, 36, 0.92) 60%, #030616 100%) !important;
+}
+#v16IntroOverlay .v16-orbit-ring,
+#v16IntroOverlay .v16-starfield {
+    display: none !important;
+    opacity: 0 !important;
+}
+#v52WarpCanvas {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    display: block !important;
+}
+
+/* ============================================================
+   v52 Fix 3: Poetic One-Phrase-at-a-Time Display (keep-all!)
+   ============================================================ */
+#v16IntroOverlay #v16IntroTitle,
+#v16IntroOverlay #v16IntroSub,
+#v52PhraseText {
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+}
+#v16IntroOverlay #v16SubWrap {
+    min-height: 122px !important;
+    max-width: min(92vw, 760px) !important;
+    transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#v16IntroOverlay #v16SubWrap.v52-phrase-out {
+    opacity: 0 !important;
+    transform: translateY(-8px) scale(0.985) !important;
+}
+#v16IntroOverlay #v16SubWrap.v52-phrase-in {
+    opacity: 1 !important;
+    transform: translateY(0) scale(1) !important;
+}
+#v16IntroOverlay #v16IntroTitle {
+    font-size: clamp(24px, 3.8vw, 42px) !important;
+    line-height: 1.42 !important;
+    letter-spacing: -0.02em !important;
+    color: #fef9c3 !important;
+    -webkit-text-fill-color: #fef9c3 !important;
+    text-shadow: 0 4px 24px rgba(2, 6, 23, 0.92), 0 0 28px rgba(103, 232, 249, 0.35), 0 0 18px rgba(253, 224, 71, 0.32) !important;
+}
+#v16IntroOverlay #v16IntroSub {
+    display: none !important;
+}
+#v52PhraseDots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+    margin-bottom: 22px;
+}
+#v52PhraseDots button {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    transition: width 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+}
+#v52PhraseDots button.is-active {
+    width: 26px;
+    background: linear-gradient(90deg, #fde047, #67e8f9);
+    box-shadow: 0 0 12px rgba(103, 232, 249, 0.65);
+}
+/* Hide old 4-dot & progress bar duplicates when v52 phrase ticker active */
+#v16IntroOverlay .v16-beat-dot {
+    display: none !important;
+}
+#v16IntroOverlay #v16IntroBar {
+    display: none !important;
+}
+#v16IntroOverlay #v16IntroBar.v52-parent-hide {
+    display: none !important;
+}
+</style>
+
+<script id="v52CosmosUpgradeScript">
+(function() {
+    const V52_PHRASES = {
+        ko: [
+            '별빛과 행성을 지나, 시공간을 넘어',
+            '간절한 소망 편지 한 장',
+            '차마 못 전한 마음속 이야기',
+            '오래도록 간직하고 싶은 나만의 기억',
+            '무엇이든 담아 우주의 금고로 보내세요',
+            '소망이 이루어지는 순간, 다이아몬드가 빛납니다'
+        ],
+        en: [
+            'Past starlight and worlds, beyond time and space',
+            'A single letter holding your deepest wish',
+            'Words left unspoken from the heart',
+            'A quiet memory you wish to keep forever',
+            'Seal anything precious and send it to the cosmic vault',
+            'The moment your wish comes true, a diamond shines'
+        ],
+        ja: [
+            '星明かりと惑星を越え、時空の彼方へ',
+            '切なる願いを込めた一通の手紙',
+            '伝えられなかった心の奥の物語',
+            'ずっと大切にしまっておきたい記憶',
+            'どんな想いも宇宙の金庫へ送りましょう',
+            '願いが叶う瞬間、ダイヤモンドが輝きます'
+        ],
+        zh: [
+            '穿越星光与行星，跨越时空',
+            '一封盛满心愿的信笺',
+            '未能说出口的心底故事',
+            '想要长久珍藏的专属记忆',
+            '将一切珍贵心意封存至宇宙金库',
+            '愿望成真的那一刻，钻石绽放光芒'
+        ],
+        es: [
+            'Más allá de las estrellas y los planetas',
+            'Una carta con tu deseo más profundo',
+            'Palabras del corazón que nunca dijiste',
+            'Un recuerdo que quieres guardar para siempre',
+            'Envía lo que amas a la bóveda del universo',
+            'Cuando tu deseo se cumple, brilla un diamante'
+        ],
+        fr: [
+            'Au-delà des étoiles, à travers le temps et l’espace',
+            'Une lettre portant votre vœu le plus cher',
+            'Des mots du cœur restés silencieux',
+            'Un souvenir précieux à garder pour toujours',
+            'Confiez votre histoire au coffre de l’univers',
+            'Quand le vœu se réalise, un diamant s’illumine'
+        ]
+    };
+    window.__v52Phrases = V52_PHRASES;
+
+    let currentLang = 'ko';
+    let phraseIdx = 0;
+    let phraseTimer = null;
+    let fadeTimer = null;
+    let rafId = null;
+    let warpRunning = false;
+
+    function getActiveLang() {
+        try {
+            if (typeof v16IntroState !== 'undefined' && v16IntroState.lang && V52_PHRASES[v16IntroState.lang]) {
+                return v16IntroState.lang;
+            }
+            const saved = localStorage.getItem('wpu_v16_intro_lang');
+            if (saved && V52_PHRASES[saved]) return saved;
+        } catch (_) {}
+        return 'ko';
+    }
+
+    function isIntroVisible() {
+        const intro = document.getElementById('v16IntroOverlay');
+        return !!(intro && !intro.classList.contains('v16-hidden') && intro.style.display !== 'none');
+    }
+
+    // 1. Pinned 👑 관리자 button at very bottom of ≡ 메뉴
+    function ensureMenuAdminFooter() {
+        const drawer = document.getElementById('v17MenuDrawer');
+        if (!drawer || document.getElementById('v52MenuAdminFooter')) return;
+        const footer = document.createElement('div');
+        footer.id = 'v52MenuAdminFooter';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v52MenuAdminBtn';
+        btn.setAttribute('aria-label', '관리자 방 열기');
+        btn.innerHTML = '<span>👑 관리자</span><span style="font-size:11px;opacity:0.8;">기기 등록 · 관리 ›</span>';
+        btn.onclick = function(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (typeof window.toggleV42Menu === 'function') window.toggleV42Menu(false);
+            else if (typeof toggleV17Menu === 'function') toggleV17Menu(false);
+            if (typeof window.openV49OwnerRoom === 'function') window.openV49OwnerRoom();
+        };
+        footer.appendChild(btn);
+        drawer.appendChild(footer);
+    }
+
+    // 2. Remove overlapping standalone #v50IntroAdminBtn if present
+    function removeOverlapAdminBtn() {
+        const old = document.getElementById('v50IntroAdminBtn');
+        if (old) {
+            old.style.display = 'none';
+            if (old.parentNode) old.parentNode.removeChild(old);
+        }
+    }
+
+    // 3. Poetic sequential phrase ticker
+    function ensurePhraseDots() {
+        const wrap = document.getElementById('v16SubWrap');
+        if (!wrap || !wrap.parentNode) return null;
+        let dots = document.getElementById('v52PhraseDots');
+        if (!dots) {
+            dots = document.createElement('div');
+            dots.id = 'v52PhraseDots';
+            dots.setAttribute('aria-label', '문구 이동');
+            for (let i = 0; i < 6; i++) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('data-v52-idx', String(i));
+                b.setAttribute('aria-label', `문구 ${i + 1}`);
+                b.onclick = function() { showPhrase(i, true); };
+                dots.appendChild(b);
+            }
+            if (wrap.nextSibling) wrap.parentNode.insertBefore(dots, wrap.nextSibling);
+            else wrap.parentNode.appendChild(dots);
+        }
+        return dots;
+    }
+
+    function syncDots() {
+        const dots = document.getElementById('v52PhraseDots');
+        if (!dots || !dots.children) return;
+        for (let i = 0; i < dots.children.length; i++) {
+            dots.children[i].classList.toggle('is-active', i === phraseIdx);
+        }
+    }
+
+    function showPhrase(idx, resetTimer) {
+        const list = V52_PHRASES[currentLang] || V52_PHRASES.ko;
+        phraseIdx = ((idx % list.length) + list.length) % list.length;
+        const wrap = document.getElementById('v16SubWrap');
+        const title = document.getElementById('v16IntroTitle');
+        if (!title) return;
+
+        if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+        if (wrap) {
+            wrap.classList.remove('v52-phrase-in');
+            wrap.classList.add('v52-phrase-out');
+        }
+        fadeTimer = setTimeout(() => {
+            title.textContent = list[phraseIdx];
+            syncDots();
+            if (wrap) {
+                wrap.classList.remove('v52-phrase-out');
+                wrap.classList.add('v52-phrase-in');
+            }
+        }, 240);
+
+        if (resetTimer) restartPhraseLoop();
+    }
+    window.v52ShowPhrase = function(idx) { showPhrase(idx, true); };
+    window.v52GetCurrentPhrase = function() {
+        const list = V52_PHRASES[currentLang] || V52_PHRASES.ko;
+        return list[phraseIdx];
+    };
+
+    function restartPhraseLoop() {
+        if (phraseTimer) { clearInterval(phraseTimer); phraseTimer = null; }
+        phraseTimer = setInterval(() => {
+            if (!isIntroVisible()) return;
+            const list = V52_PHRASES[currentLang] || V52_PHRASES.ko;
+            showPhrase((phraseIdx + 1) % list.length, false);
+        }, 3300);
+    }
+
+    function hookLanguageSwitch() {
+        if (window.__v52LangHooked) return;
+        window.__v52LangHooked = true;
+        if (typeof window.setV16IntroLang === 'function') {
+            const orig = window.setV16IntroLang;
+            window.setV16IntroLang = function(lang) {
+                const res = orig.apply(this, arguments);
+                if (V52_PHRASES[lang]) {
+                    currentLang = lang;
+                    showPhrase(0, true);
+                }
+                return res;
+            };
+        }
+    }
+
+    // 4. Silky 60fps HTML5 <canvas> Spacetime Warp Flyby Backdrop
+    function initWarpCanvas() {
+        const intro = document.getElementById('v16IntroOverlay');
+        if (!intro || document.getElementById('v52WarpCanvas')) return;
+        const canvas = document.createElement('canvas');
+        canvas.id = 'v52WarpCanvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        if (intro.firstChild && typeof intro.insertBefore === 'function') {
+            intro.insertBefore(canvas, intro.firstChild);
+        } else {
+            intro.appendChild(canvas);
+        }
+
+        const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+        if (!ctx) return;
+
+        const reduced = (() => {
+            try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+            catch (_) { return false; }
+        })();
+
+        let w = 1280, h = 720, dpr = 1;
+        function resize() {
+            dpr = Math.min(2, (typeof window.devicePixelRatio === 'number' && window.devicePixelRatio) || 1);
+            w = window.innerWidth || 1280;
+            h = window.innerHeight || 720;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        if (window.addEventListener) window.addEventListener('resize', resize);
+
+        const stars = [];
+        const STAR_COUNT = 220;
+        for (let i = 0; i < STAR_COUNT; i++) {
+            stars.push({
+                x: (Math.random() - 0.5) * 2.2,
+                y: (Math.random() - 0.5) * 1.8,
+                z: Math.random() * 1.0 + 0.05,
+                hue: i % 5 === 0 ? '253,224,71' : (i % 3 === 0 ? '103,232,249' : (i % 7 === 0 ? '216,180,254' : '255,255,255')),
+                size: 0.9 + Math.random() * 1.9
+            });
+        }
+
+        const planets = [
+            { x: -0.68, y: -0.42, z: 0.9, r: 44, c1: '#60a5fa', c2: '#1e1b4b', ring: true },
+            { x: 0.72, y: 0.36, z: 0.65, r: 30, c1: '#fde047', c2: '#78350f', ring: false },
+            { x: 0.62, y: -0.48, z: 1.15, r: 18, c1: '#c084fc', c2: '#1e1b4b', ring: false }
+        ];
+
+        const comets = [
+            { x: -0.2, y: -0.6, vx: 0.0085, vy: 0.0042, life: 0.2 },
+            { x: 0.3, y: -0.7, vx: -0.007, vy: 0.0038, life: 0.68 }
+        ];
+
+        function drawFrame(t) {
+            // Deep sapphire / indigo / aurora cosmic sky
+            const bg = ctx.createRadialGradient(w * 0.5, h * 0.44, 10, w * 0.5, h * 0.44, Math.max(w, h) * 0.85);
+            bg.addColorStop(0, 'rgba(30, 58, 138, 0.95)');
+            bg.addColorStop(0.32, 'rgba(26, 20, 82, 0.97)');
+            bg.addColorStop(0.68, 'rgba(9, 15, 48, 0.99)');
+            bg.addColorStop(1, '#030616');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            // Luminous nebula wisps
+            const n1 = ctx.createRadialGradient(w * 0.24, h * 0.3, 20, w * 0.24, h * 0.3, w * 0.42);
+            n1.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+            n1.addColorStop(0.55, 'rgba(139, 92, 246, 0.09)');
+            n1.addColorStop(1, 'transparent');
+            ctx.fillStyle = n1;
+            ctx.fillRect(0, 0, w, h);
+
+            const n2 = ctx.createRadialGradient(w * 0.78, h * 0.68, 10, w * 0.78, h * 0.68, w * 0.4);
+            n2.addColorStop(0, 'rgba(253, 224, 71, 0.14)');
+            n2.addColorStop(0.45, 'rgba(232, 121, 249, 0.11)');
+            n2.addColorStop(1, 'transparent');
+            ctx.fillStyle = n2;
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w * 0.5;
+            const cy = h * 0.48;
+            const scale = Math.max(w, h) * 0.62;
+
+            // 3D perspective streaming starfield
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                const prevZ = s.z;
+                if (!reduced) {
+                    s.z -= 0.0042;
+                    if (s.z <= 0.02) {
+                        s.z = 1.05;
+                        s.x = (Math.random() - 0.5) * 2.2;
+                        s.y = (Math.random() - 0.5) * 1.8;
+                        continue;
+                    }
+                }
+                const sx = cx + (s.x / s.z) * scale;
+                const sy = cy + (s.y / s.z) * scale;
+                const px = cx + (s.x / prevZ) * scale;
+                const py = cy + (s.y / prevZ) * scale;
+                const alpha = Math.max(0.1, Math.min(1, 1.15 - s.z));
+                const r = s.size * (1.25 - s.z * 0.7);
+                if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) continue;
+
+                ctx.strokeStyle = `rgba(${s.hue},${alpha * 0.65})`;
+                ctx.lineWidth = Math.max(0.7, r * 0.65);
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+                ctx.stroke();
+
+                ctx.fillStyle = `rgba(${s.hue},${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, Math.max(0.7, r * 0.6), 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Parallax drifting glowing planets & Saturn-like golden rings
+            for (let i = 0; i < planets.length; i++) {
+                const p = planets[i];
+                if (!reduced) {
+                    p.z -= 0.0011;
+                    if (p.z <= 0.22) p.z = 1.25;
+                }
+                const px = cx + (p.x / p.z) * scale * 0.52;
+                const py = cy + (p.y / p.z) * scale * 0.52;
+                const pr = p.r / p.z;
+                const alpha = Math.max(0.18, Math.min(0.92, 1.25 - p.z * 0.65));
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (p.ring) {
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.52)';
+                    ctx.lineWidth = Math.max(1.5, pr * 0.14);
+                    ctx.beginPath();
+                    if (ctx.ellipse) {
+                        ctx.ellipse(px, py, pr * 1.85, pr * 0.42, -0.28, 0, Math.PI * 2);
+                    }
+                    ctx.stroke();
+                }
+                const pg = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+                pg.addColorStop(0, p.c1);
+                pg.addColorStop(1, p.c2);
+                ctx.fillStyle = pg;
+                ctx.beginPath();
+                ctx.arc(px, py, Math.max(2, pr), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Delicate golden comet streaks
+            if (!reduced) {
+                for (let i = 0; i < comets.length; i++) {
+                    const c = comets[i];
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.life += 0.006;
+                    if (c.life > 1.2) {
+                        c.life = 0;
+                        c.x = (Math.random() - 0.5) * 0.6;
+                        c.y = -0.55;
+                    }
+                    const sx = cx + c.x * w;
+                    const sy = cy + c.y * h;
+                    const alpha = Math.max(0, Math.sin(Math.min(1, c.life) * Math.PI) * 0.72);
+                    const cg = ctx.createLinearGradient(sx, sy, sx - c.vx * 18000, sy - c.vy * 18000);
+                    cg.addColorStop(0, `rgba(254, 240, 138, ${alpha})`);
+                    cg.addColorStop(1, 'transparent');
+                    ctx.strokeStyle = cg;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx - c.vx * 18000, sy - c.vy * 18000);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function loop(ts) {
+            if (!isIntroVisible()) {
+                warpRunning = false;
+                rafId = null;
+                return;
+            }
+            drawFrame(ts || 0);
+            if (!reduced && typeof window.requestAnimationFrame === 'function') {
+                rafId = window.requestAnimationFrame(loop);
+            }
+        }
+
+        window.__v52StartWarp = function() {
+            if (warpRunning) return;
+            warpRunning = true;
+            loop(0);
+        };
+        window.__v52StopWarp = function() {
+            warpRunning = false;
+            if (rafId && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        };
+
+        if (isIntroVisible()) window.__v52StartWarp();
+    }
+
+    // Wrap closeV16Intro / replayV16Intro to cleanly pause/resume RAF
+    function wrapIntroLifecycle() {
+        if (window.__v52IntroWrapped) return;
+        window.__v52IntroWrapped = true;
+        if (typeof window.closeV16Intro === 'function') {
+            const orig = window.closeV16Intro;
+            window.closeV16Intro = function() {
+                const res = orig.apply(this, arguments);
+                if (typeof window.__v52StopWarp === 'function') window.__v52StopWarp();
+                return res;
+            };
+        }
+        if (typeof window.replayV16Intro === 'function') {
+            const orig = window.replayV16Intro;
+            window.replayV16Intro = function() {
+                const res = orig.apply(this, arguments);
+                if (typeof window.__v52StartWarp === 'function') window.__v52StartWarp();
+                showPhrase(0, true);
+                return res;
+            };
+        }
+    }
+
+    function initV52() {
+        removeOverlapAdminBtn();
+        ensureMenuAdminFooter();
+        ensurePhraseDots();
+        currentLang = getActiveLang();
+        hookLanguageSwitch();
+        wrapIntroLifecycle();
+        initWarpCanvas();
+        // Start sequential poetic phrases immediately
+        const list = V52_PHRASES[currentLang] || V52_PHRASES.ko;
+        const t = document.getElementById('v16IntroTitle');
+        if (t) t.textContent = list[0];
+        const wrap = document.getElementById('v16SubWrap');
+        if (wrap) wrap.classList.add('v52-phrase-in');
+        syncDots();
+        restartPhraseLoop();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV52);
+    } else {
+        initV52();
+    }
+    setTimeout(() => { removeOverlapAdminBtn(); ensureMenuAdminFooter(); }, 350);
+})();
+</script>
+
 </body>
 </html>
