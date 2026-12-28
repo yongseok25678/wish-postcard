@@ -15090,153 +15090,51 @@
 
         // Build seamless 2048×1024 distinct per-planet asymmetrical equirectangular canvas
         
-        // v42: 4 genuinely distinct, richly lit high-tech sanctuary zones across full 360° (no mirrored walls)
-        function v42DrawFourZoneIndoorPanorama(ctx, W, drawY, drawH, planetId) {
-            const safeCall = (fn) => { try { fn(); } catch (_) {} };
-            safeCall(() => v28DrawDistinctIndoorWings(ctx, W, drawY, drawH, v28GetProfile(planetId ?? 0)));
+        // v44: Pure, full-bleed photorealistic 360° wraparound with smooth cross-faded seams (NO flat Canvas cartoon shapes)
+        function v44DrawPhotorealisticIndoorWrap(ctx, srcCanvas, W, drawY, drawH) {
+            try {
+                const sw = srcCanvas.naturalWidth || srcCanvas.width || 1024;
+                const sh = srcCanvas.naturalHeight || srcCanvas.height || 512;
+                const wingW = Math.round(W * 0.34);
 
-            // Bright crisp architectural wall & ceiling luminous base
-            ctx.save();
-            const wallLume = ctx.createLinearGradient(0, drawY, 0, drawY + drawH);
-            wallLume.addColorStop(0, 'rgba(30, 58, 118, 0.22)');
-            wallLume.addColorStop(0.45, 'rgba(18, 42, 96, 0.14)');
-            wallLume.addColorStop(0.85, 'rgba(24, 34, 72, 0.20)');
-            wallLume.addColorStop(1, 'rgba(14, 24, 58, 0.30)');
-            ctx.fillStyle = wallLume;
-            ctx.fillRect(0, drawY, W, drawH);
+                // Left photographic wrap wing (mirror-free shifted slice with soft edge blend)
+                const leftCv = document.createElement('canvas');
+                leftCv.width = wingW;
+                leftCv.height = drawH;
+                const lctx = leftCv.getContext('2d');
+                lctx.save();
+                lctx.translate(wingW, 0);
+                lctx.scale(-1, 1);
+                lctx.drawImage(srcCanvas, 0, 0, Math.round(sw * 0.42), sh, 0, 0, wingW, drawH);
+                lctx.restore();
+                lctx.globalCompositeOperation = 'destination-in';
+                const lm = lctx.createLinearGradient(0, 0, wingW, 0);
+                lm.addColorStop(0, 'rgba(0,0,0,1)');
+                lm.addColorStop(0.76, 'rgba(0,0,0,1)');
+                lm.addColorStop(1, 'rgba(0,0,0,0)');
+                lctx.fillStyle = lm;
+                lctx.fillRect(0, 0, wingW, drawH);
+                ctx.drawImage(leftCv, 0, drawY);
 
-            // Sleek continuous cyan/gold ceiling & floor light strips (360° continuity)
-            ctx.fillStyle = 'rgba(103, 232, 249, 0.55)';
-            ctx.fillRect(0, drawY + Math.round(drawH * 0.08), W, 3);
-            ctx.fillStyle = 'rgba(253, 224, 71, 0.50)';
-            ctx.fillRect(0, drawY + Math.round(drawH * 0.89), W, 3);
-
-            // ---------- ZONE 2 (RIGHT 90°): Radiant Vault Corridor (금고 통로) ----------
-            const vx = Math.round(W * 0.78);
-            const vy = Math.round(drawY + drawH * 0.50);
-            const corrGrad = ctx.createRadialGradient(vx, vy, 12, vx, vy, 230);
-            corrGrad.addColorStop(0, 'rgba(254, 240, 138, 0.88)');
-            corrGrad.addColorStop(0.28, 'rgba(245, 158, 11, 0.52)');
-            corrGrad.addColorStop(0.62, 'rgba(30, 64, 145, 0.72)');
-            corrGrad.addColorStop(1, 'rgba(15, 23, 66, 0.0)');
-            ctx.fillStyle = corrGrad;
-            ctx.fillRect(vx - 260, drawY, 520, drawH);
-
-            // Perspective sci-fi metallic ribs receding toward golden circular vault portal
-            for (let i = 0; i < 6; i++) {
-                const t = i / 5;
-                const rw = 210 - t * 145;
-                const rh = Math.round(drawH * (0.76 - t * 0.48));
-                ctx.strokeStyle = i === 5 ? 'rgba(254, 240, 138, 0.95)' : `rgba(125, 211, 252, ${0.32 + t * 0.52})`;
-                ctx.lineWidth = i === 5 ? 5 : 2.5;
-                ctx.beginPath();
-                ctx.roundRect(vx - rw, vy - rh / 2, rw * 2, rh, 28);
-                ctx.stroke();
-            }
-            // Glowing golden circular vault door at end of corridor
-            ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(vx, vy, 58, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(vx, vy, 38, 0, Math.PI * 2);
-            ctx.strokeStyle = '#67e8f9';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-            // Warm floor guide lights leading into vault corridor
-            for (let g = 0; g < 5; g++) {
-                const gy = drawY + drawH * (0.90 - g * 0.065);
-                const spread = 120 - g * 18;
-                ctx.fillStyle = `rgba(253, 224, 71, ${0.85 - g * 0.1})`;
-                ctx.fillRect(vx - spread, gy, 24, 4);
-                ctx.fillRect(vx + spread - 24, gy, 24, 4);
-            }
-
-            // ---------- ZONE 4 (LEFT 270°): Celestial Observation Gallery & Spiral Staircase ----------
-            const lx = Math.round(W * 0.22);
-            const ly = Math.round(drawY + drawH * 0.50);
-            const leftGlow = ctx.createRadialGradient(lx, ly - 40, 20, lx, ly, 260);
-            leftGlow.addColorStop(0, 'rgba(103, 232, 249, 0.42)');
-            leftGlow.addColorStop(0.5, 'rgba(139, 92, 246, 0.28)');
-            leftGlow.addColorStop(1, 'rgba(15, 23, 66, 0.0)');
-            ctx.fillStyle = leftGlow;
-            ctx.fillRect(lx - 260, drawY, 520, drawH);
-
-            // Constellation holographic panels
-            for (let p = -1; p <= 1; p++) {
-                const px = lx + p * 125 - 45;
-                const py = drawY + Math.round(drawH * 0.24);
-                ctx.fillStyle = 'rgba(15, 23, 66, 0.48)';
-                ctx.strokeStyle = 'rgba(103, 232, 249, 0.65)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(px, py, 90, 145, 12);
-                ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fef08a';
-                for (let s = 0; s < 5; s++) {
-                    const sx = px + 18 + ((s * 29 + (p + 2) * 17) % 58);
-                    const sy = py + 22 + ((s * 37 + (p + 2) * 11) % 98);
-                    ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill();
-                }
-            }
-            // Sculptural illuminated spiral staircase sweeping up to upper balcony
-            ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            for (let t = 0; t <= 1.01; t += 0.05) {
-                const sx = lx - 140 + Math.sin(t * Math.PI * 2.2) * 70 + t * 180;
-                const sy = drawY + drawH * (0.86 - t * 0.44);
-                if (t === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-            }
-            ctx.stroke();
-
-            // ---------- ZONE 3 (BACK 180°, wrapped seam x=0..150 & x=W-150..W): Luxury Lounge, Terrarium & Piano ----------
-            [0, W].forEach(seamX => {
-                // Vertical glowing botanical terrarium column
-                const tx = seamX === 0 ? 48 : W - 92;
-                const ty = drawY + Math.round(drawH * 0.22);
-                const tGrad = ctx.createLinearGradient(tx, ty, tx + 44, ty + 280);
-                tGrad.addColorStop(0, 'rgba(110, 231, 183, 0.72)');
-                tGrad.addColorStop(0.5, 'rgba(52, 211, 153, 0.55)');
-                tGrad.addColorStop(1, 'rgba(16, 185, 129, 0.78)');
-                ctx.fillStyle = tGrad;
-                ctx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.roundRect(tx, ty, 44, Math.round(drawH * 0.62), 20);
-                ctx.fill(); ctx.stroke();
-
-                // Warm champagne-gold chandelier glow near zenith
-                const cx = seamX === 0 ? 22 : W - 22;
-                const cy = drawY + Math.round(drawH * 0.14);
-                const ch = ctx.createRadialGradient(cx, cy, 4, cx, cy, 78);
-                ch.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
-                ch.addColorStop(0.45, 'rgba(253, 224, 71, 0.42)');
-                ch.addColorStop(1, 'rgba(253, 224, 71, 0)');
-                ctx.fillStyle = ch;
-                ctx.beginPath(); ctx.arc(cx, cy, 78, 0, Math.PI * 2); ctx.fill();
-            });
-
-            // Grand piano silhouette + holographic starlight display near left-back lounge transition
-            const px0 = 108, py0 = drawY + Math.round(drawH * 0.72);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.68)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(px0, py0, 96, 36, 8);
-            ctx.fill(); ctx.stroke();
-            // Floating hologram orb above piano
-            const hx = px0 + 48, hy = py0 - 52;
-            const hg = ctx.createRadialGradient(hx, hy, 4, hx, hy, 38);
-            hg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
-            hg.addColorStop(0.45, 'rgba(103, 232, 249, 0.55)');
-            hg.addColorStop(1, 'rgba(168, 85, 247, 0)');
-            ctx.fillStyle = hg;
-            ctx.beginPath(); ctx.arc(hx, hy, 38, 0, Math.PI * 2); ctx.fill();
-
-            ctx.restore();
+                // Right photographic wrap wing (seamless mirrored edge continuity matching photo tone)
+                const rightCv = document.createElement('canvas');
+                rightCv.width = wingW;
+                rightCv.height = drawH;
+                const rctx = rightCv.getContext('2d');
+                rctx.save();
+                rctx.translate(wingW, 0);
+                rctx.scale(-1, 1);
+                rctx.drawImage(srcCanvas, Math.round(sw * 0.58), 0, Math.round(sw * 0.42), sh, 0, 0, wingW, drawH);
+                rctx.restore();
+                rctx.globalCompositeOperation = 'destination-in';
+                const rm = rctx.createLinearGradient(0, 0, wingW, 0);
+                rm.addColorStop(0, 'rgba(0,0,0,0)');
+                rm.addColorStop(0.24, 'rgba(0,0,0,1)');
+                rm.addColorStop(1, 'rgba(0,0,0,1)');
+                rctx.fillStyle = rm;
+                rctx.fillRect(0, 0, wingW, drawH);
+                ctx.drawImage(rightCv, W - wingW, drawY);
+            } catch (_) {}
         }
 
         function buildSeamlessEquirectCanvas(mainImg, opts) {
@@ -15246,8 +15144,8 @@
             cv.width = W; cv.height = H;
             const ctx = cv.getContext('2d');
 
-            const topColor = o.topColor || '#090d1a';
-            const botColor = o.botColor || '#0f1218';
+            const topColor = o.topColor || '#1e2948';
+            const botColor = o.botColor || '#262b38';
             const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
             bgGrad.addColorStop(0, topColor);
             bgGrad.addColorStop(0.24, o.midTopColor || topColor);
@@ -15308,7 +15206,7 @@
             }
 
             // v28 Distinct non-repeating asymmetrical 360° interior wings per planet
-            v42DrawFourZoneIndoorPanorama(ctx, W, drawY, drawH, o.planetId ?? 0);
+            v44DrawPhotorealisticIndoorWrap(ctx, srcCanvas, W, drawY, drawH);
 
             // CENTER: Draw the real arched balcony Earth view ONCE with feathered edges
             const centerW = Math.round(W * 0.56);
@@ -22201,6 +22099,70 @@ button[onclick*="selectV18FilmPlanet"],
         document.addEventListener('DOMContentLoaded', installV43Hooks);
     } else {
         installV43Hooks();
+    }
+})();
+</script>
+
+
+<!-- ============================================================
+     WISH-POSTCARD UNIVERSALEON v44 — Pure Photorealistic Clarity & Clean Full-Screen HUD
+     ============================================================ -->
+<style id="v44CleanHudCss">
+/* Razor-sharp, vivid photorealistic brightness (zero gray/dim wash) */
+#sanctuaryIndoorView canvas,
+#v10DuplexViewport canvas {
+    filter: brightness(1.22) contrast(1.12) saturate(1.12) !important;
+}
+#sanctuaryOutdoorView canvas,
+#sc360ViewerWrap canvas,
+#sanctuarySvgPlot {
+    filter: brightness(1.18) contrast(1.14) saturate(1.14) !important;
+}
+#sc360ViewerWrap *,
+#sanctuaryOutdoorView *,
+#v10DuplexViewport *,
+#sanctuaryIndoorView * {
+    backdrop-filter: none;
+}
+
+/* Hide bottom floating pill dock & redundant bottom-right 엽서 쓰기 button by default on base/sanctuary views */
+body:not(.v44-dock-visible) #v22UnifiedDock,
+body:not(.v44-dock-visible) #v23HeroTouchFab,
+body:not(.v44-dock-visible) #v20AutoBar {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+/* Also keep extra floating dock hidden cleanly whenever sanctuary modal is open unless user toggles it on via 메뉴 */
+#sanctuaryModal:not(.hidden) ~ #v23HeroTouchFab {
+    display: none !important;
+}
+</style>
+<script id="v44CleanHudScript">
+(function() {
+    window.v44ToggleBottomDock = function() {
+        document.body.classList.toggle('v44-dock-visible');
+        if (typeof toggleV17Menu === 'function') {
+            try { toggleV17Menu(false); } catch (_) {}
+        }
+    };
+
+    function addDockToggleToMenu() {
+        const extras = document.getElementById('v42MenuExtras');
+        if (!extras || document.getElementById('v44DockToggleItem')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v44DockToggleItem';
+        btn.className = 'v17-drawer-item';
+        btn.innerHTML = '<span>🎛 하단 컨트롤 바 표시</span>';
+        btn.addEventListener('click', () => window.v44ToggleBottomDock());
+        extras.appendChild(btn);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', addDockToggleToMenu);
+    } else {
+        addDockToggleToMenu();
     }
 })();
 </script>
