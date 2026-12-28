@@ -23931,7 +23931,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
     z-index: 0 !important;
     pointer-events: none !important;
 }
-#v16IntroOverlay > *:not(.v16-starfield):not(.v16-orbit-ring):not(#v50IntroAdminBtn) {
+#v16IntroOverlay > *:not(.v16-starfield):not(.v16-orbit-ring):not(#v50IntroAdminBtn):not(#v52WarpCanvas) {
     position: relative !important;
     z-index: 10 !important;
 }
@@ -25253,6 +25253,485 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
         initV52();
     }
     setTimeout(() => { removeOverlapAdminBtn(); ensureMenuAdminFooter(); }, 350);
+})();
+</script>
+
+
+<style id="v53IntroPortalAndMenuCss">
+/* ============================================================
+   v53 Fix 1: True Full-Screen Warp Canvas (Zero Half-Split!)
+   ============================================================ */
+#v16IntroOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    background: radial-gradient(circle at 50% 48%, #0f1b3d 0%, #070d20 55%, #030612 100%) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px 16px 40px !important;
+    z-index: 9999 !important;
+}
+#v16IntroOverlay.v16-hidden {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+#v52WarpCanvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    display: block !important;
+}
+
+/* ============================================================
+   v53 Fix 2: Center Circular Vault Interior Portal
+   ============================================================ */
+#v16BeatIcon {
+    display: none !important;
+}
+#v53VaultPortal {
+    position: relative !important;
+    z-index: 12 !important;
+    width: min(36vw, 290px);
+    height: min(36vw, 290px);
+    min-width: 196px;
+    min-height: 196px;
+    border-radius: 50%;
+    padding: 4px;
+    background: conic-gradient(from 0deg, #fde047, #67e8f9, #fef9c3, #a78bfa, #fde047);
+    box-shadow:
+        0 0 42px rgba(253, 224, 71, 0.34),
+        0 0 88px rgba(56, 189, 248, 0.28),
+        inset 0 0 18px rgba(255, 255, 255, 0.45);
+    margin: 10px auto 22px;
+    flex-shrink: 0;
+}
+#v53VaultPortalInner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #070d20;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+}
+#v53VaultPortalImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    filter: brightness(1.08) contrast(1.08) saturate(1.12);
+    transform: scale(1.04);
+}
+
+/* ============================================================
+   v53 Fix 3: Hide 시작하기 & 건너뛰기 (Bottom-Left ←/→ Handles Nav)
+   ============================================================ */
+#v16IntroOverlay #v16EnterBtn,
+#v16IntroOverlay #v16SkipBtn,
+#v16IntroOverlay #v16EnterBtn::before,
+#v16IntroOverlay #v16SkipBtn::before {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* ============================================================
+   v53 Fix 4: Short One-Line Slow Fade Sequence (Auto-Advance!)
+   ============================================================ */
+#v16IntroOverlay #v16IntroKicker {
+    margin-bottom: 6px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.22em !important;
+    opacity: 0.85 !important;
+}
+#v16IntroOverlay #v16SubWrap {
+    min-height: 62px !important;
+    max-width: min(92vw, 760px) !important;
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    margin-top: 2px !important;
+}
+#v16IntroOverlay #v16SubWrap.v53-fade-out {
+    opacity: 0 !important;
+    transform: translateY(-6px) !important;
+}
+#v16IntroOverlay #v16SubWrap.v53-fade-in {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+#v16IntroOverlay #v16IntroTitle {
+    font-size: clamp(22px, 3.2vw, 34px) !important;
+    font-weight: 800 !important;
+    line-height: 1.45 !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+    white-space: nowrap !important;
+    color: #fef9c3 !important;
+    -webkit-text-fill-color: #fef9c3 !important;
+    text-shadow: 0 3px 20px rgba(2, 6, 23, 0.96), 0 0 24px rgba(253, 224, 71, 0.32) !important;
+}
+@media (max-width: 520px) {
+    #v16IntroOverlay #v16IntroTitle {
+        white-space: normal !important;
+    }
+}
+#v52PhraseDots {
+    margin-top: 14px !important;
+    margin-bottom: 0 !important;
+}
+
+/* ============================================================
+   v53 Fix 5: Guaranteed Always-Visible Bottom 👑 관리자 Bar in ≡ 메뉴
+   ============================================================ */
+#v52MenuAdminFooter,
+#v49MenuOwnerBtn {
+    display: none !important;
+}
+#v17MenuDrawer {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+}
+#v53MenuScrollBody {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-right: 4px !important;
+    padding-bottom: 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+#v53MenuAdminBar {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 60 !important;
+    padding: 12px 0 max(16px, env(safe-area-inset-bottom)) !important;
+    background: linear-gradient(180deg, rgba(7, 11, 24, 0.94), #070b18) !important;
+    border-top: 1px solid rgba(253, 224, 71, 0.42) !important;
+}
+#v53MenuAdminBtn {
+    width: 100% !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 11px 14px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.96), rgba(88, 28, 135, 0.68)) !important;
+    border: 1px solid rgba(253, 224, 71, 0.72) !important;
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 18px rgba(253, 224, 71, 0.16) !important;
+}
+#v53MenuAdminBtn:hover {
+    border-color: rgba(254, 249, 195, 1) !important;
+    filter: brightness(1.08);
+}
+</style>
+
+<script id="v53IntroPortalAndMenuScript">
+(function() {
+    const V53_LINES = {
+        ko: [
+            '소망과 하고 싶은',
+            '나만의 이야기를 담아',
+            '우주로 보내',
+            '나만의 우주 금고에 보관하고',
+            '이루어지기를 기원해요'
+        ],
+        en: [
+            'Hold your dearest wish',
+            'and your own unspoken story',
+            'send it across the cosmos',
+            'keep it safe in your space vault',
+            'and wish for it to come true'
+        ],
+        ja: [
+            '願いと伝えたい',
+            'あなただけの物語を込めて',
+            '宇宙へと送り',
+            '自分だけの宇宙金庫に保管して',
+            '叶うことを祈りましょう'
+        ],
+        zh: [
+            '将心愿与想说的',
+            '属于你的故事装入其中',
+            '寄往浩瀚宇宙',
+            '珍藏于专属宇宙金库',
+            '祈愿梦想成真'
+        ],
+        es: [
+            'Guarda tu deseo más sincero',
+            'y tu propia historia',
+            'envíalo hacia el cosmos',
+            'consérvalo en tu bóveda espacial',
+            'y sueña con verlo cumplido'
+        ],
+        fr: [
+            'Déposez votre vœu le plus cher',
+            'et votre propre histoire',
+            'envoyez-le dans le cosmos',
+            'gardez-le dans votre coffre spatial',
+            'et espérez qu’il se réalise'
+        ]
+    };
+    window.__v53Lines = V53_LINES;
+
+    let lang = 'ko';
+    let lineIdx = 0;
+    let seqTimer = null;
+    let fadeTimer = null;
+    let autoDone = false;
+
+    function isIntroVisible() {
+        const intro = document.getElementById('v16IntroOverlay');
+        return !!(intro && !intro.classList.contains('v16-hidden') && intro.style.display !== 'none');
+    }
+
+    function clearTimers() {
+        if (seqTimer) { clearTimeout(seqTimer); seqTimer = null; }
+        if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+    }
+
+    // 1. Center Circular Vault Interior Portal using real existing Vault image (zero extra payload!)
+    function ensureVaultPortal() {
+        const intro = document.getElementById('v16IntroOverlay');
+        const subWrap = document.getElementById('v16SubWrap');
+        if (!intro || document.getElementById('v53VaultPortal')) return;
+        const portal = document.createElement('div');
+        portal.id = 'v53VaultPortal';
+        const inner = document.createElement('div');
+        inner.id = 'v53VaultPortalInner';
+        const img = document.createElement('img');
+        img.id = 'v53VaultPortalImg';
+        img.alt = '우주 금고 내부';
+        const srcImg = document.getElementById('v13GoldenBookBgImg');
+        if (srcImg && srcImg.src) img.src = srcImg.src;
+        else if (typeof getV13GoldenBookUri === 'function') {
+            try { img.src = getV13GoldenBookUri(); } catch (_) {}
+        }
+        inner.appendChild(img);
+        portal.appendChild(inner);
+
+        const kicker = document.getElementById('v16IntroKicker');
+        const anchor = kicker || subWrap;
+        if (anchor && anchor.parentNode) {
+            anchor.parentNode.insertBefore(portal, anchor);
+        } else {
+            intro.appendChild(portal);
+        }
+    }
+
+    // 2. Remove old 6th dot if present so dots match exact 5 lines
+    function syncDots() {
+        const dots = document.getElementById('v52PhraseDots');
+        if (!dots) return;
+        while (dots.children && dots.children.length > 5) {
+            dots.removeChild(dots.children[dots.children.length - 1]);
+        }
+        if (!dots.children) return;
+        for (let i = 0; i < dots.children.length; i++) {
+            dots.children[i].classList.toggle('is-active', i === lineIdx);
+            dots.children[i].onclick = function() { playLine(i); };
+        }
+    }
+
+    // 3. Exact slow fade-in (0.8s) -> calm hold (2.0s) -> slow fade-out (0.8s) -> auto-advance after line 5
+    function playLine(idx) {
+        clearTimers();
+        const list = V53_LINES[lang] || V53_LINES.ko;
+        if (idx >= list.length) {
+            if (!autoDone) {
+                autoDone = true;
+                if (typeof window.closeV16Intro === 'function') window.closeV16Intro(false);
+            }
+            return;
+        }
+        lineIdx = Math.max(0, idx);
+        const title = document.getElementById('v16IntroTitle');
+        const wrap = document.getElementById('v16SubWrap');
+        if (!title) return;
+
+        if (wrap) {
+            wrap.classList.remove('v52-phrase-in', 'v52-phrase-out', 'v53-fade-in');
+            wrap.classList.add('v53-fade-out');
+        }
+        fadeTimer = setTimeout(() => {
+            title.textContent = list[lineIdx];
+            syncDots();
+            if (wrap) {
+                wrap.classList.remove('v53-fade-out');
+                wrap.classList.add('v53-fade-in');
+            }
+            // Hold 2.0s + 0.8s fade-in = 2.8s, then fade out 0.8s and advance
+            seqTimer = setTimeout(() => {
+                if (!isIntroVisible()) return;
+                if (wrap) {
+                    wrap.classList.remove('v53-fade-in');
+                    wrap.classList.add('v53-fade-out');
+                }
+                fadeTimer = setTimeout(() => {
+                    if (!isIntroVisible()) return;
+                    playLine(lineIdx + 1);
+                }, 800);
+            }, 2800);
+        }, 120);
+    }
+    window.v53PlayLine = playLine;
+    window.v53GetCurrentLine = function() {
+        const list = V53_LINES[lang] || V53_LINES.ko;
+        return list[lineIdx];
+    };
+
+    // 4. Stop v52 phrase ticker from overwriting our exact 5-line sequence
+    function overrideV52Ticker() {
+        window.v52ShowPhrase = function(i) { playLine(i); };
+    }
+
+    // 5. Guaranteed ALWAYS-visible pinned #v53MenuAdminBar OUTSIDE scroll body
+    function ensureMenuAdminBar() {
+        const drawer = document.getElementById('v17MenuDrawer');
+        if (!drawer) return;
+
+        // Wrap non-header/non-footer children into #v53MenuScrollBody once
+        let scrollBody = document.getElementById('v53MenuScrollBody');
+        if (!scrollBody) {
+            scrollBody = document.createElement('div');
+            scrollBody.id = 'v53MenuScrollBody';
+            const existingChildren = drawer.children ? Array.prototype.slice.call(drawer.children) : [];
+            existingChildren.forEach((ch) => {
+                if (!ch) return;
+                if (ch.id === 'v53MenuAdminBar' || ch.id === 'v52MenuAdminFooter' || ch.id === 'v49MenuOwnerBtn') return;
+                scrollBody.appendChild(ch);
+            });
+            drawer.appendChild(scrollBody);
+        }
+
+        // Always ensure #v53MenuAdminBar is the LAST direct child outside scrollBody
+        let bar = document.getElementById('v53MenuAdminBar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'v53MenuAdminBar';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'v53MenuAdminBtn';
+            btn.setAttribute('aria-label', '관리자 방 열기');
+            btn.innerHTML = '<span>👑 관리자</span><span style="font-size:11px;opacity:0.86;">기기 등록 · 관리 ›</span>';
+            btn.onclick = function(e) {
+                if (e && e.stopPropagation) e.stopPropagation();
+                if (typeof window.toggleV42Menu === 'function') window.toggleV42Menu(false);
+                else if (typeof toggleV17Menu === 'function') toggleV17Menu(false);
+                if (typeof window.openV49OwnerRoom === 'function') window.openV49OwnerRoom();
+            };
+            bar.appendChild(btn);
+        }
+        if (bar.parentNode !== drawer || drawer.lastChild !== bar) {
+            drawer.appendChild(bar);
+        }
+    }
+    window.ensureV53MenuAdminBar = ensureMenuAdminBar;
+
+    function hookMenuAndIntro() {
+        if (window.__v53Hooked) return;
+        window.__v53Hooked = true;
+
+        if (typeof window.toggleV42Menu === 'function') {
+            const orig = window.toggleV42Menu;
+            window.toggleV42Menu = function() {
+                ensureMenuAdminBar();
+                const res = orig.apply(this, arguments);
+                ensureMenuAdminBar();
+                return res;
+            };
+        }
+        if (typeof window.setV16IntroLang === 'function') {
+            const orig = window.setV16IntroLang;
+            window.setV16IntroLang = function(l) {
+                const res = orig.apply(this, arguments);
+                if (V53_LINES[l]) {
+                    lang = l;
+                    autoDone = false;
+                    playLine(0);
+                }
+                return res;
+            };
+        }
+        if (typeof window.replayV16Intro === 'function') {
+            const orig = window.replayV16Intro;
+            window.replayV16Intro = function() {
+                autoDone = false;
+                const res = orig.apply(this, arguments);
+                ensureVaultPortal();
+                playLine(0);
+                return res;
+            };
+        }
+        if (typeof window.closeV16Intro === 'function') {
+            const orig = window.closeV16Intro;
+            window.closeV16Intro = function() {
+                clearTimers();
+                return orig.apply(this, arguments);
+            };
+        }
+    }
+
+    function observeDrawer() {
+        if (typeof MutationObserver === 'undefined') return;
+        const drawer = document.getElementById('v17MenuDrawer');
+        if (!drawer || drawer.__v53Observed) return;
+        drawer.__v53Observed = true;
+        try {
+            const obs = new MutationObserver(() => {
+                if (!document.getElementById('v53MenuAdminBar')) ensureMenuAdminBar();
+            });
+            obs.observe(drawer, { childList: true });
+        } catch (_) {}
+    }
+
+    function initV53() {
+        overrideV52Ticker();
+        ensureVaultPortal();
+        ensureMenuAdminBar();
+        observeDrawer();
+        hookMenuAndIntro();
+        try {
+            const saved = localStorage.getItem('wpu_v16_intro_lang');
+            if (saved && V53_LINES[saved]) lang = saved;
+        } catch (_) {}
+        if (isIntroVisible()) {
+            playLine(0);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV53);
+    } else {
+        initV53();
+    }
+    setTimeout(() => { ensureVaultPortal(); ensureMenuAdminBar(); }, 300);
 })();
 </script>
 
