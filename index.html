@@ -1,6 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style id="v60KillLegacyIntroCss">
+/* v60: Deep-space first paint + permanently eliminate legacy v16 intro skeleton (image_17956b.jpg) */
+html, body {
+    background: #02040a !important;
+}
+#v16IntroOverlay,
+#v16IntroOverlay *,
+#v16IntroOverlay .v16-lang-chip,
+.v16-starfield,
+.v16-orbit-ring,
+#v16BeatIcon,
+#v16BeatIconGlyph,
+#v16IntroKicker,
+#v16SubWrap,
+#v16IntroTitle,
+#v16IntroSub,
+.v16-beat-dot,
+#v16IntroBar,
+#v16EnterBtn,
+#v16SkipBtn {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+}
+
+/* v60 (image_191a88.jpg): Clean Stage 1 cinematic frame — hide top overlay bar (3/8, caption, Moon/Mars/Saturn/Aurora) & bottom 1..8 scene buttons */
+.hero-flight-overlay-top,
+.hero-flight-overlay-top *,
+#heroActBadge,
+#v12HeroTierBadge,
+.hero-flight-overlay-bottom [data-hero-act],
+.hero-flight-overlay-bottom button[onclick*="setHeroFlightAct"],
+.hero-flight-overlay-bottom button[onclick*="replayHeroFlight"],
+.hero-flight-overlay-bottom .hero-act-chip[data-hero-act],
+.hero-flight-overlay-bottom [data-v18-act],
+.v18-act-dot,
+.v18-act-bar {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* v60 / v57 Stage 1 cleanup enforced at <head> level for ALL 6 languages (incl. English!) */
+#stage1Tag,
+#freeOfferBannerBadge,
+#v16ReplayIntroBtn,
+#openingPostcard,
+#step-1-badge,
+#step-2-badge,
+#step-3-badge,
+#step-4-badge,
+#stepBarProgress,
+div:has(> div > #step-1-badge) {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WISH-POSTCARD UNIVERSALEON</title>
@@ -5626,62 +5695,7 @@
     <!-- =========================================================================
          V16: MULTILINGUAL ANTICIPATION & ACHIEVEMENT SUBTITLE INTRO CURTAIN
          ========================================================================= -->
-    <div id="v16IntroOverlay" role="dialog" aria-modal="true" aria-label="Intro">
-        <div class="v16-starfield"></div>
-        <div class="v16-orbit-ring"></div>
-
-        <!-- Top Touch-Friendly Language Selector Bar -->
-        <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-8 sm:mb-10 max-w-xl">
-            <button type="button" class="v16-lang-chip" data-v16-lang="ko" onclick="setV16IntroLang('ko', true)">한국어</button>
-            <button type="button" class="v16-lang-chip" data-v16-lang="en" onclick="setV16IntroLang('en', true)">English</button>
-            <button type="button" class="v16-lang-chip" data-v16-lang="ja" onclick="setV16IntroLang('ja', true)">日本語</button>
-            <button type="button" class="v16-lang-chip" data-v16-lang="zh" onclick="setV16IntroLang('zh', true)">中文</button>
-            <button type="button" class="v16-lang-chip" data-v16-lang="es" onclick="setV16IntroLang('es', true)">Español</button>
-            <button type="button" class="v16-lang-chip" data-v16-lang="fr" onclick="setV16IntroLang('fr', true)">Français</button>
-        </div>
-
-        <!-- Center Cinematic Subtitle Stage -->
-        <div class="relative z-10 flex flex-col items-center text-center max-w-3xl px-2">
-            <div id="v16BeatIcon" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mb-6 border border-amber-200/40 bg-slate-950/60 shadow-2xl">
-                <i id="v16BeatIconGlyph" class="fa-solid fa-envelope-open-text text-2xl sm:text-3xl text-amber-300"></i>
-            </div>
-
-            <p id="v16IntroKicker" class="text-[11px] sm:text-xs font-mono tracking-[0.28em] uppercase text-cyan-200/80 mb-3">
-                WISH-POSTCARD UNIVERSALEON
-            </p>
-
-            <div id="v16SubWrap" class="v16-sub-wrap min-h-[108px] sm:min-h-[124px] flex flex-col items-center justify-center">
-                <h2 id="v16IntroTitle" class="text-xl sm:text-4xl font-display font-bold leading-snug text-amber-50 drop-shadow-lg"></h2>
-                <p id="v16IntroSub" class="mt-3 text-xs sm:text-base text-amber-100/80 max-w-xl leading-relaxed"></p>
-            </div>
-
-            <!-- Progress Dots -->
-            <div class="flex items-center justify-center gap-2 mt-7 mb-7">
-                <button type="button" class="v16-beat-dot is-active" data-v16-dot="0" onclick="jumpV16IntroBeat(0)" aria-label="Beat 1"></button>
-                <button type="button" class="v16-beat-dot" data-v16-dot="1" onclick="jumpV16IntroBeat(1)" aria-label="Beat 2"></button>
-                <button type="button" class="v16-beat-dot" data-v16-dot="2" onclick="jumpV16IntroBeat(2)" aria-label="Beat 3"></button>
-                <button type="button" class="v16-beat-dot" data-v16-dot="3" onclick="jumpV16IntroBeat(3)" aria-label="Beat 4"></button>
-            </div>
-
-            <!-- Thin Auto-Progress Bar -->
-            <div class="w-48 sm:w-64 h-1 rounded-full bg-white/10 overflow-hidden mb-7">
-                <div id="v16IntroBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-300 via-cyan-300 to-violet-300 transition-[width] duration-100"></div>
-            </div>
-
-            <!-- Primary CTA & Skip -->
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <button type="button" id="v16EnterBtn" onclick="if(window.wpuAudioEngine&&window.wpuAudioEngine.start){window.wpuAudioEngine.start();}closeV16Intro(true);"
-                    class="px-6 py-2.5 sm:px-7 sm:py-3 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-200 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-400/25 transition cursor-pointer">
-                    🎵 소리 켜고 시작
-                </button>
-                <button type="button" id="v16SkipBtn" onclick="closeV16Intro(true)"
-                    class="px-5 py-2.5 sm:py-3 rounded-full bg-slate-900/75 hover:bg-slate-800/90 border border-amber-200/30 text-amber-100/90 font-semibold text-xs sm:text-sm transition cursor-pointer">
-                    건너뛰기
-                </button>
-            </div>
-        </div>
-    </div>
-
+    <div id="v16IntroOverlay" aria-hidden="true"></div>
 
     <!-- Header -->
     <header class="w-full px-3 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-amber-100/10 bg-black/35 backdrop-blur-md z-30">
@@ -29253,6 +29267,70 @@ body.v58-admin-freepass #v58AdminFreePassBadge.is-shown {
         document.addEventListener('DOMContentLoaded', initV59);
     } else {
         initV59();
+    }
+})();
+</script>
+
+
+<script id="v60Stage1CleanScript">
+(function() {
+    function hideStage1FrameClutter() {
+        // Hide top overlay bar (3 / 8 · Lobby to Vault Flight, caption pill, Moon/Mars/Saturn/Aurora pills)
+        document.querySelectorAll('.hero-flight-overlay-top').forEach(el => {
+            el.classList.add('v60-hidden');
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('opacity', '0', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+        });
+        // Hide bottom 1..8 numbered scene dots inside Stage 1 frame
+        document.querySelectorAll('.hero-flight-overlay-bottom [data-hero-act], .hero-flight-overlay-bottom [data-v18-act], .hero-flight-overlay-bottom button').forEach(btn => {
+            const tx = (btn.textContent || '').trim();
+            const isPause = btn.id === 'heroFlightPlayBtn' || /pause|일시정지|재생|play/i.test(tx);
+            if (!isPause) {
+                btn.classList.add('v60-hidden');
+                btn.style.setProperty('display', 'none', 'important');
+                btn.style.setProperty('visibility', 'hidden', 'important');
+                btn.style.setProperty('opacity', '0', 'important');
+                btn.style.setProperty('pointer-events', 'none', 'important');
+            }
+        });
+        // Enforce v57 Stage 1 clutter hidden across ALL languages
+        ['stage1Tag', 'freeOfferBannerBadge', 'v16ReplayIntroBtn', 'openingPostcard', 'step-1-badge', 'step-2-badge', 'step-3-badge', 'step-4-badge'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('visibility', 'hidden', 'important');
+                el.style.setProperty('opacity', '0', 'important');
+                el.style.setProperty('pointer-events', 'none', 'important');
+            }
+        });
+    }
+    window.v60HideStage1FrameClutter = hideStage1FrameClutter;
+
+    function initV60() {
+        hideStage1FrameClutter();
+        // Re-apply after language switch or dynamic scene rerender
+        if (typeof window.setV16IntroLang === 'function' && !window.__v60LangWrapped) {
+            window.__v60LangWrapped = true;
+            const origLang = window.setV16IntroLang;
+            window.setV16IntroLang = function() {
+                const res = origLang.apply(this, arguments);
+                hideStage1FrameClutter();
+                return res;
+            };
+        }
+        const s1 = document.getElementById('stage-1');
+        if (s1 && typeof MutationObserver === 'function' && !window.__v60S1Observed) {
+            window.__v60S1Observed = true;
+            const mo = new MutationObserver(() => hideStage1FrameClutter());
+            mo.observe(s1, { childList: true, subtree: true });
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV60);
+    } else {
+        initV60();
     }
 })();
 </script>
