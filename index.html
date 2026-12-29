@@ -1,6 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style id="v61ZeroFlashCss">
+/* v61 ZERO-FLASH TRUE START SCREEN GATE (blocks image_3c2ff0.jpg completely on initial load!) */
+html, body {
+    background: #02040a !important;
+}
+body:not(.v61-entered-stage1) {
+    overflow: hidden !important;
+}
+body:not(.v61-entered-stage1) > header,
+body:not(.v61-entered-stage1) > main,
+body:not(.v61-entered-stage1) > footer,
+body:not(.v61-entered-stage1) .hp-site-footer,
+body:not(.v61-entered-stage1) #stage-1,
+body:not(.v61-entered-stage1) #stage-2,
+body:not(.v61-entered-stage1) #stage-3,
+body:not(.v61-entered-stage1) #stage-4 {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+</style>
 <style id="v60KillLegacyIntroCss">
 /* v60: Deep-space first paint + permanently eliminate legacy v16 intro skeleton (image_17956b.jpg) */
 html, body {
@@ -29331,6 +29356,133 @@ body.v58-admin-freepass #v58AdminFreePassBadge.is-shown {
         document.addEventListener('DOMContentLoaded', initV60);
     } else {
         initV60();
+    }
+})();
+</script>
+
+
+<script id="v61StartGateScript">
+(function() {
+    function enterStage1() {
+        if (document.body) {
+            document.body.classList.add('v61-entered-stage1');
+        }
+        // Hide v59 intro layers cleanly when entering Stage 1
+        const bg = document.getElementById('v59SpaceBackdrop');
+        const wc = document.getElementById('v59WarpCanvas');
+        const ic = document.getElementById('v55IntroCenter');
+        const lb = document.getElementById('v55LangBar');
+        if (bg) bg.classList.add('v59-off');
+        if (wc) wc.classList.add('v59-off');
+        if (ic) ic.classList.add('v55-off');
+        if (lb) lb.classList.add('v55-off');
+        if (typeof window.v60HideStage1FrameClutter === 'function') {
+            window.v60HideStage1FrameClutter();
+        }
+    }
+
+    function returnToStartScreen() {
+        if (document.body) {
+            document.body.classList.remove('v61-entered-stage1');
+        }
+        const bg = document.getElementById('v59SpaceBackdrop');
+        const wc = document.getElementById('v59WarpCanvas');
+        const ic = document.getElementById('v55IntroCenter');
+        const lb = document.getElementById('v55LangBar');
+        if (bg) bg.classList.remove('v59-off');
+        if (wc) wc.classList.remove('v59-off');
+        if (ic) ic.classList.remove('v55-off');
+        if (lb) lb.classList.remove('v55-off');
+    }
+
+    window.v61EnterStage1 = enterStage1;
+    window.v61ReturnToStartScreen = returnToStartScreen;
+
+    function isIntroCurrentlyShown() {
+        const ic = document.getElementById('v55IntroCenter');
+        return !!(ic && !ic.classList.contains('v55-off'));
+    }
+
+    function installV61Hooks() {
+        // Wrap forward arrow (#v50NavFwdBtn) -> enter Stage 1
+        if (typeof window.v50NavFwd === 'function' && !window.__v61FwdWrapped) {
+            window.__v61FwdWrapped = true;
+            const origFwd = window.v50NavFwd;
+            window.v50NavFwd = function() {
+                enterStage1();
+                return origFwd.apply(this, arguments);
+            };
+        }
+        if (typeof window.v50NavForward === 'function' && !window.__v61ForwardWrapped) {
+            window.__v61ForwardWrapped = true;
+            const origForward = window.v50NavForward;
+            window.v50NavForward = function() {
+                enterStage1();
+                return origForward.apply(this, arguments);
+            };
+        }
+
+        // Wrap back arrow (#v50NavBackBtn) -> return cleanly to start screen (image_3a7970.jpg)
+        if (typeof window.v50NavBack === 'function' && !window.__v61BackWrapped) {
+            window.__v61BackWrapped = true;
+            const origBack = window.v50NavBack;
+            window.v50NavBack = function() {
+                const s1 = document.getElementById('stage-1');
+                const onStage1 = !!(s1 && !s1.classList.contains('hidden'));
+                const res = origBack.apply(this, arguments);
+                // If we returned to intro / start screen, drop v61-entered-stage1
+                if (isIntroCurrentlyShown() || onStage1) {
+                    const anyModal = document.querySelector('#v21VaultModal.is-open, #sanctuaryModal.is-open, #v49OwnerRoomOverlay.is-open');
+                    if (!anyModal) returnToStartScreen();
+                }
+                return res;
+            };
+        }
+
+        // Wrap primary navigation entrypoints so no modal/stage is ever hidden behind the start gate
+        ['handleClickStartPostcard', 'openSanctuaryModal', 'openV21VaultModal', 'openV49OwnerRoom'].forEach(fnName => {
+            if (typeof window[fnName] === 'function' && !window['__v61Wrap_' + fnName]) {
+                window['__v61Wrap_' + fnName] = true;
+                const orig = window[fnName];
+                window[fnName] = function() {
+                    enterStage1();
+                    return orig.apply(this, arguments);
+                };
+            }
+        });
+
+        // Also handle direct clicks on #v50NavFwdBtn or menu drawer navigation items
+        if (!window.__v61ClickBound) {
+            window.__v61ClickBound = true;
+            document.addEventListener('click', (ev) => {
+                const el = ev && ev.target;
+                if (!el || !el.closest) return;
+                if (el.closest('#v50NavFwdBtn')) {
+                    enterStage1();
+                    return;
+                }
+                if (el.closest('#v50NavBackBtn')) {
+                    // Check after legacy handler finishes
+                    setTimeout(() => {
+                        if (isIntroCurrentlyShown()) returnToStartScreen();
+                    }, 0);
+                    return;
+                }
+                const menuItem = el.closest('#v42MenuDrawer button, #v42MenuDrawer a, #v53MenuScrollBody button');
+                if (menuItem) {
+                    const tx = (menuItem.textContent || '').trim();
+                    if (!/언어|한국어|English|日本語|中文|Español|Français|닫기|Close/i.test(tx)) {
+                        enterStage1();
+                    }
+                }
+            }, true);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', installV61Hooks);
+    } else {
+        installV61Hooks();
     }
 })();
 </script>
