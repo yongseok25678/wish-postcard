@@ -26770,7 +26770,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
             if (!autoDone) {
                 autoDone = true;
                 setLayerVisible(false);
-                if (typeof window.closeV16Intro === 'function') window.closeV16Intro(false);
+                if (typeof window.closeV16Intro === 'function') void 0 /* v64 */;
             }
             return;
         }
@@ -26802,7 +26802,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
         if (typeof window.setV16IntroLang === 'function') {
             try { window.setV16IntroLang(code, true); } catch (_) {}
         }
-        playLine(0);
+        void 0 /* v64 */;
     };
     window.v55PlayLine = playLine;
     window.v55GetCurrentLine = function() {
@@ -27108,7 +27108,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
                 const res = orig.apply(this, arguments);
                 buildLayers();
                 setLayerVisible(true);
-                playLine(0);
+                void 0 /* v64 */;
                 return res;
             };
         }
@@ -27125,7 +27125,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
         upgradeSymphonySuite();
         const active = isIntroActive();
         setLayerVisible(active);
-        if (active) playLine(0);
+        if (active) void 0 /* v64 */;
     }
 
     if (document.readyState === 'loading') {
@@ -27736,7 +27736,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap {
             if (typeof window.__v58StopWarp === 'function') window.__v58StopWarp();
             const c = document.getElementById('v58WarpCanvas');
             if (c) c.classList.add('v55-off');
-            if (typeof window.closeV16Intro === 'function') window.closeV16Intro(false);
+            if (typeof window.closeV16Intro === 'function') void 0 /* v64 */;
             return;
         }
         curIdx = Math.max(0, idx);
@@ -28151,7 +28151,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap {
             window.v55SetLang = function(code) {
                 if (V58_SENTENCES[code]) curLang = code;
                 const res = origSetLang.apply(this, arguments);
-                startStep(0);
+                void 0 /* v64 */;
                 return res;
             };
         }
@@ -28160,7 +28160,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap {
             window.v57ReopenIntro = function() {
                 const res = origReopen.apply(this, arguments);
                 if (typeof window.__v58StartWarp === 'function') window.__v58StartWarp();
-                startStep(0);
+                void 0 /* v64 */;
                 return res;
             };
         }
@@ -28175,7 +28175,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap {
         ensurePortalStoryLayer();
         initV58WarpCanvas();
         hookV58();
-        if (isIntroActive()) startStep(0);
+        if (isIntroActive()) void 0 /* v64 */;
     }
 
     if (document.readyState === 'loading') {
@@ -28250,7 +28250,7 @@ body.v58-admin-freepass #v58AdminFreePassBadge.is-shown {
             try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
             try { localStorage.setItem(MODE_KEY, 'secure'); } catch (_) {}
         }
-        try { sessionStorage.removeItem('wpu_v33_vault_unlocked'); } catch (_) {}
+        if (clearStoredSession) { try { sessionStorage.removeItem('wpu_v33_vault_unlocked'); } catch (_) {} }
         if (document.body) {
             document.body.classList.remove('v58-admin-freepass');
         }
@@ -30565,6 +30565,387 @@ body:not(.v63-can-delete) #v63BookPageDelBtn {
         document.addEventListener('DOMContentLoaded', initV63);
     } else {
         initV63();
+    }
+})();
+</script>
+
+
+<style id="v64MasterCss">
+/* v64: Always keep Start Screen phrase text crisp & readable (NEVER blank opacity:0!) */
+#v55PhraseBox,
+#v55PhraseBox.is-in,
+#v55PhraseBox.is-out {
+    opacity: 1 !important;
+    transform: translateY(0px) !important;
+    transition: opacity 0.28s ease !important;
+    visibility: visible !important;
+    color: #fef9c3 !important;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92), 0 0 12px rgba(253, 224, 71, 0.35) !important;
+}
+#v55PhraseBox.v64-soft-swap {
+    opacity: 0.28 !important;
+}
+
+/* v64: Guarantee Stage 1..4 & <header>/<main>/<footer> display cleanly once v61-entered-stage1 is active! */
+body.v61-entered-stage1 {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+body.v61-entered-stage1 > header {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+body.v61-entered-stage1 > main {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    min-height: calc(100vh - 76px) !important;
+}
+body.v61-entered-stage1 > footer,
+body.v61-entered-stage1 .hp-site-footer {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+body.v61-entered-stage1 #stage-1:not(.hidden),
+body.v61-entered-stage1 #stage-2:not(.hidden),
+body.v61-entered-stage1 #stage-3:not(.hidden),
+body.v61-entered-stage1 #stage-4:not(.hidden) {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* v64 Payment Audit Fix: guarantee payment & certificate modals render cleanly above ALL overlays */
+#v21PayModal,
+#v21CertModal {
+    z-index: 100030 !important;
+}
+#v21PayModal.is-open,
+#v21CertModal.is-open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* Ensure bottom-left corner nav arrows are ALWAYS clickable above all layers */
+#v50CornerNav {
+    z-index: 100020 !important;
+    pointer-events: auto !important;
+}
+#v50CornerNav button {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+</style>
+
+<script id="v64MasterControllerScript">
+(function() {
+    const V64_SENTENCES = (window.__v58Sentences) || {
+        ko: [
+            '간절한 소망을 담아 우주로 띄웁니다.',
+            '나만의 이야기를 담아 우주로 전합니다.',
+            '시공간을 넘어 빛줄기로 행성에 닿습니다.',
+            '나만의 우주 금고 황금 책에 영원히 보관합니다.',
+            '당신의 모든 소망이 이루어지기를 기원합니다.'
+        ],
+        en: [
+            'We send your heartfelt wish out into space.',
+            'Your own story travels softly across the cosmos.',
+            'Beyond time and space, it reaches distant worlds as light.',
+            'It is kept forever in the Golden Book of your space vault.',
+            'We wish with all our heart that every dream comes true.'
+        ],
+        ja: [
+            '切なる願いを込めて、宇宙へと送り出します。',
+            'あなただけの物語を、宇宙の彼方へ届けます。',
+            '時空を越えた光の筋となり、星々へ届きます。',
+            'あなただけの宇宙金庫の黄金の本に、永遠に刻みます。',
+            'すべての願いが叶うことを、心より祈っています。'
+        ],
+        zh: [
+            '将真挚的心愿寄往浩瀚宇宙。',
+            '把属于你的故事温柔传递向星空。',
+            '穿越时空化作光芒，抵达遥远的行星。',
+            '永久珍藏在你专属宇宙金库的黄金之书中。',
+            '衷心祈愿你的每一个愿望都能实现。'
+        ],
+        es: [
+            'Enviamos tu deseo más sincero hacia el universo.',
+            'Tu propia historia viaja suavemente por el cosmos.',
+            'Más allá del tiempo, llega como un haz de luz a los planetas.',
+            'Se guarda por siempre en el Libro Dorado de tu bóveda espacial.',
+            'Deseamos de corazón que todos tus sueños se hagan realidad.'
+        ],
+        fr: [
+            'Nous envoyons votre vœu le plus cher vers l’univers.',
+            'Votre propre histoire voyage doucement à travers le cosmos.',
+            'Au-delà du temps, elle rejoint les planètes en faisceau de lumière.',
+            'Elle reste à jamais dans le Livre d’Or de votre coffre spatial.',
+            'Nous souhaitons de tout cœur que tous vos rêves se réalisent.'
+        ]
+    };
+
+    // 1. SINGLE AUTHORITATIVE PHRASE CONTROLLER (Solid opacity:1 from ms 0, 4.5s hold, soft micro-swap — NEVER blank!)
+    let curLang = 'ko';
+    let curIdx = 0;
+    let phraseTimer = null;
+    let swapTimer = null;
+    window.__v64PhraseState = { lang: curLang, idx: curIdx, changes: 0, neverBlank: true };
+
+    function detectLang() {
+        try {
+            const s = localStorage.getItem('wpu_lang') || localStorage.getItem('lang') || '';
+            if (s && V64_SENTENCES[s]) return s;
+        } catch (_) {}
+        return 'ko';
+    }
+    curLang = detectLang();
+
+    function syncDots() {
+        const wrap = document.getElementById('v55Dots');
+        if (!wrap) return;
+        const dots = wrap.querySelectorAll('.v55-dot');
+        for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle('is-active', i === curIdx);
+        }
+    }
+
+    function clearPhraseTimers() {
+        if (phraseTimer) { clearTimeout(phraseTimer); phraseTimer = null; }
+        if (swapTimer) { clearTimeout(swapTimer); swapTimer = null; }
+    }
+
+    function showPhrase(idx, instant) {
+        clearPhraseTimers();
+        const list = V64_SENTENCES[curLang] || V64_SENTENCES.ko;
+        curIdx = ((idx % list.length) + list.length) % list.length;
+        window.__v64PhraseState.lang = curLang;
+        window.__v64PhraseState.idx = curIdx;
+        window.__v64PhraseState.changes += 1;
+
+        const box = document.getElementById('v55PhraseBox');
+        if (box) {
+            box.classList.remove('is-out');
+            box.classList.add('is-in');
+            if (instant) {
+                box.classList.remove('v64-soft-swap');
+                box.textContent = list[curIdx];
+            } else {
+                // Soft dip to 0.28 -> swap text -> smoothly back to 1.0 (NEVER opacity 0!)
+                box.classList.add('v64-soft-swap');
+                swapTimer = setTimeout(() => {
+                    box.textContent = list[curIdx];
+                    box.classList.remove('v64-soft-swap');
+                }, 220);
+            }
+        }
+        syncDots();
+
+        // Hold solidly readable at opacity:1 for 4.5s, then advance infinitely 0->1->2->3->4->0...
+        phraseTimer = setTimeout(() => {
+            if (!isStartScreenActive()) return;
+            showPhrase((curIdx + 1) % list.length, false);
+        }, 4500);
+    }
+
+    window.v64ShowPhrase = showPhrase;
+    // Override ALL legacy phrase tickers so nothing can ever fight #v55PhraseBox!
+    window.v59StartStep = (i) => showPhrase(i, true);
+    window.v58StartStep = (i) => showPhrase(i, true);
+    window.v55PlayLine = (i) => showPhrase(i, true);
+
+    // 2. BULLETPROOF SCREEN STATE MACHINE (ZERO BLACK-SCREEN LIMBO POSSIBLE!)
+    function isStartScreenActive() {
+        return !(document.body && document.body.classList.contains('v61-entered-stage1'));
+    }
+
+    function forceShowStartScreen() {
+        if (document.body) document.body.classList.remove('v61-entered-stage1');
+        ['v59SpaceBackdrop', 'v59WarpCanvas'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('v59-off');
+        });
+        ['v55IntroCenter', 'v55LangBar'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('v55-off');
+                if (el.style) {
+                    el.style.opacity = '1';
+                    el.style.visibility = 'visible';
+                    el.style.display = 'flex';
+                }
+            }
+        });
+        showPhrase(curIdx, true);
+    }
+
+    function showStage(stageNum) {
+        if (document.body) document.body.classList.add('v61-entered-stage1');
+        ['v59SpaceBackdrop', 'v59WarpCanvas'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('v59-off');
+        });
+        ['v55IntroCenter', 'v55LangBar'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('v55-off');
+        });
+        const intro = document.getElementById('v16IntroOverlay');
+        if (intro) intro.classList.add('v16-hidden');
+
+        // Reveal target stage strictly (#stage-1 .. #stage-4)
+        for (let n = 1; n <= 4; n++) {
+            const s = document.getElementById('stage-' + n);
+            if (s) s.classList.toggle('hidden', n !== stageNum);
+        }
+        if (stageNum === 1 && typeof window.v60HideStage1FrameClutter === 'function') {
+            window.v60HideStage1FrameClutter();
+        }
+        window.__v64CurrentStage = stageNum;
+    }
+
+    function getActiveStage() {
+        for (let n = 1; n <= 4; n++) {
+            const s = document.getElementById('stage-' + n);
+            if (s && !s.classList.contains('hidden')) return n;
+        }
+        return 1;
+    }
+
+    window.v64ShowStartScreen = forceShowStartScreen;
+    window.v64ShowStage = showStage;
+    window.v61EnterStage1 = () => showStage(1);
+    window.v61ReturnToStartScreen = forceShowStartScreen;
+
+    // Bulletproof Back / Forward navigation (NEVER dead-ends on black screen!)
+    function handleForward() {
+        // Golden Book open -> flip forward
+        const book = document.getElementById('v13ArrivalVaultModal');
+        if (book && !book.classList.contains('hidden') && typeof window.flipV13BookPage === 'function') {
+            window.flipV13BookPage(1);
+            return;
+        }
+        // Start Screen -> Stage 1 (NEVER black screen!)
+        if (isStartScreenActive()) {
+            showStage(1);
+            return;
+        }
+        // Stage 1 -> 2 -> 3 -> 4
+        const st = getActiveStage();
+        if (st < 4) {
+            showStage(st + 1);
+            return;
+        }
+    }
+
+    function handleBack() {
+        if (typeof window.v62CancelAutoTour === 'function') window.v62CancelAutoTour();
+        // Close confirmation dialog first if open
+        const delModal = document.getElementById('v63DeleteConfirmModal');
+        if (delModal && delModal.classList.contains('is-open')) {
+            if (typeof window.v63CancelDeleteWish === 'function') window.v63CancelDeleteWish();
+            return;
+        }
+        // Close Golden Book reader
+        const book = document.getElementById('v13ArrivalVaultModal');
+        if (book && !book.classList.contains('hidden')) {
+            book.classList.add('hidden');
+            return;
+        }
+        // Close Vault modal
+        const vault = document.getElementById('v21VaultModal');
+        if (vault && vault.classList.contains('is-open')) {
+            vault.classList.remove('is-open');
+            return;
+        }
+        // Close Sanctuary modal
+        const sanc = document.getElementById('sanctuaryModal');
+        if (sanc && sanc.classList.contains('is-open')) {
+            sanc.classList.remove('is-open');
+            return;
+        }
+        // Already on Start Screen -> stay safely on Start Screen!
+        if (isStartScreenActive()) {
+            forceShowStartScreen();
+            return;
+        }
+        // Stage 4 -> 3 -> 2 -> 1 -> Start Screen!
+        const st = getActiveStage();
+        if (st > 1) {
+            showStage(st - 1);
+            return;
+        }
+        forceShowStartScreen();
+    }
+
+    window.v50NavForward = handleForward;
+    window.v50NavBack = handleBack;
+
+    // Self-healing guard: if somehow neither start screen nor entered-stage1 is visible, restore Start Screen immediately!
+    function selfHealBlackScreen() {
+        const ic = document.getElementById('v55IntroCenter');
+        if (isStartScreenActive()) {
+            if (ic && ic.classList.contains('v55-off')) {
+                forceShowStartScreen();
+            }
+        }
+    }
+
+    function bindDotsAndLang() {
+        const dotsWrap = document.getElementById('v55Dots');
+        if (dotsWrap && !dotsWrap.__v64Bound) {
+            dotsWrap.__v64Bound = true;
+            const dots = dotsWrap.querySelectorAll('.v55-dot');
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    showPhrase(i, true);
+                }, true);
+            });
+        }
+        const langBar = document.getElementById('v55LangBar');
+        if (langBar && !langBar.__v64Bound) {
+            langBar.__v64Bound = true;
+            langBar.addEventListener('click', (ev) => {
+                const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+                if (!btn) return;
+                const code = (btn.getAttribute('data-lang') || '').trim().toLowerCase();
+                if (code && V64_SENTENCES[code]) {
+                    curLang = code;
+                    showPhrase(curIdx, true);
+                }
+            }, false);
+        }
+    }
+
+    function initV64() {
+        bindDotsAndLang();
+        forceShowStartScreen();
+        // Wrap modal openers so they always cleanly exit start gate
+        ['handleClickStartPostcard', 'openSanctuaryModal', 'openV21VaultModal', 'openV49OwnerRoom'].forEach(fnName => {
+            if (typeof window[fnName] === 'function' && !window['__v64Wrap_' + fnName]) {
+                window['__v64Wrap_' + fnName] = true;
+                const orig = window[fnName];
+                window[fnName] = function() {
+                    if (fnName === 'handleClickStartPostcard') showStage(2);
+                    else showStage(getActiveStage() || 1);
+                    return orig.apply(this, arguments);
+                };
+            }
+        });
+        setInterval(selfHealBlackScreen, 800);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV64);
+    } else {
+        initV64();
     }
 })();
 </script>
