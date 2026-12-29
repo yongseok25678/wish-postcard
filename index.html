@@ -29487,5 +29487,1087 @@ body.v58-admin-freepass #v58AdminFreePassBadge.is-shown {
 })();
 </script>
 
+
+<style id="v62VaultMuseumCss">
+/* 1. Hide ALL red-circled clutter inside Vault frame (image_482a5c.jpg) */
+#v21VaultModal button[onclick*="closeV21VaultModal"],
+#v58AdminFreePassBadge,
+body.v58-admin-freepass #v58AdminFreePassBadge.is-shown,
+.v40-mini-dock,
+.v40-mini-dock *,
+#v39VaultGoldenBook,
+.v39-gv-book,
+#v39OrbitalRelicsLayer,
+.v39-gv-relics {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Keep vault stage locked behind door when unauthenticated */
+body.v48-vault-locked #v62SealedMuseumCase,
+body.v48-vault-locked #v62LeftDisplayCase,
+body.v48-vault-locked #v62RightDisplayCase {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+/* Subtle clean tour stage label when auto-advancing outdoor -> indoor -> corridor */
+#v62TourCaption {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9720;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(5, 10, 24, 0.72);
+    border: 1px solid rgba(253, 224, 71, 0.42);
+    color: #fef9c3;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+#v62TourCaption.is-visible {
+    opacity: 1;
+}
+
+/* 2. Side Glass Display Cabinets — Miniature Numbered Wish Cards (#001, #002, ...) */
+.v62-side-case {
+    position: absolute;
+    top: 26%;
+    bottom: 16%;
+    width: 17.5%;
+    z-index: 12;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-content: start;
+    gap: 8px 6px;
+    padding: 12px 8px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(15, 23, 42, 0.18));
+    border: 1px solid rgba(253, 224, 71, 0.24);
+    box-shadow: inset 0 0 18px rgba(254, 240, 138, 0.08);
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.v62-side-case::-webkit-scrollbar { display: none; }
+#v62LeftDisplayCase  { left: 4.5%; }
+#v62RightDisplayCase { right: 4.5%; }
+
+.v62-mini-card {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    padding: 5px 4px 4px;
+    min-height: 46px;
+    border-radius: 5px;
+    background: linear-gradient(155deg, rgba(255, 251, 235, 0.92), rgba(253, 224, 71, 0.78) 55%, rgba(217, 119, 6, 0.82));
+    border: 1px solid rgba(254, 249, 195, 0.9);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 8px rgba(253, 224, 71, 0.26);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    color: #451a03;
+}
+.v62-mini-card:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 14px rgba(253, 224, 71, 0.55);
+}
+.v62-mini-card-lines {
+    width: 78%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+}
+.v62-mini-card-lines span {
+    display: block;
+    height: 1.5px;
+    border-radius: 99px;
+    background: rgba(120, 53, 15, 0.55);
+}
+.v62-mini-card-lines span:last-child { width: 65%; }
+.v62-mini-plaque {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #1c1917, #292524);
+    color: #fde047;
+    border: 0.5px solid rgba(253, 224, 71, 0.65);
+    line-height: 1.25;
+}
+
+/* 3. Centerpiece: Sealed Museum Glass Case + Luxury Lectern + Open Golden Book */
+#v62SealedMuseumCase {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -48%);
+    width: min(390px, 50%);
+    height: min(330px, 68%);
+    z-index: 15;
+    border-radius: 14px 14px 8px 8px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(186, 230, 253, 0.04) 40%, rgba(254, 240, 138, 0.05) 100%);
+    border: 1.5px solid rgba(253, 224, 71, 0.58);
+    box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.72),
+        0 0 38px rgba(253, 224, 71, 0.22),
+        inset 0 0 36px rgba(255, 251, 235, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 16px;
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+#v62SealedMuseumCase:hover {
+    transform: translate(-50%, -49%) scale(1.015);
+    box-shadow:
+        0 24px 62px rgba(0, 0, 0, 0.78),
+        0 0 48px rgba(253, 224, 71, 0.34),
+        inset 0 0 40px rgba(255, 251, 235, 0.16);
+}
+
+/* Soft warm museum spotlight inside sealed glass enclosure */
+#v62SealedMuseumCase::before {
+    content: "";
+    position: absolute;
+    top: -12%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78%;
+    height: 75%;
+    background: radial-gradient(ellipse at top, rgba(254, 249, 195, 0.38) 0%, rgba(253, 224, 71, 0.14) 45%, rgba(0, 0, 0, 0) 78%);
+    pointer-events: none;
+    z-index: 1;
+}
+/* Crisp diagonal museum glass specular reflection */
+#v62SealedMuseumCase::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(122deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0.11) 33%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 58%, rgba(186, 230, 253, 0.07) 78%, rgba(255, 255, 255, 0) 86%);
+    pointer-events: none;
+    z-index: 6;
+}
+
+/* Gold corner seal clasps */
+.v62-seal-clasp {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(253, 224, 71, 0.92);
+    border-style: solid;
+    z-index: 7;
+    pointer-events: none;
+}
+.v62-seal-clasp.tl { top: 5px; left: 5px; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 5px; }
+.v62-seal-clasp.tr { top: 5px; right: 5px; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 5px; }
+.v62-seal-clasp.bl { bottom: 5px; left: 5px; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 5px; }
+.v62-seal-clasp.br { bottom: 5px; right: 5px; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 5px; }
+
+.v62-sealed-tag {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(254, 240, 138, 0.9);
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(12, 10, 9, 0.55);
+    border: 1px solid rgba(253, 224, 71, 0.42);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* Luxury Dark Marble & Brushed-Gold Angled Lectern */
+#v62LuxuryLectern {
+    position: relative;
+    z-index: 3;
+    width: 86%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 760px;
+}
+
+/* Open Golden Book resting at a graceful reading angle */
+#v62OpenGoldenBook {
+    width: 100%;
+    min-height: 158px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #92400e 0%, #d97706 28%, #fef08a 50%, #b45309 74%, #78350f 100%);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(253, 224, 71, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transform: rotateX(18deg);
+    transform-origin: center bottom;
+}
+
+.v62-book-page {
+    position: relative;
+    border-radius: 4px;
+    padding: 10px 9px;
+    background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 62%, #fde68a 100%);
+    color: #451a03;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: inset 0 0 12px rgba(146, 64, 14, 0.22);
+}
+.v62-book-page.left {
+    box-shadow: inset -8px 0 14px rgba(120, 53, 15, 0.18);
+}
+.v62-book-page.right {
+    box-shadow: inset 8px 0 14px rgba(120, 53, 15, 0.18);
+}
+.v62-page-head {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #78350f;
+    border-bottom: 1px solid rgba(180, 83, 9, 0.35);
+    padding-bottom: 3px;
+    text-align: center;
+}
+.v62-toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 9px;
+    line-height: 1.3;
+    color: #451a03;
+}
+.v62-toc-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.v62-toc-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    color: #92400e;
+    font-size: 8.5px;
+}
+
+/* Shimmering Golden Engraving Animation on Right Page */
+.v62-engraved-text {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    background: linear-gradient(110deg, #92400e 0%, #d97706 30%, #fef08a 48%, #b45309 68%, #92400e 100%);
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: v62GoldShimmer 3.8s linear infinite;
+    text-align: left;
+    word-break: keep-all;
+}
+@keyframes v62GoldShimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -40% 0; }
+}
+.v62-engrave-bar {
+    height: 2px;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #fde047, #f59e0b, #fef9c3);
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+    animation: v62EngraveSweep 4.6s ease-in-out infinite;
+    margin-top: auto;
+}
+@keyframes v62EngraveSweep {
+    0%   { width: 0%; opacity: 0.4; }
+    55%  { width: 100%; opacity: 1; }
+    85%  { width: 100%; opacity: 0.45; }
+    100% { width: 0%; opacity: 0; }
+}
+
+/* Dark marble lectern neck & stepped gold base */
+.v62-lectern-lip {
+    width: 96%;
+    height: 9px;
+    margin-top: -2px;
+    border-radius: 2px 2px 5px 5px;
+    background: linear-gradient(90deg, #78350f, #fde047, #d97706, #fef08a, #78350f);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+}
+.v62-lectern-pillar {
+    width: 38%;
+    height: 36px;
+    background: linear-gradient(90deg, #09090b 0%, #1c1917 30%, #292524 52%, #09090b 100%);
+    border-left: 1.5px solid rgba(253, 224, 71, 0.65);
+    border-right: 1.5px solid rgba(253, 224, 71, 0.65);
+    box-shadow: inset 0 0 12px rgba(253, 224, 71, 0.14);
+}
+.v62-lectern-base {
+    width: 68%;
+    height: 16px;
+    border-radius: 4px 4px 6px 6px;
+    background: linear-gradient(180deg, #292524 0%, #0c0a09 100%);
+    border: 1.5px solid rgba(253, 224, 71, 0.72);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 18px rgba(253, 224, 71, 0.25);
+}
+</style>
+
+<script id="v62VaultMuseumScript">
+(function() {
+    const VAULT_STORAGE_KEY = 'wpu_v21_real_vault';
+    let tourTimers = [];
+    let tourActive = false;
+    window.__v62TourLog = [];
+
+    function cancelAutoTour() {
+        tourActive = false;
+        tourTimers.forEach(id => clearTimeout(id));
+        tourTimers = [];
+        const cap = document.getElementById('v62TourCaption');
+        if (cap) cap.classList.remove('is-visible');
+    }
+    window.v62CancelAutoTour = cancelAutoTour;
+
+    function showTourCaption(text) {
+        let cap = document.getElementById('v62TourCaption');
+        if (!cap) {
+            cap = document.createElement('div');
+            cap.id = 'v62TourCaption';
+            document.body.appendChild(cap);
+        }
+        cap.textContent = text;
+        cap.classList.add('is-visible');
+    }
+
+    function readRealWishesSorted() {
+        try {
+            const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) return [];
+            // Order strictly chronologically by payment / arrival time (fallback: saved order)
+            return arr.slice().map((item, idx) => ({ item, idx })).sort((a, b) => {
+                const ta = Number(a.item && (a.item.paidAt || a.item.arrivedAt || a.item.createdAt || a.item.timestamp)) || (a.idx + 1);
+                const tb = Number(b.item && (b.item.paidAt || b.item.arrivedAt || b.item.createdAt || b.item.timestamp)) || (b.idx + 1);
+                return ta - tb;
+            }).map(x => x.item);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function fmtSeq(n) {
+        return '#' + String(n).padStart(3, '0');
+    }
+
+    function openWishInReader(index) {
+        try {
+            if (typeof window.v39ToggleVaultBookPreview === 'function') {
+                window.v39ToggleVaultBookPreview(index);
+            }
+        } catch (_) {}
+    }
+
+    function renderSideGlassCases(wishes) {
+        const stage = document.getElementById('v39GraphicVaultStage');
+        if (!stage) return;
+
+        let leftCase = document.getElementById('v62LeftDisplayCase');
+        let rightCase = document.getElementById('v62RightDisplayCase');
+        if (!leftCase) {
+            leftCase = document.createElement('div');
+            leftCase.id = 'v62LeftDisplayCase';
+            leftCase.className = 'v62-side-case';
+            leftCase.setAttribute('aria-label', '좌측 유리 진열장');
+            stage.appendChild(leftCase);
+        }
+        if (!rightCase) {
+            rightCase = document.createElement('div');
+            rightCase.id = 'v62RightDisplayCase';
+            rightCase.className = 'v62-side-case';
+            rightCase.setAttribute('aria-label', '우측 유리 진열장');
+            stage.appendChild(rightCase);
+        }
+
+        leftCase.innerHTML = '';
+        rightCase.innerHTML = '';
+
+        // Strictly zero fake/dummy cards when empty!
+        if (!wishes || wishes.length === 0) return;
+
+        wishes.forEach((wish, i) => {
+            const seq = fmtSeq(i + 1);
+            const title = (wish && (wish.title || wish.wishText || wish.message || wish.text)) ? String(wish.title || wish.wishText || wish.message || wish.text).slice(0, 24) : seq;
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'v62-mini-card';
+            card.setAttribute('data-wish-seq', seq);
+            card.setAttribute('title', `${seq} · ${title}`);
+            card.innerHTML =
+                '<div class="v62-mini-card-lines"><span></span><span></span></div>' +
+                `<span class="v62-mini-plaque">${seq}</span>`;
+            card.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                openWishInReader(i);
+            });
+            if (i % 2 === 0) leftCase.appendChild(card);
+            else rightCase.appendChild(card);
+        });
+    }
+
+    function renderSealedCenterpiece(wishes) {
+        const stage = document.getElementById('v39GraphicVaultStage');
+        if (!stage) return;
+
+        let box = document.getElementById('v62SealedMuseumCase');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'v62SealedMuseumCase';
+            box.setAttribute('role', 'button');
+            box.setAttribute('tabindex', '0');
+            box.setAttribute('aria-label', '봉인된 유리관 속 황금 책자 열기');
+            box.addEventListener('click', () => openWishInReader(0));
+            box.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openWishInReader(0); }
+            });
+            stage.appendChild(box);
+        }
+
+        let tocHtml = '';
+        let engraveText = '소망이 도착하면 이곳 황금 페이지에 한 글자씩 새겨집니다.';
+        if (wishes && wishes.length > 0) {
+            const shown = wishes.slice(0, 5);
+            tocHtml = shown.map((w, i) => {
+                const raw = String((w && (w.title || w.wishText || w.message || w.text)) || '소망 기록').replace(/[<>&]/g, '');
+                const label = raw.length > 12 ? raw.slice(0, 12) + '…' : raw;
+                return `<div class="v62-toc-item"><span class="v62-toc-num">${fmtSeq(i + 1)}</span><span>${label}</span></div>`;
+            }).join('');
+            const latest = wishes[wishes.length - 1];
+            const latestRaw = String((latest && (latest.wishText || latest.message || latest.text || latest.title)) || engraveText).replace(/[<>&]/g, '');
+            engraveText = latestRaw.length > 68 ? latestRaw.slice(0, 68) + '…' : latestRaw;
+        } else {
+            tocHtml = '<div class="v62-toc-item" style="opacity:0.65;">아직 도착한 소망이 없습니다.</div>';
+        }
+
+        box.innerHTML =
+            '<span class="v62-seal-clasp tl"></span>' +
+            '<span class="v62-seal-clasp tr"></span>' +
+            '<span class="v62-seal-clasp bl"></span>' +
+            '<span class="v62-seal-clasp br"></span>' +
+            '<span class="v62-sealed-tag">🔒 SEALED GLASS ARCHIVE</span>' +
+            '<div id="v62LuxuryLectern">' +
+                '<div id="v62OpenGoldenBook">' +
+                    '<div class="v62-book-page left">' +
+                        '<div class="v62-page-head">목차 (INDEX)</div>' +
+                        `<div class="v62-toc-list">${tocHtml}</div>` +
+                    '</div>' +
+                    '<div class="v62-book-page right">' +
+                        '<div class="v62-page-head">황금 각인</div>' +
+                        `<div class="v62-engraved-text">${engraveText}</div>` +
+                        '<div class="v62-engrave-bar"></div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="v62-lectern-lip"></div>' +
+                '<div class="v62-lectern-pillar"></div>' +
+                '<div class="v62-lectern-base"></div>' +
+            '</div>';
+    }
+
+    function refreshVaultMuseum() {
+        const wishes = readRealWishesSorted();
+        renderSideGlassCases(wishes);
+        renderSealedCenterpiece(wishes);
+    }
+    window.v62RefreshVaultMuseum = refreshVaultMuseum;
+
+    // 1. Auto-Advancing Cinematic Tour: outdoor -> indoor -> corridor -> doorOpen -> vaultInterior
+    function startAutoTour() {
+        cancelAutoTour();
+        tourActive = true;
+        window.__v62TourLog = [];
+
+        if (typeof window.v61EnterStage1 === 'function') window.v61EnterStage1();
+
+        const step = (name, caption, fn) => {
+            if (!tourActive) return;
+            window.__v62TourLog.push(name);
+            if (caption) showTourCaption(caption);
+            try { if (typeof fn === 'function') fn(); } catch (_) {}
+        };
+
+        // Step 1: Outdoor Space Base
+        step('outdoor', '1 / 4 · 우주 기지 외부', () => {
+            if (typeof window.openSanctuaryModal === 'function') window.openSanctuaryModal();
+            if (typeof window.setSanctuaryViewMode === 'function') window.setSanctuaryViewMode('outdoor');
+        });
+
+        // Step 2: Indoor Station (~3.2s)
+        tourTimers.push(setTimeout(() => {
+            step('indoor', '2 / 4 · 우주 기지 내부', () => {
+                if (typeof window.setSanctuaryViewMode === 'function') window.setSanctuaryViewMode('indoor');
+            });
+        }, 3200));
+
+        // Step 3: Vault Corridor (~6.4s)
+        tourTimers.push(setTimeout(() => {
+            step('corridor', '3 / 4 · 금고 통로 진입', () => {
+                if (typeof window.setSanctuaryViewMode === 'function') window.setSanctuaryViewMode('corridor');
+            });
+        }, 6400));
+
+        // Step 4: Golden Vault Door Open (~9.4s) -> Vault Interior (+1.4s)
+        tourTimers.push(setTimeout(() => {
+            step('doorOpen', '4 / 4 · 황금 금고 문 개방', () => {
+                if (typeof window.openV21VaultModal === 'function') window.openV21VaultModal();
+                refreshVaultMuseum();
+            });
+            tourTimers.push(setTimeout(() => {
+                step('vaultInterior', '', () => {
+                    const cap = document.getElementById('v62TourCaption');
+                    if (cap) cap.classList.remove('is-visible');
+                    refreshVaultMuseum();
+                });
+                tourActive = false;
+            }, 1400));
+        }, 9400));
+    }
+    window.v62StartAutoTour = startAutoTour;
+
+    function installV62Hooks() {
+        // Override v58AfterEmailVerified to launch the full smooth auto-tour
+        window.v58AfterEmailVerified = startAutoTour;
+
+        // Refresh museum whenever Vault modal opens
+        if (typeof window.openV21VaultModal === 'function' && !window.__v62VaultWrapped) {
+            window.__v62VaultWrapped = true;
+            const origOpen = window.openV21VaultModal;
+            window.openV21VaultModal = function() {
+                const res = origOpen.apply(this, arguments);
+                refreshVaultMuseum();
+                return res;
+            };
+        }
+
+        // Cancel auto-tour cleanly when user clicks ← / → or opens ≡ 메뉴
+        if (!window.__v62CancelBound) {
+            window.__v62CancelBound = true;
+            document.addEventListener('click', (ev) => {
+                const el = ev && ev.target;
+                if (!el || !el.closest) return;
+                if (el.closest('#v50NavBackBtn, #v50NavFwdBtn, #v42MenuBtn')) {
+                    cancelAutoTour();
+                }
+            }, true);
+        }
+    }
+
+    function initV62() {
+        installV62Hooks();
+        refreshVaultMuseum();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV62);
+    } else {
+        initV62();
+    }
+})();
+</script>
+
+
+<style id="v63BookDeleteCss">
+/* Tasteful compact delete button strictly inside opened Golden Book reader */
+.v63-del-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: rgba(127, 29, 29, 0.24);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.v63-del-btn:hover {
+    background: rgba(185, 28, 28, 0.48);
+    border-color: rgba(252, 165, 165, 0.85);
+    transform: translateY(-1px);
+}
+.v63-toc-row-del,
+.v63-toc-row-lock {
+    margin-left: 6px;
+}
+
+/* Honored permanent preservation badge for diamond-transformed / fulfilled entries */
+.v63-diamond-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(253, 224, 71, 0.24));
+    border: 1px solid rgba(186, 230, 253, 0.65);
+    color: #e0f2fe;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    user-select: none;
+}
+
+/* Never show delete buttons outside authorized owner/admin state */
+body:not(.v63-can-delete) .v63-del-btn,
+body:not(.v63-can-delete) #v63BookPageDelBtn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* Dark-Gold Translucent In-App Confirmation Dialog */
+#v63DeleteConfirmModal {
+    position: fixed;
+    inset: 0;
+    z-index: 100050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 16px;
+}
+#v63DeleteConfirmModal.is-open {
+    display: flex !important;
+}
+.v63-confirm-card {
+    width: min(400px, 92vw);
+    border-radius: 18px;
+    padding: 20px 22px;
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 24, 0.96));
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 28px rgba(253, 224, 71, 0.14);
+    color: #fef9c3;
+    text-align: center;
+}
+.v63-confirm-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fde047;
+    margin-bottom: 6px;
+}
+.v63-confirm-target {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(253, 224, 71, 0.25);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 10px 0 12px;
+    word-break: keep-all;
+}
+.v63-confirm-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: rgba(226, 232, 240, 0.88);
+    margin-bottom: 16px;
+}
+.v63-confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.v63-btn-cancel,
+.v63-btn-confirm {
+    min-width: 108px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.v63-btn-cancel {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    color: #e2e8f0;
+}
+.v63-btn-confirm {
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
+    border: 1px solid rgba(252, 165, 165, 0.72);
+    color: #fef2f2;
+    box-shadow: 0 6px 18px rgba(185, 28, 28, 0.35);
+}
+.v63-btn-cancel:hover,
+.v63-btn-confirm:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+/* Gentle fade/dissolve for matching side shelf postcard (~420ms after TOC/book removal) */
+.v62-mini-card.v63-shelf-dissolve {
+    opacity: 0 !important;
+    transform: scale(0.72) translateY(6px) !important;
+    filter: blur(2px) brightness(1.4) !important;
+    transition: opacity 0.42s ease, transform 0.42s ease, filter 0.42s ease !important;
+    pointer-events: none !important;
+}
+
+/* Gentle toast confirmation */
+#v63Toast {
+    position: fixed;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 100080;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    color: #fef9c3;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#v63Toast.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+</style>
+
+<script id="v63BookDeleteScript">
+(function() {
+    const VAULT_STORAGE_KEY = 'wpu_v21_real_vault';
+    const DIAMOND_LOCK_MSG = '다이아몬드로 변신된 소망은 영원히 선반에 보관되어 삭제할 수 없습니다.';
+    let pendingDeleteIdx = null;
+    let toastTimer = null;
+
+    function isV63DiamondProtected(entry) {
+        if (!entry || typeof entry !== 'object') return false;
+        if (entry.fulfilled === true || entry.isDiamond === true || entry.diamond === true || entry.achieved === true) return true;
+        const st = String(entry.status || entry.wishStatus || '').toLowerCase();
+        if (st === 'fulfilled' || st === 'diamond' || st === 'achieved') return true;
+        const rt = String(entry.relicType || '').toLowerCase();
+        if (rt === 'diamond') return true;
+        if (entry.diamondCode || entry.diamondId) return true;
+        return false;
+    }
+    window.isV63DiamondProtected = isV63DiamondProtected;
+
+    function isDeleteAllowed() {
+        try {
+            if (typeof window.v58IsAdminFreePassActive === 'function' && window.v58IsAdminFreePassActive()) {
+                return true;
+            }
+            if (window.v27AdminSession && window.v27AdminSession.role === 'owner' && window.v27AdminSession.freePass) {
+                return true;
+            }
+            return sessionStorage.getItem('wpu_v33_vault_unlocked') === '1';
+        } catch (_) {
+            return false;
+        }
+    }
+    window.v63IsDeleteAllowed = isDeleteAllowed;
+
+    function readSortedVault() {
+        try {
+            const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) return [];
+            return arr.slice().map((item, idx) => ({ item, idx })).sort((a, b) => {
+                const ta = Number(a.item && (a.item.paidAt || a.item.arrivedAt || a.item.createdAt || a.item.timestamp)) || (a.idx + 1);
+                const tb = Number(b.item && (b.item.paidAt || b.item.arrivedAt || b.item.createdAt || b.item.timestamp)) || (b.idx + 1);
+                return ta - tb;
+            }).map(x => x.item);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveVault(arr) {
+        try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function fmtSeq(n) {
+        return '#' + String(n).padStart(3, '0');
+    }
+
+    function getWishTitle(wish) {
+        const raw = (wish && (wish.title || wish.wishText || wish.message || wish.text)) ? String(wish.title || wish.wishText || wish.message || wish.text).trim() : '소망 기록';
+        const clean = raw.replace(/\s+/g, ' ');
+        return clean.length > 26 ? clean.slice(0, 26) + '…' : clean;
+    }
+
+    function showToast(msg) {
+        let el = document.getElementById('v63Toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'v63Toast';
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('is-show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            el.classList.remove('is-show');
+        }, 3000);
+    }
+
+    function ensureConfirmModal() {
+        let modal = document.getElementById('v63DeleteConfirmModal');
+        if (modal) return modal;
+        modal = document.createElement('div');
+        modal.id = 'v63DeleteConfirmModal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', '소망 삭제 확인');
+        modal.innerHTML =
+            '<div class="v63-confirm-card">' +
+                '<div class="v63-confirm-title">소망 기록 삭제 확인</div>' +
+                '<div id="v63ConfirmTarget" class="v63-confirm-target"></div>' +
+                '<div class="v63-confirm-desc">삭제된 소망은 황금 책자·목차·옆 진열장에서 모두 제거됩니다. 정말 삭제하시겠습니까?</div>' +
+                '<div class="v63-confirm-actions">' +
+                    '<button type="button" id="v63CancelDelBtn" class="v63-btn-cancel">취소</button>' +
+                    '<button type="button" id="v63ConfirmDelBtn" class="v63-btn-confirm">삭제 확인</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(modal);
+        const cancelBtn = modal.querySelector('#v63CancelDelBtn');
+        const confirmBtn = modal.querySelector('#v63ConfirmDelBtn');
+        if (cancelBtn) cancelBtn.addEventListener('click', () => cancelDeleteWish());
+        if (confirmBtn) confirmBtn.addEventListener('click', () => confirmDeleteWish());
+        return modal;
+    }
+
+    function requestDeleteWish(index) {
+        if (!isDeleteAllowed()) return false;
+        const list = readSortedVault();
+        if (!list.length || index < 0 || index >= list.length) return false;
+        const target = list[index];
+        // HARD-BLOCK deletion of diamond-transformed / fulfilled entries!
+        if (isV63DiamondProtected(target)) {
+            pendingDeleteIdx = null;
+            showToast(DIAMOND_LOCK_MSG);
+            return false;
+        }
+        pendingDeleteIdx = index;
+        const modal = ensureConfirmModal();
+        const targetEl = document.getElementById('v63ConfirmTarget') || modal.querySelector('#v63ConfirmTarget');
+        if (targetEl) {
+            targetEl.textContent = `${fmtSeq(index + 1)} · ${getWishTitle(target)}`;
+        }
+        modal.classList.add('is-open');
+        return true;
+    }
+    window.v63RequestDeleteWish = requestDeleteWish;
+
+    function cancelDeleteWish() {
+        pendingDeleteIdx = null;
+        const modal = document.getElementById('v63DeleteConfirmModal');
+        if (modal) modal.classList.remove('is-open');
+    }
+    window.v63CancelDeleteWish = cancelDeleteWish;
+
+    function confirmDeleteWish() {
+        if (!isDeleteAllowed() || pendingDeleteIdx === null) {
+            cancelDeleteWish();
+            return false;
+        }
+        const list = readSortedVault();
+        const idx = pendingDeleteIdx;
+        if (idx < 0 || idx >= list.length) {
+            cancelDeleteWish();
+            return false;
+        }
+        // Double-check diamond protection even on programmatic calls!
+        if (isV63DiamondProtected(list[idx])) {
+            cancelDeleteWish();
+            showToast(DIAMOND_LOCK_MSG);
+            return false;
+        }
+        list.splice(idx, 1);
+        saveVault(list);
+        pendingDeleteIdx = null;
+
+        const modal = document.getElementById('v63DeleteConfirmModal');
+        if (modal) modal.classList.remove('is-open');
+
+        try {
+            if (typeof window.v13State === 'object' && window.v13State !== null) {
+                window.v13State.pageIndex = list.length === 0 ? 0 : Math.min(idx, list.length - 1);
+            }
+        } catch (_) {}
+
+        const removedSeq = fmtSeq(idx + 1);
+        window.__v63DeleteOrder = ['toc_and_book'];
+        // STEP 1 (Immediate): Remove from TOC & Golden Book pages and re-index book
+        try { if (typeof window.renderV21PersonalVault === 'function') window.renderV21PersonalVault(); } catch (_) {}
+        syncBookDeleteUI();
+        showToast('선택한 소망 기록이 삭제되었습니다.');
+
+        // STEP 2 (~420ms later): Gently dissolve matching side glass shelf postcard, then re-number remaining cards
+        const targetShelfCard = document.querySelector(`.v62-side-case .v62-mini-card[data-wish-seq="${removedSeq}"]`);
+        if (targetShelfCard && targetShelfCard.classList) {
+            targetShelfCard.classList.add('v63-shelf-dissolve');
+        }
+        setTimeout(() => {
+            window.__v63DeleteOrder.push('side_shelf_dissolve_and_reindex');
+            try { if (typeof window.v62RefreshVaultMuseum === 'function') window.v62RefreshVaultMuseum(); } catch (_) {}
+        }, 420);
+        return true;
+    }
+    window.v63ConfirmDeleteWish = confirmDeleteWish;
+
+    function syncBookDeleteUI() {
+        const allowed = isDeleteAllowed();
+        if (document.body) {
+            document.body.classList.toggle('v63-can-delete', allowed);
+        }
+        const wishes = readSortedVault();
+
+        // 1. Inside opened Golden Book micro bar (current entry page)
+        const microBar = document.getElementById('v51BookMicroBar');
+        if (microBar) {
+            let pageBtn = document.getElementById('v63BookPageDelBtn');
+            let lockBadge = document.getElementById('v63BookPageLockBadge');
+            if (!pageBtn) {
+                pageBtn = document.createElement('button');
+                pageBtn.type = 'button';
+                pageBtn.id = 'v63BookPageDelBtn';
+                pageBtn.className = 'v63-del-btn';
+                pageBtn.textContent = '삭제';
+                pageBtn.setAttribute('aria-label', '현재 소망 페이지 삭제');
+                pageBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const curIdx = (typeof window.v13State === 'object' && window.v13State && typeof window.v13State.pageIndex === 'number')
+                        ? window.v13State.pageIndex
+                        : 0;
+                    requestDeleteWish(curIdx);
+                });
+                microBar.appendChild(pageBtn);
+            }
+            if (!lockBadge) {
+                lockBadge = document.createElement('span');
+                lockBadge.id = 'v63BookPageLockBadge';
+                lockBadge.className = 'v63-diamond-lock-badge';
+                lockBadge.textContent = '💎 영원히 보관';
+                lockBadge.setAttribute('aria-label', DIAMOND_LOCK_MSG);
+                microBar.appendChild(lockBadge);
+            }
+            const curIdx = (typeof window.v13State === 'object' && window.v13State && typeof window.v13State.pageIndex === 'number')
+                ? window.v13State.pageIndex
+                : 0;
+            const curWish = wishes[curIdx] || null;
+            const isProtected = !!(curWish && isV63DiamondProtected(curWish));
+            pageBtn.style.display = (allowed && curWish && !isProtected) ? 'inline-flex' : 'none';
+            lockBadge.style.display = (curWish && isProtected) ? 'inline-flex' : 'none';
+        }
+
+        // 2. Each TOC row inside #v21GoldenBookToc
+        const toc = document.getElementById('v21GoldenBookToc');
+        if (toc && toc.children && toc.children.length > 0 && wishes.length > 0) {
+            for (let i = 0; i < toc.children.length && i < wishes.length; i++) {
+                const row = toc.children[i];
+                if (!row) continue;
+                const oldDel = row.querySelector('.v63-toc-row-del');
+                const oldLock = row.querySelector('.v63-toc-row-lock');
+                if (oldDel) oldDel.remove();
+                if (oldLock) oldLock.remove();
+
+                if (isV63DiamondProtected(wishes[i])) {
+                    const badge = document.createElement('span');
+                    badge.className = 'v63-diamond-lock-badge v63-toc-row-lock';
+                    badge.textContent = '💎 영원히 보관';
+                    badge.setAttribute('data-lock-idx', String(i));
+                    row.appendChild(badge);
+                } else if (allowed) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'v63-del-btn v63-toc-row-del';
+                    btn.textContent = '삭제';
+                    btn.setAttribute('data-del-idx', String(i));
+                    btn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        requestDeleteWish(i);
+                    });
+                    row.appendChild(btn);
+                }
+            }
+        }
+    }
+    window.v63SyncBookDeleteUI = syncBookDeleteUI;
+
+    function initV63() {
+        syncBookDeleteUI();
+        ['openV13GoldenBook', 'v39ToggleVaultBookPreview', 'renderV21PersonalVault'].forEach(fnName => {
+            if (typeof window[fnName] === 'function' && !window['__v63Wrap_' + fnName]) {
+                window['__v63Wrap_' + fnName] = true;
+                const orig = window[fnName];
+                window[fnName] = function() {
+                    const res = orig.apply(this, arguments);
+                    syncBookDeleteUI();
+                    return res;
+                };
+            }
+        });
+        const modal = document.getElementById('v13ArrivalVaultModal');
+        if (modal && typeof MutationObserver === 'function' && !window.__v63BookObserved) {
+            window.__v63BookObserved = true;
+            const mo = new MutationObserver(() => syncBookDeleteUI());
+            mo.observe(modal, { attributes: true, attributeFilter: ['class', 'style'] });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV63);
+    } else {
+        initV63();
+    }
+})();
+</script>
+
 </body>
 </html>
