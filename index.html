@@ -27202,5 +27202,225 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
 })();
 </script>
 
+
+<style id="v57CleanLandingAndBackCss">
+/* ============================================================
+   v57 Fix 1: Clean Red-Circled Clutter on Stage 1 (image_b8376f.jpg)
+   ============================================================ */
+#stepBar,
+#stage1Tag,
+#freeOfferBannerBadge,
+#stage-1 button[onclick*="replayV16Intro"],
+#v18BeatDots,
+.v18-beat-dots,
+#v18FilmDots,
+button[onclick*="replayV18Film"],
+#v18ReplayBtn,
+.v57-hide-redundant {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+/* Ensure the single kept clean buttons & corner nav stay crisp */
+#v50CornerNav {
+    z-index: 100030 !important;
+    pointer-events: auto !important;
+}
+#v50CornerNav button:disabled {
+    opacity: 0.72 !important;
+    cursor: pointer !important;
+}
+
+/* ============================================================
+   v57 Fix 2: Hide Empty Hollow Box on Locked Vault (image_bb135c.png)
+   & Keep Closed Golden Vault Exterior Door Bright & Clear!
+   ============================================================ */
+body.v48-vault-locked #v21VaultModal {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+}
+body.v48-vault-locked #v21VaultModal .v21-modal-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+body.v48-vault-locked #v21VaultModal .v21-modal-card > div:first-child {
+    display: none !important;
+}
+body.v48-vault-locked #v33VaultAuthGate {
+    pointer-events: auto !important;
+    z-index: 9850 !important;
+}
+body.v48-vault-locked #v48ExteriorDoorWrap {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 9750 !important;
+    filter: brightness(1.12) contrast(1.06) !important;
+}
+</style>
+
+<script id="v57CleanLandingAndBackScript">
+(function() {
+    // 1. Mark redundant Stage 1 elements cleanly (keeping ONE clean 내 우주 기지 체험 + 소망 엽서 쓰기)
+    function cleanStage1Clutter() {
+        const s1 = document.getElementById('stage-1');
+        if (!s1 || !s1.querySelectorAll) return;
+
+        // Hide redundant bottom "360° 내 우주 기지 체험 (무료)" button if another exists,
+        // and hide "눌러서 소원 엽서 작성 시작하기" card + "다시 보기" button
+        const btns = s1.querySelectorAll('button, a, div');
+        for (let i = 0; i < btns.length; i++) {
+            const el = btns[i];
+            if (!el || el.children && el.children.length > 5) continue;
+            const txt = String(el.textContent || '').trim();
+            if (
+                (el.tagName === 'BUTTON' && txt.includes('다시 보기')) ||
+                (el.tagName === 'BUTTON' && txt.includes('360°') && txt.includes('내 우주 기지 체험')) ||
+                (txt.includes('눌러서 소원 엽서 작성 시작하기') && txt.length < 90)
+            ) {
+                el.classList.add('v57-hide-redundant');
+            }
+        }
+    }
+
+    // 2. Guaranteed First-Screen v56 Cosmic Light-Beam Intro Re-opener
+    function reopenV56Intro() {
+        try {
+            // Close any open vault / sanctuary / golden book overlays first
+            if (document.body && document.body.classList) {
+                document.body.classList.remove('v48-vault-locked');
+            }
+            const v21 = document.getElementById('v21VaultModal');
+            if (v21) {
+                v21.classList.remove('is-open');
+                v21.classList.add('hidden');
+            }
+            const door = document.getElementById('v48ExteriorDoorWrap');
+            if (door) door.classList.remove('is-open');
+            const v13 = document.getElementById('v13ArrivalVaultModal');
+            if (v13 && !v13.classList.contains('hidden')) {
+                if (typeof window.closeV13Modal === 'function') window.closeV13Modal();
+                else v13.classList.add('hidden');
+            }
+            const sm = document.getElementById('sanctuaryModal');
+            if (sm && !sm.classList.contains('hidden')) {
+                if (typeof window.closeSanctuaryModal === 'function') window.closeSanctuaryModal();
+                else sm.classList.add('hidden');
+            }
+            const intro = document.getElementById('v16IntroOverlay');
+            if (intro) intro.classList.remove('v16-hidden');
+
+            // Explicitly reveal isolated v55/v56 3-layer cosmic light-beam intro
+            ['v55WarpCanvas', 'v55IntroCenter', 'v55LangBar'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.remove('v55-off');
+                    if (el.style) {
+                        el.style.opacity = '1';
+                        el.style.visibility = 'visible';
+                        if (id === 'v55IntroCenter' || id === 'v55LangBar') el.style.display = 'flex';
+                        if (id === 'v55WarpCanvas') el.style.display = 'block';
+                    }
+                }
+            });
+            if (typeof window.replayV16Intro === 'function') {
+                try { window.replayV16Intro(); } catch (_) {}
+            }
+            if (typeof window.__v55StartWarp === 'function') {
+                try { window.__v55StartWarp(); } catch (_) {}
+            }
+            if (typeof window.v55PlayLine === 'function') {
+                try { window.v55PlayLine(0); } catch (_) {}
+            }
+            window.__v57ReopenedIntro = (window.__v57ReopenedIntro || 0) + 1;
+        } catch (_) {}
+    }
+    window.v57ReopenIntro = reopenV56Intro;
+
+    function isLockedOrVaultOpen() {
+        const locked = !!(document.body && document.body.classList && document.body.classList.contains('v48-vault-locked'));
+        const v21 = document.getElementById('v21VaultModal');
+        const v21Open = !!(v21 && v21.classList.contains('is-open') && !v21.classList.contains('hidden'));
+        const door = document.getElementById('v48ExteriorDoorWrap');
+        const doorOpen = !!(door && door.classList.contains('is-open'));
+        const auth = document.getElementById('v33VaultAuthGate');
+        const authOpen = !!(auth && !auth.classList.contains('hidden') && auth.style && auth.style.display !== 'none');
+        return locked || v21Open || doorOpen || authOpen;
+    }
+
+    // 3. Bulletproof Priority Handler for Bottom-Left ← Arrow
+    function installBackArrowHandler() {
+        const origBack = window.v50NavBack;
+        window.v50NavBack = function() {
+            // Priority A: If Locked Vault / Vault Modal is open -> close cleanly & return!
+            if (isLockedOrVaultOpen()) {
+                if (document.body && document.body.classList) {
+                    document.body.classList.remove('v48-vault-locked');
+                }
+                const v21 = document.getElementById('v21VaultModal');
+                if (v21) {
+                    v21.classList.remove('is-open');
+                    v21.classList.add('hidden');
+                }
+                const door = document.getElementById('v48ExteriorDoorWrap');
+                if (door) door.classList.remove('is-open');
+                if (typeof window.closeV21VaultModal === 'function') {
+                    try { window.closeV21VaultModal(); } catch (_) {}
+                }
+                reopenV56Intro();
+                return;
+            }
+
+            // Priority B: If Golden Book is open -> let existing v51 page-flip run
+            const v13 = document.getElementById('v13ArrivalVaultModal');
+            if (v13 && !v13.classList.contains('hidden')) {
+                if (typeof origBack === 'function') return origBack.apply(this, arguments);
+            }
+
+            // Priority C: If Sanctuary Modal is open -> close & return to Stage 1
+            const sm = document.getElementById('sanctuaryModal');
+            if (sm && !sm.classList.contains('hidden')) {
+                if (typeof window.closeSanctuaryModal === 'function') window.closeSanctuaryModal();
+                else sm.classList.add('hidden');
+                return;
+            }
+
+            // Priority D: From Stage 1 / Main Landing (or root) -> ALWAYS reopen first v56 Intro screen!
+            reopenV56Intro();
+        };
+
+        const backBtn = document.getElementById('v50NavBackBtn');
+        if (backBtn) {
+            backBtn.disabled = false;
+            backBtn.onclick = function(e) {
+                if (e && e.stopPropagation) e.stopPropagation();
+                window.v50NavBack();
+            };
+        }
+    }
+
+    function initV57() {
+        cleanStage1Clutter();
+        installBackArrowHandler();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV57);
+    } else {
+        initV57();
+    }
+    setTimeout(initV57, 300);
+})();
+</script>
+
 </body>
 </html>
