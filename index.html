@@ -26440,7 +26440,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
 .v55-engrave-line.l3 { animation-delay: 0.9s; stroke: #fde047; }
 #v55PhraseBox {
     font-family: 'Noto Sans KR', 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important;
-    font-size: clamp(17px, 1.7vw, 24px) !important;
+    font-size: clamp(16px, 1.65vw, 22px) !important;
     font-weight: 500 !important;
     letter-spacing: 0.02em !important;
     line-height: 1.5 !important;
@@ -26543,46 +26543,46 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
 (function() {
     const V55_LINES = {
         ko: [
-            '소망과 하고 싶은',
-            '나만의 이야기를 담아',
-            '우주로 보내',
-            '나만의 우주 금고에 보관하고',
-            '이루어지기를 기원해요'
+            '간절한 소망을 담아 우주로 띄웁니다.',
+            '나만의 이야기를 담아 우주로 전합니다.',
+            '시공간을 넘어 빛줄기로 행성에 닿습니다.',
+            '나만의 우주 금고 황금 책에 영원히 보관합니다.',
+            '당신의 모든 소망이 이루어지기를 기원합니다.'
         ],
         en: [
-            'Hold your dearest wish',
-            'and your own unspoken story',
-            'send it across the cosmos',
-            'keep it safe in your space vault',
-            'and wish for it to come true'
+            'We send your heartfelt wish out into space.',
+            'Your own story travels softly across the cosmos.',
+            'Beyond time and space, it reaches distant worlds as light.',
+            'It is kept forever in the Golden Book of your space vault.',
+            'We wish with all our heart that every dream comes true.'
         ],
         ja: [
-            '願いと伝えたい',
-            'あなただけの物語を込めて',
-            '宇宙へと送り',
-            '自分だけの宇宙金庫に保管して',
-            '叶うことを祈りましょう'
+            '切なる願いを込めて、宇宙へと送り出します。',
+            'あなただけの物語を、宇宙の彼方へ届けます。',
+            '時空を越えた光の筋となり、星々へ届きます。',
+            'あなただけの宇宙金庫の黄金の本に、永遠に刻みます。',
+            'すべての願いが叶うことを、心より祈っています。'
         ],
         zh: [
-            '将心愿与想说的',
-            '属于你的故事装入其中',
-            '寄往浩瀚宇宙',
-            '珍藏于专属宇宙金库',
-            '祈愿梦想成真'
+            '将真挚的心愿寄往浩瀚宇宙。',
+            '把属于你的故事温柔传递向星空。',
+            '穿越时空化作光芒，抵达遥远的行星。',
+            '永久珍藏在你专属宇宙金库的黄金之书中。',
+            '衷心祈愿你的每一个愿望都能实现。'
         ],
         es: [
-            'Guarda tu deseo más sincero',
-            'y tu propia historia',
-            'envíalo hacia el cosmos',
-            'consérvalo en tu bóveda espacial',
-            'y sueña con verlo cumplido'
+            'Enviamos tu deseo más sincero hacia el universo.',
+            'Tu propia historia viaja suavemente por el cosmos.',
+            'Más allá del tiempo, llega como un haz de luz a los planetas.',
+            'Se guarda por siempre en el Libro Dorado de tu bóveda espacial.',
+            'Deseamos de corazón que todos tus sueños se hagan realidad.'
         ],
         fr: [
-            'Déposez votre vœu le plus cher',
-            'et votre propre histoire',
-            'envoyez-le dans le cosmos',
-            'gardez-le dans votre coffre spatial',
-            'et espérez qu’il se réalise'
+            'Nous envoyons votre vœu le plus cher vers l’univers.',
+            'Votre propre histoire voyage doucement à travers le cosmos.',
+            'Au-delà du temps, elle rejoint les planètes en faisceau de lumière.',
+            'Elle reste à jamais dans le Livre d’Or de votre coffre spatial.',
+            'Nous souhaitons de tout cœur que tous vos rêves se réalisent.'
         ]
     };
     const V55_LANGS = [
@@ -26879,6 +26879,97 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
                 ctx.restore();
             }
 
+            // v56 Branching Electric-Cyan & Molten-Gold Light Beams (image_98582f.jpg)
+            (function drawV56Beams() {
+                const portalR = Math.min(Math.max(w * 0.15, 115), 185);
+                const beamPhase = (t * 0.42) % 1;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < planets.length; i++) {
+                    const p = planets[i];
+                    const driftX = reduced ? 0 : Math.sin(t * 0.25 + i * 1.3) * 8;
+                    const driftY = reduced ? 0 : Math.cos(t * 0.22 + i * 1.7) * 6;
+                    const px = cx + p.ox * w + driftX;
+                    const py = cy + p.oy * h + driftY;
+                    const ang = Math.atan2(py - cy, px - cx);
+                    const sx = cx + Math.cos(ang) * portalR;
+                    const sy = cy + Math.sin(ang) * portalR;
+                    const mx = (sx + px) * 0.5 + Math.cos(ang + 1.57) * (i % 2 === 0 ? 44 : -44);
+                    const my = (sy + py) * 0.5 + Math.sin(ang + 1.57) * (i % 2 === 0 ? 44 : -44);
+
+                    const prog = reduced ? 1 : ((beamPhase + i * 0.19) % 1);
+                    const isGold = i % 2 === 1;
+                    const outerCol = isGold ? 'rgba(253, 224, 71, 0.42)' : 'rgba(56, 189, 248, 0.48)';
+                    const coreCol  = isGold ? 'rgba(255, 251, 235, 0.92)' : 'rgba(224, 242, 254, 0.92)';
+
+                    // Outer electric glow beam
+                    ctx.strokeStyle = outerCol;
+                    ctx.lineWidth = 4.6;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.quadraticCurveTo(mx, my, px, py);
+                    ctx.stroke();
+
+                    // Sharp bright inner filament
+                    ctx.strokeStyle = coreCol;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.quadraticCurveTo(mx, my, px, py);
+                    ctx.stroke();
+
+                    // Traveling white-gold comet-head along bezier curve
+                    const u = 1 - prog;
+                    const hx = u * u * sx + 2 * u * prog * mx + prog * prog * px;
+                    const hy = u * u * sy + 2 * u * prog * my + prog * prog * py;
+                    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 18);
+                    hg.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+                    hg.addColorStop(0.35, isGold ? 'rgba(253, 224, 71, 0.72)' : 'rgba(56, 189, 248, 0.75)');
+                    hg.addColorStop(1, 'transparent');
+                    ctx.fillStyle = hg;
+                    ctx.beginPath();
+                    ctx.arc(hx, hy, 18, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Starburst flare + expanding cosmic ripple ring around planet
+                    const flare = reduced ? 0.55 : Math.max(0, 1 - Math.abs(prog - 0.92) * 3.4);
+                    if (flare > 0.05) {
+                        const rr = p.r + (1 - flare) * 46 + 8;
+                        ctx.strokeStyle = isGold ? `rgba(253,224,71,${flare * 0.72})` : `rgba(103,232,249,${flare * 0.75})`;
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.arc(px, py, rr, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        const fl = (p.r * 1.4 + 22) * flare;
+                        ctx.strokeStyle = `rgba(255,255,255,${flare * 0.9})`;
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(px - fl, py); ctx.lineTo(px + fl, py);
+                        ctx.moveTo(px, py - fl); ctx.lineTo(px, py + fl);
+                        ctx.stroke();
+                    }
+
+                    // Secondary branching starlight threads fanning outward from each planet
+                    for (let b = -1; b <= 1; b += 2) {
+                        const ba = ang + b * 0.42;
+                        const bx = px + Math.cos(ba) * (p.r + 74);
+                        const by = py + Math.sin(ba) * (p.r + 74);
+                        ctx.strokeStyle = isGold ? 'rgba(253,224,71,0.34)' : 'rgba(56,189,248,0.36)';
+                        ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.moveTo(px + Math.cos(ba) * p.r, py + Math.sin(ba) * p.r);
+                        ctx.lineTo(bx, by);
+                        ctx.stroke();
+                        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                        ctx.beginPath();
+                        ctx.arc(bx, by, 1.7, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            })();
+
             // Gentle shooting comets
             if (!reduced) {
                 for (let i = 0; i < comets.length; i++) {
@@ -27002,6 +27093,111 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
         document.addEventListener('DOMContentLoaded', initV55);
     } else {
         initV55();
+    }
+})();
+</script>
+
+
+<script id="v56AdminIdleLockScript">
+(function() {
+    const V56_ADMIN_IDLE_LIMIT_MS = 5 * 24 * 60 * 60 * 1000; // 432,000,000 ms (5 days)
+    const LAST_ACCESS_KEY = 'v56_owner_last_access_at';
+    const SESSION_KEY = 'wpu_v49_owner_session';
+    const MODE_KEY = 'wpu_v49_login_mode';
+    const NOTICE_MSG = '보안을 위해 5일 이상 미접속하여 비밀번호 재확인 모드로 자동 전환되었습니다.';
+
+    window.V56_ADMIN_IDLE_LIMIT_MS = V56_ADMIN_IDLE_LIMIT_MS;
+
+    function recordOwnerAccess(nowMs) {
+        try {
+            localStorage.setItem(LAST_ACCESS_KEY, String(typeof nowMs === 'number' ? nowMs : Date.now()));
+        } catch (_) {}
+    }
+
+    function enforceV56AdminIdleLock(nowMs) {
+        const now = typeof nowMs === 'number' ? nowMs : Date.now();
+        let mode = 'secure';
+        let lastAccess = 0;
+        try {
+            mode = localStorage.getItem(MODE_KEY) === 'auto' ? 'auto' : 'secure';
+            lastAccess = Number(localStorage.getItem(LAST_ACCESS_KEY) || '0') || 0;
+        } catch (_) {}
+
+        if (mode === 'auto' && lastAccess > 0 && (now - lastAccess) >= V56_ADMIN_IDLE_LIMIT_MS) {
+            try {
+                localStorage.removeItem(SESSION_KEY);
+                localStorage.setItem(MODE_KEY, 'secure');
+            } catch (_) {}
+            if (typeof window.v49SetLoginMode === 'function') {
+                try { window.v49SetLoginMode('secure'); } catch (_) {}
+            }
+            const msg = document.getElementById('v49LoginMsg');
+            if (msg) msg.textContent = NOTICE_MSG;
+            const lv = document.getElementById('v49LoginView');
+            const dv = document.getElementById('v49DashView');
+            if (lv) lv.style.display = 'flex';
+            if (dv) dv.style.display = 'none';
+            return { locked: true, reason: NOTICE_MSG };
+        }
+        return { locked: false, mode, lastAccess };
+    }
+
+    window.v56RecordOwnerAccess = recordOwnerAccess;
+    window.v56EnforceAdminIdleLock = enforceV56AdminIdleLock;
+
+    function addIdleStatusBadge() {
+        const step2 = document.getElementById('v51OwnerStep2Choice');
+        const lv = document.getElementById('v49LoginView');
+        const host = step2 || lv;
+        if (!host || document.getElementById('v56IdleLockBadge')) return;
+        const badge = document.createElement('div');
+        badge.id = 'v56IdleLockBadge';
+        badge.style.cssText = 'font-size:10.5px;color:#93c5fd;margin-top:4px;opacity:0.9;';
+        badge.textContent = '🔒 5일 미접속 시 자동 비밀번호 잠금 활성';
+        host.appendChild(badge);
+    }
+
+    function hookOwnerRoom() {
+        if (window.__v56OwnerHooked) return;
+        window.__v56OwnerHooked = true;
+        if (typeof window.openV49OwnerRoom === 'function') {
+            const orig = window.openV49OwnerRoom;
+            window.openV49OwnerRoom = function() {
+                const lockRes = enforceV56AdminIdleLock();
+                const res = orig.apply(this, arguments);
+                addIdleStatusBadge();
+                if (lockRes.locked) {
+                    const msg = document.getElementById('v49LoginMsg');
+                    if (msg) msg.textContent = NOTICE_MSG;
+                    const lv = document.getElementById('v49LoginView');
+                    const dv = document.getElementById('v49DashView');
+                    if (lv) lv.style.display = 'flex';
+                    if (dv) dv.style.display = 'none';
+                } else {
+                    recordOwnerAccess();
+                }
+                return res;
+            };
+        }
+        if (typeof window.v51ChooseOwnerDeviceMode === 'function') {
+            const orig = window.v51ChooseOwnerDeviceMode;
+            window.v51ChooseOwnerDeviceMode = function(mode) {
+                recordOwnerAccess();
+                return orig.apply(this, arguments);
+            };
+        }
+    }
+
+    function initV56Lock() {
+        enforceV56AdminIdleLock();
+        hookOwnerRoom();
+        addIdleStatusBadge();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV56Lock);
+    } else {
+        initV56Lock();
     }
 })();
 </script>
