@@ -30748,11 +30748,10 @@ body.v61-entered-stage1 #stage-4:not(.hidden) {
         }
         syncDots();
 
-        // Hold solidly readable at opacity:1 for 4.5s, then advance infinitely 0->1->2->3->4->0...
-        phraseTimer = setTimeout(() => {
-            if (!isStartScreenActive()) return;
-            showPhrase((curIdx + 1) % list.length, false);
-        }, 4500);
+        /* v65: phrase timing & auto-advance delegated to #v65PolishScript */
+        if (typeof window.v65SyncPhrase === 'function') {
+            window.v65SyncPhrase(curIdx, curLang, instant);
+        }
     }
 
     window.v64ShowPhrase = showPhrase;
@@ -30946,6 +30945,532 @@ body.v61-entered-stage1 #stage-4:not(.hidden) {
         document.addEventListener('DOMContentLoaded', initV64);
     } else {
         initV64();
+    }
+})();
+</script>
+
+<style id="v65PolishCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v65 POLISH
+ * 1) Dual-slot zero-blink cross-fade + compact unclipped #v55LangBar
+ * 2) Force-hide ALL red-circled #v18FilmStage overlays (keep pause btn)
+ * 3) Remove floating yellow note & cartoon pen; paint golden brush-pen
+ *    calligraphy directly onto both open Golden Book pages
+ * ===================================================================== */
+
+/* --- 1A. Dual-slot zero-blink cross-fade phrase box --- */
+#v55PhraseBox {
+    position: relative !important;
+    min-height: 2.1em !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: min(92vw, 760px) !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
+    pointer-events: none !important;
+}
+#v55PhraseBox.v64-soft-swap,
+#v55PhraseBox.is-out {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+#v55PhraseBox .v65-phrase-slot {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 100% !important;
+    text-align: center !important;
+    line-height: 1.45 !important;
+    white-space: normal !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+    opacity: 0;
+    transition: opacity 0.45s ease-in-out !important;
+    will-change: opacity;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 215, 110, 0.28) !important;
+}
+#v55PhraseBox .v65-phrase-slot.is-visible {
+    opacity: 1 !important;
+}
+
+/* --- 1B. Fix #v55LangBar right-edge clipping (all 6 languages visible) --- */
+#v55LangBar {
+    position: fixed !important;
+    right: 14px !important;
+    bottom: 14px !important;
+    left: auto !important;
+    max-width: calc(100vw - 104px) !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px 8px !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+}
+#v55LangBar::-webkit-scrollbar {
+    display: none !important;
+}
+#v55LangBar button,
+#v55LangBar .v55-lang-btn {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    letter-spacing: 0 !important;
+}
+
+/* --- 2. Force-hide ALL red-circled #v18FilmStage overlays --- */
+#v18FilmStage .v18-hud-top,
+#v18FilmStage .v18-act-pill,
+#v18FilmStage .v18-caption-pill,
+#v18FilmStage #v18ActBadge,
+#v18FilmStage #v18ActCaption,
+#v18FilmStage .v18-planet-pills,
+#v18FilmStage .v18-film-planet-bar,
+#v18FilmStage .v18-stage-planet-pills,
+#v18FilmStage .v18-planet-bar,
+#v18FilmStage .v18-planet-chip,
+#v18FilmStage .hero-planet-chip,
+#v18FilmStage [data-v18-planet],
+#v18FilmStage .v18-dots,
+#v18FilmStage .v18-dot,
+#v18FilmStage .v18-act-dot,
+#v18FilmStage .v18-beat-dots,
+#v18FilmStage .v18-act-bar,
+#v18FilmStage [data-v18-dot] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+#v18FilmStage .v18-controls-row {
+    justify-content: flex-end !important;
+}
+
+/* --- 3. Hide floating yellow note + cartoon pen; golden brush-pen calligraphy directly on open Golden Book pages --- */
+#v58PortalStoryLayer,
+#v59PortalStoryLayer,
+.v58-write-card,
+.v59-glass-card {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#v65BrushCalligraphyLayer {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 7 !important;
+    pointer-events: none !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+}
+#v65BrushCalligraphyLayer svg.v65-book-ink-svg {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    filter: drop-shadow(0 0 3px rgba(255, 224, 122, 0.72));
+}
+.v65-ink-stroke {
+    fill: none;
+    stroke: url(#v65GoldBrushGrad);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    opacity: 0;
+    animation: v65BrushWrite 7.2s ease-in-out infinite;
+}
+.v65-ink-stroke.s1 { stroke-width: 2.3; animation-delay: 0.0s; }
+.v65-ink-stroke.s2 { stroke-width: 1.9; animation-delay: 0.7s; }
+.v65-ink-stroke.s3 { stroke-width: 2.1; animation-delay: 1.4s; }
+.v65-ink-stroke.s4 { stroke-width: 1.8; animation-delay: 2.1s; }
+.v65-ink-stroke.s5 { stroke-width: 2.2; animation-delay: 2.9s; }
+.v65-ink-stroke.s6 { stroke-width: 1.85; animation-delay: 3.6s; }
+.v65-ink-stroke.s7 { stroke-width: 2.05; animation-delay: 4.3s; }
+.v65-ink-stroke.s8 { stroke-width: 1.75; animation-delay: 5.0s; }
+
+@keyframes v65BrushWrite {
+    0%   { stroke-dashoffset: 120; opacity: 0; }
+    8%   { opacity: 0.95; }
+    28%  { stroke-dashoffset: 0; opacity: 1; }
+    78%  { stroke-dashoffset: 0; opacity: 0.92; }
+    92%  { stroke-dashoffset: 0; opacity: 0; }
+    100% { stroke-dashoffset: 120; opacity: 0; }
+}
+
+.v65-ink-spark {
+    fill: #fff8d6;
+    opacity: 0;
+    animation: v65SparkDrift 4.8s ease-in-out infinite;
+}
+.v65-ink-spark.p2 { animation-delay: 1.2s; }
+.v65-ink-spark.p3 { animation-delay: 2.4s; }
+.v65-ink-spark.p4 { animation-delay: 3.5s; }
+@keyframes v65SparkDrift {
+    0%   { opacity: 0; transform: translateY(0px) scale(0.6); }
+    30%  { opacity: 0.9; transform: translateY(-7px) scale(1.1); }
+    70%  { opacity: 0.55; transform: translateY(-16px) scale(0.8); }
+    100% { opacity: 0; transform: translateY(-24px) scale(0.3); }
+}
+</style>
+
+<script id="v65PolishScript">
+(function() {
+    const V65_SENTENCES = (window.__v58Sentences) || {
+        ko: [
+            '간절한 소망을 담아 우주로 띄웁니다.',
+            '나만의 이야기를 담아 우주로 전합니다.',
+            '시공간을 넘어 빛줄기로 행성에 닿습니다.',
+            '나만의 우주 금고 황금 책에 영원히 보관합니다.',
+            '당신의 모든 소망이 이루어지기를 기원합니다.'
+        ],
+        en: [
+            'We send your heartfelt wish out into space.',
+            'Your own story travels softly across the cosmos.',
+            'Beyond time and space, it reaches distant worlds as light.',
+            'It is kept forever in the Golden Book of your space vault.',
+            'We wish with all our heart that every dream comes true.'
+        ],
+        ja: [
+            '切なる願いを込めて、宇宙へと送り出します。',
+            'あなただけの物語を、宇宙の彼方へ届けます。',
+            '時空を越えた光の筋となり、星々へ届きます。',
+            'あなただけの宇宙金庫の黄金の本に、永遠に刻みます。',
+            'すべての願いが叶うことを、心より祈っています。'
+        ],
+        zh: [
+            '将真挚的心愿寄往浩瀚宇宙。',
+            '把属于你的故事温柔传递向星空。',
+            '穿越时空化作光芒，抵达遥远的行星。',
+            '永久珍藏在你专属宇宙金库的黄金之书中。',
+            '衷心祈愿你的每一个愿望都能实现。'
+        ],
+        es: [
+            'Enviamos tu deseo más sincero hacia el universo.',
+            'Tu propia historia viaja suavemente por el cosmos.',
+            'Más allá del tiempo, llega como un haz de luz a los planetas.',
+            'Se guarda por siempre en el Libro Dorado de tu bóveda espacial.',
+            'Deseamos de corazón que todos tus sueños se hagan realidad.'
+        ],
+        fr: [
+            'Nous envoyons votre vœu le plus cher vers l’univers.',
+            'Votre propre histoire voyage doucement à travers le cosmos.',
+            'Au-delà du temps, elle rejoint les planètes en faisceau de lumière.',
+            'Elle reste à jamais dans le Livre d’Or de votre coffre spatial.',
+            'Nous souhaitons de tout cœur que tous vos rêves se réalisent.'
+        ]
+    };
+
+    const HOLD_MS = 2700;
+    let lang = 'ko';
+    let idx = 0;
+    let activeSlot = 0;
+    let autoTimer = null;
+    let slotA = null;
+    let slotB = null;
+    let v18Observer = null;
+
+    window.__v65State = {
+        holdMs: HOLD_MS,
+        idx: 0,
+        lang: 'ko',
+        autoAdvancedToStage1: false,
+        crossFadeReady: false,
+        clutterHidden: false,
+        calligraphyMounted: false
+    };
+
+    function detectLang() {
+        try {
+            const s = localStorage.getItem('wpu_lang') || localStorage.getItem('lang') || '';
+            if (s && V65_SENTENCES[s]) return s;
+        } catch (_) {}
+        return 'ko';
+    }
+
+    function isStartActive() {
+        return !(document.body && document.body.classList.contains('v61-entered-stage1'));
+    }
+
+    function ensureDualSlots() {
+        const box = document.getElementById('v55PhraseBox');
+        if (!box) return false;
+        if (!slotA || !slotB || !box.contains(slotA) || !box.contains(slotB)) {
+            const initialText = (box.textContent || '').trim();
+            box.textContent = '';
+            slotA = document.createElement('span');
+            slotA.className = 'v65-phrase-slot is-visible';
+            slotA.textContent = initialText || (V65_SENTENCES[lang] || V65_SENTENCES.ko)[0];
+            slotB = document.createElement('span');
+            slotB.className = 'v65-phrase-slot';
+            slotB.textContent = '';
+            box.appendChild(slotA);
+            box.appendChild(slotB);
+            activeSlot = 0;
+            window.__v65State.crossFadeReady = true;
+        }
+        return true;
+    }
+
+    function syncDots() {
+        const wrap = document.getElementById('v55Dots');
+        if (!wrap) return;
+        const dots = wrap.querySelectorAll('.v55-dot');
+        for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle('is-active', i === idx);
+        }
+    }
+
+    function clearAutoTimer() {
+        if (autoTimer) {
+            clearTimeout(autoTimer);
+            autoTimer = null;
+        }
+    }
+
+    function renderCrossFade(nextIdx, instant) {
+        const list = V65_SENTENCES[lang] || V65_SENTENCES.ko;
+        idx = Math.max(0, Math.min(list.length - 1, nextIdx));
+        window.__v65State.idx = idx;
+        window.__v65State.lang = lang;
+
+        if (ensureDualSlots()) {
+            const text = list[idx];
+            if (instant) {
+                const cur = activeSlot === 0 ? slotA : slotB;
+                const other = activeSlot === 0 ? slotB : slotA;
+                cur.textContent = text;
+                cur.classList.add('is-visible');
+                other.classList.remove('is-visible');
+            } else {
+                const outgoing = activeSlot === 0 ? slotA : slotB;
+                const incoming = activeSlot === 0 ? slotB : slotA;
+                incoming.textContent = text;
+                incoming.classList.add('is-visible');
+                outgoing.classList.remove('is-visible');
+                activeSlot = 1 - activeSlot;
+            }
+        }
+        syncDots();
+    }
+
+    function scheduleNext() {
+        clearAutoTimer();
+        if (!isStartActive()) return;
+        const list = V65_SENTENCES[lang] || V65_SENTENCES.ko;
+        autoTimer = setTimeout(() => {
+            if (!isStartActive()) return;
+            if (idx < list.length - 1) {
+                renderCrossFade(idx + 1, false);
+                scheduleNext();
+            } else {
+                // After sentence 5 finishes its 2.7s hold -> AUTO-advance cleanly to Stage 1!
+                window.__v65State.autoAdvancedToStage1 = true;
+                clearAutoTimer();
+                if (typeof window.v64ShowStage === 'function') {
+                    window.v64ShowStage(1);
+                } else {
+                    if (document.body) document.body.classList.add('v61-entered-stage1');
+                    v65HideV18Clutter();
+                }
+            }
+        }, HOLD_MS);
+    }
+
+    window.v65SyncPhrase = function(newIdx, newLang, instant) {
+        if (newLang && V65_SENTENCES[newLang]) lang = newLang;
+        renderCrossFade(typeof newIdx === 'number' ? newIdx : idx, !!instant);
+        scheduleNext();
+    };
+
+    window.v65RestartIntro = function() {
+        lang = detectLang();
+        idx = 0;
+        window.__v65State.autoAdvancedToStage1 = false;
+        renderCrossFade(0, true);
+        scheduleNext();
+    };
+
+    // --- 2. Force-hide ALL red-circled #v18FilmStage overlays ---
+    function v65HideV18Clutter() {
+        const stage = document.getElementById('v18FilmStage');
+        if (!stage) return;
+        const selectors = [
+            '.v18-hud-top', '.v18-act-pill', '.v18-caption-pill',
+            '#v18ActBadge', '#v18ActCaption',
+            '.v18-planet-pills', '.v18-film-planet-bar', '.v18-stage-planet-pills',
+            '.v18-planet-bar', '.v18-planet-chip', '.hero-planet-chip', '[data-v18-planet]',
+            '.v18-dots', '.v18-dot', '.v18-act-dot', '.v18-beat-dots', '.v18-act-bar', '[data-v18-dot]'
+        ];
+        selectors.forEach(sel => {
+            const nodes = stage.querySelectorAll(sel);
+            for (let i = 0; i < nodes.length; i++) {
+                const el = nodes[i];
+                if (el && el.style) {
+                    el.style.setProperty('display', 'none', 'important');
+                    el.style.setProperty('visibility', 'hidden', 'important');
+                    el.style.setProperty('opacity', '0', 'important');
+                    el.style.setProperty('pointer-events', 'none', 'important');
+                }
+            }
+        });
+        window.__v65State.clutterHidden = true;
+    }
+    window.v65HideV18Clutter = v65HideV18Clutter;
+
+    function watchV18Clutter() {
+        v65HideV18Clutter();
+        const stage = document.getElementById('v18FilmStage');
+        if (stage && typeof MutationObserver !== 'undefined' && !v18Observer) {
+            v18Observer = new MutationObserver(() => v65HideV18Clutter());
+            v18Observer.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+        }
+    }
+
+    // --- 3. Golden brush-pen calligraphy directly onto BOTH open Golden Book pages ---
+    function mountBrushCalligraphy() {
+        const portal = document.getElementById('v55PortalInner');
+        if (!portal) return;
+
+        // Ensure legacy floating yellow note & cartoon pen stay hidden
+        ['v58PortalStoryLayer', 'v59PortalStoryLayer'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.style) {
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('visibility', 'hidden', 'important');
+                el.style.setProperty('opacity', '0', 'important');
+            }
+        });
+
+        let layer = document.getElementById('v65BrushCalligraphyLayer');
+        if (!layer) {
+            layer = document.createElement('div');
+            layer.id = 'v65BrushCalligraphyLayer';
+            layer.setAttribute('aria-hidden', 'true');
+            layer.innerHTML = [
+                '<svg class="v65-book-ink-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">',
+                '  <defs>',
+                '    <linearGradient id="v65GoldBrushGrad" x1="0%" y1="0%" x2="100%" y2="0%">',
+                '      <stop offset="0%" stop-color="#8a5a00"/>',
+                '      <stop offset="45%" stop-color="#ffd966"/>',
+                '      <stop offset="85%" stop-color="#fff4bd"/>',
+                '      <stop offset="100%" stop-color="#e0a82e"/>',
+                '    </linearGradient>',
+                '  </defs>',
+                '  <!-- Left open Golden Book page brush-pen strokes -->',
+                '  <g transform="rotate(-11 102 162)">',
+                '    <path class="v65-ink-stroke s1" d="M 56 146 Q 74 140 94 145 T 130 144"/>',
+                '    <path class="v65-ink-stroke s2" d="M 60 158 Q 82 153 102 159 T 133 157"/>',
+                '    <path class="v65-ink-stroke s3" d="M 64 170 Q 88 165 110 171 T 135 169"/>',
+                '    <path class="v65-ink-stroke s4" d="M 70 182 Q 92 178 118 183"/>',
+                '  </g>',
+                '  <!-- Right open Golden Book page brush-pen strokes -->',
+                '  <g transform="rotate(10 198 162)">',
+                '    <path class="v65-ink-stroke s5" d="M 164 144 Q 186 139 208 145 T 241 144"/>',
+                '    <path class="v65-ink-stroke s6" d="M 166 157 Q 190 152 214 158 T 243 156"/>',
+                '    <path class="v65-ink-stroke s7" d="M 168 169 Q 192 165 216 170 T 240 168"/>',
+                '    <path class="v65-ink-stroke s8" d="M 172 181 Q 196 178 226 182"/>',
+                '  </g>',
+                '  <!-- Subtle golden ink stardust rising from the open pages -->',
+                '  <circle class="v65-ink-spark p1" cx="92" cy="150" r="1.8"/>',
+                '  <circle class="v65-ink-spark p2" cx="122" cy="166" r="1.3"/>',
+                '  <circle class="v65-ink-spark p3" cx="188" cy="148" r="1.7"/>',
+                '  <circle class="v65-ink-spark p4" cx="222" cy="164" r="1.4"/>',
+                '</svg>'
+            ].join('\n');
+            portal.appendChild(layer);
+        }
+        window.__v65State.calligraphyMounted = true;
+    }
+
+    function hookNavigation() {
+        // When returning to Start Screen via ←, restart sentence 1 -> 5 auto-advance
+        if (typeof window.v64ShowStartScreen === 'function' && !window.__v65WrapStart) {
+            window.__v65WrapStart = true;
+            const origStart = window.v64ShowStartScreen;
+            window.v64ShowStartScreen = function() {
+                const res = origStart.apply(this, arguments);
+                window.v65RestartIntro();
+                return res;
+            };
+            window.v61ReturnToStartScreen = window.v64ShowStartScreen;
+        }
+        if (typeof window.v64ShowStage === 'function' && !window.__v65WrapStage) {
+            window.__v65WrapStage = true;
+            const origStage = window.v64ShowStage;
+            window.v64ShowStage = function(n) {
+                clearAutoTimer();
+                const res = origStage.apply(this, arguments);
+                if (n === 1) v65HideV18Clutter();
+                return res;
+            };
+            window.v61EnterStage1 = () => window.v64ShowStage(1);
+        }
+    }
+
+    function bindDotsAndLang() {
+        const dotsWrap = document.getElementById('v55Dots');
+        if (dotsWrap && !dotsWrap.__v65Bound) {
+            dotsWrap.__v65Bound = true;
+            const dots = dotsWrap.querySelectorAll('.v55-dot');
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    renderCrossFade(i, false);
+                    scheduleNext();
+                }, true);
+            });
+        }
+        const langBar = document.getElementById('v55LangBar');
+        if (langBar && !langBar.__v65Bound) {
+            langBar.__v65Bound = true;
+            langBar.addEventListener('click', (ev) => {
+                const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+                if (!btn) return;
+                const code = (btn.getAttribute('data-lang') || '').trim().toLowerCase();
+                if (code && V65_SENTENCES[code]) {
+                    lang = code;
+                    renderCrossFade(idx, true);
+                    scheduleNext();
+                }
+            }, true);
+        }
+    }
+
+    function initV65() {
+        lang = detectLang();
+        mountBrushCalligraphy();
+        watchV18Clutter();
+        hookNavigation();
+        bindDotsAndLang();
+        renderCrossFade(0, true);
+        scheduleNext();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV65);
+    } else {
+        initV65();
     }
 })();
 </script>
