@@ -107,7 +107,20 @@ async function sendResetEmailViaResend(toEmail, code) {
     const testMode = fromEmail.toLowerCase().includes('onboarding@resend.dev');
     if (!res.ok) {
         const body = await res.text();
-        return { sent: false, testMode, error: `Resend ${res.status}: ${body.slice(0, 180)}` };
+        const lower = String(body || '').toLowerCase();
+        if (res.status === 403 || lower.includes('testing emails') || lower.includes('verify a domain')) {
+            return {
+                sent: false,
+                testMode: true,
+                code: 'RESEND_TEST_MODE',
+                error: '현재 테스트 이메일 발송 모드라 Resend 인증된 본인 이메일로만 6자리 인증코드가 발송됩니다. 발송 도메인 인증(resend.com/domains) 후 모든 고객 이메일로 발송할 수 있습니다.'
+            };
+        }
+        return {
+            sent: false,
+            testMode,
+            error: `인증 이메일 발송 중 오류가 발생했습니다. (오류 코드 ${res.status}) 잠시 후 다시 시도해 주세요.`
+        };
     }
     return { sent: true, testMode };
 }
@@ -180,15 +193,27 @@ async function handler(req, res) {
             }
             const { hash, salt } = hashSecret(pw);
             const now = new Date().toISOString();
-            await sbFetch(sb, 'vault_credentials?on_conflict=email', {
-                method: 'POST',
-                headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-                body: {
-                    email, password_hash: hash, password_salt: salt,
-                    password_version: 1, reset_count: 0, is_locked: false,
-                    last_changed_at: now, last_unlocked_at: now, created_at: now, updated_at: now
-                }
-            });
+            if (existing) {
+                await sbFetch(sb, `vault_credentials?email=eq.${encodeURIComponent(email)}`, {
+                    method: 'PATCH',
+                    prefer: 'return=minimal',
+                    body: {
+                        password_hash: hash, password_salt: salt,
+                        password_version: 1, is_locked: false,
+                        last_changed_at: now, last_unlocked_at: now, updated_at: now
+                    }
+                });
+            } else {
+                await sbFetch(sb, 'vault_credentials', {
+                    method: 'POST',
+                    prefer: 'return=minimal',
+                    body: {
+                        email, password_hash: hash, password_salt: salt,
+                        password_version: 1, reset_count: 0, is_locked: false,
+                        last_changed_at: now, last_unlocked_at: now, created_at: now, updated_at: now
+                    }
+                });
+            }
             await writeAudit(sb, email, 'vault_password_set', 'v1');
             return sendJson(res, 200, { ok: true, email, passwordVersion: 1, updatedAt: now });
         }
@@ -293,15 +318,27 @@ async function handler(req, res) {
             const now = new Date().toISOString();
             const nextVer = existing ? Number(existing.password_version || 1) + 1 : 1;
             const nextResets = existing ? Number(existing.reset_count || 0) + 1 : 1;
-            await sbFetch(sb, 'vault_credentials?on_conflict=email', {
-                method: 'POST',
-                headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-                body: {
-                    email, password_hash: hash, password_salt: salt,
-                    password_version: nextVer, reset_count: nextResets, is_locked: false,
-                    last_changed_at: now, last_unlocked_at: now, updated_at: now
-                }
-            });
+            if (existing) {
+                await sbFetch(sb, `vault_credentials?email=eq.${encodeURIComponent(email)}`, {
+                    method: 'PATCH',
+                    prefer: 'return=minimal',
+                    body: {
+                        password_hash: hash, password_salt: salt,
+                        password_version: nextVer, reset_count: nextResets, is_locked: false,
+                        last_changed_at: now, updated_at: now
+                    }
+                });
+            } else {
+                await sbFetch(sb, 'vault_credentials', {
+                    method: 'POST',
+                    prefer: 'return=minimal',
+                    body: {
+                        email, password_hash: hash, password_salt: salt,
+                        password_version: nextVer, reset_count: nextResets, is_locked: false,
+                        last_changed_at: now, created_at: now, updated_at: now
+                    }
+                });
+            }
             await writeAudit(sb, email, 'vault_password_reset', `v${nextVer} resets=${nextResets}`);
             return sendJson(res, 200, { ok: true, email, passwordVersion: nextVer, resetCount: nextResets, updatedAt: now });
         }
@@ -309,7 +346,7 @@ async function handler(req, res) {
         return sendJson(res, 400, { ok: false, error: `지원하지 않는 action: ${action}` });
     } catch (err) {
         console.error('[v33 vault-auth] error:', err.message);
-        return sendJson(res, err.status || 500, { ok: false, error: err.message });
+        return sendJson(res, err.status || 500, { ok: false, error: '금고 인증 서버 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' });
     }
 }
 
