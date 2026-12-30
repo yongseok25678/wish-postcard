@@ -7036,9 +7036,9 @@ div:has(> div > #step-1-badge) {
                         </div>
 
                         <!-- Interactive Palm / Iris Scan Pad over glowing pedestal -->
-                        <button type="button" id="v10ScanPadBtn" class="v10-scan-pad" onclick="startBiometricVaultScan()" aria-label="손바닥 지문 홍채 생체 스캔으로 금고 열기">
+                        <button type="button" id="v10ScanPadBtn" class="v10-scan-pad" onclick="startBiometricVaultScan()" aria-label="금고 보안 인증">
                             <div id="v10ScanRing" class="v10-scan-ring">
-                                <span class="text-2xl sm:text-3xl select-none">🖐️</span>
+                                
                                 <div class="v10-scan-line"></div>
                             </div>
                             <span id="v10ScanPctLabel" class="px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/65 text-cyan-100 text-[10px] font-bold font-mono">0% · 스캔 대기</span>
@@ -7052,7 +7052,7 @@ div:has(> div > #step-1-badge) {
                                 </div>
                             </div>
                             <button type="button" onclick="startBiometricVaultScan()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-amber-300 hover:brightness-110 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer">
-                                🖐️ 손바닥 지문 · 홍채 생체 스캔으로 금고 열기
+                                생체 보안 인증으로 금고 열기
                             </button>
                         </div>
                     </div>
@@ -20488,33 +20488,68 @@ div:has(> div > #step-1-badge) {
             v33SyncVaultGate();
         }
         async function v33SetVaultPassword() {
-            const email = document.getElementById('v33VaultEmail').value.trim();
-            const password = document.getElementById('v33VaultPassword').value;
+            const emailEl = document.getElementById('v33VaultEmail');
+            const pwEl = document.getElementById('v33VaultPassword');
             const msg = document.getElementById('v33VaultAuthMsg');
+            const email = (emailEl ? emailEl.value : '').trim().toLowerCase();
+            const password = pwEl ? pwEl.value : '';
+            if (!email || !email.includes('@')) { if (msg) msg.textContent = '올바른 이메일 주소를 입력해 주세요.'; return false; }
+            if (password.length < 4) { if (msg) msg.textContent = '금고 비밀번호는 4자 이상 입력해 주세요.'; return false; }
+            if (msg) msg.textContent = '금고 비밀번호를 안전하게 설정 중…';
             const { ok, data } = await v33CallVaultAuth({ action: 'set-password', email, password });
-            if (!ok) { msg.textContent = data.error || '설정 실패'; return; }
+            if (!ok) { if (msg) msg.textContent = (data && data.error) ? data.error : '비밀번호 설정에 실패했습니다. 잠시 후 다시 시도해 주세요.'; return false; }
             try { sessionStorage.setItem('wpu_v33_vault_unlocked', '1'); localStorage.setItem('wpu_v21_cert_email', email); } catch (_) {}
-            msg.textContent = '금고 비밀번호가 안전하게 저장되었습니다.';
+            if (msg) msg.textContent = '금고 비밀번호가 안전하게 저장되었습니다.';
             v33SyncVaultGate();
+            return true;
         }
         async function v33RequestVaultReset() {
-            const email = document.getElementById('v33VaultEmail').value.trim();
+            const emailEl = document.getElementById('v33VaultEmail');
             const msg = document.getElementById('v33VaultAuthMsg');
-            msg.textContent = '인증 이메일 발송 중…';
+            const email = (emailEl ? emailEl.value : '').trim().toLowerCase();
+            if (!email || !email.includes('@')) { if (msg) msg.textContent = '올바른 이메일 주소를 입력해 주세요.'; return false; }
+            if (msg) msg.textContent = '6자리 인증코드 이메일을 발송 중…';
             const { ok, data } = await v33CallVaultAuth({ action: 'request-reset', email });
-            msg.textContent = ok ? ('6자리 인증코드를 발송했습니다. ' + (data.note || '')) : (data.error || '발송 실패');
+            if (ok) {
+                if (msg) msg.textContent = '6자리 인증코드를 이메일로 발송했습니다. 10분 이내에 입력해 주세요. ' + ((data && data.note) || '');
+                return true;
+            }
+            let errText = (data && data.error) ? String(data.error) : '인증 이메일 발송에 실패했습니다.';
+            if (/resend\s*403|testing emails|verify a domain/i.test(errText)) {
+                errText = '현재 테스트 이메일 발송 모드라 Resend 인증된 본인 이메일로만 인증코드가 발송됩니다. 발송 도메인 인증(resend.com/domains) 후 모든 고객 이메일로 발송됩니다.';
+            }
+            if (msg) msg.textContent = errText;
+            return false;
         }
         async function v33ConfirmVaultReset() {
-            const email = document.getElementById('v33VaultEmail').value.trim();
-            const code = document.getElementById('v33ResetCode').value.trim();
-            const newPassword = document.getElementById('v33ResetNewPw').value;
+            const emailEl = document.getElementById('v33VaultEmail');
+            const codeEl = document.getElementById('v33ResetCode');
+            const newPwEl = document.getElementById('v33ResetNewPw');
+            const pwLoginEl = document.getElementById('v33VaultPassword');
             const msg = document.getElementById('v33VaultAuthMsg');
+            const email = (emailEl ? emailEl.value : '').trim().toLowerCase();
+            const code = (codeEl ? codeEl.value : '').trim();
+            const newPassword = newPwEl ? newPwEl.value : '';
+            if (!email || !email.includes('@')) { if (msg) msg.textContent = '올바른 이메일 주소를 입력해 주세요.'; return false; }
+            if (!/^\d{6}$/.test(code)) { if (msg) msg.textContent = '이메일로 받은 6자리 숫자 인증코드를 입력해 주세요.'; return false; }
+            if (newPassword.length < 4) { if (msg) msg.textContent = '새 비밀번호는 4자 이상 입력해 주세요.'; return false; }
+            if (msg) msg.textContent = '인증코드 확인 및 새 비밀번호 저장 중…';
             const { ok, data } = await v33CallVaultAuth({ action: 'confirm-reset', email, code, newPassword });
-            if (!ok) { msg.textContent = data.error || '재설정 실패'; return; }
-            try { sessionStorage.setItem('wpu_v33_vault_unlocked', '1'); } catch (_) {}
-            msg.textContent = '새 비밀번호가 자동 업데이트되었습니다.';
-            v33ToggleResetMode();
-            v33SyncVaultGate();
+            if (!ok) { if (msg) msg.textContent = (data && data.error) ? data.error : '인증코드 확인 또는 재설정에 실패했습니다.'; return false; }
+            // v71: Do NOT bypass password login after reset — return cleanly to password input screen!
+            try {
+                sessionStorage.removeItem('wpu_v33_vault_unlocked');
+                localStorage.setItem('wpu_v21_cert_email', email);
+            } catch (_) {}
+            if (codeEl) codeEl.value = '';
+            if (newPwEl) newPwEl.value = '';
+            if (pwLoginEl) pwLoginEl.value = '';
+            if (typeof v33ToggleResetMode === 'function') v33ToggleResetMode();
+            if (emailEl) emailEl.value = email;
+            if (msg) msg.textContent = '새 비밀번호가 저장되었습니다. 새 비밀번호를 입력해 금고에 입장해 주세요.';
+            if (pwLoginEl && typeof pwLoginEl.focus === 'function') pwLoginEl.focus();
+            window.__v71ResetReturnedToLogin = true;
+            return true;
         }
         async function v33AdminSendReset(targetEmail) {
             if (!window.v27AdminSession) return;
@@ -26525,7 +26560,13 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
 }
 
 /* Bottom-Right Language Selector ("언어는 이쪽") */
-#v55LangBar {
+#v55LangBar,
+#hp-lang-select,
+#hp-hero-lang-select,
+.v16-lang-chip,
+.v54-lang-bar-bottom,
+#v50MenuDrawer .v50-lang-row,
+#v50MenuDrawer [data-lang-section] {
     position: fixed !important;
     right: 18px !important;
     bottom: 16px !important;
@@ -31181,7 +31222,7 @@ body.v61-entered-stage1 #stage-4:not(.hidden) {
         ]
     };
 
-    const HOLD_MS = 2700;
+    const HOLD_MS = 3600; /* v66: 3.6s comfortable reading pace */
     let lang = 'ko';
     let idx = 0;
     let activeSlot = 0;
@@ -31471,6 +31512,1493 @@ body.v61-entered-stage1 #stage-4:not(.hidden) {
         document.addEventListener('DOMContentLoaded', initV65);
     } else {
         initV65();
+    }
+})();
+</script>
+
+<style id="v66PolishCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v66 POLISH
+ * 1) Golden Book Reader: translucent open-book spread blending with the
+ *    real Golden Book + dark leather spine gutter (no opaque boxy cards!)
+ * 2) Always-visible 삭제 buttons on .v13-toc-row & right entry page for
+ *    unlocked owner / Admin Free Pass; 💎 영원히 보관 for diamond entries
+ * 3) Lock #v55IntroCenter / #v55PortalInner / #v65BrushCalligraphyLayer
+ *    always visible during sentences 1..5 (zero mid-intro disappearance!)
+ * 4) Pin #v55LangBar cleanly inside right edge (all 6 languages unclipped)
+ * ===================================================================== */
+
+/* --- 1. Translucent Open Golden Book Spread (matches real book behind it) --- */
+#v13ArrivalVaultModal .v13-book-spread {
+    position: absolute !important;
+    inset: 6% 7% 8% 7% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0 !important;
+    z-index: 12 !important;
+    pointer-events: auto !important;
+    filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.48)) !important;
+}
+#v13ArrivalVaultModal .v13-book-spread::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 2px !important;
+    bottom: 2px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 18px !important;
+    background: linear-gradient(90deg, rgba(64, 34, 8, 0) 0%, rgba(64, 34, 8, 0.42) 45%, rgba(28, 14, 4, 0.58) 50%, rgba(64, 34, 8, 0.42) 55%, rgba(64, 34, 8, 0) 100%) !important;
+    pointer-events: none !important;
+    z-index: 25 !important;
+}
+#v13ArrivalVaultModal .v13-book-page {
+    position: relative !important;
+    padding: 16px 20px !important;
+    background: linear-gradient(155deg, rgba(255, 249, 224, 0.80), rgba(238, 214, 158, 0.76)) !important;
+    backdrop-filter: blur(2.5px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(2.5px) saturate(1.12) !important;
+    border: 1.5px solid rgba(212, 165, 62, 0.68) !important;
+    color: #3b2307 !important;
+    overflow: hidden !important;
+}
+#v13ArrivalVaultModal .v13-book-page.left-page {
+    border-right: 1px solid rgba(110, 62, 16, 0.38) !important;
+    border-radius: 16px 4px 4px 16px / 22px 8px 8px 22px !important;
+    box-shadow:
+        inset -28px 0 34px rgba(92, 46, 12, 0.30),
+        inset 3px 0 10px rgba(255, 242, 195, 0.62),
+        0 8px 22px rgba(0, 0, 0, 0.25) !important;
+}
+#v13ArrivalVaultModal .v13-book-page.right-page {
+    border-left: 1px solid rgba(110, 62, 16, 0.38) !important;
+    border-radius: 4px 16px 16px 4px / 8px 22px 22px 8px !important;
+    box-shadow:
+        inset 28px 0 34px rgba(92, 46, 12, 0.30),
+        inset -3px 0 10px rgba(255, 242, 195, 0.62),
+        0 8px 22px rgba(0, 0, 0, 0.25) !important;
+}
+#v13ArrivalVaultModal .v13-book-page .overflow-y-auto {
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(180, 120, 24, 0.55) transparent !important;
+}
+#v13ArrivalVaultModal .v13-book-page .overflow-y-auto::-webkit-scrollbar {
+    width: 6px !important;
+}
+#v13ArrivalVaultModal .v13-book-page .overflow-y-auto::-webkit-scrollbar-thumb {
+    background: rgba(180, 120, 24, 0.55) !important;
+    border-radius: 9999px !important;
+}
+
+/* --- 2. Crisp 삭제 buttons & 💎 영원히 보관 badges inside open Golden Book --- */
+.v66-toc-del-btn,
+.v66-page-del-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2px 7px !important;
+    margin-left: 6px !important;
+    border-radius: 6px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: #991b1b !important;
+    background: rgba(254, 226, 226, 0.90) !important;
+    border: 1px solid rgba(220, 38, 38, 0.48) !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    transition: background 0.15s ease, transform 0.12s ease !important;
+}
+.v66-page-del-btn {
+    padding: 4px 10px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+}
+.v66-toc-del-btn:hover,
+.v66-page-del-btn:hover {
+    background: rgba(252, 165, 165, 0.95) !important;
+    color: #7f1d1d !important;
+}
+.v66-toc-lock-badge,
+.v66-page-lock-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 2px 7px !important;
+    margin-left: 6px !important;
+    border-radius: 9999px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: #78350f !important;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.95), rgba(253, 224, 71, 0.72)) !important;
+    border: 1px solid rgba(217, 119, 6, 0.55) !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+}
+
+/* --- 3. Lock center portal circle & calligraphy ALWAYS visible during intro --- */
+body:not(.v61-entered-stage1) #v55IntroCenter,
+body:not(.v61-entered-stage1) #v55PortalInner,
+body:not(.v61-entered-stage1) #v65BrushCalligraphyLayer {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+body:not(.v61-entered-stage1) #v55IntroCenter {
+    display: flex !important;
+}
+body:not(.v61-entered-stage1) #v55PortalInner,
+body:not(.v61-entered-stage1) #v65BrushCalligraphyLayer {
+    display: block !important;
+}
+
+/* --- 4. Guarantee #v55LangBar never clips on the right edge (even 1024px/1280px) --- */
+#v55LangBar {
+    position: fixed !important;
+    right: 14px !important;
+    bottom: 14px !important;
+    left: auto !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: calc(100vw - 110px) !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 3px !important;
+    padding: 4px 6px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    z-index: 99994 !important;
+}
+#v55LangBar button,
+#v55LangBar .v55-lang-btn {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    padding: 4px 7px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    letter-spacing: 0 !important;
+}
+</style>
+
+<script id="v66PolishScript">
+(function() {
+    const VAULT_STORAGE_KEY = 'wpu_v21_real_vault';
+    const DIAMOND_MSG = '다이아몬드로 변신된 소망은 영원히 선반에 보관되어 삭제할 수 없습니다.';
+    let bookObserver = null;
+    let isSyncing = false;
+
+    function isOwnerOrAdminUnlocked() {
+        try {
+            if (typeof window.v58IsAdminFreePassActive === 'function' && window.v58IsAdminFreePassActive()) return true;
+            if (window.v27AdminSession && window.v27AdminSession.freePass === true) return true;
+            if (typeof window.v63IsDeleteAllowed === 'function' && window.v63IsDeleteAllowed()) return true;
+            if (sessionStorage.getItem('wpu_v33_vault_unlocked') === '1') return true;
+            if (localStorage.getItem('wpu_v33_vault_unlocked') === '1') return true;
+        } catch (_) {}
+        return false;
+    }
+
+    function readVault() {
+        try {
+            const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) return [];
+            return arr.slice().map((item, idx) => ({ item, idx })).sort((a, b) => {
+                const ta = Number(a.item && (a.item.paidAt || a.item.arrivedAt || a.item.createdAt || a.item.timestamp)) || (a.idx + 1);
+                const tb = Number(b.item && (b.item.paidAt || b.item.arrivedAt || b.item.createdAt || b.item.timestamp)) || (b.idx + 1);
+                return ta - tb;
+            }).map(x => x.item);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function isDiamond(entry) {
+        if (typeof window.isV63DiamondProtected === 'function') {
+            return !!window.isV63DiamondProtected(entry);
+        }
+        if (!entry || typeof entry !== 'object') return false;
+        if (entry.fulfilled === true || entry.isDiamond === true || entry.diamond === true || entry.achieved === true) return true;
+        const st = String(entry.status || entry.wishStatus || '').toLowerCase();
+        return st === 'fulfilled' || st === 'diamond' || st === 'achieved';
+    }
+
+    function triggerDelete(idx) {
+        if (typeof window.v63RequestDeleteWish === 'function') {
+            return window.v63RequestDeleteWish(idx);
+        }
+        return false;
+    }
+
+    function syncV13BookDeleteButtons() {
+        if (isSyncing) return;
+        isSyncing = true;
+        try {
+            const modal = document.getElementById('v13ArrivalVaultModal');
+            if (!modal) return;
+            const allowed = isOwnerOrAdminUnlocked();
+            const wishes = readVault();
+
+            // 1. Left page TOC rows (.v13-toc-row)
+            const tocRows = modal.querySelectorAll('.v13-toc-row');
+            for (let i = 0; i < tocRows.length; i++) {
+                const row = tocRows[i];
+                const entry = wishes[i] || null;
+                const locked = (entry && isDiamond(entry)) || row.classList.contains('is-achieved');
+
+                const oldDel = row.querySelector('.v66-toc-del-btn');
+                const oldLock = row.querySelector('.v66-toc-lock-badge');
+                if (oldDel) oldDel.parentNode.removeChild(oldDel);
+                if (oldLock) oldLock.parentNode.removeChild(oldLock);
+
+                if (!allowed && !locked) continue;
+
+                if (locked) {
+                    const badge = document.createElement('span');
+                    badge.className = 'v66-toc-lock-badge';
+                    badge.textContent = '💎 영원히 보관';
+                    badge.setAttribute('aria-label', DIAMOND_MSG);
+                    row.appendChild(badge);
+                } else if (allowed) {
+                    const delBtn = document.createElement('span');
+                    delBtn.setAttribute('role', 'button');
+                    delBtn.setAttribute('tabindex', '0');
+                    delBtn.className = 'v66-toc-del-btn';
+                    delBtn.textContent = '삭제';
+                    delBtn.setAttribute('aria-label', (i + 1) + '번 소망 기록 삭제');
+                    const rowIndex = i;
+                    delBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        ev.preventDefault();
+                        triggerDelete(rowIndex);
+                    }, true);
+                    row.appendChild(delBtn);
+                }
+            }
+
+            // 2. Right entry page (.v13-book-page.right-page)
+            const rightPage = modal.querySelector('.v13-book-page.right-page');
+            if (rightPage) {
+                const curIdx = (typeof window.v13State === 'object' && window.v13State && typeof window.v13State.pageIndex === 'number')
+                    ? window.v13State.pageIndex
+                    : 0;
+                const curWish = wishes[curIdx] || null;
+                const curLocked = !!(curWish && isDiamond(curWish));
+
+                const oldPageDel = rightPage.querySelector('.v66-page-del-btn');
+                const oldPageLock = rightPage.querySelector('.v66-page-lock-badge');
+                if (oldPageDel) oldPageDel.parentNode.removeChild(oldPageDel);
+                if (oldPageLock) oldPageLock.parentNode.removeChild(oldPageLock);
+
+                // Find action row containing replayV13Typewriter button or fall back to rightPage
+                const actionBtn = rightPage.querySelector('button[onclick*="replayV13Typewriter"]');
+                const host = (actionBtn && actionBtn.parentNode) ? actionBtn.parentNode : rightPage;
+
+                if (curLocked) {
+                    const badge = document.createElement('span');
+                    badge.className = 'v66-page-lock-badge';
+                    badge.textContent = '💎 영원히 보관';
+                    badge.setAttribute('aria-label', DIAMOND_MSG);
+                    host.appendChild(badge);
+                } else if (allowed && curWish) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'v66-page-del-btn';
+                    delBtn.textContent = '삭제';
+                    delBtn.setAttribute('aria-label', '현재 소망 페이지 삭제');
+                    delBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        ev.preventDefault();
+                        triggerDelete(curIdx);
+                    });
+                    host.appendChild(delBtn);
+                }
+            }
+        } finally {
+            isSyncing = false;
+        }
+    }
+    window.v66SyncBookDeleteButtons = syncV13BookDeleteButtons;
+
+    // Ensure v63ConfirmDeleteWish also refreshes the real v13 Golden Book spread immediately
+    function wrapConfirmDelete() {
+        if (typeof window.v63ConfirmDeleteWish === 'function' && !window.__v66WrapConfirm) {
+            window.__v66WrapConfirm = true;
+            const origConfirm = window.v63ConfirmDeleteWish;
+            window.v63ConfirmDeleteWish = function() {
+                const ok = origConfirm.apply(this, arguments);
+                if (ok) {
+                    try {
+                        if (typeof window.renderV13GoldenBook === 'function') window.renderV13GoldenBook();
+                    } catch (_) {}
+                    syncV13BookDeleteButtons();
+                }
+                return ok;
+            };
+        }
+    }
+
+    // Protect center portal circle from ever vanishing mid-intro (sentences 1..5)
+    function guardStartPortalVisibility() {
+        const isStart = !(document.body && document.body.classList.contains('v61-entered-stage1'));
+        if (!isStart) return;
+        ['v55IntroCenter', 'v55PortalInner', 'v65BrushCalligraphyLayer'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el.classList && el.classList.contains('v55-off')) el.classList.remove('v55-off');
+            if (el.style) {
+                el.style.setProperty('opacity', '1', 'important');
+                el.style.setProperty('visibility', 'visible', 'important');
+            }
+        });
+    }
+    window.v66GuardStartPortal = guardStartPortalVisibility;
+
+    function watchBookModal() {
+        const modal = document.getElementById('v13ArrivalVaultModal');
+        if (modal && typeof MutationObserver !== 'undefined' && !bookObserver) {
+            bookObserver = new MutationObserver(() => {
+                if (!isSyncing) syncV13BookDeleteButtons();
+            });
+            bookObserver.observe(modal, { childList: true, subtree: true });
+        }
+    }
+
+    function initV66() {
+        wrapConfirmDelete();
+        syncV13BookDeleteButtons();
+        watchBookModal();
+        guardStartPortalVisibility();
+        setInterval(guardStartPortalVisibility, 500);
+        window.__v66Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV66);
+    } else {
+        initV66();
+    }
+})();
+</script>
+
+<style id="v67LangPickerCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v67 — GLOBAL LANGUAGE PICKER
+ * Replaces wide 6-pill #v55LangBar with ONE compact dark-gold button
+ * (#v67LangTrigger) + upward popup menu (#v67LangMenu) on EVERY screen!
+ * ===================================================================== */
+#v55LangBar {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+#v67LangWidget {
+    position: fixed !important;
+    right: 16px !important;
+    bottom: 16px !important;
+    z-index: 100050 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    pointer-events: auto !important;
+    font-family: 'Noto Sans KR', 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif !important;
+}
+
+#v67LangTrigger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 96px !important;
+    max-width: 132px !important;
+    padding: 7px 12px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(251, 191, 36, 0.58) !important;
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(30, 27, 46, 0.84)) !important;
+    backdrop-filter: blur(12px) saturate(1.2) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+    color: #fef3c7 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.01em !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(251, 191, 36, 0.16) !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease !important;
+}
+#v67LangTrigger:hover,
+#v67LangTrigger[aria-expanded="true"] {
+    border-color: rgba(253, 224, 71, 0.92) !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 18px rgba(251, 191, 36, 0.34) !important;
+    color: #ffffff !important;
+}
+#v67LangTrigger .v67-caret {
+    font-size: 10px !important;
+    opacity: 0.85 !important;
+    transition: transform 0.18s ease !important;
+}
+#v67LangTrigger[aria-expanded="true"] .v67-caret {
+    transform: rotate(180deg) !important;
+}
+
+#v67LangMenu {
+    position: absolute !important;
+    right: 0 !important;
+    bottom: calc(100% + 8px) !important;
+    min-width: 146px !important;
+    padding: 6px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(251, 191, 36, 0.55) !important;
+    background: linear-gradient(160deg, rgba(10, 15, 32, 0.96), rgba(28, 22, 42, 0.95)) !important;
+    backdrop-filter: blur(16px) saturate(1.25) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.25) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 22px rgba(251, 191, 36, 0.18) !important;
+    display: none !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    z-index: 100051 !important;
+}
+#v67LangMenu.is-open {
+    display: flex !important;
+}
+
+.v67-lang-opt {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 7px 10px !important;
+    border-radius: 9px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: #e2e8f0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+.v67-lang-opt:hover {
+    background: rgba(251, 191, 36, 0.14) !important;
+    color: #fef3c7 !important;
+}
+.v67-lang-opt.is-active {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(253, 224, 71, 0.16)) !important;
+    border-color: rgba(253, 224, 71, 0.58) !important;
+    color: #fde047 !important;
+    font-weight: 800 !important;
+}
+.v67-lang-check {
+    font-size: 11px !important;
+    color: #fde047 !important;
+    opacity: 0 !important;
+}
+.v67-lang-opt.is-active .v67-lang-check {
+    opacity: 1 !important;
+}
+</style>
+
+<script id="v67LangPickerScript">
+(function() {
+    const V67_LANGS = [
+        { code: 'ko', label: '한국어' },
+        { code: 'en', label: 'English' },
+        { code: 'ja', label: '日本語' },
+        { code: 'zh', label: '中文' },
+        { code: 'es', label: 'Español' },
+        { code: 'fr', label: 'Français' }
+    ];
+    let currentLang = 'ko';
+    let menuOpen = false;
+
+    function detectLang() {
+        try {
+            const s = (localStorage.getItem('wpu_lang') || localStorage.getItem('lang') || '').trim().toLowerCase();
+            if (V67_LANGS.some(l => l.code === s)) return s;
+        } catch (_) {}
+        return 'ko';
+    }
+
+    function getLabel(code) {
+        const found = V67_LANGS.find(l => l.code === code);
+        return found ? found.label : '한국어';
+    }
+
+    function hideLegacyLangBar() {
+        const sels = [
+            '#v55LangBar',
+            '#hp-lang-select',
+            '#hp-hero-lang-select',
+            '.v16-lang-chip',
+            '.v54-lang-bar-bottom',
+            '#v50MenuDrawer .v50-lang-row',
+            '#v50MenuDrawer [data-lang-section]'
+        ];
+        sels.forEach(sel => {
+            try {
+                const nodes = document.querySelectorAll ? document.querySelectorAll(sel) : [];
+                for (let i = 0; i < nodes.length; i++) {
+                    const el = nodes[i];
+                    if (el && el.style) {
+                        el.style.setProperty('display', 'none', 'important');
+                        el.style.setProperty('visibility', 'hidden', 'important');
+                        el.style.setProperty('opacity', '0', 'important');
+                        el.style.setProperty('pointer-events', 'none', 'important');
+                    }
+                }
+            } catch (_) {}
+            if (sel.startsWith('#') && sel.indexOf(' ') === -1) {
+                const el = document.getElementById(sel.slice(1));
+                if (el && el.style) {
+                    el.style.setProperty('display', 'none', 'important');
+                    el.style.setProperty('visibility', 'hidden', 'important');
+                    el.style.setProperty('opacity', '0', 'important');
+                    el.style.setProperty('pointer-events', 'none', 'important');
+                }
+            }
+        });
+    }
+
+    function updateWidgetUI() {
+        const trig = document.getElementById('v67LangTrigger');
+        const menu = document.getElementById('v67LangMenu');
+        if (trig) {
+            const labelEl = trig.querySelector ? trig.querySelector('.v67-active-label') : null;
+            if (labelEl) labelEl.textContent = getLabel(currentLang);
+            else trig.textContent = '🌐 ' + getLabel(currentLang) + ' ▾';
+            trig.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+        }
+        if (menu) {
+            menu.classList.toggle('is-open', menuOpen);
+            const opts = menu.querySelectorAll('.v67-lang-opt');
+            for (let i = 0; i < opts.length; i++) {
+                const c = opts[i].getAttribute('data-lang');
+                const active = c === currentLang;
+                opts[i].classList.toggle('is-active', active);
+                opts[i].setAttribute('aria-checked', active ? 'true' : 'false');
+            }
+        }
+    }
+
+    function setMenuOpen(open) {
+        menuOpen = !!open;
+        updateWidgetUI();
+    }
+
+    function selectLanguage(code) {
+        if (!V67_LANGS.some(l => l.code === code)) return false;
+        currentLang = code;
+        try {
+            localStorage.setItem('wpu_lang', code);
+            localStorage.setItem('lang', code);
+        } catch (_) {}
+
+        // Trigger all existing global language handlers cleanly
+        try { if (typeof window.setLanguage === 'function') window.setLanguage(code); } catch (_) {}
+        try { if (typeof window.v55SetLang === 'function') window.v55SetLang(code); } catch (_) {}
+        try {
+            const curIdx = (window.__v65State && typeof window.__v65State.idx === 'number') ? window.__v65State.idx : 0;
+            if (typeof window.v65SyncPhrase === 'function') window.v65SyncPhrase(curIdx, code, true);
+        } catch (_) {}
+
+        // Keep Stage 1 v18 overlays hidden across language switches
+        try { if (typeof window.v65HideV18Clutter === 'function') window.v65HideV18Clutter(); } catch (_) {}
+
+        menuOpen = false;
+        updateWidgetUI();
+        return true;
+    }
+
+    function mountLangWidget() {
+        hideLegacyLangBar();
+        if (document.getElementById('v67LangWidget')) {
+            updateWidgetUI();
+            return;
+        }
+        const wrap = document.createElement('div');
+        wrap.id = 'v67LangWidget';
+
+        const menu = document.createElement('div');
+        menu.id = 'v67LangMenu';
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', '언어 선택');
+
+        V67_LANGS.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'v67-lang-opt';
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('data-lang', item.code);
+            btn.setAttribute('aria-checked', item.code === currentLang ? 'true' : 'false');
+            btn.innerHTML = '<span>' + item.label + '</span><span class="v67-lang-check">✓</span>';
+            btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                selectLanguage(item.code);
+            });
+            menu.appendChild(btn);
+        });
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.id = 'v67LangTrigger';
+        trigger.setAttribute('aria-haspopup', 'menu');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-label', '언어 선택 메뉴 열기');
+        trigger.innerHTML = '<span aria-hidden="true">🌐</span><span class="v67-active-label">' + getLabel(currentLang) + '</span><span class="v67-caret" aria-hidden="true">▾</span>';
+        trigger.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            setMenuOpen(!menuOpen);
+        });
+
+        wrap.appendChild(menu);
+        wrap.appendChild(trigger);
+        if (document.body) document.body.appendChild(wrap);
+
+        // Close on outside click
+        document.addEventListener('click', (ev) => {
+            if (!menuOpen) return;
+            const w = document.getElementById('v67LangWidget');
+            if (w && ev.target && typeof w.contains === 'function' && !w.contains(ev.target)) {
+                setMenuOpen(false);
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (ev) => {
+            if (menuOpen && ev && ev.key === 'Escape') {
+                setMenuOpen(false);
+            }
+        });
+
+        updateWidgetUI();
+    }
+
+    window.v67SelectLanguage = selectLanguage;
+    window.v67ToggleLangMenu = () => setMenuOpen(!menuOpen);
+    window.v67CloseLangMenu = () => setMenuOpen(false);
+    window.v67GetCurrentLang = () => currentLang;
+
+    function initV67() {
+        currentLang = detectLang();
+        mountLangWidget();
+        hideLegacyLangBar();
+        window.__v67LangReady = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV67);
+    } else {
+        initV67();
+    }
+})();
+</script>
+
+<style id="v68BlackHoleCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v68 — FULL-SCREEN OPAQUE BLACK HOLE VORTEX
+ * 1) 100% opaque cosmic black-indigo isolation (ZERO Stage 3 bleed-through!)
+ * 2) Hides leftover dashed yellow rings & semi-transparent double doors
+ * 3) Smooth 60fps full-screen Canvas vortex + automatic next-screen advance
+ * ===================================================================== */
+#v22FollowCamOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 100020 !important;
+    background: #02030a !important;
+    background-image: radial-gradient(ellipse at 50% 50%, #0d0828 0%, #050516 42%, #02030a 78%, #000104 100%) !important;
+    opacity: 0;
+    transition: opacity 0.36s ease !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+}
+#v22FollowCamOverlay.is-open {
+    display: flex !important;
+    opacity: 1 !important;
+}
+
+/* Completely isolate & suppress underlying Stage 1..4 / Header / Footer while active */
+body.v68-blackhole-active > header,
+body.v68-blackhole-active > main,
+body.v68-blackhole-active > footer,
+body.v68-blackhole-active #stage-1,
+body.v68-blackhole-active #stage-2,
+body.v68-blackhole-active #stage-3,
+body.v68-blackhole-active #stage-4 {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Remove cluttered sparse dashed ring & overlapping translucent double-door */
+#v22FollowCamOverlay .v22-cam-warp-ring,
+#v22FollowCamOverlay .v23-star-streak,
+#v22FollowCamOverlay #v22CamDoors,
+#v22FollowCamOverlay #v23BookVisual,
+#v22FollowCamOverlay #v22CamPostcard,
+#v22FollowCamOverlay #v23WaxSeal {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#v68BlackHoleCanvas {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+}
+
+#v68PortalFlash {
+    position: absolute !important;
+    inset: 0 !important;
+    background: radial-gradient(circle at 50% 50%, #fffdf0 0%, #fde68a 26%, #38bdf8 55%, #02030a 92%) !important;
+    opacity: 0;
+    z-index: 4 !important;
+    pointer-events: none !important;
+    transition: opacity 0.35s ease !important;
+}
+#v68PortalFlash.is-bloom {
+    opacity: 0.92 !important;
+}
+</style>
+
+<script id="v68BlackHoleScript">
+(function() {
+    const DURATION_MS = 3800;
+    const REDUCED_MS = 900;
+    let rafId = null;
+    let active = false;
+    let startTime = 0;
+    let duration = DURATION_MS;
+    let finishTimer = null;
+    let pendingCallback = null;
+    let stars = [];
+    let canvas = null;
+    let ctx = null;
+    let flashEl = null;
+    let ovObserver = null;
+
+    window.__v68State = {
+        active: false,
+        runs: 0,
+        completed: 0,
+        opaqueIsolated: false,
+        autoAdvanced: false
+    };
+
+    function prefersReducedMotion() {
+        try {
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function ensureLayers() {
+        const ov = document.getElementById('v22FollowCamOverlay');
+        if (!ov) return null;
+
+        if (!canvas || !ov.contains(canvas)) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'v68BlackHoleCanvas';
+            canvas.setAttribute('aria-hidden', 'true');
+            ov.appendChild(canvas);
+        }
+        if (!flashEl || !ov.contains(flashEl)) {
+            flashEl = document.createElement('div');
+            flashEl.id = 'v68PortalFlash';
+            flashEl.setAttribute('aria-hidden', 'true');
+            ov.appendChild(flashEl);
+        }
+        if (canvas && canvas.getContext) {
+            ctx = canvas.getContext('2d');
+        }
+        return ov;
+    }
+
+    function resizeCanvas() {
+        if (!canvas) return;
+        const w = Math.max(320, window.innerWidth || 1280);
+        const h = Math.max(320, window.innerHeight || 720);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        if (ctx && ctx.setTransform) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+    }
+
+    function initStars(count) {
+        stars = [];
+        const palette = ['#fef08a', '#67e8f9', '#d8b4fe', '#ffffff', '#fbbf24', '#38bdf8'];
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 0.08 + Math.random() * 1.15;
+            stars.push({
+                angle,
+                dist,
+                speed: 0.008 + Math.random() * 0.022,
+                spin: (Math.random() * 0.018 + 0.006) * (i % 2 === 0 ? 1 : 0.72),
+                size: 0.9 + Math.random() * 2.2,
+                color: palette[i % palette.length]
+            });
+        }
+    }
+
+    function drawFrame(now) {
+        if (!active || !ctx || !canvas) return;
+        const elapsed = now - startTime;
+        const t = Math.max(0, Math.min(1, elapsed / duration));
+        const accel = 1 + t * t * 3.8; // accelerates smoothly into the event horizon
+
+        const w = Math.max(320, window.innerWidth || 1280);
+        const h = Math.max(320, window.innerHeight || 720);
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const maxR = Math.hypot(cx, cy) * 1.05;
+
+        // 100% opaque cosmic background clear
+        ctx.fillStyle = '#02030a';
+        ctx.fillRect(0, 0, w, h);
+
+        // Deep nebula glow halo
+        const bgGrad = ctx.createRadialGradient(cx, cy, maxR * 0.02, cx, cy, maxR * 0.85);
+        bgGrad.addColorStop(0, 'rgba(56, 189, 248, ' + (0.28 + t * 0.25) + ')');
+        bgGrad.addColorStop(0.24, 'rgba(139, 92, 246, ' + (0.22 + t * 0.16) + ')');
+        bgGrad.addColorStop(0.55, 'rgba(15, 10, 46, 0.78)');
+        bgGrad.addColorStop(1, '#010207');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sweeping logarithmic spiral energy ribbons pulled inward
+        const ribbonColors = ['rgba(253, 224, 71, 0.55)', 'rgba(103, 232, 249, 0.52)', 'rgba(192, 132, 252, 0.48)'];
+        for (let r = 0; r < 10; r++) {
+            const baseAngle = (r / 10) * Math.PI * 2 + elapsed * 0.0014 * (1 + t * 2.2);
+            ctx.beginPath();
+            for (let s = 0; s <= 28; s++) {
+                const p = s / 28;
+                const rad = (0.04 + p * p * 0.88) * maxR * (1 - t * 0.22);
+                const ang = baseAngle + p * 3.1;
+                const x = cx + Math.cos(ang) * rad;
+                const y = cy + Math.sin(ang) * rad;
+                if (s === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = ribbonColors[r % ribbonColors.length];
+            ctx.lineWidth = 1.6 + (r % 3) * 0.7;
+            ctx.stroke();
+        }
+
+        // Warp-speed star streaks swirling inward toward the singularity
+        for (let i = 0; i < stars.length; i++) {
+            const st = stars[i];
+            const prevDist = st.dist;
+            const prevAngle = st.angle;
+            st.dist -= st.speed * 0.55 * accel;
+            st.angle += st.spin * (1 + (1 - Math.min(1, st.dist)) * 2.4);
+            if (st.dist < 0.025) {
+                st.dist = 0.85 + Math.random() * 0.35;
+                st.angle = Math.random() * Math.PI * 2;
+                continue;
+            }
+            const x1 = cx + Math.cos(prevAngle) * prevDist * maxR;
+            const y1 = cy + Math.sin(prevAngle) * prevDist * maxR;
+            const x2 = cx + Math.cos(st.angle) * st.dist * maxR;
+            const y2 = cy + Math.sin(st.angle) * st.dist * maxR;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = st.size * (0.7 + t * 0.8);
+            ctx.globalAlpha = Math.max(0.18, Math.min(0.95, 1.1 - st.dist * 0.7));
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // 5 Rotating perspective-tilted concentric orbital rings
+        const ringColors = [
+            'rgba(253, 224, 71, 0.72)',
+            'rgba(103, 232, 249, 0.68)',
+            'rgba(192, 132, 252, 0.62)',
+            'rgba(251, 191, 36, 0.55)',
+            'rgba(56, 189, 248, 0.50)'
+        ];
+        const minDim = Math.min(w, h);
+        for (let k = 0; k < 5; k++) {
+            const phase = ((elapsed * 0.00055 * accel + k / 5) % 1);
+            const scale = (1 - phase * 0.88);
+            const rx = minDim * (0.48 * scale + 0.05);
+            const ry = rx * (0.34 + (k % 2) * 0.14);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((k * 0.58) + elapsed * 0.0012 * (k % 2 === 0 ? 1 : -1));
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = ringColors[k];
+            ctx.lineWidth = 2.0 + (1 - phase) * 1.6;
+            ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.9;
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+
+        // Central accretion disk & pitch-black event horizon singularity
+        const coreR = minDim * (0.075 + t * 0.065);
+        const diskGrad = ctx.createRadialGradient(cx, cy, coreR * 0.72, cx, cy, coreR * 2.75);
+        diskGrad.addColorStop(0, '#000000');
+        diskGrad.addColorStop(0.28, '#020208');
+        diskGrad.addColorStop(0.42, 'rgba(254, 240, 138, 0.95)');
+        diskGrad.addColorStop(0.58, 'rgba(56, 189, 248, 0.72)');
+        diskGrad.addColorStop(0.76, 'rgba(168, 85, 247, 0.42)');
+        diskGrad.addColorStop(1, 'rgba(2, 3, 10, 0)');
+        ctx.fillStyle = diskGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 2.75, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp dark event horizon sphere
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 0.88, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle golden lensing rim
+        ctx.strokeStyle = 'rgba(255, 247, 204, 0.92)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 0.90, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Clean golden portal bloom right before auto-advance (last 18% of sequence)
+        if (flashEl) {
+            flashEl.classList.toggle('is-bloom', t >= 0.82);
+        }
+
+        if (t < 1 && active) {
+            rafId = requestAnimationFrame(drawFrame);
+        }
+    }
+
+    function stopSequence(invokeCallback) {
+        if (finishTimer) {
+            clearTimeout(finishTimer);
+            finishTimer = null;
+        }
+        if (rafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+        active = false;
+        window.__v68State.active = false;
+
+        if (flashEl) flashEl.classList.remove('is-bloom');
+        const ov = document.getElementById('v22FollowCamOverlay');
+        if (ov) {
+            ov.classList.remove('is-open', 'is-playing');
+        }
+        if (document.body) {
+            document.body.classList.remove('v68-blackhole-active');
+        }
+        window.__v68State.opaqueIsolated = false;
+
+        if (invokeCallback) {
+            window.__v68State.completed += 1;
+            window.__v68State.autoAdvanced = true;
+            const cb = pendingCallback;
+            pendingCallback = null;
+            if (typeof cb === 'function') {
+                try { cb(); } catch (_) {}
+            }
+        } else {
+            pendingCallback = null;
+        }
+    }
+
+    function startSequence(onComplete) {
+        const ov = ensureLayers();
+        if (!ov) {
+            if (typeof onComplete === 'function') onComplete();
+            return false;
+        }
+        stopSequence(false);
+        pendingCallback = onComplete || null;
+        active = true;
+        duration = prefersReducedMotion() ? REDUCED_MS : DURATION_MS;
+        startTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+
+        window.__v68State.active = true;
+        window.__v68State.runs += 1;
+        window.__v68State.opaqueIsolated = true;
+        window.__v68State.autoAdvanced = false;
+
+        if (document.body) {
+            document.body.classList.add('v68-blackhole-active');
+        }
+        ov.classList.add('is-open', 'is-playing');
+
+        resizeCanvas();
+        initStars(180);
+        if (typeof requestAnimationFrame === 'function') {
+            rafId = requestAnimationFrame(drawFrame);
+        }
+
+        // AUTO-advance cleanly to the next screen right as the vortex concludes!
+        finishTimer = setTimeout(() => {
+            stopSequence(true);
+        }, duration);
+        return true;
+    }
+
+    window.v68StartBlackHoleTransition = startSequence;
+    window.v68StopBlackHoleTransition = () => stopSequence(false);
+
+    // Override playV22FollowCamVoyage so it ALWAYS plays the opaque full-screen black hole vortex
+    // and AUTOMATICALLY advances straight into onComplete() with zero overlap or click needed!
+    function hookVoyage() {
+        window.playV22FollowCamVoyage = function(destLabel, onComplete) {
+            return startSequence(onComplete);
+        };
+    }
+
+    function watchOverlay() {
+        const ov = document.getElementById('v22FollowCamOverlay');
+        if (ov && typeof MutationObserver !== 'undefined' && !ovObserver) {
+            ovObserver = new MutationObserver(() => {
+                if (ov.classList.contains('is-open') && !active) {
+                    startSequence(null);
+                }
+            });
+            ovObserver.observe(ov, { attributes: true, attributeFilter: ['class'] });
+        }
+    }
+
+    function initV68() {
+        hookVoyage();
+        watchOverlay();
+        window.addEventListener && window.addEventListener('resize', () => {
+            if (active) resizeCanvas();
+        });
+        window.__v68Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV68);
+    } else {
+        initV68();
+    }
+})();
+</script>
+
+<style id="v69GatewayPolishCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v69 — GATEWAY & CLEAN SPACE BASE POLISH
+ * 1) Remove dark murky top shadow/dimming over Space Base scenes
+ * 2) Remove ALL vertical center divider seams (.v48-door-panel borders)
+ * 3) Upgrade .v48-door-wheel into a sleek Space-Time Black Hole Gateway
+ * 4) Completely remove palm/handprint graphic (#v10ScanPadBtn / 🖐️)
+ * 5) Keep Vault password dock crisp & compact
+ * ===================================================================== */
+
+/* --- 1. Clear dark murky top backdrop & keep Space Base dome/corridor vivid --- */
+#v48ExteriorDoorWrap {
+    background: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.v48-door-panel,
+.v48-door-panel.left,
+.v48-door-panel.right {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Remove any dark top vignette/gradient over Space Base tour scenes */
+#v39CinematicOverlay .v39-cine-bg,
+#v43VaultEntryOverlay .v43-bg-img,
+#sanctuaryOutdoorView img,
+#sanctuaryIndoorView img,
+#scRealOutdoorPhoto {
+    filter: none !important;
+    brightness: 1 !important;
+}
+#v43VaultEntryOverlay {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+/* --- 2. Kill ANY stray vertical golden center seam lines --- */
+#v48ExteriorDoorWrap::before,
+#v48ExteriorDoorWrap::after,
+.v48-door-seam,
+.v10-vault-seam,
+.v39-cine-door-left,
+.v39-cine-door-right {
+    border-left: 0 !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+}
+
+/* --- 3. Sleek Space-Time Black Hole Gateway Portal over sharp Space Base image --- */
+.v48-door-wheel {
+    position: relative !important;
+    width: min(290px, 56vw) !important;
+    height: min(290px, 56vw) !important;
+    border-radius: 9999px !important;
+    border: 2px solid rgba(103, 232, 249, 0.72) !important;
+    background:
+        radial-gradient(circle at 50% 50%,
+            rgba(0, 0, 8, 0.92) 0%,
+            rgba(3, 6, 24, 0.82) 32%,
+            rgba(56, 189, 248, 0.26) 54%,
+            rgba(168, 85, 247, 0.22) 70%,
+            rgba(253, 224, 71, 0.14) 84%,
+            rgba(0, 0, 0, 0) 100%) !important;
+    box-shadow:
+        0 0 42px rgba(56, 189, 248, 0.55),
+        0 0 92px rgba(168, 85, 247, 0.36),
+        inset 0 0 38px rgba(253, 224, 71, 0.42),
+        inset 0 0 68px rgba(56, 189, 248, 0.32) !important;
+    margin-bottom: 64px !important;
+    overflow: hidden !important;
+}
+.v48-door-wheel::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 10% !important;
+    border-radius: 9999px !important;
+    border: 2px solid transparent !important;
+    border-top-color: rgba(254, 240, 138, 0.92) !important;
+    border-right-color: rgba(103, 232, 249, 0.85) !important;
+    border-bottom-color: rgba(192, 132, 252, 0.75) !important;
+    box-shadow: 0 0 24px rgba(103, 232, 249, 0.45) !important;
+    animation: v69GatewaySpin 5.6s linear infinite !important;
+}
+.v48-door-wheel::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 26% !important;
+    border-radius: 9999px !important;
+    border: 1.5px solid rgba(255, 247, 204, 0.72) !important;
+    background: radial-gradient(circle, #000000 0%, #02030e 58%, rgba(56, 189, 248, 0.35) 95%, transparent 100%) !important;
+    box-shadow: 0 0 32px rgba(253, 224, 71, 0.55), inset 0 0 22px rgba(0, 0, 0, 0.95) !important;
+    animation: v69GatewaySpinRev 8.2s linear infinite !important;
+}
+
+@keyframes v69GatewaySpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+@keyframes v69GatewaySpinRev {
+    from { transform: rotate(360deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.04); }
+    to   { transform: rotate(0deg) scale(1); }
+}
+
+/* Hide any flat 4-point star SVG/span inside .v48-door-wheel */
+.v48-door-wheel > span,
+.v48-door-wheel > svg {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+/* --- 4. Completely remove palm / handprint icon on 3rd screen --- */
+#v10ScanPadBtn,
+#v10ScanRing,
+.v10-scan-pad,
+.v10-scan-ring {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* --- 5. Keep password gate dock crisp & floating cleanly --- */
+#v33VaultAuthGate {
+    background: transparent !important;
+    background-image: none !important;
+}
+</style>
+
+<script id="v69GatewayPolishScript">
+(function() {
+    let autoAdvanceTimer = null;
+
+    function removePalmIcons() {
+        // Hide palm/handprint scanner pad & any standalone 🖐️ text nodes/buttons
+        const ids = ['v10ScanPadBtn', 'v10ScanRing'];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.style) {
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('visibility', 'hidden', 'important');
+                el.style.setProperty('opacity', '0', 'important');
+                el.style.setProperty('pointer-events', 'none', 'important');
+            }
+        });
+        // Strip palm emoji from buttons/labels referencing 손바닥 지문
+        if (typeof document.querySelectorAll === 'function') {
+            const nodes = document.querySelectorAll('button, div, span');
+            for (let i = 0; i < nodes.length; i++) {
+                const el = nodes[i];
+                if (!el || el.children && el.children.length > 2) continue;
+                const txt = String(el.textContent || '');
+                if (txt.includes('🖐') || (txt.includes('손바닥') && txt.includes('지문'))) {
+                    if (txt.trim() === '🖐️' || txt.trim() === '🖐') {
+                        el.style && el.style.setProperty('display', 'none', 'important');
+                    } else if (el.tagName === 'BUTTON' && txt.includes('손바닥')) {
+                        el.textContent = txt.replace(/🖐️?\s*/g, '').replace('손바닥 지문 · 홍채 생체 스캔으로 ', '생체 보안 인증으로 ').trim();
+                    }
+                }
+            }
+        }
+    }
+    window.v69RemovePalmIcons = removePalmIcons;
+
+    function autoAdvanceAfterVaultAuth() {
+        if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = setTimeout(() => {
+            const gate = document.getElementById('v33VaultAuthGate');
+            const unlocked = (() => {
+                try {
+                    return sessionStorage.getItem('wpu_v33_vault_unlocked') === '1' ||
+                           (window.v27AdminSession && window.v27AdminSession.freePass === true);
+                } catch (_) { return false; }
+            })();
+            const gateClosed = !gate || gate.classList.contains('hidden');
+            if (!unlocked && !gateClosed) return;
+
+            if (gate) gate.classList.add('hidden');
+            if (document.body) document.body.classList.remove('v48-vault-locked');
+            if (typeof window.v48PlayDoorOpen === 'function') {
+                try { window.v48PlayDoorOpen(); } catch (_) {}
+            }
+            // Auto-advance straight into Vault interior / Golden Book tour
+            window.__v69VaultAutoAdvanced = true;
+            setTimeout(() => {
+                try {
+                    if (typeof window.v62StartAutoTour === 'function') {
+                        window.v62StartAutoTour();
+                    } else if (typeof window.openV21VaultModal === 'function') {
+                        window.openV21VaultModal();
+                    } else if (typeof window.openV13GoldenBook === 'function') {
+                        window.openV13GoldenBook('toc');
+                    }
+                } catch (_) {}
+            }, 260);
+        }, 120);
+    }
+    window.v69AutoAdvanceAfterVaultAuth = autoAdvanceAfterVaultAuth;
+
+    function wrapVaultAuthHandlers() {
+        ['v33UnlockVault', 'v33SetVaultPassword'].forEach(fnName => {
+            if (typeof window[fnName] === 'function' && !window['__v69Wrap_' + fnName]) {
+                window['__v69Wrap_' + fnName] = true;
+                const orig = window[fnName];
+                window[fnName] = function() {
+                    const res = orig.apply(this, arguments);
+                    if (res && typeof res.then === 'function') {
+                        res.then(() => autoAdvanceAfterVaultAuth()).catch(() => {});
+                    } else {
+                        autoAdvanceAfterVaultAuth();
+                    }
+                    return res;
+                };
+            }
+        });
+    }
+
+    function initV69() {
+        removePalmIcons();
+        wrapVaultAuthHandlers();
+        window.__v69Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV69);
+    } else {
+        initV69();
+    }
+})();
+</script>
+
+<style id="v70NoPalmCss">
+/* WISH-POSTCARD UNIVERSALEON v70: Completely remove palm icon & cyan/blue pedestal ring */
+#v10ScanPadBtn,
+#v10ScanRing,
+#v10ScanPctLabel,
+.v10-scan-pad,
+.v10-scan-ring,
+.v10-scan-line {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+}
+</style>
+
+<script id="v70NoPalmScript">
+(function() {
+    function purgeVaultPalmOverlay() {
+        const ids = ['v10ScanPadBtn', 'v10ScanRing', 'v10ScanPctLabel'];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.style) {
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('visibility', 'hidden', 'important');
+                el.style.setProperty('opacity', '0', 'important');
+                el.style.setProperty('pointer-events', 'none', 'important');
+            }
+        });
+        if (typeof document.querySelectorAll === 'function') {
+            const pads = document.querySelectorAll('.v10-scan-pad, .v10-scan-ring, .v10-scan-line');
+            for (let i = 0; i < pads.length; i++) {
+                const el = pads[i];
+                if (el && el.style) {
+                    el.style.setProperty('display', 'none', 'important');
+                    el.style.setProperty('visibility', 'hidden', 'important');
+                    el.style.setProperty('opacity', '0', 'important');
+                    el.style.setProperty('pointer-events', 'none', 'important');
+                }
+            }
+        }
+    }
+    window.v70PurgeVaultPalmOverlay = purgeVaultPalmOverlay;
+
+    function initV70() {
+        purgeVaultPalmOverlay();
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            const mo = new MutationObserver(() => purgeVaultPalmOverlay());
+            mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+        }
+        window.__v70NoPalmReady = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV70);
+    } else {
+        initV70();
+    }
+})();
+</script>
+
+<script id="v71VaultAuthAuditScript">
+(function() {
+    function isVerifiedAdminMode() {
+        try {
+            if (typeof window.v58IsAdminFreePassActive === 'function' && window.v58IsAdminFreePassActive()) {
+                return true;
+            }
+            if (window.v27AdminSession && window.v27AdminSession.role === 'owner' && window.v27AdminSession.freePass === true) {
+                return true;
+            }
+            const last = Number(localStorage.getItem('v56_owner_last_access_at') || 0);
+            const hasOwner = sessionStorage.getItem('wpu_v49_login_mode') === 'owner' || localStorage.getItem('wpu_v49_owner_session') === '1';
+            const limit = (typeof window.V56_ADMIN_IDLE_LIMIT_MS === 'number') ? window.V56_ADMIN_IDLE_LIMIT_MS : 432000000;
+            if (hasOwner && last > 0 && (Date.now() - last) < limit) {
+                return true;
+            }
+        } catch (_) {}
+        return false;
+    }
+    window.v71IsVerifiedAdminMode = isVerifiedAdminMode;
+
+    function bypassGateForAdmin() {
+        if (!isVerifiedAdminMode()) return false;
+        const gate = document.getElementById('v33VaultAuthGate');
+        if (gate) gate.classList.add('hidden');
+        if (document.body) document.body.classList.remove('v48-vault-locked');
+        try { sessionStorage.setItem('wpu_v33_vault_unlocked', '1'); } catch (_) {}
+        window.__v71AdminBypassed = true;
+        return true;
+    }
+
+    function wrapGateAndOpen() {
+        // Wrap v33SyncVaultGate so Admin Mode NEVER sees password prompt
+        if (typeof window.v33SyncVaultGate === 'function' && !window.__v71WrapSync) {
+            window.__v71WrapSync = true;
+            const origSync = window.v33SyncVaultGate;
+            window.v33SyncVaultGate = function() {
+                if (bypassGateForAdmin()) {
+                    if (typeof window.v48PlayDoorOpen === 'function') {
+                        try { window.v48PlayDoorOpen(); } catch (_) {}
+                    }
+                    return;
+                }
+                return origSync.apply(this, arguments);
+            };
+        }
+
+        // Wrap openV21VaultModal so Admin Mode passes straight into Vault interior / Golden Book
+        if (typeof window.openV21VaultModal === 'function' && !window.__v71WrapOpen) {
+            window.__v71WrapOpen = true;
+            const origOpen = window.openV21VaultModal;
+            window.openV21VaultModal = function() {
+                const isAdmin = bypassGateForAdmin();
+                const res = origOpen.apply(this, arguments);
+                if (isAdmin) {
+                    bypassGateForAdmin();
+                    setTimeout(() => {
+                        try {
+                            if (typeof window.v62StartAutoTour === 'function') window.v62StartAutoTour();
+                        } catch (_) {}
+                    }, 120);
+                }
+                return res;
+            };
+        }
+    }
+
+    function initV71() {
+        wrapGateAndOpen();
+        if (isVerifiedAdminMode()) bypassGateForAdmin();
+        window.__v71Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV71);
+    } else {
+        initV71();
     }
 })();
 </script>
