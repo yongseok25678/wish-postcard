@@ -33683,5 +33683,1392 @@ body.v68-blackhole-active #v72WriteWishBtn {
 }
 </style>
 
+
+<style id="v74MasterCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v74 MASTER CSS
+ * 1) Bottom-left navigation arrows always clickable above all overlays
+ * 2) Saturn & Neptune realistic surface texture overlay canvas
+ * 3) VVIP 24K Gold Certificate Card front/back flip controls
+ * ===================================================================== */
+#v50CornerNav {
+    position: fixed !important;
+    z-index: 100060 !important;
+    pointer-events: auto !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+#v50CornerNav button,
+#v50NavBackBtn,
+#v50NavFwdBtn {
+    position: relative !important;
+    z-index: 100061 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+}
+#v50NavBackBtn:active,
+#v50NavFwdBtn:active {
+    transform: scale(0.92) !important;
+}
+
+#v74PlanetTextureCanvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    pointer-events: none !important;
+    z-index: 99978 !important;
+    display: block !important;
+    opacity: 1 !important;
+}
+body.v61-entered-stage1 #v74PlanetTextureCanvas {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+#v74CertSideBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fef3c7;
+    background: rgba(120, 82, 16, 0.55);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    margin-bottom: 8px;
+}
+#v74CertCanvasWrap {
+    position: relative;
+    width: 100%;
+    perspective: 1200px;
+}
+#v21CertCanvas,
+#v74CertBackCanvas {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+#v74CertBackCanvas {
+    display: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 85.6 / 53.98;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    background: transparent;
+}
+#v74CertCanvasWrap.is-back #v21CertCanvas {
+    display: none !important;
+}
+#v74CertCanvasWrap.is-back #v74CertBackCanvas {
+    display: block !important;
+}
+#v74CertFlipBtn {
+    background: linear-gradient(135deg, #1e293b 0%, #3b2a08 100%);
+    border: 1px solid rgba(253, 224, 71, 0.65);
+    color: #fef08a;
+}
+#v74CertFlipBtn:hover {
+    filter: brightness(1.12);
+}
+#v74CertBackDlBtn {
+    background: linear-gradient(135deg, #b45309 0%, #eab308 100%);
+    color: #0f172a;
+}
+#v74CertBackDlBtn:hover {
+    filter: brightness(1.08);
+}
+</style>
+<script id="v74MasterScript">
+(function() {
+    'use strict';
+
+    // =========================================================================
+    // 1. VVIP 24K Gold Certificate Card — BACK SIDE (뒷면) Generator & Flip UI
+    // =========================================================================
+    const VAULT_KEY = 'wpu_v21_real_vault';
+    window.__v74ActiveCertEntry = null;
+    window.__v74CertShowingBack = false;
+
+    function loadVaultSafe() {
+        try {
+            const raw = localStorage.getItem(VAULT_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function pickEntryWishMessage(entry) {
+        if (!entry) return '';
+        const candidates = [entry.wish, entry.message, entry.body, entry.content, entry.text];
+        for (const c of candidates) {
+            if (typeof c === 'string' && c.trim().length > 0) return c.trim();
+        }
+        try {
+            const ta = document.getElementById('wishTextarea');
+            if (ta && ta.value && ta.value.trim()) return ta.value.trim();
+        } catch (_) {}
+        return String(entry.title || '소망이 별빛을 넘어 안전히 보관되었습니다.').trim();
+    }
+
+    function pickSenderRecipient(entry) {
+        const sender = String((entry && (entry.sender || entry.senderName || entry.from)) || '').trim();
+        const recipient = String((entry && (entry.recipient || entry.recipientName || entry.to)) || '').trim();
+        return {
+            sender: sender || '소망 작성자 (본인)',
+            recipient: recipient || (entry && entry.destName ? `${entry.destName} 금고` : '우주 금고')
+        };
+    }
+
+    function wrapMultilingualLines(ctx, text, maxWidth) {
+        const clean = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const paragraphs = clean.split('\n');
+        const lines = [];
+        for (let p = 0; p < paragraphs.length; p++) {
+            const para = paragraphs[p];
+            if (!para.trim()) {
+                if (lines.length > 0 && lines[lines.length - 1] !== '') lines.push('');
+                continue;
+            }
+            let current = '';
+            // Character-by-character wrapping handles Korean, Japanese, Chinese, Arabic, Thai, and English cleanly
+            const chars = Array.from(para);
+            for (let i = 0; i < chars.length; i++) {
+                const ch = chars[i];
+                const test = current + ch;
+                if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+                    // Prefer breaking at last space if near end of line (good for English/Latin words)
+                    const lastSp = current.lastIndexOf(' ');
+                    if (lastSp > current.length * 0.62) {
+                        lines.push(current.slice(0, lastSp).trimEnd());
+                        current = current.slice(lastSp + 1) + ch;
+                    } else {
+                        lines.push(current);
+                        current = ch === ' ' ? '' : ch;
+                    }
+                } else {
+                    current = test;
+                }
+            }
+            if (current.length > 0) lines.push(current);
+        }
+        return lines;
+    }
+
+    function drawV74CertificateBack(entry, targetCanvas) {
+        const canvas = targetCanvas || document.getElementById('v74CertBackCanvas') || document.createElement('canvas');
+        const w = 1586;
+        const h = 1000;
+        const r = 46;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        function roundRectPath(x, y, rw, rh, rad) {
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + rw, y, x + rw, y + rh, rad);
+            ctx.arcTo(x + rw, y + rh, x, y + rh, rad);
+            ctx.arcTo(x, y + rh, x, y, rad);
+            ctx.arcTo(x, y, x + rw, y, rad);
+            ctx.closePath();
+        }
+
+        function drawCornerDiamond(cx, cy, s, alpha) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.globalAlpha = alpha;
+            const ty = -s * 0.36;
+            const botY = s * 0.94;
+            const topW = s * 0.56;
+            const midW = s * 0.96;
+            ctx.beginPath();
+            ctx.moveTo(-topW, ty); ctx.lineTo(topW, ty);
+            ctx.lineTo(midW, 0); ctx.lineTo(0, botY); ctx.lineTo(-midW, 0);
+            ctx.closePath();
+            ctx.fillStyle = '#e0f2fe'; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = Math.max(1.2, s * 0.032); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-midW, 0); ctx.lineTo(0, botY); ctx.lineTo(-topW * 0.32, 0);
+            ctx.closePath();
+            ctx.fillStyle = '#7dd3fc'; ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(midW, 0); ctx.lineTo(0, botY); ctx.lineTo(topW * 0.32, 0);
+            ctx.closePath();
+            ctx.fillStyle = '#cbd5e1'; ctx.fill();
+            ctx.restore();
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        roundRectPath(0, 0, w, h, r);
+        ctx.clip();
+
+        // 1. Exact matching 24K brushed gold surface
+        const goldBg = ctx.createLinearGradient(0, 0, w, h);
+        goldBg.addColorStop(0.00, '#5a3d0a');
+        goldBg.addColorStop(0.16, '#b8892a');
+        goldBg.addColorStop(0.34, '#f5d98a');
+        goldBg.addColorStop(0.50, '#fff4cf');
+        goldBg.addColorStop(0.66, '#d4a23d');
+        goldBg.addColorStop(0.84, '#8e6215');
+        goldBg.addColorStop(1.00, '#472f07');
+        ctx.fillStyle = goldBg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Diagonal specular sheen (mirrored subtly for back side)
+        const sheen = ctx.createLinearGradient(w * 0.86, 0, w * 0.18, h);
+        sheen.addColorStop(0.0, 'rgba(255,255,255,0)');
+        sheen.addColorStop(0.42, 'rgba(255,252,235,0.26)');
+        sheen.addColorStop(0.50, 'rgba(255,255,255,0.38)');
+        sheen.addColorStop(0.58, 'rgba(255,252,235,0.14)');
+        sheen.addColorStop(1.0, 'rgba(0,0,0,0.18)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, w, h);
+
+        // 3. Brushed horizontal metal grain
+        ctx.fillStyle = 'rgba(255,255,255,0.032)';
+        for (let y = 0; y < h; y += 4) {
+            ctx.fillRect(0, y, w, (y % 8 === 0) ? 1.4 : 0.8);
+        }
+
+        // 4. Delicate guilloche engraving wave lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(90, 61, 10, 0.12)';
+        ctx.lineWidth = 1.6;
+        for (let k = -4; k <= 12; k++) {
+            ctx.beginPath();
+            const baseY = 90 + k * 74;
+            for (let x = 0; x <= w; x += 24) {
+                const y = baseY + Math.cos(x * 0.0082 + k * 0.6) * 24 + Math.sin(x * 0.016) * 7;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // 5. Double bezel frame (exact match to front)
+        ctx.strokeStyle = '#1f1606';
+        ctx.lineWidth = 16;
+        roundRectPath(26, 26, w - 52, h - 52, 34);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fff3c4';
+        ctx.lineWidth = 3.5;
+        roundRectPath(44, 44, w - 88, h - 88, 26);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(31, 22, 6, 0.6)';
+        ctx.lineWidth = 2;
+        roundRectPath(58, 58, w - 116, h - 116, 20);
+        ctx.stroke();
+
+        // 4 corner diamonds
+        drawCornerDiamond(94, 94, 22, 0.92);
+        drawCornerDiamond(w - 94, 94, 22, 0.92);
+        drawCornerDiamond(94, h - 94, 22, 0.92);
+        drawCornerDiamond(w - 94, h - 94, 22, 0.92);
+
+        // 6. Top luxury header band
+        const seqRaw = String((entry && entry.seqNo) || '#001').replace(/[^0-9]/g, '').padStart(5, '0');
+        const destName = String((entry && entry.destName) || '달 · 고요의 바다 기지').slice(0, 32);
+        const arrivedAt = String((entry && entry.arrivedAt) || new Date().toISOString().slice(0, 10)).slice(0, 20);
+        const sr = pickSenderRecipient(entry);
+        const fullMessage = pickEntryWishMessage(entry);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#241704';
+        ctx.font = 'bold 26px Georgia, serif';
+        ctx.fillText('WISH-POSTCARD UNIVERSALEON  ·  소망 내용 (뒷면)', 118, 122);
+        ctx.fillStyle = '#3d2807';
+        ctx.font = '600 19px Georgia, serif';
+        ctx.fillText('PRIVATE ARCHIVE RECORD  ·  PERMANENT GOLDEN ENGRAVING', 118, 154);
+
+        // Right serial badge
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#241704';
+        ctx.font = 'bold 30px Georgia, serif';
+        ctx.fillText(`NO. ${seqRaw}`, w - 122, 134);
+
+        // 7. Luxury obsidian-gold metadata bar (발신인 / 수신인 / 도착 행성 / 도착일)
+        const metaX = 96, metaY = 186, metaW = w - 192, metaH = 104;
+        const metaGrad = ctx.createLinearGradient(metaX, metaY, metaX + metaW, metaY + metaH);
+        metaGrad.addColorStop(0, 'rgba(20, 14, 4, 0.86)');
+        metaGrad.addColorStop(0.5, 'rgba(38, 27, 8, 0.82)');
+        metaGrad.addColorStop(1, 'rgba(20, 14, 4, 0.86)');
+        roundRectPath(metaX, metaY, metaW, metaH, 16);
+        ctx.fillStyle = metaGrad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+        ctx.stroke();
+
+        const cols = [
+            { label: '발신인 / SENDER', val: sr.sender.slice(0, 18), x: metaX + 34 },
+            { label: '수신인 / RECIPIENT', val: sr.recipient.slice(0, 18), x: metaX + 365 },
+            { label: '도착 행성 / DESTINATION', val: destName.slice(0, 20), x: metaX + 710 },
+            { label: '도착일 / DATE', val: arrivedAt, x: metaX + 1110 }
+        ];
+        ctx.textAlign = 'left';
+        cols.forEach((col, i) => {
+            if (i > 0) {
+                ctx.beginPath();
+                ctx.moveTo(col.x - 22, metaY + 20);
+                ctx.lineTo(col.x - 22, metaY + metaH - 20);
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 15px Georgia, serif';
+            ctx.fillText(col.label, col.x, metaY + 38);
+            ctx.fillStyle = '#fffbeb';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText(col.val, col.x, metaY + 76);
+        });
+
+        // 8. Main WISH MESSAGE engraved panel
+        const boxX = 96, boxY = 316, boxW = w - 192, boxH = 528;
+        const boxGrad = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
+        boxGrad.addColorStop(0, 'rgba(18, 12, 3, 0.78)');
+        boxGrad.addColorStop(0.5, 'rgba(28, 19, 5, 0.84)');
+        boxGrad.addColorStop(1, 'rgba(18, 12, 3, 0.80)');
+        roundRectPath(boxX, boxY, boxW, boxH, 22);
+        ctx.fillStyle = boxGrad;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.stroke();
+
+        // Inner hairline frame
+        roundRectPath(boxX + 12, boxY + 12, boxW - 24, boxH - 24, 15);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.24)';
+        ctx.stroke();
+
+        // Title line inside panel
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 20px sans-serif';
+        const titleTxt = String((entry && entry.title) || '').trim();
+        ctx.fillText(titleTxt ? `소망 내용  ·  ${titleTxt.slice(0, 34)}` : '소망 내용', boxX + 44, boxY + 52);
+
+        // Divider line
+        ctx.beginPath();
+        ctx.moveTo(boxX + 44, boxY + 70);
+        ctx.lineTo(boxX + boxW - 44, boxY + 70);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Auto-scale body font to fit cleanly inside box (supports 600+ multilingual chars)
+        const textPadX = 46;
+        const textTopY = boxY + 114;
+        const textMaxW = boxW - textPadX * 2;
+        const textMaxH = boxH - 146;
+        let fontSize = 36;
+        let wrapped = [];
+        let lineHeight = 52;
+        while (fontSize >= 18) {
+            lineHeight = Math.round(fontSize * 1.48);
+            ctx.font = `500 ${fontSize}px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif`;
+            wrapped = wrapMultilingualLines(ctx, fullMessage, textMaxW);
+            if (wrapped.length * lineHeight <= textMaxH) break;
+            fontSize -= 2;
+        }
+        const maxLines = Math.max(1, Math.floor(textMaxH / lineHeight));
+        if (wrapped.length > maxLines) {
+            wrapped = wrapped.slice(0, maxLines);
+            const last = wrapped[maxLines - 1];
+            wrapped[maxLines - 1] = last.length > 2 ? last.slice(0, last.length - 1) + '…' : last + '…';
+        }
+
+        ctx.fillStyle = '#fffbeb';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+        for (let i = 0; i < wrapped.length; i++) {
+            ctx.fillText(wrapped[i], boxX + textPadX, textTopY + i * lineHeight);
+        }
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // 9. Bottom-right miniature gold seal emblem inside panel
+        ctx.save();
+        ctx.translate(boxX + boxW - 76, boxY + boxH - 58);
+        const sGrad = ctx.createRadialGradient(-10, -10, 6, 0, 0, 36);
+        sGrad.addColorStop(0, '#fff7d6');
+        sGrad.addColorStop(0.6, '#d4a23d');
+        sGrad.addColorStop(1, '#5a3d0a');
+        ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fillStyle = sGrad; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#fde68a'; ctx.stroke();
+        ctx.fillStyle = '#1f1606';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 10px Georgia, serif';
+        ctx.fillText('SEALED', 0, -2);
+        ctx.font = 'bold 11px Georgia, serif';
+        ctx.fillText('VAULT', 0, 11);
+        ctx.restore();
+
+        // 10. Sovereign footer
+        ctx.fillStyle = '#241704';
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText(`NO. ${seqRaw}`, 104, h - 78);
+
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 21px Georgia, serif';
+        ctx.fillText('PRIVATE PERSONAL VAULT  ·  본인 및 승인된 관리자만 열람 가능', w / 2, h - 78);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText('EDITION 24K · DIAMOND', w - 104, h - 78);
+
+        ctx.restore();
+        return canvas.toDataURL('image/png');
+    }
+
+    window.v74DrawCertBack = drawV74CertificateBack;
+    window.v74RenderCertBackPng = function(entry) {
+        return drawV74CertificateBack(entry || window.__v74ActiveCertEntry || {}, document.createElement('canvas'));
+    };
+
+    function syncCertSideUi() {
+        const wrap = document.getElementById('v74CertCanvasWrap');
+        const badge = document.getElementById('v74CertSideBadge');
+        const flipBtn = document.getElementById('v74CertFlipBtn');
+        const isBack = !!window.__v74CertShowingBack;
+        if (wrap) wrap.classList.toggle('is-back', isBack);
+        if (badge) badge.textContent = isBack ? '뒷면 · 소망 내용 (Back)' : '앞면 · 공식 인증서 (Front)';
+        if (flipBtn) flipBtn.textContent = isBack ? '🔄 앞면 보기' : '🔄 뒷면 보기 (내용 확인)';
+    }
+
+    window.v74ToggleCertSide = function() {
+        window.__v74CertShowingBack = !window.__v74CertShowingBack;
+        if (window.__v74CertShowingBack) {
+            const backCanvas = document.getElementById('v74CertBackCanvas');
+            if (backCanvas) drawV74CertificateBack(window.__v74ActiveCertEntry || {}, backCanvas);
+        }
+        syncCertSideUi();
+    };
+
+    window.v74DownloadCertBackPng = function() {
+        const backCanvas = document.getElementById('v74CertBackCanvas') || document.createElement('canvas');
+        const dataUrl = drawV74CertificateBack(window.__v74ActiveCertEntry || {}, backCanvas);
+        if (!dataUrl) return;
+        const seqSlug = String((window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.seqNo) || '001').replace(/[^a-zA-Z0-9_-]/g, '');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `wish-certificate-${seqSlug}-back.png`;
+        a.click();
+    };
+
+    function mountCertFlipControls() {
+        const modal = document.getElementById('v21CertModal');
+        const frontCanvas = document.getElementById('v21CertCanvas');
+        if (!modal || !frontCanvas) return;
+        if (document.getElementById('v74CertCanvasWrap')) return;
+
+        // Add side badge right above canvas
+        const badge = document.createElement('div');
+        badge.id = 'v74CertSideBadge';
+        badge.textContent = '앞면 · 공식 인증서 (Front)';
+        frontCanvas.parentNode.insertBefore(badge, frontCanvas);
+
+        // Wrap frontCanvas + new backCanvas
+        const wrap = document.createElement('div');
+        wrap.id = 'v74CertCanvasWrap';
+        frontCanvas.parentNode.insertBefore(wrap, frontCanvas);
+        wrap.appendChild(frontCanvas);
+
+        const backCanvas = document.createElement('canvas');
+        backCanvas.id = 'v74CertBackCanvas';
+        backCanvas.width = 1586;
+        backCanvas.height = 1000;
+        backCanvas.setAttribute('aria-label', '도착 인증 카드 뒷면');
+        wrap.appendChild(backCanvas);
+
+        // Insert flip button + back PNG download button beside existing download button
+        const dlBtn = modal.querySelector('button[onclick*="downloadV21CertPng"]');
+        const btnRow = dlBtn ? dlBtn.parentNode : null;
+        if (btnRow) {
+            const flipBtn = document.createElement('button');
+            flipBtn.type = 'button';
+            flipBtn.id = 'v74CertFlipBtn';
+            flipBtn.className = 'px-4 py-2 rounded-xl font-bold text-xs cursor-pointer';
+            flipBtn.textContent = '🔄 뒷면 보기 (내용 확인)';
+            flipBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.v74ToggleCertSide();
+            });
+            btnRow.insertBefore(flipBtn, btnRow.firstChild);
+
+            const backDlBtn = document.createElement('button');
+            backDlBtn.type = 'button';
+            backDlBtn.id = 'v74CertBackDlBtn';
+            backDlBtn.className = 'px-4 py-2 rounded-xl font-bold text-xs cursor-pointer';
+            backDlBtn.textContent = '⬇ 뒷면 PNG 저장';
+            backDlBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.v74DownloadCertBackPng();
+            });
+            if (dlBtn && dlBtn.nextSibling) btnRow.insertBefore(backDlBtn, dlBtn.nextSibling);
+            else btnRow.appendChild(backDlBtn);
+        }
+
+        // Update front download button label slightly for clarity
+        if (dlBtn && dlBtn.textContent.indexOf('앞면') === -1) {
+            dlBtn.textContent = '⬇ 앞면 PNG 저장';
+        }
+        syncCertSideUi();
+    }
+
+    // Hook showV21CertForIndex to track active entry and pre-render back card
+    const origShowCert = window.showV21CertForIndex;
+    if (typeof origShowCert === 'function') {
+        window.showV21CertForIndex = function(idx) {
+            const list = loadVaultSafe();
+            window.__v74ActiveCertEntry = list[idx] || null;
+            window.__v74CertShowingBack = false;
+            const res = origShowCert.apply(this, arguments);
+            mountCertFlipControls();
+            const backCanvas = document.getElementById('v74CertBackCanvas');
+            if (backCanvas && window.__v74ActiveCertEntry) {
+                drawV74CertificateBack(window.__v74ActiveCertEntry, backCanvas);
+            }
+            syncCertSideUi();
+            return res;
+        };
+    }
+
+    // Intercept fetch('/api/send-certificate') so EVERY email send automatically attaches the back card PNG!
+    const origFetch = window.fetch;
+    if (typeof origFetch === 'function' && !window.__v74FetchPatched) {
+        window.__v74FetchPatched = true;
+        window.fetch = function(input, init) {
+            try {
+                const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                if (urlStr.includes('/api/send-certificate') && init && typeof init.body === 'string') {
+                    const parsed = JSON.parse(init.body);
+                    if (parsed && !parsed.pngBackBase64) {
+                        const entry = window.__v74ActiveCertEntry || {
+                            seqNo: parsed.seqNo,
+                            title: parsed.title,
+                            destName: parsed.destination,
+                            arrivedAt: parsed.arrivedAt,
+                            wish: parsed.message || ''
+                        };
+                        const sr = pickSenderRecipient(entry);
+                        const backCanvas = document.getElementById('v74CertBackCanvas') || document.createElement('canvas');
+                        parsed.pngBackBase64 = drawV74CertificateBack(entry, backCanvas);
+                        parsed.message = pickEntryWishMessage(entry);
+                        parsed.sender = parsed.sender || sr.sender;
+                        parsed.recipient = parsed.recipient || sr.recipient;
+                        parsed.lang = parsed.lang || window.__v74ActiveLang || 'ko';
+                        init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+                    }
+                }
+            } catch (_) {}
+            return origFetch.call(this, input, init);
+        };
+    }
+
+    // =========================================================================
+    // 2. Saturn & Neptune Rough Realistic Textured Surface Overlay Canvas
+    //    Mapped via window.__v59MapImageToViewport(nx, ny, vw, vh)
+    // =========================================================================
+    function createNoiseSeeds(count, seedBase) {
+        const arr = [];
+        let s = seedBase;
+        function rand() {
+            s = (s * 16807) % 2147483647;
+            return (s - 1) / 2147483646;
+        }
+        for (let i = 0; i < count; i++) {
+            arr.push({
+                a: rand(),
+                b: rand(),
+                c: rand(),
+                d: rand(),
+                e: rand()
+            });
+        }
+        return arr;
+    }
+    const saturnSeeds = createNoiseSeeds(160, 4099);
+    const neptuneSeeds = createNoiseSeeds(170, 8191);
+
+    let texRaf = 0;
+    function renderPlanetTextures() {
+        const canvas = document.getElementById('v74PlanetTextureCanvas');
+        if (!canvas) return;
+        const isStage1 = document.body && document.body.classList.contains('v61-entered-stage1');
+        if (isStage1) {
+            texRaf = requestAnimationFrame(renderPlanetTextures);
+            return;
+        }
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
+            canvas.width = Math.round(vw * dpr);
+            canvas.height = Math.round(vh * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, vw, vh);
+
+        const mapper = window.__v59MapImageToViewport;
+        if (typeof mapper !== 'function') {
+            texRaf = requestAnimationFrame(renderPlanetTextures);
+            return;
+        }
+
+        const t = performance.now() * 0.00025;
+        const baseScale = Math.min(vw, vh);
+
+        // --- SATURN (top-left: nx: 0.16, ny: 0.23) ---
+        const satPos = mapper(0.16, 0.23, vw, vh);
+        if (satPos && isFinite(satPos.x) && isFinite(satPos.y)) {
+            const sr = Math.max(46, Math.min(115, baseScale * 0.118));
+            ctx.save();
+            ctx.translate(satPos.x, satPos.y);
+
+            // Clip to planet globe for rugged turbulent atmospheric bands & storm grain
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, sr * 0.94, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Subtle turbulent zonal band relief
+            for (let i = 0; i < 18; i++) {
+                const yOff = (i - 8.5) * (sr * 0.105);
+                const bandH = sr * (0.04 + (saturnSeeds[i].a * 0.04));
+                const grad = ctx.createLinearGradient(-sr, yOff, sr, yOff + bandH);
+                const warm = (i % 2 === 0);
+                grad.addColorStop(0, warm ? 'rgba(92, 63, 28, 0.22)' : 'rgba(232, 200, 140, 0.14)');
+                grad.addColorStop(0.45, warm ? 'rgba(245, 212, 152, 0.18)' : 'rgba(72, 48, 22, 0.20)');
+                grad.addColorStop(1, 'rgba(28, 18, 8, 0.30)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.ellipse(
+                    Math.sin(t + i) * 3,
+                    yOff,
+                    sr * 1.15,
+                    bandH,
+                    -0.38,
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+
+            // Rough micro-eddies & textured atmospheric speckles
+            for (let i = 0; i < saturnSeeds.length; i++) {
+                const n = saturnSeeds[i];
+                const ang = n.a * Math.PI * 2;
+                const dist = Math.sqrt(n.b) * sr * 0.90;
+                const gx = Math.cos(ang) * dist;
+                const gy = Math.sin(ang) * dist;
+                const rx = 1.2 + n.c * 4.8;
+                const ry = 0.6 + n.d * 1.9;
+                ctx.fillStyle = n.e > 0.5
+                    ? `rgba(255, 238, 196, ${0.045 + n.d * 0.075})`
+                    : `rgba(54, 34, 14, ${0.07 + n.c * 0.11})`;
+                ctx.beginPath();
+                ctx.ellipse(gx, gy, rx, ry, -0.38, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Crisp Cassini division & icy debris edge highlight along ring plane
+            ctx.save();
+            ctx.rotate(-0.34);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, sr * 1.88, sr * 0.44, 0, 0.08, Math.PI - 0.08);
+            ctx.strokeStyle = 'rgba(24, 18, 10, 0.34)';
+            ctx.lineWidth = Math.max(2, sr * 0.045);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(0, 0, sr * 2.15, sr * 0.50, 0, 0.12, Math.PI - 0.12);
+            ctx.strokeStyle = 'rgba(255, 240, 204, 0.14)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        // --- NEPTUNE (bottom-right: nx: 0.70, ny: 0.76) ---
+        const nepPos = mapper(0.70, 0.76, vw, vh);
+        if (nepPos && isFinite(nepPos.x) && isFinite(nepPos.y)) {
+            const nr = Math.max(58, Math.min(138, baseScale * 0.145));
+            ctx.save();
+            ctx.translate(nepPos.x, nepPos.y);
+            ctx.beginPath();
+            ctx.arc(0, 0, nr * 0.96, 0, Math.PI * 2);
+            ctx.clip();
+
+            // High-altitude zonal methane cloud streaks
+            for (let i = 0; i < 20; i++) {
+                const yOff = (i - 9.5) * (nr * 0.095);
+                const drift = Math.sin(t * 1.15 + i * 0.7) * 5;
+                ctx.strokeStyle = (i % 3 === 0)
+                    ? `rgba(186, 230, 253, ${0.12 + neptuneSeeds[i].a * 0.14})`
+                    : `rgba(15, 36, 112, ${0.18 + neptuneSeeds[i].b * 0.16})`;
+                ctx.lineWidth = 1.2 + neptuneSeeds[i].c * 3.8;
+                ctx.beginPath();
+                ctx.moveTo(-nr * 1.05, yOff + drift * 0.4);
+                ctx.bezierCurveTo(
+                    -nr * 0.35, yOff - 5 + drift,
+                    nr * 0.35, yOff + 6 - drift,
+                    nr * 1.05, yOff + 2
+                );
+                ctx.stroke();
+            }
+
+            // Textured storm vortex / Great Dark Spot relief
+            const spotX = nr * 0.16 + Math.sin(t * 0.8) * 3;
+            const spotY = nr * 0.12;
+            const spotGrad = ctx.createRadialGradient(spotX - 4, spotY - 3, 2, spotX, spotY, nr * 0.25);
+            spotGrad.addColorStop(0, 'rgba(10, 22, 74, 0.46)');
+            spotGrad.addColorStop(0.65, 'rgba(24, 52, 138, 0.26)');
+            spotGrad.addColorStop(1, 'rgba(56, 128, 255, 0)');
+            ctx.fillStyle = spotGrad;
+            ctx.beginPath();
+            ctx.ellipse(spotX, spotY, nr * 0.26, nr * 0.15, -0.08, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Fine tactile grain & icy cirrus relief speckles across sphere
+            for (let i = 0; i < neptuneSeeds.length; i++) {
+                const n = neptuneSeeds[i];
+                const ang = n.a * Math.PI * 2;
+                const dist = Math.sqrt(n.b) * nr * 0.92;
+                const gx = Math.cos(ang) * dist;
+                const gy = Math.sin(ang) * dist;
+                const rx = 1.4 + n.c * 5.2;
+                const ry = 0.7 + n.d * 1.6;
+                ctx.fillStyle = n.e > 0.52
+                    ? `rgba(219, 244, 255, ${0.05 + n.d * 0.085})`
+                    : `rgba(8, 20, 68, ${0.09 + n.c * 0.13})`;
+                ctx.beginPath();
+                ctx.ellipse(gx, gy, rx, ry, -0.06, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Crisp terminator rim shadow for 3D spherical roughness
+            const rim = ctx.createRadialGradient(-nr * 0.34, -nr * 0.28, nr * 0.18, 0, 0, nr);
+            rim.addColorStop(0, 'rgba(224, 242, 254, 0.08)');
+            rim.addColorStop(0.68, 'rgba(12, 28, 92, 0.06)');
+            rim.addColorStop(1, 'rgba(3, 8, 28, 0.42)');
+            ctx.fillStyle = rim;
+            ctx.fillRect(-nr, -nr, nr * 2, nr * 2);
+
+            ctx.restore();
+        }
+
+        texRaf = requestAnimationFrame(renderPlanetTextures);
+    }
+
+    function mountPlanetTextureCanvas() {
+        if (!document.getElementById('v74PlanetTextureCanvas')) {
+            const c = document.createElement('canvas');
+            c.id = 'v74PlanetTextureCanvas';
+            c.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(c);
+        }
+        if (texRaf) cancelAnimationFrame(texRaf);
+        texRaf = requestAnimationFrame(renderPlanetTextures);
+    }
+
+    // =========================================================================
+    // 3. Bottom-Left ← / → Navigation Arrows — Guaranteed Click on Every Step
+    // =========================================================================
+    function bindGuaranteedCornerNav() {
+        const nav = document.getElementById('v50CornerNav');
+        const backBtn = document.getElementById('v50NavBackBtn');
+        const fwdBtn = document.getElementById('v50NavFwdBtn');
+        if (nav) {
+            nav.style.setProperty('z-index', '100060', 'important');
+            nav.style.setProperty('pointer-events', 'auto', 'important');
+        }
+        [backBtn, fwdBtn].forEach((b) => {
+            if (!b) return;
+            b.disabled = false;
+            b.removeAttribute('disabled');
+            b.style.setProperty('pointer-events', 'auto', 'important');
+            b.style.setProperty('cursor', 'pointer', 'important');
+        });
+
+        if (!window.__v74NavCaptureBound) {
+            window.__v74NavCaptureBound = true;
+            document.addEventListener('click', (e) => {
+                const target = e.target;
+                if (!target || typeof target.closest !== 'function') return;
+                const hitBack = target.closest('#v50NavBackBtn');
+                const hitFwd = target.closest('#v50NavFwdBtn');
+                if (!hitBack && !hitFwd) return;
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                if (hitBack) {
+                    if (typeof window.v72NavBack === 'function') window.v72NavBack();
+                    else if (typeof window.v50NavBack === 'function') window.v50NavBack();
+                } else if (hitFwd) {
+                    if (typeof window.v72NavForward === 'function') window.v72NavForward();
+                    else if (typeof window.v50NavForward === 'function') window.v50NavForward();
+                }
+            }, true);
+        }
+    }
+
+    function initV74() {
+        mountCertFlipControls();
+        mountPlanetTextureCanvas();
+        bindGuaranteedCornerNav();
+        // Keep buttons enabled in case older scripts flip disabled state
+        setInterval(() => {
+            const backBtn = document.getElementById('v50NavBackBtn');
+            const fwdBtn = document.getElementById('v50NavFwdBtn');
+            if (backBtn && backBtn.disabled) backBtn.disabled = false;
+            if (fwdBtn && fwdBtn.disabled) fwdBtn.disabled = false;
+        }, 600);
+        window.__v74Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV74);
+    } else {
+        initV74();
+    }
+})();
+</script>
+
+<style id="v74ExtraCss">
+/* =====================================================================
+ * v74 Urgent Additions (image_bff76c.jpg)
+ * 1) Remove heavy blur & dark overlay behind #v21CertModal so the
+ *    planet / Space Base / Vault scenery shows crisply!
+ * 2) Expand #v67LangMenu into 38-language native picker with instant search
+ * ===================================================================== */
+#v21CertModal,
+#v21CertModal.is-open {
+    background: rgba(4, 9, 20, 0.14) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#v21CertModal .v21-modal-card {
+    background: linear-gradient(165deg, rgba(10, 16, 34, 0.86), rgba(6, 10, 24, 0.88)) !important;
+    border: 1px solid rgba(253, 224, 71, 0.55) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+#v67LangMenu.is-open {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: min(460px, calc(100vw - 24px)) !important;
+    min-width: 280px !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 68vh !important;
+    overflow: hidden !important;
+    padding: 10px !important;
+    background: rgba(9, 14, 30, 0.94) !important;
+    border: 1px solid rgba(253, 224, 71, 0.42) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65) !important;
+    z-index: 100070 !important;
+}
+#v74LangSearchWrap {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    width: 100%;
+}
+#v74LangSearchInput {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(253, 224, 71, 0.35);
+    background: rgba(15, 23, 42, 0.92);
+    color: #fef3c7;
+    font-size: 12px;
+    outline: none;
+}
+#v74LangSearchInput::placeholder {
+    color: rgba(226, 232, 240, 0.55);
+}
+#v74LangSearchInput:focus {
+    border-color: rgba(253, 224, 71, 0.85);
+}
+#v74LangGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    overflow-y: auto;
+    max-height: calc(68vh - 68px);
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(251, 191, 36, 0.55) transparent;
+}
+@media (max-width: 520px) {
+    #v74LangGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+#v74LangGrid .v67-lang-opt {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 6px 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f1f5f9;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#v74LangGrid .v67-lang-opt:hover {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.5);
+    color: #fef3c7;
+}
+#v74LangGrid .v67-lang-opt.is-active {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.22));
+    border-color: rgba(253, 224, 71, 0.85);
+    color: #fef08a;
+    font-weight: 700;
+}
+#v74LangCountMeta {
+    font-size: 10.5px;
+    color: rgba(226, 232, 240, 0.65);
+    text-align: right;
+    padding: 0 2px;
+}
+/* Keep corner controls anchored properly even on RTL scripts */
+#v50CornerNav,
+#v67LangTrigger,
+#v67LangMenu {
+    direction: ltr !important;
+}
+</style>
+<script id="v74ExtraScript">
+(function() {
+    'use strict';
+
+    // 38 Major World Native Languages (each displayed strictly in native script/name)
+    const V74_LANGS = [
+        { code: 'ko', label: '한국어', rtl: false, write: '소망 엽서 쓰기', menu: '메뉴', certTitle: '👑 VVIP 소망 도착 인증 카드', front: '앞면 · 공식 인증서', back: '뒷면 · 소망 내용', flipToBack: '🔄 뒷면 보기 (내용 확인)', flipToFront: '🔄 앞면 보기', dlFront: '⬇ 앞면 PNG 저장', dlBack: '⬇ 뒷면 PNG 저장', sendBtn: '이메일 발송', vaultBtn: '🏛 내 금고에서 보기', emailPh: '인증 카드 받을 이메일 입력 (자동 저장)' },
+        { code: 'en', label: 'English', rtl: false, write: 'Write Wish Postcard', menu: 'Menu', certTitle: '👑 VVIP Arrival Certificate', front: 'Front · Official Card', back: 'Back · Wish Content', flipToBack: '🔄 View Back (Wish)', flipToFront: '🔄 View Front', dlFront: '⬇ Save Front PNG', dlBack: '⬇ Save Back PNG', sendBtn: 'Send Email', vaultBtn: '🏛 Open My Vault', emailPh: 'Enter email to receive certificate' },
+        { code: 'ja', label: '日本語', rtl: false, write: '願いのはがきを書く', menu: 'メニュー', certTitle: '👑 VVIP 到着認証カード', front: '表面・公式認証書', back: '裏面・願いの内容', flipToBack: '🔄 裏面を見る', flipToFront: '🔄 表面を見る', dlFront: '⬇ 表面PNG保存', dlBack: '⬇ 裏面PNG保存', sendBtn: 'メール送信', vaultBtn: '🏛 金庫で見る', emailPh: '認証カードを受け取るメール' },
+        { code: 'zh-Hans', label: '中文(简体)', rtl: false, write: '写心愿明信片', menu: '菜单', certTitle: '👑 VVIP 心愿到达认证卡', front: '正面 · 官方认证书', back: '背面 · 心愿内容', flipToBack: '🔄 查看背面内容', flipToFront: '🔄 查看正面', dlFront: '⬇ 保存正面PNG', dlBack: '⬇ 保存背面PNG', sendBtn: '发送邮件', vaultBtn: '🏛 打开我的金库', emailPh: '输入接收认证卡的邮箱' },
+        { code: 'zh-Hant', label: '中文(繁體)', rtl: false, write: '寫心願明信片', menu: '選單', certTitle: '👑 VVIP 心願抵達認證卡', front: '正面 · 官方認證書', back: '背面 · 心願內容', flipToBack: '🔄 查看背面內容', flipToFront: '🔄 查看正面', dlFront: '⬇ 儲存正面PNG', dlBack: '⬇ 儲存背面PNG', sendBtn: '發送郵件', vaultBtn: '🏛 開啟我的金庫', emailPh: '輸入接收認證卡的信箱' },
+        { code: 'fr', label: 'Français', rtl: false, write: 'Écrire un vœu', menu: 'Menu', certTitle: '👑 Certificat VVIP', front: 'Recto · Officiel', back: 'Verso · Vœu', flipToBack: '🔄 Voir le verso', flipToFront: '🔄 Voir le recto', dlFront: '⬇ PNG Recto', dlBack: '⬇ PNG Verso', sendBtn: 'Envoyer', vaultBtn: '🏛 Mon coffre', emailPh: 'Votre e-mail pour recevoir la carte' },
+        { code: 'de', label: 'Deutsch', rtl: false, write: 'Wunschkarte schreiben', menu: 'Menü', certTitle: '👑 VVIP-Zertifikat', front: 'Vorderseite · Offiziell', back: 'Rückseite · Wunsch', flipToBack: '🔄 Rückseite ansehen', flipToFront: '🔄 Vorderseite', dlFront: '⬇ Vorderseite PNG', dlBack: '⬇ Rückseite PNG', sendBtn: 'Senden', vaultBtn: '🏛 Mein Tresor', emailPh: 'E-Mail für das Zertifikat' },
+        { code: 'it', label: 'Italiano', rtl: false, write: 'Scrivi desiderio', menu: 'Menu', certTitle: '👑 Certificato VVIP', front: 'Fronte · Ufficiale', back: 'Retro · Desiderio', flipToBack: '🔄 Vedi retro', flipToFront: '🔄 Vedi fronte', dlFront: '⬇ PNG Fronte', dlBack: '⬇ PNG Retro', sendBtn: 'Invia', vaultBtn: '🏛 Il mio caveau', emailPh: 'Inserisci email per ricevere la carta' },
+        { code: 'es', label: 'Español', rtl: false, write: 'Escribir deseo', menu: 'Menú', certTitle: '👑 Certificado VVIP', front: 'Frente · Oficial', back: 'Reverso · Deseo', flipToBack: '🔄 Ver reverso', flipToFront: '🔄 Ver frente', dlFront: '⬇ PNG Frente', dlBack: '⬇ PNG Reverso', sendBtn: 'Enviar', vaultBtn: '🏛 Mi bóveda', emailPh: 'Correo para recibir el certificado' },
+        { code: 'es-MX', label: 'Español (México)', rtl: false, write: 'Escribir postal de deseo', menu: 'Menú', certTitle: '👑 Certificado VVIP', front: 'Frente · Oficial', back: 'Reverso · Deseo', flipToBack: '🔄 Ver reverso', flipToFront: '🔄 Ver frente', dlFront: '⬇ PNG Frente', dlBack: '⬇ PNG Reverso', sendBtn: 'Enviar', vaultBtn: '🏛 Mi bóveda', emailPh: 'Correo para recibir tu tarjeta' },
+        { code: 'pt', label: 'Português', rtl: false, write: 'Escrever desejo', menu: 'Menu', certTitle: '👑 Certificado VVIP', front: 'Frente · Oficial', back: 'Verso · Desejo', flipToBack: '🔄 Ver verso', flipToFront: '🔄 Ver frente', dlFront: '⬇ PNG Frente', dlBack: '⬇ PNG Verso', sendBtn: 'Enviar', vaultBtn: '🏛 Meu cofre', emailPh: 'Email para receber o certificado' },
+        { code: 'pt-BR', label: 'Português (Brasil)', rtl: false, write: 'Escrever cartão de desejo', menu: 'Menu', certTitle: '👑 Certificado VVIP', front: 'Frente · Oficial', back: 'Verso · Desejo', flipToBack: '🔄 Ver verso', flipToFront: '🔄 Ver frente', dlFront: '⬇ PNG Frente', dlBack: '⬇ PNG Verso', sendBtn: 'Enviar', vaultBtn: '🏛 Meu cofre', emailPh: 'E-mail para receber seu cartão' },
+        { code: 'hi', label: 'हिन्दी', rtl: false, write: 'इच्छा पोस्टकार्ड लिखें', menu: 'मेनू', certTitle: '👑 VVIP आगमन प्रमाणपत्र', front: 'आगे · आधिकारिक', back: 'पीछे · इच्छा संदेश', flipToBack: '🔄 पीछे देखें', flipToFront: '🔄 आगे देखें', dlFront: '⬇ आगे PNG', dlBack: '⬇ पीछे PNG', sendBtn: 'ईमेल भेजें', vaultBtn: '🏛 मेरा वॉल्ट', emailPh: 'प्रमाणपत्र के लिए ईमेल दर्ज करें' },
+        { code: 'ru', label: 'Русский', rtl: false, write: 'Написать желание', menu: 'Меню', certTitle: '👑 Сертификат VVIP', front: 'Лицевая сторона', back: 'Оборот · Желание', flipToBack: '🔄 Оборот', flipToFront: '🔄 Лицевая', dlFront: '⬇ PNG лицевая', dlBack: '⬇ PNG оборот', sendBtn: 'Отправить', vaultBtn: '🏛 Мой сейф', emailPh: 'Email для сертификата' },
+        { code: 'ar', label: 'العربية', rtl: true, write: 'اكتب بطاقة أمنية', menu: 'القائمة', certTitle: '👑 شهادة وصول VVIP', front: 'الأمام · رسمي', back: 'الخلف · نص الأمنية', flipToBack: '🔄 عرض الخلف', flipToFront: '🔄 عرض الأمام', dlFront: '⬇ PNG الأمام', dlBack: '⬇ PNG الخلف', sendBtn: 'إرسال', vaultBtn: '🏛 خزنتي', emailPh: 'البريد الإلكتروني لاستلام الشهادة' },
+        { code: 'bn', label: 'বাংলা', rtl: false, write: 'ইচ্ছার পোস্টকার্ড লিখুন', menu: 'মেনু', certTitle: '👑 VVIP সনদপত্র', front: 'সামনে · অফিসিয়াল', back: 'পিছনে · ইচ্ছা', flipToBack: '🔄 পিছন দেখুন', flipToFront: '🔄 সামনে দেখুন', dlFront: '⬇ সামনের PNG', dlBack: '⬇ পিছনের PNG', sendBtn: 'পাঠান', vaultBtn: '🏛 আমার ভল্ট', emailPh: 'ইমেইল লিখুন' },
+        { code: 'ur', label: 'اردو', rtl: true, write: 'خواہش کا کارڈ لکھیں', menu: 'مینو', certTitle: '👑 VVIP سرٹیفکیٹ', front: 'سامنے · سرکاری', back: 'پیچھے · خواہش', flipToBack: '🔄 پیچھے دیکھیں', flipToFront: '🔄 سامنے دیکھیں', dlFront: '⬇ سامنے PNG', dlBack: '⬇ پیچھے PNG', sendBtn: 'بھیجیں', vaultBtn: '🏛 میرا والٹ', emailPh: 'ای میل درج کریں' },
+        { code: 'id', label: 'Bahasa Indonesia', rtl: false, write: 'Tulis Kartu Harapan', menu: 'Menu', certTitle: '👑 Sertifikat VVIP', front: 'Depan · Resmi', back: 'Belakang · Harapan', flipToBack: '🔄 Lihat Belakang', flipToFront: '🔄 Lihat Depan', dlFront: '⬇ PNG Depan', dlBack: '⬇ PNG Belakang', sendBtn: 'Kirim', vaultBtn: '🏛 Brankas Saya', emailPh: 'Masukkan email untuk sertifikat' },
+        { code: 'ms', label: 'Bahasa Melayu', rtl: false, write: 'Tulis Poskad Harapan', menu: 'Menu', certTitle: '👑 Sijil VVIP', front: 'Depan · Rasmi', back: 'Belakang · Harapan', flipToBack: '🔄 Lihat Belakang', flipToFront: '🔄 Lihat Depan', dlFront: '⬇ PNG Depan', dlBack: '⬇ PNG Belakang', sendBtn: 'Hantar', vaultBtn: '🏛 Peti Besi Saya', emailPh: 'Masukkan e-mel untuk sijil' },
+        { code: 'vi', label: 'Tiếng Việt', rtl: false, write: 'Viết thiệp điều ước', menu: 'Menu', certTitle: '👑 Chứng nhận VVIP', front: 'Mặt trước · Chính thức', back: 'Mặt sau · Điều ước', flipToBack: '🔄 Xem mặt sau', flipToFront: '🔄 Xem mặt trước', dlFront: '⬇ PNG Trước', dlBack: '⬇ PNG Sau', sendBtn: 'Gửi email', vaultBtn: '🏛 Kho của tôi', emailPh: 'Nhập email nhận thẻ chứng nhận' },
+        { code: 'th', label: 'ไทย', rtl: false, write: 'เขียนโปสการ์ดคำอธิษฐาน', menu: 'เมนู', certTitle: '👑 บัตรรับรอง VVIP', front: 'ด้านหน้า · ทางการ', back: 'ด้านหลัง · คำอธิษฐาน', flipToBack: '🔄 ดูด้านหลัง', flipToFront: '🔄 ดูด้านหน้า', dlFront: '⬇ PNG ด้านหน้า', dlBack: '⬇ PNG ด้านหลัง', sendBtn: 'ส่งอีเมล', vaultBtn: '🏛 ตู้นิรภัยของฉัน', emailPh: 'กรอกอีเมลเพื่อรับบัตร' },
+        { code: 'fil', label: 'Filipino', rtl: false, write: 'Sumulat ng Wish Card', menu: 'Menu', certTitle: '👑 Sertipiko ng VVIP', front: 'Harap · Opisyal', back: 'Likod · Hiling', flipToBack: '🔄 Tingnan ang Likod', flipToFront: '🔄 Tingnan ang Harap', dlFront: '⬇ PNG Harap', dlBack: '⬇ PNG Likod', sendBtn: 'Ipadala', vaultBtn: '🏛 Aking Vault', emailPh: 'Ilagay ang email para sa card' },
+        { code: 'tr', label: 'Türkçe', rtl: false, write: 'Dilek Kartı Yaz', menu: 'Menü', certTitle: '👑 VVIP Sertifikası', front: 'Ön Yüz · Resmi', back: 'Arka Yüz · Dilek', flipToBack: '🔄 Arka Yüzü Gör', flipToFront: '🔄 Ön Yüzü Gör', dlFront: '⬇ Ön PNG', dlBack: '⬇ Arka PNG', sendBtn: 'Gönder', vaultBtn: '🏛 Kasam', emailPh: 'Sertifika için e-posta girin' },
+        { code: 'pl', label: 'Polski', rtl: false, write: 'Napisz kartkę życzeń', menu: 'Menu', certTitle: '👑 Certyfikat VVIP', front: 'Przód · Oficjalny', back: 'Tył · Życzenie', flipToBack: '🔄 Pokaż tył', flipToFront: '🔄 Pokaż przód', dlFront: '⬇ PNG Przód', dlBack: '⬇ PNG Tył', sendBtn: 'Wyślij', vaultBtn: '🏛 Mój skarbiec', emailPh: 'Email do odbioru certyfikatu' },
+        { code: 'uk', label: 'Українська', rtl: false, write: 'Написати бажання', menu: 'Меню', certTitle: '👑 Сертифікат VVIP', front: 'Лицьова сторона', back: 'Зворот · Бажання', flipToBack: '🔄 Зворот', flipToFront: '🔄 Лицьова', dlFront: '⬇ PNG лицьова', dlBack: '⬇ PNG зворот', sendBtn: 'Надіслати', vaultBtn: '🏛 Мій сейф', emailPh: 'Email для сертифіката' },
+        { code: 'nl', label: 'Nederlands', rtl: false, write: 'Wenskaart schrijven', menu: 'Menu', certTitle: '👑 VVIP-certificaat', front: 'Voorkant · Officieel', back: 'Achterkant · Wens', flipToBack: '🔄 Achterkant bekijken', flipToFront: '🔄 Voorkant', dlFront: '⬇ PNG Voorkant', dlBack: '⬇ PNG Achterkant', sendBtn: 'Verzenden', vaultBtn: '🏛 Mijn kluis', emailPh: 'E-mail voor certificaat' },
+        { code: 'sv', label: 'Svenska', rtl: false, write: 'Skriv önskekort', menu: 'Meny', certTitle: '👑 VVIP-certifikat', front: 'Framsida · Officiell', back: 'Baksida · Önskan', flipToBack: '🔄 Visa baksida', flipToFront: '🔄 Visa framsida', dlFront: '⬇ PNG Framsida', dlBack: '⬇ PNG Baksida', sendBtn: 'Skicka', vaultBtn: '🏛 Mitt valv', emailPh: 'E-post för certifikat' },
+        { code: 'nb', label: 'Norsk', rtl: false, write: 'Skriv ønskekort', menu: 'Meny', certTitle: '👑 VVIP-sertifikat', front: 'Forside · Offisiell', back: 'Bakside · Ønske', flipToBack: '🔄 Se bakside', flipToFront: '🔄 Se forside', dlFront: '⬇ PNG Forside', dlBack: '⬇ PNG Bakside', sendBtn: 'Send', vaultBtn: '🏛 Mitt hvelv', emailPh: 'E-post for sertifikat' },
+        { code: 'da', label: 'Dansk', rtl: false, write: 'Skriv ønskekort', menu: 'Menu', certTitle: '👑 VVIP-certifikat', front: 'Forside · Officiel', back: 'Bagside · Ønske', flipToBack: '🔄 Se bagside', flipToFront: '🔄 Se forside', dlFront: '⬇ PNG Forside', dlBack: '⬇ PNG Bagside', sendBtn: 'Send', vaultBtn: '🏛 Min boks', emailPh: 'E-mail til certifikat' },
+        { code: 'fi', label: 'Suomi', rtl: false, write: 'Kirjoita toivekortti', menu: 'Valikko', certTitle: '👑 VVIP-todistus', front: 'Etupuoli · Virallinen', back: 'Takapuoli · Toive', flipToBack: '🔄 Näytä takapuoli', flipToFront: '🔄 Näytä etupuoli', dlFront: '⬇ PNG Etu', dlBack: '⬇ PNG Taka', sendBtn: 'Lähetä', vaultBtn: '🏛 Holvini', emailPh: 'Sähköposti todistukselle' },
+        { code: 'el', label: 'Ελληνικά', rtl: false, write: 'Γράψε κάρτα ευχής', menu: 'Μενού', certTitle: '👑 Πιστοποιητικό VVIP', front: 'Μπροστά · Επίσημο', back: 'Πίσω · Ευχή', flipToBack: '🔄 Δες πίσω όψη', flipToFront: '🔄 Δες μπροστά', dlFront: '⬇ PNG Μπροστά', dlBack: '⬇ PNG Πίσω', sendBtn: 'Αποστολή', vaultBtn: '🏛 Το θησαυροφυλάκιό μου', emailPh: 'Email για το πιστοποιητικό' },
+        { code: 'cs', label: 'Čeština', rtl: false, write: 'Napsat přání', menu: 'Menu', certTitle: '👑 Certifikát VVIP', front: 'Přední · Oficiální', back: 'Zadní · Přání', flipToBack: '🔄 Zadní strana', flipToFront: '🔄 Přední strana', dlFront: '⬇ PNG Přední', dlBack: '⬇ PNG Zadní', sendBtn: 'Odeslat', vaultBtn: '🏛 Můj trezor', emailPh: 'E-mail pro certifikát' },
+        { code: 'ro', label: 'Română', rtl: false, write: 'Scrie o dorință', menu: 'Meniu', certTitle: '👑 Certificat VVIP', front: 'Față · Oficial', back: 'Spate · Dorință', flipToBack: '🔄 Vezi spatele', flipToFront: '🔄 Vezi fața', dlFront: '⬇ PNG Față', dlBack: '⬇ PNG Spate', sendBtn: 'Trimite', vaultBtn: '🏛 Seiful meu', emailPh: 'Email pentru certificat' },
+        { code: 'hu', label: 'Magyar', rtl: false, write: 'Kívánságkártya írása', menu: 'Menü', certTitle: '👑 VVIP Tanúsítvány', front: 'Előlap · Hivatalos', back: 'Hátlap · Kívánság', flipToBack: '🔄 Hátlap', flipToFront: '🔄 Előlap', dlFront: '⬇ Előlap PNG', dlBack: '⬇ Hátlap PNG', sendBtn: 'Küldés', vaultBtn: '🏛 Széfem', emailPh: 'E-mail a tanúsítványhoz' },
+        { code: 'he', label: 'עברית', rtl: true, write: 'כתוב גלויית משאלה', menu: 'תפריט', certTitle: '👑 תעודת VVIP', front: 'קדמי · רשמי', back: 'אחורי · משאלה', flipToBack: '🔄 הצג צד אחורי', flipToFront: '🔄 הצג צד קדמי', dlFront: '⬇ PNG קדמי', dlBack: '⬇ PNG אחורי', sendBtn: 'שלח', vaultBtn: '🏛 הכספת שלי', emailPh: 'אימייל לקבלת התעודה' },
+        { code: 'fa', label: 'فارسی', rtl: true, write: 'کارت آرزو بنویسید', menu: 'منو', certTitle: '👑 گواهی VVIP', front: 'رو · رسمی', back: 'پشت · آرزو', flipToBack: '🔄 مشاهده پشت کارت', flipToFront: '🔄 مشاهده روی کارت', dlFront: '⬇ PNG رو', dlBack: '⬇ PNG پشت', sendBtn: 'ارسال', vaultBtn: '🏛 صندوق من', emailPh: 'ایمیل برای دریافت گواهی' },
+        { code: 'sw', label: 'Kiswahili', rtl: false, write: 'Andika Kadi ya Matakwa', menu: 'Menyu', certTitle: '👑 Cheti cha VVIP', front: 'Mbele · Rasmi', back: 'Nyuma · Matakwa', flipToBack: '🔄 Tazama Nyuma', flipToFront: '🔄 Tazama Mbele', dlFront: '⬇ PNG Mbele', dlBack: '⬇ PNG Nyuma', sendBtn: 'Tuma', vaultBtn: '🏛 Hifadhi Yangu', emailPh: 'Barua pepe kwa cheti' },
+        { code: 'sk', label: 'Slovenčina', rtl: false, write: 'Napísať želanie', menu: 'Menu', certTitle: '👑 Certifikát VVIP', front: 'Predná · Oficiálna', back: 'Zadná · Želanie', flipToBack: '🔄 Zadná strana', flipToFront: '🔄 Predná strana', dlFront: '⬇ PNG Predná', dlBack: '⬇ PNG Zadná', sendBtn: 'Odoslať', vaultBtn: '🏛 Môj trezor', emailPh: 'E-mail pre certifikát' }
+    ];
+
+    window.__v74Langs = V74_LANGS;
+
+    function findLang(code) {
+        if (!code) return V74_LANGS[0];
+        const norm = String(code).toLowerCase();
+        return V74_LANGS.find(l => l.code.toLowerCase() === norm)
+            || V74_LANGS.find(l => l.code.toLowerCase().split('-')[0] === norm.split('-')[0])
+            || V74_LANGS[0];
+    }
+
+    function applyV74UiLanguage(code) {
+        const meta = findLang(code);
+        window.__v74ActiveLang = meta.code;
+        try { localStorage.setItem('wpu_lang', meta.code); } catch (_) {}
+
+        // Update HTML lang + graceful RTL support
+        if (document.documentElement) {
+            document.documentElement.setAttribute('lang', meta.code);
+            document.documentElement.setAttribute('dir', meta.rtl ? 'rtl' : 'ltr');
+        }
+
+        // Trigger button label
+        const trig = document.getElementById('v67LangTrigger');
+        if (trig) {
+            trig.innerHTML = `<span aria-hidden="true">🌐</span><span>${meta.label}</span><span class="v67-caret" aria-hidden="true">▾</span>`;
+        }
+
+        // Write Wish button
+        const writeBtn = document.getElementById('v72WriteWishBtn');
+        if (writeBtn) {
+            writeBtn.textContent = `✉️ ${meta.write}`;
+        }
+
+        // Menu button
+        const menuBtn = document.getElementById('v42MenuBtn');
+        if (menuBtn && /메뉴|Menu|メニュー|菜单|選單|Menü|Menú|Меню|القائمة|মেনু|مینو|เมนู|Meny|Valikko|Μενού|Meniu|תפריט|منو|Menyu/.test(menuBtn.textContent || '')) {
+            menuBtn.innerHTML = `<span>☰</span> <span>${meta.menu}</span>`;
+        }
+
+        // VVIP Cert Modal labels
+        const modal = document.getElementById('v21CertModal');
+        if (modal) {
+            const h3 = modal.querySelector('h3');
+            if (h3) h3.textContent = meta.certTitle;
+            const isBack = !!window.__v74CertShowingBack;
+            const badge = document.getElementById('v74CertSideBadge');
+            if (badge) badge.textContent = isBack ? meta.back : meta.front;
+            const flipBtn = document.getElementById('v74CertFlipBtn');
+            if (flipBtn) flipBtn.textContent = isBack ? meta.flipToFront : meta.flipToBack;
+            const dlFront = modal.querySelector('button[onclick*="downloadV21CertPng"]');
+            if (dlFront) dlFront.textContent = meta.dlFront;
+            const dlBack = document.getElementById('v74CertBackDlBtn');
+            if (dlBack) dlBack.textContent = meta.dlBack;
+            const sendBtn = document.getElementById('v21CertEmailSendBtn');
+            if (sendBtn && !sendBtn.disabled) sendBtn.textContent = meta.sendBtn;
+            const emailInp = document.getElementById('v21CertEmailInput');
+            if (emailInp) emailInp.placeholder = meta.emailPh;
+            const vaultBtn = modal.querySelector('button[onclick*="openV21VaultModal"]');
+            if (vaultBtn) vaultBtn.textContent = meta.vaultBtn;
+        }
+
+        // Highlight active option
+        const grid = document.getElementById('v74LangGrid');
+        if (grid) {
+            grid.querySelectorAll('.v67-lang-opt').forEach((btn) => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-lang') === meta.code);
+            });
+        }
+
+        // Delegate to v72 core language handler for intro engraving/sentences
+        const baseCode = meta.code.split('-')[0];
+        if (typeof window.__v74OrigV72Select === 'function') {
+            try { window.__v74OrigV72Select(baseCode); } catch (_) {}
+            // Re-stamp exact native label for regional variants (zh-Hans, zh-Hant, pt-BR, es-MX, etc.)
+            if (trig) {
+                trig.innerHTML = `<span aria-hidden="true">🌐</span><span>${meta.label}</span><span class="v67-caret" aria-hidden="true">▾</span>`;
+            }
+            if (writeBtn) writeBtn.textContent = `✉️ ${meta.write}`;
+        }
+        return meta;
+    }
+
+    function upgradeLangMenuTo38() {
+        const menu = document.getElementById('v67LangMenu');
+        if (!menu || menu.getAttribute('data-v74-upgraded') === '1') return;
+        menu.setAttribute('data-v74-upgraded', '1');
+        menu.innerHTML = '';
+
+        // Search wrapper
+        const sWrap = document.createElement('div');
+        sWrap.id = 'v74LangSearchWrap';
+        const sInp = document.createElement('input');
+        sInp.id = 'v74LangSearchInput';
+        sInp.type = 'search';
+        sInp.placeholder = '🔍 Search language / 언어 검색 (38)';
+        sInp.setAttribute('aria-label', 'Search native language');
+        sWrap.appendChild(sInp);
+        menu.appendChild(sWrap);
+
+        // Scrollable 3-column grid
+        const grid = document.createElement('div');
+        grid.id = 'v74LangGrid';
+        menu.appendChild(grid);
+
+        // Count footer
+        const countMeta = document.createElement('div');
+        countMeta.id = 'v74LangCountMeta';
+        countMeta.textContent = `${V74_LANGS.length} languages`;
+        menu.appendChild(countMeta);
+
+        function renderList(filterText) {
+            const q = String(filterText || '').trim().toLowerCase();
+            const items = q
+                ? V74_LANGS.filter(l => l.label.toLowerCase().includes(q) || l.code.toLowerCase().includes(q))
+                : V74_LANGS;
+            grid.innerHTML = '';
+            const cur = window.__v74ActiveLang || 'ko';
+            items.forEach((l) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'v67-lang-opt' + (l.code === cur ? ' is-active' : '');
+                btn.setAttribute('data-lang', l.code);
+                btn.setAttribute('role', 'option');
+                btn.textContent = l.label;
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    applyV74UiLanguage(l.code);
+                    menu.classList.remove('is-open');
+                    const trig = document.getElementById('v67LangTrigger');
+                    if (trig) trig.setAttribute('aria-expanded', 'false');
+                });
+                grid.appendChild(btn);
+            });
+            countMeta.textContent = q ? `${items.length} / ${V74_LANGS.length}` : `${V74_LANGS.length} languages`;
+        }
+
+        sInp.addEventListener('input', () => renderList(sInp.value));
+        sInp.addEventListener('click', (e) => e.stopPropagation());
+        renderList('');
+
+        // Intercept global language selector
+        if (typeof window.v72SelectLanguage === 'function' && !window.__v74OrigV72Select) {
+            window.__v74OrigV72Select = window.v72SelectLanguage;
+        }
+        window.v74SelectLanguage = applyV74UiLanguage;
+        window.v72SelectLanguage = applyV74UiLanguage;
+        window.v67SelectLanguage = applyV74UiLanguage;
+    }
+
+    function initV74Extra() {
+        upgradeLangMenuTo38();
+        let saved = 'ko';
+        try { saved = localStorage.getItem('wpu_lang') || navigator.language || 'ko'; } catch (_) {}
+        applyV74UiLanguage(saved);
+        // Ensure cert modal backdrop stays crystal clear on open
+        const modal = document.getElementById('v21CertModal');
+        if (modal) {
+            modal.style.setProperty('background', 'rgba(4, 9, 20, 0.14)', 'important');
+            modal.style.setProperty('backdrop-filter', 'none', 'important');
+            modal.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+        }
+        window.__v74ExtraReady = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV74Extra);
+    } else {
+        initV74Extra();
+    }
+})();
+</script>
+
+<style id="v74EndToEndI18nCss">
+/* Keep #v67LangTrigger accessible across EVERY single screen from start to finish */
+#v67LangTrigger {
+    position: fixed !important;
+    z-index: 100065 !important;
+    pointer-events: auto !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+#v67LangMenu.is-open {
+    z-index: 100075 !important;
+    pointer-events: auto !important;
+}
+</style>
+<script id="v74EndToEndI18nScript">
+(function() {
+    'use strict';
+
+    // Core end-to-end UI phrase dictionary for live translation across Stages 1-4, Vault, Golden Book, Modals & Toasts
+    const E2E_DICT = {
+        en: {
+            '이전': 'Back', '다음': 'Next', '취소': 'Cancel', '닫기': 'Close', '저장': 'Save', '삭제': 'Delete',
+            '외부': 'Exterior', '실내': 'Interior', '금고': 'Vault', '황금책': 'Golden Book',
+            '금고 열기': 'Unlock Vault', '처음 설정': 'First Setup', '비밀번호 잊음 · 이메일 재설정': 'Forgot Password · Reset via Email',
+            '보내고 결제하기': 'Send & Pay', '소망 엽서 쓰기': 'Write Wish Postcard',
+            '도착 인증 카드': 'Arrival Certificate', '내 금고에서 보기': 'Open My Vault',
+            '목차': 'Index', '이메일 발송': 'Send Email', '발송 완료': 'Sent', '발송 중...': 'Sending...',
+            '안전히 도착 · 영원히 보관': 'Arrived Safely · Stored Forever'
+        },
+        ja: {
+            '이전': '戻る', '다음': '次へ', '취소': 'キャンセル', '닫기': '閉じる', '저장': '保存', '삭제': '削除',
+            '외부': '外部', '실내': '室内', '금고': '金庫', '황금책': '黄金の本',
+            '금고 열기': '金庫を開く', '처음 설정': '初回設定', '비밀번호 잊음 · 이메일 재설정': 'パスワード再設定',
+            '보내고 결제하기': '送信して決済', '소망 엽서 쓰기': '願いのはがきを書く',
+            '도착 인증 카드': '到着認証カード', '내 금고에서 보기': '金庫で見る',
+            '목차': '目次', '이메일 발송': 'メール送信', '발송 완료': '送信完了', '발송 중...': '送信中...',
+            '안전히 도착 · 영원히 보관': '安全に到着・永遠に保管'
+        },
+        zh: {
+            '이전': '上一步', '다음': '下一步', '취소': '取消', '닫기': '关闭', '저장': '保存', '삭제': '删除',
+            '외부': '外部', '실내': '室内', '금고': '金库', '황금책': '黄金之书',
+            '금고 열기': '打开金库', '처음 설정': '首次设置', '비밀번호 잊음 · 이메일 재설정': '忘记密码 · 邮件重置',
+            '보내고 결제하기': '发送并支付', '소망 엽서 쓰기': '写心愿明信片',
+            '도착 인증 카드': '到达认证卡', '내 금고에서 보기': '打开我的金库',
+            '목차': '目录', '이메일 발송': '发送邮件', '발송 완료': '已发送', '발송 중...': '发送中...',
+            '안전히 도착 · 영원히 보관': '安全到达 · 永久保存'
+        },
+        fr: {
+            '이전': 'Précédent', '다음': 'Suivant', '취소': 'Annuler', '닫기': 'Fermer', '저장': 'Enregistrer', '삭제': 'Supprimer',
+            '외부': 'Extérieur', '실내': 'Intérieur', '금고': 'Coffre', '황금책': 'Livre d’or',
+            '금고 열기': 'Ouvrir le coffre', '처음 설정': 'Configuration', '보내고 결제하기': 'Envoyer & Payer',
+            '이메일 발송': 'Envoyer', '발송 완료': 'Envoyé', '발송 중...': 'Envoi...'
+        },
+        de: {
+            '이전': 'Zurück', '다음': 'Weiter', '취소': 'Abbrechen', '닫기': 'Schließen', '저장': 'Speichern', '삭제': 'Löschen',
+            '외부': 'Außen', '실내': 'Innen', '금고': 'Tresor', '황금책': 'Goldenes Buch',
+            '금고 열기': 'Tresor öffnen', '처음 설정': 'Ersteinrichtung', '보내고 결제하기': 'Senden & Bezahlen',
+            '이메일 발송': 'Senden', '발송 완료': 'Gesendet', '발송 중...': 'Wird gesendet...'
+        },
+        es: {
+            '이전': 'Atrás', '다음': 'Siguiente', '취소': 'Cancelar', '닫기': 'Cerrar', '저장': 'Guardar', '삭제': 'Eliminar',
+            '외부': 'Exterior', '실내': 'Interior', '금고': 'Bóveda', '황금책': 'Libro Dorado',
+            '금고 열기': 'Abrir bóveda', '처음 설정': 'Configurar', '보내고 결제하기': 'Enviar y Pagar',
+            '이메일 발송': 'Enviar', '발송 완료': 'Enviado', '발송 중...': 'Enviando...'
+        },
+        pt: {
+            '이전': 'Voltar', '다음': 'Próximo', '취소': 'Cancelar', '닫기': 'Fechar', '저장': 'Salvar', '삭제': 'Excluir',
+            '외부': 'Exterior', '실내': 'Interior', '금고': 'Cofre', '황금책': 'Livro Dourado',
+            '금고 열기': 'Abrir cofre', '처음 설정': 'Configurar', '보내고 결제하기': 'Enviar e Pagar',
+            '이메일 발송': 'Enviar', '발송 완료': 'Enviado', '발송 중...': 'Enviando...'
+        },
+        ru: {
+            '이전': 'Назад', '다음': 'Далее', '취소': 'Отмена', '닫기': 'Закрыть', '저장': 'Сохранить', '삭제': 'Удалить',
+            '외부': 'Снаружи', '실내': 'Внутри', '금고': 'Сейф', '황금책': 'Золотая книга',
+            '금고 열기': 'Открыть сейф', '처음 설정': 'Настройка', '보내고 결제하기': 'Отправить и оплатить',
+            '이메일 발송': 'Отправить', '발송 완료': 'Отправлено', '발송 중...': 'Отправка...'
+        },
+        ar: {
+            '이전': 'السابق', '다음': 'التالي', '취소': 'إلغاء', '닫기': 'إغلاق', '저장': 'حفظ', '삭제': 'حذف',
+            '외부': 'الخارج', '실내': 'الداخل', '금고': 'الخزنة', '황금책': 'الكتاب الذهبي',
+            '금고 열기': 'فتح الخزنة', '처음 설정': 'الإعداد الأول', '보내고 결제하기': 'إرسال ودفع',
+            '이메일 발송': 'إرسال', '발송 완료': 'تم الإرسال', '발송 중...': 'جارٍ الإرسال...'
+        },
+        vi: {
+            '이전': 'Quay lại', '다음': 'Tiếp theo', '취소': 'Hủy', '닫기': 'Đóng', '저장': 'Lưu', '삭제': 'Xóa',
+            '외부': 'Bên ngoài', '실내': 'Bên trong', '금고': 'Kho', '황금책': 'Sách Vàng',
+            '금고 열기': 'Mở kho', '처음 설정': 'Thiết lập', '보내고 결제하기': 'Gửi & Thanh toán',
+            '이메일 발송': 'Gửi email', '발송 완료': 'Đã gửi', '발송 중...': 'Đang gửi...'
+        },
+        th: {
+            '이전': 'ย้อนกลับ', '다음': 'ถัดไป', '취소': 'ยกเลิก', '닫기': 'ปิด', '저장': 'บันทึก', '삭제': 'ลบ',
+            '외부': 'ภายนอก', '실내': 'ภายใน', '금고': 'ตู้นิรภัย', '황금책': 'หนังสือทองคำ',
+            '금고 열기': 'เปิดตู้นิรภัย', '처음 설정': 'ตั้งค่า', '보내고 결제하기': 'ส่งและชำระเงิน',
+            '이메일 발송': 'ส่งอีเมล', '발송 완료': 'ส่งแล้ว', '발송 중...': 'กำลังส่ง...'
+        },
+        id: {
+            '이전': 'Kembali', '다음': 'Lanjut', '취소': 'Batal', '닫기': 'Tutup', '저장': 'Simpan', '삭제': 'Hapus',
+            '외부': 'Eksterior', '실내': 'Interior', '금고': 'Brankas', '황금책': 'Buku Emas',
+            '금고 열기': 'Buka Brankas', '처음 설정': 'Pengaturan', '보내고 결제하기': 'Kirim & Bayar',
+            '이메일 발송': 'Kirim', '발송 완료': 'Terkirim', '발송 중...': 'Mengirim...'
+        },
+        hi: {
+            '이전': 'पिछला', '다음': 'अगला', '취소': 'रद्द करें', '닫기': 'बंद करें', '저장': 'सहेजें', '삭제': 'हटाएं',
+            '외부': 'बाहर', '실내': 'अंदर', '금고': 'वॉल्ट', '황금책': 'स्वर्ण पुस्तक',
+            '금고 열기': 'वॉल्ट खोलें', '처음 설정': 'सेटअप', '보내고 결제하기': 'भेजें और भुगतान करें',
+            '이메일 발송': 'भेजें', '발송 완료': 'भेजा गया', '발송 중...': 'भेजा जा रहा है...'
+        },
+        tr: {
+            '이전': 'Geri', '다음': 'İleri', '취소': 'İptal', '닫기': 'Kapat', '저장': 'Kaydet', '삭제': 'Sil',
+            '외부': 'Dış', '실내': 'İç', '금고': 'Kasa', '황금책': 'Altın Kitap',
+            '금고 열기': 'Kasayı Aç', '처음 설정': 'İlk Kurulum', '보내고 결제하기': 'Gönder & Öde',
+            '이메일 발송': 'Gönder', '발송 완료': 'Gönderildi', '발송 중...': 'Gönderiliyor...'
+        }
+    };
+
+    const origTextMap = new WeakMap();
+
+    function applyLivePhraseMap(code) {
+        const base = String(code || 'ko').toLowerCase().split('-')[0];
+        const dict = (base === 'ko') ? null : (E2E_DICT[base] || E2E_DICT.en);
+        if (!document.body) return;
+        const targets = document.body.querySelectorAll('button, a, span, label, h2, h3, h4, .v22-dock-btn');
+        targets.forEach((el) => {
+            if (el.closest('#v67LangMenu') || el.closest('#v67LangTrigger')) return;
+            if (el.children.length > 0) return;
+            const cur = (el.textContent || '').trim();
+            if (!cur) return;
+            if (!origTextMap.has(el)) {
+                origTextMap.set(el, cur);
+            }
+            const orig = origTextMap.get(el);
+            if (!dict) {
+                if (el.textContent !== orig) el.textContent = orig;
+                return;
+            }
+            if (dict[orig] && el.textContent !== dict[orig]) {
+                el.textContent = dict[orig];
+            }
+        });
+    }
+
+    // Wrap global selectors so live phrase map runs immediately on every click
+    const prevSelect = window.v74SelectLanguage;
+    if (typeof prevSelect === 'function' && !window.__v74E2eWrapped) {
+        window.__v74E2eWrapped = true;
+        const wrapped = function(code) {
+            const res = prevSelect.apply(this, arguments);
+            applyLivePhraseMap(code);
+            return res;
+        };
+        window.v74SelectLanguage = wrapped;
+        window.v72SelectLanguage = wrapped;
+        window.v67SelectLanguage = wrapped;
+    }
+
+    let obsTimer = 0;
+    function scheduleSweep() {
+        clearTimeout(obsTimer);
+        obsTimer = setTimeout(() => {
+            const lang = window.__v74ActiveLang || 'ko';
+            if (lang && lang !== 'ko') applyLivePhraseMap(lang);
+        }, 120);
+    }
+
+    function initE2e() {
+        const cur = window.__v74ActiveLang || 'ko';
+        applyLivePhraseMap(cur);
+        if (typeof MutationObserver === 'function' && document.body) {
+            const mo = new MutationObserver(scheduleSweep);
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        window.__v74E2eReady = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initE2e);
+    } else {
+        initE2e();
+    }
+})();
+</script>
 </body>
 </html>
