@@ -29080,7 +29080,7 @@ body.v58-admin-freepass #v58AdminFreePassBadge.is-shown {
             planet,
             t: -idx * 0.34,
             speed: 0.0062 + (idx % 3) * 0.0009,
-            tailLen: 0.42 + (idx % 3) * 0.10, // 0.42, 0.52, 0.62 (>= 0.35!)
+            tailLen: 0.61 + (idx % 3) * 0.10, // 0.42, 0.52, 0.62 (>= 0.35!)
             burst: 0,
             cooldown: 0
         }));
@@ -29257,35 +29257,36 @@ body.v58-admin-freepass #v58AdminFreePassBadge.is-shown {
                     b.burst = 1.0;
                 }
                 if (b.burst > 0) {
+                    /* v72: Distance-aware organic glowing burst flare (ZERO + crosshairs, ZERO flat blue ring) */
                     const prog = 1 - b.burst;
-                    const ringR = 14 + prog * 95;
-                    ctx.globalAlpha = b.burst * 0.85;
-                    ctx.strokeStyle = b.planet.accent;
-                    ctx.lineWidth = 2.6 * b.burst + 0.6;
-                    ctx.beginPath();
-                    ctx.arc(target.x, target.y, ringR, 0, Math.PI * 2);
-                    ctx.stroke();
+                    const pname = String((b.planet && b.planet.id) || '').toLowerCase();
+                    const isClose = (pname === 'mars' || pname === 'neptune' || pname === 'saturn');
+                    const distScale = isClose ? 1.38 : 0.62;
+                    const glowR = (20 + prog * 82) * distScale;
 
-                    const fg = ctx.createRadialGradient(target.x, target.y, 0, target.x, target.y, 68 * b.burst + 8);
-                    fg.addColorStop(0, 'rgba(255,255,255,0.98)');
-                    fg.addColorStop(0.32, 'rgba(254,240,138,0.68)');
-                    fg.addColorStop(0.7, 'rgba(56,189,248,0.28)');
-                    fg.addColorStop(1, 'rgba(56,189,248,0)');
-                    ctx.globalAlpha = b.burst;
+                    const fg = ctx.createRadialGradient(target.x, target.y, 0, target.x, target.y, glowR);
+                    fg.addColorStop(0, 'rgba(255,255,255,0.96)');
+                    fg.addColorStop(0.24, isClose ? 'rgba(254,230,138,0.78)' : 'rgba(255,249,219,0.68)');
+                    fg.addColorStop(0.55, isClose ? 'rgba(251,146,60,0.34)' : 'rgba(186,230,253,0.22)');
+                    fg.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.globalAlpha = b.burst * (isClose ? 0.95 : 0.78);
                     ctx.fillStyle = fg;
                     ctx.beginPath();
-                    ctx.arc(target.x, target.y, 68 * b.burst + 8, 0, Math.PI * 2);
+                    ctx.arc(target.x, target.y, glowR, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // Crisp cross starburst lines
-                    const sl = 34 + prog * 52;
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.globalAlpha = b.burst * 0.9;
-                    ctx.lineWidth = 1.6 * b.burst;
-                    ctx.beginPath();
-                    ctx.moveTo(target.x - sl, target.y); ctx.lineTo(target.x + sl, target.y);
-                    ctx.moveTo(target.x, target.y - sl); ctx.lineTo(target.x, target.y + sl);
-                    ctx.stroke();
+                    // Soft radial spark scatter on foreground planets (no crosshair lines!)
+                    if (isClose && b.burst > 0.72 && sparks.length < 180) {
+                        for (let sk = 0; sk < 3; sk++) {
+                            const ang = Math.random() * Math.PI * 2;
+                            const spd = 1.1 + Math.random() * 2.2;
+                            sparks.push({
+                                x: target.x, y: target.y,
+                                vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                                life: 0.95, color: sk === 0 ? '#fef08a' : '#fdba74'
+                            });
+                        }
+                    }
 
                     b.burst = Math.max(0, b.burst - 0.022);
                 }
@@ -32999,6 +33000,591 @@ body.v68-blackhole-active #stage-4 {
         document.addEventListener('DOMContentLoaded', initV71);
     } else {
         initV71();
+    }
+})();
+</script>
+
+<style id="v72MasterCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v72 MASTER POLISH
+ * 1) Intro Golden Book: character-by-character golden engraving + real postcard aura
+ * 2) Stage 1: remove glass tube/cylinder -> realistic postcard + soft golden halo
+ * 3) Vault: ZERO glass enclosures/brackets + grand tall dark-marble/gold lectern
+ * 4) Persistent global "소망 엽서 쓰기" quick-action button (bottom-center)
+ * 5) 18-language compact 2-column scrollable frosted picker in #v67LangMenu
+ * 6) Subtle realistic circular twinkling stars & enhanced planet depth
+ * ===================================================================== */
+
+/* --- 1. Intro center: hide flat wavy SVG lines; show real golden engraved text + postcard aura --- */
+#v65BrushCalligraphyLayer svg.v65-book-ink-svg .v65-ink-stroke {
+    display: none !important;
+    opacity: 0 !important;
+}
+#v72BookEngraveText {
+    position: absolute !important;
+    left: 16% !important;
+    right: 16% !important;
+    top: 43% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10% !important;
+    pointer-events: none !important;
+    z-index: 8 !important;
+    font-family: 'Noto Serif KR', 'Georgia', serif !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    line-height: 1.45 !important;
+    color: #fff3b0 !important;
+    text-shadow: 0 0 6px rgba(251, 191, 36, 0.95), 0 0 12px rgba(217, 119, 6, 0.72), 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+    letter-spacing: 0.01em !important;
+}
+#v72BookEngraveText .v72-page-col {
+    transform: perspective(180px) rotateX(22deg) !important;
+    min-height: 40px !important;
+    word-break: keep-all !important;
+}
+#v72BookEngraveText .v72-page-col.left {
+    transform: perspective(180px) rotateX(22deg) rotateZ(-6deg) !important;
+    text-align: left !important;
+}
+#v72BookEngraveText .v72-page-col.right {
+    transform: perspective(180px) rotateX(22deg) rotateZ(5deg) !important;
+    text-align: left !important;
+}
+
+/* Realistic wish postcard floating gently with radiant aura inside intro circle */
+#v72IntroPostcardAura {
+    position: absolute !important;
+    left: 50% !important;
+    top: 17% !important;
+    transform: translateX(-50%) !important;
+    width: 68px !important;
+    height: 44px !important;
+    border-radius: 5px !important;
+    background: linear-gradient(145deg, #fffdf5 0%, #fef3c7 62%, #f5e2b0 100%) !important;
+    border: 1.5px solid rgba(217, 119, 6, 0.78) !important;
+    box-shadow:
+        0 0 22px rgba(253, 224, 71, 0.75),
+        0 0 46px rgba(56, 189, 248, 0.38),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.72) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 9 !important;
+    pointer-events: none !important;
+    animation: v72CardFloat 4.2s ease-in-out infinite !important;
+}
+#v72IntroPostcardAura::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 4px !important;
+    border: 0.8px solid rgba(180, 120, 24, 0.45) !important;
+    border-radius: 2px !important;
+}
+#v72IntroPostcardAura .v72-wax {
+    width: 11px !important;
+    height: 11px !important;
+    border-radius: 9999px !important;
+    background: radial-gradient(circle at 35% 35%, #fef08a, #d97706 65%, #78350f) !important;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.85) !important;
+    margin-bottom: 2px !important;
+}
+#v72IntroPostcardAura .v72-pc-brand {
+    font-size: 5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.14em !important;
+    color: #92400e !important;
+}
+@keyframes v72CardFloat {
+    0%, 100% { transform: translateX(-50%) translateY(0px) rotate(-1deg); }
+    50%      { transform: translateX(-50%) translateY(-5px) rotate(1deg); }
+}
+
+/* Enhance photorealistic planet contrast & depth subtly */
+#v59SpaceBackdropImg {
+    filter: contrast(1.09) saturate(1.14) brightness(1.02) !important;
+}
+
+/* Soft circular twinkling stars overlay (no 4-point + crosses!) */
+#v72SoftStarsCanvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 99978 !important;
+    pointer-events: none !important;
+}
+body.v61-entered-stage1 #v72SoftStarsCanvas {
+    display: none !important;
+}
+
+/* --- 2. Stage 1 right side: REMOVE vertical glass tube/cylinder -> actual postcard + golden halo --- */
+#v18FilmStage .v18-shelf-glow {
+    background: radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.52) 0%, rgba(245, 158, 11, 0.24) 40%, rgba(0, 0, 0, 0) 74%) !important;
+    border: 0 !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#v18FilmStage .v18-shelf-glow::before,
+#v18FilmStage .v18-shelf-glow::after {
+    display: none !important;
+    content: none !important;
+}
+#v18FilmStage .v18-shelf-card {
+    background: linear-gradient(155deg, #fffdf5 0%, #fef3c7 62%, #f3dfb0 100%) !important;
+    border: 1.5px solid rgba(217, 119, 6, 0.78) !important;
+    border-radius: 8px !important;
+    box-shadow:
+        0 0 28px rgba(253, 224, 71, 0.65),
+        0 0 56px rgba(245, 158, 11, 0.32),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.7),
+        0 10px 24px rgba(0, 0, 0, 0.42) !important;
+    color: #78350f !important;
+}
+
+/* --- 3. Vault museum: ZERO glass boxes/brackets + grand tall dark-marble/gold lectern --- */
+.v62-sealed-tag,
+#v62SealedTag,
+.v62-glass-bracket,
+.v62-corner-bracket {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+#v62VaultMuseumStage .v62-side-case,
+.v62-side-case {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#v62VaultMuseumStage .v62-side-case::before,
+#v62VaultMuseumStage .v62-side-case::after,
+.v62-side-case::before,
+.v62-side-case::after {
+    display: none !important;
+    content: none !important;
+}
+/* Grand tall dark-marble-and-burnished-gold lectern pedestal */
+.v62-lectern-pillar {
+    width: 92px !important;
+    min-height: 150px !important;
+    background: linear-gradient(90deg, #0c0e14 0%, #24211b 22%, #6e5320 48%, #24211b 78%, #0a0b10 100%) !important;
+    border-left: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+    border-right: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), inset 0 0 22px rgba(251, 191, 36, 0.18) !important;
+}
+.v62-lectern-base {
+    width: 176px !important;
+    height: 18px !important;
+    background: linear-gradient(180deg, #d4a644 0%, #6e4e16 55%, #1d1710 100%) !important;
+    border: 1px solid rgba(253, 224, 71, 0.65) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 28px rgba(251, 191, 36, 0.25) !important;
+}
+/* Richer open Golden Book on top of lectern (matching illuminated book aesthetic) */
+.v62-book-page {
+    background: linear-gradient(155deg, #fffdf0 0%, #f8e5b2 58%, #e4be73 100%) !important;
+    border: 1px solid rgba(180, 120, 24, 0.55) !important;
+    box-shadow: inset 0 0 24px rgba(146, 64, 14, 0.22), 0 6px 22px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* --- 4. Global Persistent "소망 엽서 쓰기" quick-action button (bottom-center) --- */
+#v72WriteWishBtn {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 16px !important;
+    transform: translateX(-50%) !important;
+    z-index: 100048 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 18px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(253, 224, 71, 0.72) !important;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(253, 224, 71, 0.92)) !important;
+    color: #0f172a !important;
+    font-family: 'Noto Sans KR', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.48), 0 0 20px rgba(251, 191, 36, 0.35) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+#v72WriteWishBtn:hover {
+    transform: translateX(-50%) translateY(-1px) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.56), 0 0 26px rgba(253, 224, 71, 0.52) !important;
+}
+body.v68-blackhole-active #v72WriteWishBtn {
+    display: none !important;
+}
+
+/* --- 5. Upgrade #v67LangMenu into sleek compact scrollable 2-column grid for 18 languages --- */
+#v67LangMenu.is-open {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(118px, 1fr)) !important;
+    gap: 4px !important;
+    min-width: 264px !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: 62vh !important;
+    overflow-y: auto !important;
+    padding: 8px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(251, 191, 36, 0.5) transparent !important;
+}
+#v67LangMenu .v67-lang-opt {
+    padding: 6px 8px !important;
+    font-size: 11.5px !important;
+}
+</style>
+
+<script id="v72MasterScript">
+(function() {
+    // 18 Major World Languages (complete UI labels + intro engraving sentences)
+    const V72_LANGS = [
+        { code: 'ko', label: '한국어', write: '소망 엽서 쓰기', engraveL: '간절한 소망을 담아', engraveR: '우주의 황금 책에 새깁니다' },
+        { code: 'en', label: 'English', write: 'Write Wish Postcard', engraveL: 'With a heartfelt wish,', engraveR: 'engraved in the Golden Book' },
+        { code: 'ja', label: '日本語', write: '願いのはがきを書く', engraveL: '切なる願いを込めて', engraveR: '黄金の本に永遠に刻みます' },
+        { code: 'zh', label: '中文', write: '写心愿明信片', engraveL: '怀着真挚的心愿', engraveR: '铭刻在黄金之书中' },
+        { code: 'fr', label: 'Français', write: 'Écrire une carte', engraveL: 'Avec un vœu sincère,', engraveR: 'gravé dans le Livre d’Or' },
+        { code: 'de', label: 'Deutsch', write: 'Wunschkarte schreiben', engraveL: 'Mit einem Herzenswunsch,', engraveR: 'im Goldenen Buch verewigt' },
+        { code: 'it', label: 'Italiano', write: 'Scrivi cartolina', engraveL: 'Con un desiderio sincero,', engraveR: 'inciso nel Libro d’Oro' },
+        { code: 'es', label: 'Español', write: 'Escribir postal', engraveL: 'Con un deseo sincero,', engraveR: 'grabado en el Libro Dorado' },
+        { code: 'es-MX', label: 'Español (México)', write: 'Escribir postal', engraveL: 'Con todo tu corazón,', engraveR: 'en el Libro Dorado eterno' },
+        { code: 'hi', label: 'हिन्दी', write: 'शुभकामना कार्ड लिखें', engraveL: 'सच्ची इच्छा के साथ,', engraveR: 'स्वर्ण पुस्तक में अंकित' },
+        { code: 'ru', label: 'Русский', write: 'Написать открытку', engraveL: 'С искренним желанием,', engraveR: 'в Золотой Книге навечно' },
+        { code: 'pt', label: 'Português', write: 'Escrever postal', engraveL: 'Com um desejo sincero,', engraveR: 'gravado no Livro Dourado' },
+        { code: 'ar', label: 'العربية', write: 'اكتب بطاقة أمنية', engraveL: 'بأمنية صادقة،', engraveR: 'منقوشة في الكتاب الذهبي' },
+        { code: 'id', label: 'Bahasa Indonesia', write: 'Tulis Kartu Harapan', engraveL: 'Dengan harapan tulus,', engraveR: 'terukir di Buku Emas' },
+        { code: 'vi', label: 'Tiếng Việt', write: 'Viết thiệp ước nguyện', engraveL: 'Gửi trọn điều ước,', engraveR: 'khắc trong Sách Vàng' },
+        { code: 'th', label: 'ไทย', write: 'เขียนโปสการ์ดคำอธิษฐาน', engraveL: 'ด้วยคำอธิษฐานจากใจ,', engraveR: 'จารึกในหนังสือทองคำ' },
+        { code: 'tr', label: 'Türkçe', write: 'Dilek Kartı Yaz', engraveL: 'İçten bir dilekle,', engraveR: 'Altın Kitap’ta saklanır' },
+        { code: 'pl', label: 'Polski', write: 'Napisz kartkę życzeń', engraveL: 'Z serdecznym życzeniem,', engraveR: 'zapisane w Złotej Księdze' }
+    ];
+    window.__v72Langs = V72_LANGS;
+
+    let activeLang = 'ko';
+    let engraveTimer = null;
+    let engravePos = 0;
+
+    function getLangObj(code) {
+        return V72_LANGS.find(l => l.code === code) || V72_LANGS[0];
+    }
+
+    function detectLang() {
+        try {
+            const s = (localStorage.getItem('wpu_lang') || localStorage.getItem('lang') || '').trim();
+            if (V72_LANGS.some(l => l.code === s)) return s;
+        } catch (_) {}
+        return 'ko';
+    }
+
+    // --- 1. Realistic circular twinkling stars canvas (ZERO 4-point + crosses!) ---
+    function mountSoftStars() {
+        if (document.getElementById('v72SoftStarsCanvas')) return;
+        const c = document.createElement('canvas');
+        c.id = 'v72SoftStarsCanvas';
+        c.setAttribute('aria-hidden', 'true');
+        if (document.body) document.body.appendChild(c);
+        const ctx = c.getContext && c.getContext('2d');
+        if (!ctx) return;
+
+        const stars = [];
+        for (let i = 0; i < 65; i++) {
+            stars.push({
+                x: Math.random(),
+                y: Math.random(),
+                r: 0.7 + Math.random() * 1.9,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.0009 + Math.random() * 0.0018,
+                color: i % 5 === 0 ? '#fef3c7' : (i % 4 === 0 ? '#bae6fd' : '#ffffff')
+            });
+        }
+        function tick(now) {
+            if (!document.getElementById('v72SoftStarsCanvas')) return;
+            const w = Math.max(320, window.innerWidth || 1280);
+            const h = Math.max(320, window.innerHeight || 720);
+            if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < stars.length; i++) {
+                const st = stars[i];
+                const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(now * st.speed + st.phase));
+                const sx = st.x * w;
+                const sy = st.y * h;
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = st.color;
+                ctx.beginPath();
+                ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick);
+        }
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick);
+    }
+
+    // --- 2. Character-by-character golden engraving on open intro Golden Book + realistic postcard aura ---
+    function mountIntroBookEngraving() {
+        const portal = document.getElementById('v55PortalInner');
+        if (!portal) return;
+
+        if (!document.getElementById('v72IntroPostcardAura')) {
+            const pc = document.createElement('div');
+            pc.id = 'v72IntroPostcardAura';
+            pc.setAttribute('aria-hidden', 'true');
+            pc.innerHTML = '<div class="v72-wax"></div><div class="v72-pc-brand">UNIVERSALEON</div>';
+            portal.appendChild(pc);
+        }
+
+        let box = document.getElementById('v72BookEngraveText');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'v72BookEngraveText';
+            box.setAttribute('aria-hidden', 'true');
+            box.innerHTML = '<div class="v72-page-col left"></div><div class="v72-page-col right"></div>';
+            portal.appendChild(box);
+        }
+        startEngravingLoop();
+    }
+
+    function startEngravingLoop() {
+        if (engraveTimer) clearInterval(engraveTimer);
+        const box = document.getElementById('v72BookEngraveText');
+        if (!box) return;
+        const leftCol = box.querySelector ? box.querySelector('.left') : null;
+        const rightCol = box.querySelector ? box.querySelector('.right') : null;
+        const obj = getLangObj(activeLang);
+        const L = obj.engraveL;
+        const R = obj.engraveR;
+        const total = L.length + R.length;
+        engravePos = 0;
+
+        engraveTimer = setInterval(() => {
+            if (!leftCol || !rightCol) return;
+            engravePos = (engravePos + 1) % (total + 16);
+            const shown = Math.min(engravePos, total);
+            leftCol.textContent = L.slice(0, Math.min(shown, L.length));
+            rightCol.textContent = shown > L.length ? R.slice(0, shown - L.length) : '';
+        }, 95);
+    }
+
+    // --- 3. Persistent global "소망 엽서 쓰기" button ---
+    function openComposerFromAnywhere() {
+        // Close any open overlays cleanly
+        ['v13ArrivalVaultModal', 'v21VaultModal', 'sanctuaryModal', 'v33VaultAuthGate'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                el.classList.remove('is-open');
+            }
+        });
+        if (document.body) {
+            document.body.classList.remove('v48-vault-locked', 'v68-blackhole-active');
+        }
+        if (typeof window.v64ShowStage === 'function') {
+            window.v64ShowStage(2);
+        } else {
+            if (document.body) document.body.classList.add('v61-entered-stage1');
+            for (let n = 1; n <= 4; n++) {
+                const st = document.getElementById('stage-' + n);
+                if (st) st.classList.toggle('hidden', n !== 2);
+            }
+        }
+        window.__v72WriteOpened = true;
+    }
+    window.v72OpenWriteComposer = openComposerFromAnywhere;
+
+    function mountWriteWishButton() {
+        if (document.getElementById('v72WriteWishBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v72WriteWishBtn';
+        btn.innerHTML = '<span aria-hidden="true">✉️</span><span class="v72-write-label">' + getLangObj(activeLang).write + '</span>';
+        btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openComposerFromAnywhere();
+        });
+        if (document.body) document.body.appendChild(btn);
+    }
+
+    function updateWriteBtnLabel() {
+        const btn = document.getElementById('v72WriteWishBtn');
+        if (!btn) return;
+        const lbl = btn.querySelector ? btn.querySelector('.v72-write-label') : null;
+        if (lbl) lbl.textContent = getLangObj(activeLang).write;
+    }
+
+    // --- 4. Upgrade #v67LangMenu to all 18 languages ---
+    function upgradeLangMenuTo18() {
+        const menu = document.getElementById('v67LangMenu');
+        if (!menu) return;
+        menu.innerHTML = '';
+        V72_LANGS.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'v67-lang-opt' + (item.code === activeLang ? ' is-active' : '');
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('data-lang', item.code);
+            btn.setAttribute('aria-checked', item.code === activeLang ? 'true' : 'false');
+            btn.innerHTML = '<span>' + item.label + '</span><span class="v67-lang-check">✓</span>';
+            btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                v72SelectLanguage(item.code);
+            });
+            menu.appendChild(btn);
+        });
+        syncTriggerLabel();
+    }
+
+    function syncTriggerLabel() {
+        const trig = document.getElementById('v67LangTrigger');
+        if (!trig) return;
+        const lbl = trig.querySelector ? trig.querySelector('.v67-active-label') : null;
+        if (lbl) lbl.textContent = getLangObj(activeLang).label;
+        else trig.textContent = '🌐 ' + getLangObj(activeLang).label + ' ▾';
+    }
+
+    function v72SelectLanguage(code) {
+        if (!V72_LANGS.some(l => l.code === code)) return false;
+        activeLang = code;
+        try {
+            localStorage.setItem('wpu_lang', code);
+            localStorage.setItem('lang', code);
+        } catch (_) {}
+        const baseCode = code.split('-')[0];
+        try { if (typeof window.setLanguage === 'function') window.setLanguage(V72_LANGS.some(l => l.code === code) ? baseCode : code); } catch (_) {}
+        try { if (typeof window.v55SetLang === 'function') window.v55SetLang(baseCode); } catch (_) {}
+        try {
+            const curIdx = (window.__v65State && typeof window.__v65State.idx === 'number') ? window.__v65State.idx : 0;
+            if (typeof window.v65SyncPhrase === 'function') window.v65SyncPhrase(curIdx, baseCode, true);
+        } catch (_) {}
+        updateWriteBtnLabel();
+        startEngravingLoop();
+        syncTriggerLabel();
+        const menu = document.getElementById('v67LangMenu');
+        if (menu) {
+            menu.classList.remove('is-open');
+            const opts = menu.querySelectorAll ? menu.querySelectorAll('.v67-lang-opt') : [];
+            for (let i = 0; i < opts.length; i++) {
+                const match = opts[i].getAttribute('data-lang') === code;
+                opts[i].classList.toggle('is-active', match);
+                opts[i].setAttribute('aria-checked', match ? 'true' : 'false');
+            }
+        }
+        window.__v72ActiveLang = code;
+        return true;
+    }
+    window.v72SelectLanguage = v72SelectLanguage;
+    window.v67SelectLanguage = v72SelectLanguage;
+
+    // --- 5. Two Strict Non-Crossing Navigation Zones for ← / → Arrows ---
+    // Zone 1 (Pre-payment):  intro <-> stage-1 <-> stage-2 <-> stage-3 <-> stage-4
+    // Zone 2 (Post-payment): outdoor <-> indoor <-> vault-door <-> vault-interior <-> golden-book
+    const ZONE1 = ['intro', 'stage-1', 'stage-2', 'stage-3', 'stage-4'];
+    const ZONE2 = ['outdoor', 'indoor', 'vault-door', 'vault-interior', 'golden-book'];
+    window.__v72NavState = { zone: 1, step: 'intro' };
+
+    function detectZoneAndStep() {
+        // Zone 2 checks first (if inside post-payment modals)
+        const book = document.getElementById('v13ArrivalVaultModal');
+        if (book && !book.classList.contains('hidden')) return { zone: 2, step: 'golden-book' };
+        const vault = document.getElementById('v21VaultModal');
+        if (vault && vault.classList.contains('is-open')) return { zone: 2, step: 'vault-interior' };
+        const gate = document.getElementById('v33VaultAuthGate');
+        if (gate && !gate.classList.contains('hidden')) return { zone: 2, step: 'vault-door' };
+        const sanc = document.getElementById('sanctuaryModal');
+        if (sanc && sanc.classList.contains('is-open')) {
+            const indoor = document.getElementById('sanctuaryIndoorView');
+            if (indoor && !indoor.classList.contains('hidden')) return { zone: 2, step: 'indoor' };
+            return { zone: 2, step: 'outdoor' };
+        }
+        // Otherwise Zone 1 (Pre-payment)
+        if (!(document.body && document.body.classList.contains('v61-entered-stage1'))) {
+            return { zone: 1, step: 'intro' };
+        }
+        for (let n = 4; n >= 1; n--) {
+            const st = document.getElementById('stage-' + n);
+            if (st && !st.classList.contains('hidden')) return { zone: 1, step: 'stage-' + n };
+        }
+        return { zone: 1, step: 'stage-1' };
+    }
+
+    function navigateZone1(step) {
+        if (step === 'intro') {
+            if (typeof window.v64ShowStartScreen === 'function') window.v64ShowStartScreen();
+            else if (document.body) document.body.classList.remove('v61-entered-stage1');
+        } else {
+            const num = Number(step.replace('stage-', '')) || 1;
+            if (typeof window.v64ShowStage === 'function') window.v64ShowStage(num);
+            else {
+                if (document.body) document.body.classList.add('v61-entered-stage1');
+                for (let n = 1; n <= 4; n++) {
+                    const st = document.getElementById('stage-' + n);
+                    if (st) st.classList.toggle('hidden', n !== num);
+                }
+            }
+        }
+        window.__v72NavState = { zone: 1, step };
+    }
+
+    function navigateZone2(step) {
+        const book = document.getElementById('v13ArrivalVaultModal');
+        const vault = document.getElementById('v21VaultModal');
+        const gate = document.getElementById('v33VaultAuthGate');
+        const sanc = document.getElementById('sanctuaryModal');
+        const outdoor = document.getElementById('sanctuaryOutdoorView');
+        const indoor = document.getElementById('sanctuaryIndoorView');
+
+        if (book) book.classList.toggle('hidden', step !== 'golden-book');
+        if (vault) vault.classList.toggle('is-open', step === 'vault-interior');
+        if (gate) gate.classList.toggle('hidden', step !== 'vault-door');
+        if (sanc) sanc.classList.toggle('is-open', step === 'outdoor' || step === 'indoor');
+        if (outdoor) outdoor.classList.toggle('hidden', step !== 'outdoor');
+        if (indoor) indoor.classList.toggle('hidden', step !== 'indoor');
+
+        window.__v72NavState = { zone: 2, step };
+    }
+
+    function v72Nav(delta) {
+        const cur = detectZoneAndStep();
+        if (cur.zone === 1) {
+            const i = ZONE1.indexOf(cur.step);
+            const next = Math.max(0, Math.min(ZONE1.length - 1, i + delta));
+            navigateZone1(ZONE1[next]);
+        } else {
+            // STRICTLY stays inside Zone 2 (NEVER crosses back into Zone 1 via arrows!)
+            const i = ZONE2.indexOf(cur.step);
+            const next = Math.max(0, Math.min(ZONE2.length - 1, i + delta));
+            navigateZone2(ZONE2[next]);
+        }
+        return window.__v72NavState;
+    }
+
+    window.v50NavBack = () => v72Nav(-1);
+    window.v50NavForward = () => v72Nav(1);
+    window.v72NavBack = window.v50NavBack;
+    window.v72NavForward = window.v50NavForward;
+
+    function initV72() {
+        activeLang = detectLang();
+        mountSoftStars();
+        mountIntroBookEngraving();
+        mountWriteWishButton();
+        upgradeLangMenuTo18();
+        window.__v72Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV72);
+    } else {
+        initV72();
     }
 })();
 </script>
