@@ -79,7 +79,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const { email, seqNo, orderId, title, destination, arrivedAt, pngBase64 } = body;
+  const { email, seqNo, orderId, title, destination, arrivedAt, pngBase64, pngBackBase64, message, sender, recipient, lang } = body;
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return res.status(400).json({ error: 'Valid email address is required' });
@@ -141,27 +141,60 @@ export default async function handler(req, res) {
     const safeDest = String(destination || '달 · 고요의 바다 기지').slice(0, 120);
     const safeDate = String(arrivedAt || new Date().toISOString().slice(0, 10)).slice(0, 32);
 
+    const EMAIL_I18N = {
+      ko: { subj: '소망 도착 인증 카드', h2: '소망이 안전히 도착하여 보관되었습니다', seq: '순번호', title: '제목', dest: '목적지', date: '도착일', msg: '소망 내용', footer: '안전히 도착 · 영원히 보관 · 개인 금고는 본인 및 승인된 관리자만 열람 가능합니다.' },
+      en: { subj: 'Wish Arrival Certificate', h2: 'Your wish has arrived safely and is stored forever', seq: 'Serial No.', title: 'Title', dest: 'Destination', date: 'Arrival Date', msg: 'Wish Message', footer: 'Arrived safely · Preserved forever · Private personal vault.' },
+      ja: { subj: '願い到着認証カード', h2: 'あなたの願いは安全に到着し、永久に保管されました', seq: '番号', title: 'タイトル', dest: '目的地', date: '到着日', msg: '願いの内容', footer: '安全に到着・永遠に保管・個人金庫' },
+      zh: { subj: '心愿到达认证卡', h2: '您的心愿已安全到达并永久保存', seq: '编号', title: '标题', dest: '目的地', date: '到达日期', msg: '心愿内容', footer: '安全到达 · 永久保存 · 个人金库' },
+      fr: { subj: 'Certificat d’arrivée de vœu', h2: 'Votre vœu est bien arrivé et conservé pour toujours', seq: 'N°', title: 'Titre', dest: 'Destination', date: 'Date', msg: 'Vœu', footer: 'Arrivé en sécurité · Coffre personnel privé' },
+      de: { subj: 'Wunsch-Ankunftszertifikat', h2: 'Ihr Wunsch ist sicher angekommen und dauerhaft gespeichert', seq: 'Nr.', title: 'Titel', dest: 'Ziel', date: 'Ankunftsdatum', msg: 'Wunschtext', footer: 'Sicher angekommen · Privater Tresor' },
+      es: { subj: 'Certificado de llegada de deseo', h2: 'Tu deseo ha llegado a salvo y está guardado para siempre', seq: 'N.º', title: 'Título', dest: 'Destino', date: 'Fecha', msg: 'Mensaje', footer: 'Llegó a salvo · Bóveda personal privada' },
+      pt: { subj: 'Certificado de chegada de desejo', h2: 'Seu desejo chegou com segurança e está guardado para sempre', seq: 'Nº', title: 'Título', dest: 'Destino', date: 'Data', msg: 'Mensagem', footer: 'Chegou com segurança · Cofre pessoal privado' },
+      it: { subj: 'Certificato di arrivo del desiderio', h2: 'Il tuo desiderio è arrivato sano e salvo ed è custodito per sempre', seq: 'N.', title: 'Titolo', dest: 'Destinazione', date: 'Data', msg: 'Desiderio', footer: 'Arrivato al sicuro · Caveau personale privato' },
+      ru: { subj: 'Сертификат доставки желания', h2: 'Ваше желание успешно доставлено и сохранено навсегда', seq: '№', title: 'Название', dest: 'Пункт назначения', date: 'Дата', msg: 'Текст желания', footer: 'Доставлено безопасно · Личный сейф' },
+      ar: { subj: 'شهادة وصول الأمنية', h2: 'وصلت أمنيتك بأمان وحُفظت إلى الأبد', seq: 'الرقم', title: 'العنوان', dest: 'الوجهة', date: 'تاريخ الوصول', msg: 'نص الأمنية', footer: 'وصلت بأمان · خزنة شخصية خاصة' },
+      vi: { subj: 'Chứng nhận điều ước đã đến', h2: 'Điều ước của bạn đã đến an toàn và được lưu giữ mãi mãi', seq: 'Số', title: 'Tiêu đề', dest: 'Điểm đến', date: 'Ngày đến', msg: 'Nội dung', footer: 'Đến an toàn · Kho cá nhân riêng tư' },
+      th: { subj: 'บัตรรับรองคำอธิษฐานถึงที่หมาย', h2: 'คำอธิษฐานของคุณเดินทางถึงอย่างปลอดภัยและถูกเก็บรักษาไว้ตลอดไป', seq: 'หมายเลข', title: 'หัวข้อ', dest: 'จุดหมาย', date: 'วันที่ถึง', msg: 'ข้อความคำอธิษฐาน', footer: 'ถึงอย่างปลอดภัย · ตู้นิรภัยส่วนตัว' },
+      id: { subj: 'Sertifikat Kedatangan Harapan', h2: 'Harapan Anda telah tiba dengan aman dan tersimpan selamanya', seq: 'No.', title: 'Judul', dest: 'Tujuan', date: 'Tanggal Tiba', msg: 'Isi Harapan', footer: 'Tiba dengan aman · Brankas pribadi' },
+      hi: { subj: 'इच्छा आगमन प्रमाणपत्र', h2: 'आपकी इच्छा सुरक्षित रूप से पहुँचकर सदा के लिए सुरक्षित है', seq: 'क्रमांक', title: 'शीर्षक', dest: 'गंतव्य', date: 'आगमन तिथि', msg: 'इच्छा संदेश', footer: 'सुरक्षित रूप से पहुँचा · निजी वॉल्ट' },
+      tr: { subj: 'Dilek Varış Sertifikası', h2: 'Dileğiniz güvenle ulaştı ve sonsuza dek saklandı', seq: 'No', title: 'Başlık', dest: 'Hedef', date: 'Varış Tarihi', msg: 'Dilek Metni', footer: 'Güvenle ulaştı · Özel kişisel kasa' }
+    };
+    const langBase = String(lang || 'ko').toLowerCase().split('-')[0];
+    const tr = EMAIL_I18N[langBase] || EMAIL_I18N.en;
+    const safeMsg = String(message || '').replace(/[<>]/g, '').slice(0, 1200);
     const payload = {
       from: fromEmail,
       to: [normalizedEmail],
-      subject: `[WISH-POSTCARD] 소망 도착 인증 카드 ${safeSeq} · ${safeTitle}`,
+      subject: `[WISH-POSTCARD] ${tr.subj} ${safeSeq} · ${safeTitle}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; background:#090d1e; color:#fef3c7; padding:28px; border-radius:16px; max-width:520px; margin:0 auto; border:1px solid #f59e0b55;">
           <div style="font-size:11px; letter-spacing:2px; color:#fbbf24; font-weight:700;">WISH-POSTCARD UNIVERSALEON</div>
-          <h2 style="margin:8px 0 14px; font-size:20px; color:#fffbeb;">소망이 안전히 도착하여 보관되었습니다</h2>
-          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>순번호:</strong> ${safeSeq}</p>
-          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>제목:</strong> ${safeTitle}</p>
-          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>목적지:</strong> ${safeDest}</p>
-          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>도착일:</strong> ${safeDate}</p>
-          <p style="margin-top:18px; font-size:11px; color:#94a3b8;">안전히 도착 · 영원히 보관 · 개인 금고는 본인 및 승인된 관리자만 열람 가능합니다.</p>
+          <h2 style="margin:8px 0 14px; font-size:20px; color:#fffbeb;">${tr.h2}</h2>
+          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.seq}:</strong> ${safeSeq}</p>
+          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.title}:</strong> ${safeTitle}</p>
+          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.dest}:</strong> ${safeDest}</p>
+          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.date}:</strong> ${safeDate}</p>
+          ${safeMsg ? `<div style="margin-top:14px; padding:12px 14px; border-radius:10px; background:#0f172a; border:1px solid #fbbf2444; font-size:13px; color:#fffbeb; white-space:pre-wrap; line-height:1.55;"><strong>${tr.msg}:</strong><br/>${safeMsg}</div>` : ''}
+          <p style="margin-top:18px; font-size:11px; color:#94a3b8;">${tr.footer}</p>
         </div>`
     };
 
+    const seqSlug = safeSeq.replace(/[^a-zA-Z0-9_-]/g, '') || 'card';
+    const attachments = [];
     if (typeof pngBase64 === 'string' && pngBase64.startsWith('data:image/png;base64,')) {
-      payload.attachments = [{
-        filename: `wish-certificate-${safeSeq.replace(/[^a-zA-Z0-9_-]/g, '') || 'card'}.png`,
+      attachments.push({
+        filename: `wish-certificate-${seqSlug}-front.png`,
         content: pngBase64.replace('data:image/png;base64,', '')
-      }];
+      });
+    }
+    if (typeof pngBackBase64 === 'string' && pngBackBase64.startsWith('data:image/png;base64,')) {
+      attachments.push({
+        filename: `wish-certificate-${seqSlug}-back.png`,
+        content: pngBackBase64.replace('data:image/png;base64,', '')
+      });
+    }
+    if (attachments.length > 0) {
+      payload.attachments = attachments;
     }
 
     const resp = await fetch('https://api.resend.com/emails', {
