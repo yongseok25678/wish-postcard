@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const { email, seqNo, orderId, title, destination, arrivedAt, pngBase64, pngBackBase64, message, sender, recipient, relation, lang } = body;
+  const { email, seqNo, orderId, title, destination, arrivedAt, pngBase64, pngBackBase64, combinedBase64, message, sender, recipient, relation, lang } = body;
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return res.status(400).json({ error: 'Valid email address is required' });
@@ -191,33 +191,49 @@ export default async function handler(req, res) {
 
     const seqSlug = safeSeq.replace(/[^a-zA-Z0-9_-]/g, '') || 'card';
     const attachments = [];
-    const stripPng = (v) => {
-      if (typeof v !== 'string') return '';
-      const raw = v.replace(/^data:image\/png;base64,/i, '').replace(/\s+/g, '');
-      return raw.length > 256 ? raw : '';
+    const parseImg = (v) => {
+      if (typeof v !== 'string') return null;
+      const m = v.match(/^data:image\/(jpeg|jpg|png|webp);base64,/i);
+      const ext = m ? (m[1].toLowerCase() === 'png' ? 'png' : (m[1].toLowerCase() === 'webp' ? 'webp' : 'jpg')) : 'png';
+      const contentType = ext === 'jpg' ? 'image/jpeg' : (ext === 'webp' ? 'image/webp' : 'image/png');
+      const raw = v.replace(/^data:image\/(jpeg|jpg|png|webp);base64,/i, '').replace(/\s+/g, '');
+      return raw.length > 256 ? { content: raw, ext, contentType } : null;
     };
-    const frontContent = stripPng(pngBase64);
-    const backContent = stripPng(pngBackBase64);
-    if (frontContent) {
+    const combinedImg = parseImg(combinedBase64);
+    const frontImg = parseImg(pngBase64);
+    const backImg = parseImg(pngBackBase64);
+    if (combinedImg) {
       attachments.push({
-        filename: `wish-certificate-${seqSlug}-front.png`,
-        content: frontContent
+        filename: `wish-certificate-${seqSlug}-front-and-back.${combinedImg.ext}`,
+        content: combinedImg.content,
+        content_type: combinedImg.contentType
       });
     }
-    if (backContent) {
+    if (frontImg) {
       attachments.push({
-        filename: `wish-certificate-${seqSlug}-back.png`,
-        content: backContent
+        filename: `wish-certificate-${seqSlug}-front.${frontImg.ext}`,
+        content: frontImg.content,
+        content_type: frontImg.contentType
+      });
+    }
+    if (backImg) {
+      attachments.push({
+        filename: `wish-certificate-${seqSlug}-back.${backImg.ext}`,
+        content: backImg.content,
+        content_type: backImg.contentType
       });
     }
     if (attachments.length > 0) {
       payload.attachments = attachments;
     }
-    // Include clear front+back attachment status line in email HTML body
-    if (frontContent && backContent) {
+    // Include clear attachment status line in email HTML body
+    if (combinedImg || (frontImg && backImg)) {
+      const label = combinedImg
+        ? `24K Gold Card: Combined Front+Back Sheet (wish-certificate-${seqSlug}-front-and-back.${combinedImg.ext}) attached.`
+        : `24K Gold Card: Front &amp; Back attached.`;
       payload.html = payload.html.replace(
         `<p style="margin-top:18px; font-size:11px; color:#94a3b8;">${tr.footer}</p>`,
-        `<p style="margin-top:14px; font-size:11.5px; color:#fde68a;">24K Gold Card: Front (wish-certificate-${seqSlug}-front.png) &amp; Back (wish-certificate-${seqSlug}-back.png) attached.</p>
+        `<p style="margin-top:14px; font-size:11.5px; color:#fde68a;">${label}</p>
           <p style="margin-top:10px; font-size:11px; color:#94a3b8;">${tr.footer}</p>`
       );
     }
