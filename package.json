@@ -1,6 +1,6 @@
 {
   "name": "wish-postcard-universaleon",
-  "version": "23.1.0-touch",
+  "version": "74.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,5 +9,5 @@
   "scripts": {
     "check": "node --check api/create-payment.js && node --check api/ipn.js && node --check api/send-certificate.js"
   },
-  "description": "WISH-POSTCARD UNIVERSALEON v23-touch - One-tap screen touch postcard writing, mobile 16px keyboard polish, plus all v23 HD/audio/7-act features"
+  "description": "WISH-POSTCARD UNIVERSALEON v25 - Real Supabase credit ledger, VVIP Sovereign Gold & Diamond ISO ID-1 (1.586:1) certificate card, clear credit guide, plus all v24 features"
 }
