@@ -1,13 +1,13 @@
 {
   "name": "wish-postcard-universaleon",
-  "version": "76.0.0",
+  "version": "77.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "check": "node --check api/create-payment.js && node --check api/ipn.js && node --check api/send-certificate.js"
   },
-  "description": "WISH-POSTCARD UNIVERSALEON v25 - Real Supabase credit ledger, VVIP Sovereign Gold & Diamond ISO ID-1 (1.586:1) certificate card, clear credit guide, plus all v24 features"
+  "description": "WISH-POSTCARD UNIVERSALEON v77 - Fixed v75 24K gold front envelope seal closure, menu drawer clipping, Golden Book opacity, ko/en language revert sync, and Vietnamese email UTF-8"
 }

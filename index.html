@@ -35349,7 +35349,7 @@ body.v61-entered-stage1 #v74PlanetTextureCanvas {
             window.__v74ActiveCertEntry = entry;
             const res = prevShow.apply(this, arguments);
             const frontCanvas = document.getElementById('v21CertCanvas');
-            if (frontCanvas) drawV75CertificateFront(entry, frontCanvas);
+            if (frontCanvas) (window.v75DrawCertFront || drawV75CertificateFront)(entry, frontCanvas);
             const backCanvas = document.getElementById('v74CertBackCanvas');
             if (backCanvas && typeof window.v74DrawCertBack === 'function') {
                 window.v74DrawCertBack(entry, backCanvas);
@@ -35362,7 +35362,7 @@ body.v61-entered-stage1 #v74PlanetTextureCanvas {
     window.downloadV21CertPng = function() {
         const entry = window.__v74ActiveCertEntry || {};
         const frontCanvas = document.getElementById('v21CertCanvas') || document.createElement('canvas');
-        const dataUrl = drawV75CertificateFront(entry, frontCanvas);
+        const dataUrl = (window.v75DrawCertFront || drawV75CertificateFront)(entry, frontCanvas);
         if (!dataUrl) return;
         const seqSlug = String(entry.seqNo || '001').replace(/[^a-zA-Z0-9_-]/g, '') || '001';
         const a = document.createElement('a');
@@ -35389,7 +35389,7 @@ body.v61-entered-stage1 #v74PlanetTextureCanvas {
                             wish: parsed.message || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.wish) || ''
                         });
                         // Unconditionally render BOTH front & back fresh on offscreen 1586x1000 canvases
-                        parsed.pngBase64 = drawV75CertificateFront(entry, document.createElement('canvas'));
+                        parsed.pngBase64 = (window.v75DrawCertFront || drawV75CertificateFront)(entry, document.createElement('canvas'));
                         if (typeof window.v74RenderCertBackPng === 'function') {
                             parsed.pngBackBase64 = window.v74RenderCertBackPng(entry);
                         }
@@ -35856,5 +35856,77 @@ body.v61-entered-stage1 #v74PlanetTextureCanvas {
     }
 })();
 </script>
-</body>
+</bod
+<style id="v77PolishCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v77 POLISH CSS
+ * 1) Prevent horizontal text clipping in right menu drawer (#v53MenuScrollBody)
+ * 2) Clean opaque parchment surface on Golden Book pages (no ghost double-book)
+ * 3) Ensure clear fallback fonts for Indic/Arabic/Thai scripts in #v67LangMenu
+ * ===================================================================== */
+#v53MenuScrollBody {
+    padding-right: 10px !important;
+    box-sizing: border-box !important;
+}
+#v53MenuScrollBody button,
+#v53MenuScrollBody a {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    text-align: left !important;
+    line-height: 1.35 !important;
+}
+#v13ArrivalVaultModal .v13-book-page {
+    background: linear-gradient(155deg, rgba(255, 250, 236, 0.96) 0%, rgba(247, 235, 200, 0.96) 100%) !important;
+    color: #2b1d08 !important;
+}
+#v67LangMenu,
+#v67LangMenu button,
+#v74LangGrid .v67-lang-opt {
+    font-family: "Noto Sans", "Noto Sans KR", "Noto Sans Devanagari", "Noto Sans Arabic", "Noto Sans Bengali", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+</style>
+<script id="v77PolishScript">
+(function() {
+    'use strict';
+    function v77ForceSyncLanguage(code) {
+        const raw = String(code || 'ko').trim();
+        const base = raw.toLowerCase().split('-')[0];
+        try {
+            localStorage.setItem('wpu_lang', raw);
+            localStorage.setItem('lang', base);
+        } catch (_) {}
+        try {
+            if (typeof window.setLanguage === 'function') window.setLanguage(base);
+        } catch (_) {}
+        try {
+            if (typeof window.v55SetLang === 'function') window.v55SetLang(base);
+        } catch (_) {}
+    }
+
+    function installV77LangWrap() {
+        const prev = window.v74SelectLanguage || window.v67SelectLanguage;
+        if (typeof prev !== 'function' || window.__v77LangWrapped) return;
+        window.__v77LangWrapped = true;
+        const wrapped = function(code) {
+            const res = prev.apply(this, arguments);
+            v77ForceSyncLanguage(code);
+            return res;
+        };
+        window.v74SelectLanguage = wrapped;
+        window.v72SelectLanguage = wrapped;
+        window.v67SelectLanguage = wrapped;
+        window.__v77Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', installV77LangWrap);
+    } else {
+        installV77LangWrap();
+    }
+})();
+</script>
+y>
 </html>
