@@ -5739,6 +5739,8 @@ div:has(> div > #step-1-badge) {
 }
 </script>
 <!-- v80-seo-end -->
+<link id="v83MultilingualFonts" rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="v83MultilingualFontsCss" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@500;700&family=Gowun+Batang:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nanum+Pen+Script&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+JP:wght@400;600&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Serif+SC:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
 </head>
 <body class="flex flex-col justify-between min-h-screen">
     <!-- =========================================================================
@@ -6174,12 +6176,23 @@ div:has(> div > #step-1-badge) {
 
                 <div class="flex items-center gap-2 flex-wrap">
                     <select id="visibilitySelect" class="bg-stone-800 text-amber-100 text-xs rounded-lg px-2.5 py-1.5 border border-amber-300/30">
-                        <option value="public">Public (Visible to All)</option>
-                        <option value="private">Private (Only Me)</option>
+                        <option value="public">공개</option>
+                        <option value="private">비공개</option>
+                        <option value="title-only">제목만 공개</option>
                     </select>
                     <select id="fontSelector" onchange="changePostcardFont(this.value)" class="bg-stone-800 text-amber-100 text-xs rounded-lg px-2.5 py-1.5 border border-amber-200/25">
-                        <option value="font-serif-editorial">Editorial Serif</option>
-                        <option value="font-script">Handwritten Script</option>
+                        <option value="font-serif-editorial">클래식 명조 (Noto Serif KR)</option>
+                        <option value="font-gowun-batang">고운 바탕 (Gowun Batang)</option>
+                        <option value="font-script">손글씨 필체 (Nanum Pen)</option>
+                        <option value="font-playfair">Editorial Playfair (EN)</option>
+                        <option value="font-cormorant">Cormorant Garamond (EU)</option>
+                        <option value="font-dancing">Dancing Script (EN)</option>
+                        <option value="font-lora">Lora Literary (RU/EU)</option>
+                        <option value="font-jp-serif">明朝体 (日本語)</option>
+                        <option value="font-sc-serif">思源宋体 (中文)</option>
+                        <option value="font-arabic">Amiri Naskh (العربية)</option>
+                        <option value="font-thai">Noto Serif Thai (ไทย)</option>
+                        <option value="font-devanagari">Devanagari Serif (हिन्दी)</option>
                     </select>
                     <button onclick="flipPostcard()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs font-medium">
                         <i class="fa-solid fa-repeat mr-1"></i><span id="flipBtnText">Flip</span>
@@ -19007,6 +19020,11 @@ div:has(> div > #step-1-badge) {
                         title: v21State.lastCertData?.title || '나의 소망',
                         destination: v21State.lastCertData?.destName || '',
                         arrivedAt: v21State.lastCertData?.arrivedAt || '',
+                        sender: (document.getElementById('senderInput')?.value || v21State.lastCertData?.sender || '').trim(),
+                        recipient: (document.getElementById('v82RecipientInput')?.value || document.getElementById('recipientInput')?.value || v21State.lastCertData?.recipient || '').trim(),
+                        relation: (document.getElementById('v83GiftRelationSelect')?.value === 'custom'
+                            ? (document.getElementById('v83GiftRelationCustom')?.value || '')
+                            : (document.getElementById('v83GiftRelationSelect')?.value || '')).trim(),
                         pngBase64
                     })
                 });
@@ -19031,8 +19049,15 @@ div:has(> div > #step-1-badge) {
                                     window.openV21VaultModal();
                                 }
                             }, 900);
-                        } else {
+                        } else if (data && data.configured === false) {
                             st.textContent = rawMsg || '서버 이메일 설정이 아직 완료되지 않았습니다. PNG 다운로드를 이용해 주세요.';
+                        } else if (resp && resp.status === 413) {
+                            st.textContent = '이메일 첨부 이미지 용량이 너무 큽니다. 잠시 후 다시 시도하시거나 PNG 다운로드를 이용해 주세요.';
+                        } else if (/idempotency/i.test(rawMsg)) {
+                            st.textContent = '동일한 소망 카드가 방금 처리되었습니다. 새 내용을 입력하거나 잠시 후 다시 발송해 주세요.';
+                        } else {
+                            const statusTag = (resp && !resp.ok) ? ` (HTTP ${resp.status})` : '';
+                            st.textContent = rawMsg ? `발송 오류${statusTag}: ${rawMsg}` : `이메일 발송에 실패했습니다${statusTag}. PNG 다운로드를 이용해 주세요.`;
                         }
                     }
                 }
@@ -37495,5 +37520,772 @@ button:active:not(:disabled) {
     }
 })();
 </script>
+
+<style id="v83MasterCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v83
+ * - Remove #v82JourneyBar completely
+ * - 32+ luxury theme dropdown (right-aligned)
+ * - 12+ multilingual font stacks + 제목만 공개 visibility
+ * - Upgraded 선물하기 (관계/채널/금지어 필터/?gift= 수락 화면/FROM·TO)
+ * - 18+ wish inspiration template dropdown (right-aligned)
+ * - Expanded time-capsule revisit selector + 3D Diamond Achievement
+ * ===================================================================== */
+
+/* Item 4: Remove #v82JourneyBar */
+#v82JourneyBar {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Right-aligned sleek selectors matching image_014bca.png */
+#v83ThemeSelect,
+#v83TemplateSelect,
+#v83RevisitSelect,
+#v83GiftRelationSelect,
+#v83GiftRelationCustom {
+    padding: 5px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(212, 175, 55, 0.52);
+    background: rgba(15, 23, 42, 0.90);
+    color: #fef3c7;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+#v83ThemeSelect:focus,
+#v83TemplateSelect:focus,
+#v83RevisitSelect:focus,
+#v83GiftRelationSelect:focus,
+#v83GiftRelationCustom:focus {
+    border-color: rgba(253, 224, 71, 0.92);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+}
+#v83ThemeSelect {
+    margin-left: auto;
+    max-width: 190px;
+}
+#v83TemplateSelect {
+    margin-left: auto;
+    max-width: 210px;
+}
+#v83RevisitSelect {
+    margin-left: auto;
+    max-width: 140px;
+}
+#v83GiftRelationCustom {
+    display: none;
+    max-width: 130px;
+}
+#v83GiftRelationCustom.is-visible {
+    display: inline-block;
+}
+#v83GiftExtrasRow {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: rgba(10, 16, 32, 0.62);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+}
+#v83GiftExtrasRow.is-visible {
+    display: flex;
+}
+#v83GiftFilterWarn {
+    display: none;
+    margin: 6px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(127, 29, 29, 0.85);
+    border: 1px solid rgba(252, 165, 165, 0.65);
+    color: #fee2e2;
+    font-size: 12px;
+    line-height: 1.45;
+}
+#v83GiftFilterWarn.is-visible {
+    display: block;
+}
+
+/* Multilingual font helper classes */
+.font-gowun-batang { font-family: 'Gowun Batang', 'Noto Serif KR', serif !important; }
+.font-playfair { font-family: 'Playfair Display', 'Noto Serif KR', Georgia, serif !important; }
+.font-cormorant { font-family: 'Cormorant Garamond', 'Noto Serif KR', Georgia, serif !important; }
+.font-dancing { font-family: 'Dancing Script', 'Nanum Pen Script', cursive !important; }
+.font-lora { font-family: 'Lora', 'Noto Serif KR', serif !important; }
+.font-jp-serif { font-family: 'Noto Serif JP', 'Noto Serif KR', serif !important; }
+.font-sc-serif { font-family: 'Noto Serif SC', 'Noto Serif KR', serif !important; }
+.font-arabic { font-family: 'Amiri', 'Noto Serif KR', serif !important; direction: rtl; }
+.font-thai { font-family: 'Noto Serif Thai', 'Noto Serif KR', serif !important; }
+.font-devanagari { font-family: 'Noto Serif Devanagari', 'Noto Serif KR', serif !important; }
+
+/* Recipient Gift Acceptance Modal (?gift=) */
+#v83GiftAcceptModal {
+    position: fixed;
+    inset: 0;
+    z-index: 100120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 42%, rgba(28, 22, 48, 0.90), rgba(5, 8, 18, 0.96));
+    backdrop-filter: blur(10px);
+}
+#v83GiftAcceptModal.is-open {
+    display: flex;
+}
+.v83-gift-card {
+    width: 100%;
+    max-width: 500px;
+    border-radius: 18px;
+    padding: 26px 24px;
+    text-align: center;
+    background: linear-gradient(155deg, rgba(22, 26, 48, 0.96), rgba(10, 14, 28, 0.98));
+    border: 1.5px solid rgba(253, 224, 71, 0.72);
+    box-shadow: 0 0 50px rgba(245, 158, 11, 0.25), 0 24px 60px rgba(0, 0, 0, 0.72);
+    color: #fffbeb;
+}
+.v83-gift-env {
+    width: 148px;
+    height: 96px;
+    margin: 12px auto 16px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #fffdf7, #fef3c7 58%, #edd39c);
+    border: 2px solid #c89222;
+    box-shadow: 0 0 28px rgba(253, 224, 71, 0.55), 0 10px 26px rgba(0, 0, 0, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    animation: v83EnvFloat 3.4s ease-in-out infinite;
+}
+@keyframes v83EnvFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+.v83-gift-letter {
+    display: none;
+    text-align: left;
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fdf8ef;
+    color: #3a2308;
+    border: 1.5px solid #c89222;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+.v83-gift-letter.is-open {
+    display: block;
+    animation: v83FadeUp 0.45s ease;
+}
+@keyframes v83FadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 3D Diamond Transformation Achievement Overlay */
+#v83DiamondOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100150;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 48%, rgba(255, 250, 220, 0.25), rgba(8, 12, 26, 0.92) 60%);
+    backdrop-filter: blur(8px);
+    color: #fffbeb;
+    text-align: center;
+    padding: 20px;
+}
+#v83DiamondOverlay.is-open {
+    display: flex;
+}
+.v83-diamond-stage {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 700px;
+}
+.v83-diamond-3d {
+    width: 112px;
+    height: 112px;
+    animation: v83DiamondSpin 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    filter: drop-shadow(0 0 28px rgba(186, 230, 253, 0.92)) drop-shadow(0 0 54px rgba(253, 224, 71, 0.72));
+}
+.v83-diamond-burst {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2.5px solid rgba(253, 224, 71, 0.92);
+    animation: v83BurstOut 1.15s ease-out forwards;
+}
+@keyframes v83DiamondSpin {
+    0%   { opacity: 0; transform: scale(0.22) rotateY(0deg) rotateZ(-24deg); }
+    45%  { opacity: 1; transform: scale(1.22) rotateY(360deg) rotateZ(0deg); }
+    75%  { opacity: 1; transform: scale(1.0) rotateY(540deg) rotateZ(6deg); }
+    100% { opacity: 1; transform: scale(1.05) rotateY(720deg) rotateZ(0deg); }
+}
+@keyframes v83BurstOut {
+    0%   { opacity: 0.95; transform: scale(0.35); }
+    100% { opacity: 0; transform: scale(2.15); }
+}
+.v83-achieve-btn {
+    padding: 7px 14px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(186, 230, 253, 0.85);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(250, 204, 21, 0.36));
+    color: #fffbeb;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(125, 211, 252, 0.38);
+}
+.v83-achieve-btn:hover {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.56), rgba(253, 224, 71, 0.52));
+}
+.v83-achieve-btn.is-achieved {
+    background: linear-gradient(135deg, #38bdf8, #fde047);
+    color: #0c1428;
+    border-color: #ffffff;
+}
+</style>
+
+<script id="v83MasterScript">
+(function() {
+    'use strict';
+
+    // -----------------------------------------------------------------
+    // Item 2: 32+ Luxury Postcard Themes
+    // -----------------------------------------------------------------
+    const V83_THEMES = [
+        { id: 'hanji', label: '전통 한지 (Hanji)', bg: '#fdf8ef', ink: '#292524', border: 'rgba(146,64,14,0.22)' },
+        { id: 'starlight', label: '딥 스페이스 (Deep Space)', bg: 'linear-gradient(145deg,#0f172a,#1e1b4b)', ink: '#e0e7ff', border: 'rgba(129,140,248,0.42)' },
+        { id: 'blossom', label: '봄날 벚꽃 (Blossom)', bg: 'linear-gradient(145deg,#fff1f2,#ffe4e6)', ink: '#881337', border: 'rgba(244,63,94,0.26)' },
+        { id: 'royal-gold', label: '로열 골드 (Royal Gold)', bg: 'linear-gradient(145deg,#fef9c3,#fde68a,#f5d061)', ink: '#3b2406', border: 'rgba(180,128,24,0.55)' },
+        { id: 'midnight-velvet', label: '미드나잇 벨벳', bg: 'linear-gradient(145deg,#111827,#1f1638)', ink: '#f5f3ff', border: 'rgba(167,139,250,0.42)' },
+        { id: 'aurora-emerald', label: '오로라 에메랄드', bg: 'linear-gradient(145deg,#064e3b,#0f766e)', ink: '#ecfdf5', border: 'rgba(52,211,153,0.45)' },
+        { id: 'rose-quartz', label: '로즈 쿼츠', bg: 'linear-gradient(145deg,#fdf2f8,#fce7f3)', ink: '#701a45', border: 'rgba(236,72,153,0.28)' },
+        { id: 'sunset-amber', label: '선셋 앰버', bg: 'linear-gradient(145deg,#fff7ed,#fed7aa)', ink: '#7c2d12', border: 'rgba(234,88,12,0.34)' },
+        { id: 'glacier-frost', label: '글래시어 프로스트', bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)', ink: '#0c4a6e', border: 'rgba(56,189,248,0.34)' },
+        { id: 'obsidian-onyx', label: '옵시디언 오닉스', bg: 'linear-gradient(145deg,#09090b,#18181b)', ink: '#fef3c7', border: 'rgba(212,175,55,0.48)' },
+        { id: 'lavender-mist', label: '라벤더 미스트', bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe)', ink: '#4c1d95', border: 'rgba(139,92,246,0.28)' },
+        { id: 'ivory-parchment', label: '아이보리 파피루스', bg: 'linear-gradient(145deg,#fffdf5,#f5ebd2)', ink: '#44321c', border: 'rgba(161,98,7,0.30)' },
+        { id: 'jade-celadon', label: '고려 청자 (Celadon)', bg: 'linear-gradient(145deg,#ecfdf5,#d1fae5)', ink: '#065f46', border: 'rgba(16,185,129,0.30)' },
+        { id: 'sapphire-ocean', label: '사파이어 오션', bg: 'linear-gradient(145deg,#0c2340,#1e3a8a)', ink: '#eff6ff', border: 'rgba(96,165,250,0.45)' },
+        { id: 'champagne-silk', label: '샴페인 실크', bg: 'linear-gradient(145deg,#faf6ee,#efe2c4)', ink: '#423015', border: 'rgba(202,138,4,0.36)' },
+        { id: 'burgundy-wine', label: '버건디 와인', bg: 'linear-gradient(145deg,#450a0a,#7f1d1d)', ink: '#fef2f2', border: 'rgba(252,165,165,0.38)' },
+        { id: 'cosmic-nebula', label: '코스믹 네뷸라', bg: 'linear-gradient(145deg,#2e1065,#4c1d95,#1e1b4b)', ink: '#fae8ff', border: 'rgba(216,180,254,0.44)' },
+        { id: 'desert-dune', label: '데저트 듄', bg: 'linear-gradient(145deg,#fef3c7,#e7c9a9)', ink: '#4a2e16', border: 'rgba(180,83,9,0.32)' },
+        { id: 'misty-pine', label: '미스티 파인', bg: 'linear-gradient(145deg,#132a1e,#1e3f2b)', ink: '#dcfce7', border: 'rgba(74,222,128,0.35)' },
+        { id: 'moonlit-silver', label: '문릿 실버', bg: 'linear-gradient(145deg,#f8fafc,#e2e8f0)', ink: '#1e293b', border: 'rgba(100,116,139,0.35)' },
+        { id: 'peony-blush', label: '피오니 블러시', bg: 'linear-gradient(145deg,#fff5f7,#f8d7e0)', ink: '#6e1c36', border: 'rgba(219,39,119,0.28)' },
+        { id: 'copper-bronze', label: '코퍼 브론즈', bg: 'linear-gradient(145deg,#431407,#7c2d12)', ink: '#ffedd5', border: 'rgba(251,146,60,0.42)' },
+        { id: 'indigo-ink', label: '인디고 잉크', bg: 'linear-gradient(145deg,#172554,#1e3a8a)', ink: '#fef9c3', border: 'rgba(253,224,71,0.35)' },
+        { id: 'coral-dawn', label: '코랄 던 (Dawn)', bg: 'linear-gradient(145deg,#fff1f2,#fed7aa)', ink: '#7c2d12', border: 'rgba(249,115,22,0.30)' },
+        { id: 'plum-dusk', label: '플럼 더스크', bg: 'linear-gradient(145deg,#3b0764,#581c87)', ink: '#f3e8ff', border: 'rgba(192,132,252,0.42)' },
+        { id: 'pearl-shimmer', label: '펄 쉬머', bg: 'linear-gradient(145deg,#ffffff,#f3f0ea,#e9eff5)', ink: '#334155', border: 'rgba(148,163,184,0.36)' },
+        { id: 'matcha-leaf', label: '말차 리프', bg: 'linear-gradient(145deg,#f7fee7,#d9f99d)', ink: '#365314', border: 'rgba(101,163,13,0.30)' },
+        { id: 'slate-storm', label: '슬레이트 스톰', bg: 'linear-gradient(145deg,#1e293b,#334155)', ink: '#f1f5f9', border: 'rgba(148,163,184,0.40)' },
+        { id: 'amber-honey', label: '앰버 허니', bg: 'linear-gradient(145deg,#fffbeb,#fde68a)', ink: '#78350f', border: 'rgba(217,119,6,0.38)' },
+        { id: 'starry-violet', label: '스태리 바이올렛', bg: 'linear-gradient(145deg,#1e1b4b,#312e81)', ink: '#e0e7ff', border: 'rgba(165,180,252,0.44)' },
+        { id: 'terracotta-clay', label: '테라코타 클레이', bg: 'linear-gradient(145deg,#fef2f2,#fecaca)', ink: '#7f1d1d', border: 'rgba(220,38,38,0.28)' },
+        { id: 'platinum-haze', label: '플래티넘 헤이즈', bg: 'linear-gradient(145deg,#f4f4f5,#d4d4d8)', ink: '#18181b', border: 'rgba(113,113,122,0.38)' }
+    ];
+    window.V83_THEMES = V83_THEMES;
+
+    function applyV83Theme(themeId) {
+        const t = V83_THEMES.find(x => x.id === themeId) || V83_THEMES[0];
+        const face = document.getElementById('postcardBackFace');
+        if (face) {
+            face.style.background = t.bg;
+            face.style.color = t.ink;
+            face.style.borderColor = t.border;
+            face.setAttribute('data-paper-theme', t.id);
+        }
+        try { localStorage.setItem('wpu_v83_theme', t.id); } catch (_) {}
+        const sel = document.getElementById('v83ThemeSelect');
+        if (sel && sel.value !== t.id) sel.value = t.id;
+    }
+    window.applyV83Theme = applyV83Theme;
+
+    // -----------------------------------------------------------------
+    // Item 5: Profanity / Hate / Harm Filter (KO & EN)
+    // -----------------------------------------------------------------
+    const BANNED_PATTERNS = [
+        /씨발|시발|병신|개새끼|좆|존나|꺼져|죽여|죽어라|자살해|살인|폭력|혐오|지랄|미친놈|미친년/i,
+        /\b(fuck|shit|bitch|asshole|nigger|faggot|kill\s+yourself|murder|rape|suicide\s+now)\b/i
+    ];
+    window.v83CheckCleanWish = function(text) {
+        const s = String(text || '');
+        for (const re of BANNED_PATTERNS) {
+            if (re.test(s)) {
+                return { ok: false, message: '따뜻하고 존중하는 언어로 소망을 작성해 주세요. 욕설·혐오·폭력적 표현은 봉인하거나 선물할 수 없습니다.' };
+            }
+        }
+        return { ok: true, message: '' };
+    };
+
+    // -----------------------------------------------------------------
+    // Item 5: Shareable ?gift= Encoder / Decoder + Acceptance Modal
+    // -----------------------------------------------------------------
+    function utf8ToB64Url(str) {
+        try {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (_) {
+            return '';
+        }
+    }
+    function b64UrlToUtf8(b64) {
+        try {
+            let s = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+            while (s.length % 4) s += '=';
+            const bin = atob(s);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder().decode(bytes);
+        } catch (_) {
+            return '';
+        }
+    }
+    window.v83BuildGiftUrl = function(payload) {
+        const json = JSON.stringify(payload || {});
+        const token = utf8ToB64Url(json);
+        const base = (typeof location !== 'undefined' && location.origin && location.origin !== 'null')
+            ? `${location.origin}${location.pathname}`
+            : 'https://www.wishpostcard.com/';
+        return `${base}?gift=${token}`;
+    };
+    window.v83DecodeGiftToken = function(token) {
+        try {
+            const raw = b64UrlToUtf8(token);
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    };
+
+    function mountGiftAcceptModalIfPresent() {
+        let token = '';
+        try {
+            const qs = new URLSearchParams(window.location.search || '');
+            token = qs.get('gift') || '';
+        } catch (_) {}
+        if (!token) return;
+        const data = window.v83DecodeGiftToken(token);
+        if (!data || !data.body) return;
+        if (document.getElementById('v83GiftAcceptModal')) return;
+
+        const modal = document.createElement('div');
+        modal.id = 'v83GiftAcceptModal';
+        modal.className = 'is-open';
+        const card = document.createElement('div');
+        card.className = 'v83-gift-card';
+
+        const safe = (v) => String(v || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+        card.innerHTML = `
+            <div style="font-size:11px;letter-spacing:2.4px;color:#fbbf24;font-weight:700;">WISH-POSTCARD UNIVERSALEON</div>
+            <h2 style="margin:8px 0 4px;font-size:21px;font-weight:800;color:#fffbeb;">🎁 황금 소망 엽서 선물이 도착했습니다</h2>
+            <p style="font-size:13px;color:#fde68a;margin:4px 0 8px;">
+                보낸 분: <strong>${safe(data.from || '소중한 사람')}</strong>
+                ${data.to ? ` → 받는 분: <strong>${safe(data.to)}</strong>` : ''}
+                ${data.relation ? ` (${safe(data.relation)})` : ''}
+            </p>
+            <div class="v83-gift-env" aria-hidden="true">💌</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" id="v83AcceptGiftBtn" class="v83-achieve-btn is-achieved">선물 수락하기 (열어보기)</button>
+                <button type="button" id="v83CloseGiftBtn" class="v80-chip">닫기</button>
+            </div>
+            <div id="v83GiftLetterBox" class="v83-gift-letter">
+                <div style="font-size:12px;color:#92400e;font-weight:700;margin-bottom:6px;">${safe(data.dest || '달 · 고요의 바다 기지')} · ${safe(data.date || '')}</div>
+                <div style="font-size:15px;font-weight:800;margin-bottom:8px;">${safe(data.title || '나의 소망')}</div>
+                <div>${safe(data.body)}</div>
+                <div style="margin-top:12px;font-size:12px;color:#78350f;text-align:right;">FROM. ${safe(data.from || '소중한 사람')}</div>
+            </div>
+        `;
+        modal.appendChild(card);
+        document.body.appendChild(modal);
+
+        card.querySelector('#v83AcceptGiftBtn').addEventListener('click', () => {
+            const box = card.querySelector('#v83GiftLetterBox');
+            if (box) box.classList.add('is-open');
+            if (typeof window.v80PlaySound === 'function') window.v80PlaySound('seal');
+            if (typeof window.v82TriggerSealRipple === 'function') window.v82TriggerSealRipple();
+        });
+        card.querySelector('#v83CloseGiftBtn').addEventListener('click', () => {
+            modal.classList.remove('is-open');
+        });
+    }
+
+    // -----------------------------------------------------------------
+    // Item 5: Wrap v75DrawCertFront so FROM & TO appear cleanly on 24K gold front card
+    // -----------------------------------------------------------------
+    function wrapCertFrontWithFromTo() {
+        const prev = window.v75DrawCertFront;
+        if (typeof prev !== 'function' || window.__v83FrontFromToWrapped) return;
+        window.__v83FrontFromToWrapped = true;
+        window.v75DrawCertFront = function(entry, targetCanvas) {
+            const c = targetCanvas || document.getElementById('v21CertCanvas') || document.createElement('canvas');
+            const out = prev.call(this, entry, c);
+            try {
+                const ctx = c.getContext('2d');
+                if (ctx) {
+                    const e = entry || window.__v74ActiveCertEntry || {};
+                    const fromName = String(e.sender || document.getElementById('senderInput')?.value || '').trim();
+                    const toName = String(e.recipient || document.getElementById('v82RecipientInput')?.value || document.getElementById('recipientInput')?.value || '').trim();
+                    if (fromName || toName) {
+                        const w = c.width || 1586;
+                        const h = c.height || 1000;
+                        ctx.save();
+                        ctx.font = '600 28px "Noto Serif KR", Georgia, serif';
+                        ctx.fillStyle = '#3b2406';
+                        ctx.textBaseline = 'middle';
+                        const y = Math.round(h * 0.77);
+                        if (fromName) ctx.fillText(`FROM : ${fromName}`, 128, y);
+                        if (toName) ctx.fillText(`TO : ${toName}`, fromName ? Math.round(w * 0.44) : 128, y);
+                        ctx.restore();
+                        return c.toDataURL('image/png');
+                    }
+                }
+            } catch (_) {}
+            return out;
+        };
+    }
+
+    // -----------------------------------------------------------------
+    // Item 6: 18+ Wish Inspiration Template Categories
+    // -----------------------------------------------------------------
+    const V83_TEMPLATES = [
+        { label: '✨ 1년 뒤 나에게', text: '1년 뒤의 나에게, 오늘 품은 이 마음이 흔들리지 않고 따뜻하게 이루어져 있기를 바랍니다.' },
+        { label: '💛 사랑하는 사람에게', text: '언제나 곁을 지켜주는 사랑하는 사람이 건강하고 매일이 평온한 웃음으로 가득하기를 기원합니다.' },
+        { label: '🙏 존경하는 부모님께', text: '사랑하고 존경하는 부모님께서 오래오래 건강하시고, 평안하고 행복한 나날을 보내시길 간절히 소망합니다.' },
+        { label: '🤝 소중한 친구에게', text: '함께 웃고 버텨준 소중한 친구의 앞날에 늘 행운과 따뜻한 인연이 가득하길 응원합니다.' },
+        { label: '👶 내 아이에게', text: '사랑하는 아이가 건강한 몸과 맑은 마음으로 자신의 꿈을 마음껏 펼쳐나가기를 바랍니다.' },
+        { label: '🌙 새해 첫 소망', text: '새로운 한 해에는 바라던 목표에 한 걸음 더 가까이 다가가며, 감사할 일이 넘치기를 소망합니다.' },
+        { label: '🌿 건강과 평안', text: '나와 내 가족 모두 몸과 마음이 튼튼하고, 걱정보다 미소가 많은 평온한 일상을 누리기를 바랍니다.' },
+        { label: '🎓 학업·시험 합격', text: '묵묵히 준비해 온 모든 노력이 값진 열매를 맺어 원하는 시험과 목표에 당당히 합격하기를 기원합니다.' },
+        { label: '🚀 사업·커리어 성공', text: '정성과 열정으로 만들어가는 일이 많은 이들에게 가치 있게 닿고, 크게 번창하며 성장하기를 바랍니다.' },
+        { label: '💍 결혼·기념일 축하', text: '서로의 손을 맞잡은 소중한 마음이 변치 않고, 해가 갈수록 더 깊이 사랑하고 아끼길 소망합니다.' },
+        { label: '🕊 감사와 화해', text: '지나온 오해와 서운함을 내려놓고, 서로를 이해하며 따뜻한 마음으로 다시 웃을 수 있기를 바랍니다.' },
+        { label: '✈️ 여행과 모험', text: '넓은 세상을 향해 용기 있게 나아가, 눈부신 풍경과 잊지 못할 추억을 가슴 가득 담아오기를 꿈꿉니다.' },
+        { label: '🌠 꿈과 버킷리스트', text: '마음속에 오래 품어온 작은 꿈들을 하나씩 실행하며, 내 삶이 더욱 빛나는 이야기로 채워지길 바랍니다.' },
+        { label: '🫂 위로와 용기', text: '잠시 지치고 흔들리는 날에도 스스로를 다정히 안아주며, 다시 일어설 용기를 잃지 않기를 응원합니다.' },
+        { label: '📔 감사 일기', text: '당연하게 지나쳤던 오늘의 작은 온기와 배움에 진심으로 감사하며, 더 따뜻한 사람이 되길 다짐합니다.' },
+        { label: '🌅 은퇴·새 출발', text: '긴 시간 애써 온 나날에 박수를 보내며, 앞으로 펼쳐질 인생의 새로운 장이 자유롭고 충만하길 기원합니다.' },
+        { label: '🏡 첫 집·새 보금자리', text: '사랑과 웃음이 넘치는 따뜻한 보금자리에서 매일 안식과 행복이 자라나기를 소망합니다.' },
+        { label: '🌏 세계 평화·행운', text: '세상 곳곳에 다툼 대신 평화가 머물고, 모든 이들에게 따뜻한 내일과 작은 행운이 찾아오기를 바랍니다.' }
+    ];
+    window.V83_TEMPLATES = V83_TEMPLATES;
+
+    // -----------------------------------------------------------------
+    // Item 7: 3D Diamond Transformation Achievement
+    // -----------------------------------------------------------------
+    function getAchievedMap() {
+        try { return JSON.parse(localStorage.getItem('wpu_v83_achieved') || '{}') || {}; } catch (_) { return {}; }
+    }
+    function setAchievedSeq(seqNo) {
+        const key = String(seqNo || '#001').trim();
+        const m = getAchievedMap();
+        m[key] = new Date().toISOString().slice(0, 10);
+        try { localStorage.setItem('wpu_v83_achieved', JSON.stringify(m)); } catch (_) {}
+        return m[key];
+    }
+    window.v83AchieveWish = function(seqNo) {
+        const active = seqNo || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.seqNo) || '#001';
+        setAchievedSeq(active);
+        if (typeof window.v80PlaySound === 'function') window.v80PlaySound('seal');
+        let ov = document.getElementById('v83DiamondOverlay');
+        if (!ov) {
+            ov = document.createElement('div');
+            ov.id = 'v83DiamondOverlay';
+            ov.innerHTML = `
+                <div class="v83-diamond-stage">
+                    <div class="v83-diamond-burst"></div>
+                    <svg class="v83-diamond-3d" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="v83DiaTop" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="45%" stop-color="#bae6fd"/>
+                                <stop offset="100%" stop-color="#fde047"/>
+                            </linearGradient>
+                            <linearGradient id="v83DiaSide" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="55%" stop-color="#e0f2fe"/>
+                                <stop offset="100%" stop-color="#f59e0b"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="32,20 88,20 108,46 60,104 12,46" fill="url(#v83DiaSide)" stroke="#ffffff" stroke-width="2"/>
+                        <polygon points="32,20 88,20 60,46" fill="url(#v83DiaTop)" opacity="0.95"/>
+                        <polygon points="12,46 32,20 60,46" fill="#e0f2fe" opacity="0.88"/>
+                        <polygon points="88,20 108,46 60,46" fill="#fef08a" opacity="0.88"/>
+                        <polygon points="12,46 60,46 60,104" fill="#7dd3fc" opacity="0.82"/>
+                        <polygon points="60,46 108,46 60,104" fill="#fde68a" opacity="0.72"/>
+                    </svg>
+                </div>
+                <h2 style="margin:14px 0 6px;font-size:24px;font-weight:800;color:#fef9c3;">💎 소망이 다이아몬드로 성취되었습니다!</h2>
+                <p style="font-size:13.5px;color:#e0f2fe;max-width:360px;line-height:1.55;">소중한 소망(${active})이 영원히 빛나는 다이아몬드 트로피로 금고에 각인되었습니다.</p>
+                <button type="button" id="v83CloseDiamondBtn" class="v83-achieve-btn is-achieved" style="margin-top:14px;">확인</button>
+            `;
+            document.body.appendChild(ov);
+            ov.querySelector('#v83CloseDiamondBtn').addEventListener('click', () => ov.classList.remove('is-open'));
+        }
+        ov.classList.add('is-open');
+        const btn = document.getElementById('v83CertAchieveBtn');
+        if (btn) {
+            btn.classList.add('is-achieved');
+            btn.textContent = '💎 성취 완료 (다이아몬드)';
+        }
+    };
+
+    // -----------------------------------------------------------------
+    // Mount all v83 UI enhancements cleanly
+    // -----------------------------------------------------------------
+    function mountV83Controls() {
+        // Item 4: Remove #v82JourneyBar node if present
+        const jBar = document.getElementById('v82JourneyBar');
+        if (jBar) jBar.remove();
+
+        // Item 2: Mount 32+ theme selector dropdown on the right side of the theme bar
+        const themeBtn = document.querySelector('button[data-theme="blossom"]');
+        if (themeBtn && themeBtn.parentNode && !document.getElementById('v83ThemeSelect')) {
+            const parent = themeBtn.parentNode;
+            parent.style.flex = '1 1 auto';
+            const sel = document.createElement('select');
+            sel.id = 'v83ThemeSelect';
+            sel.setAttribute('aria-label', '테마 선택 (32종)');
+            V83_THEMES.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = t.label;
+                sel.appendChild(opt);
+            });
+            try {
+                const saved = localStorage.getItem('wpu_v83_theme');
+                if (saved) sel.value = saved;
+            } catch (_) {}
+            sel.addEventListener('change', () => applyV83Theme(sel.value));
+            parent.appendChild(sel);
+        }
+
+        // Item 5: Enhance #v82GiftModeBar with 관계, 받는 분 sync, 전달 채널, and 금지어 경고
+        const gBar = document.getElementById('v82GiftModeBar');
+        const giftBtn = document.getElementById('v82GiftModeBtn');
+        const selfBtn = document.getElementById('v82SelfModeBtn');
+        if (gBar && giftBtn && !document.getElementById('v83GiftExtrasRow')) {
+            const extras = document.createElement('div');
+            extras.id = 'v83GiftExtrasRow';
+
+            const relSel = document.createElement('select');
+            relSel.id = 'v83GiftRelationSelect';
+            [
+                ['친구', '친구'], ['부모님', '부모님'], ['연인·배우자', '연인·배우자'],
+                ['자녀', '자녀'], ['동료·선배', '동료·선배'], ['스승님', '스승님'],
+                ['지인', '지인'], ['custom', '직접 입력']
+            ].forEach(([val, lbl]) => {
+                const o = document.createElement('option');
+                o.value = val;
+                o.textContent = `관계: ${lbl}`;
+                relSel.appendChild(o);
+            });
+
+            const relCustom = document.createElement('input');
+            relCustom.type = 'text';
+            relCustom.id = 'v83GiftRelationCustom';
+            relCustom.placeholder = '관계 직접 입력';
+            relSel.addEventListener('change', () => {
+                relCustom.classList.toggle('is-visible', relSel.value === 'custom');
+            });
+
+            const buildCurrentGiftPayload = () => {
+                const body = (document.getElementById('wishTextarea')?.value || '').trim();
+                const chk = window.v83CheckCleanWish(body);
+                const warn = document.getElementById('v83GiftFilterWarn');
+                if (!chk.ok) {
+                    if (warn) { warn.textContent = '⚠️ ' + chk.message; warn.classList.add('is-visible'); }
+                    return null;
+                }
+                if (warn) warn.classList.remove('is-visible');
+                const relation = relSel.value === 'custom' ? relCustom.value.trim() : relSel.value;
+                return {
+                    from: (document.getElementById('senderInput')?.value || '소중한 사람').trim(),
+                    to: (document.getElementById('v82RecipientInput')?.value || document.getElementById('recipientInput')?.value || '').trim(),
+                    relation,
+                    title: body.slice(0, 26) || '소망 엽서 선물',
+                    body: body || '당신에게 전하는 따뜻한 황금 소망 엽서입니다.',
+                    dest: '달 · 고요의 바다 기지',
+                    date: new Date().toISOString().slice(0, 10)
+                };
+            };
+
+            const mkChan = (id, label, onClick) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.id = id;
+                b.className = 'v80-chip';
+                b.textContent = label;
+                b.addEventListener('click', onClick);
+                return b;
+            };
+
+            extras.appendChild(relSel);
+            extras.appendChild(relCustom);
+            extras.appendChild(mkChan('v83GiftKakaoBtn', '💬 카카오톡 복사', () => {
+                const p = buildCurrentGiftPayload();
+                if (!p) return;
+                const url = window.v83BuildGiftUrl(p);
+                const msg = `[WISH-POSTCARD] ${p.from}님이 보낸 황금 소망 엽서 선물이 도착했습니다! 🎁\n${url}`;
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).catch(() => {});
+                const btn = document.getElementById('v83GiftKakaoBtn');
+                if (btn) { btn.textContent = '✅ 카톡 문구 복사됨'; setTimeout(() => { btn.textContent = '💬 카카오톡 복사'; }, 1800); }
+            }));
+            extras.appendChild(mkChan('v83GiftSmsBtn', '📱 문자(SMS)', () => {
+                const p = buildCurrentGiftPayload();
+                if (!p) return;
+                const url = window.v83BuildGiftUrl(p);
+                const msg = encodeURIComponent(`[WISH-POSTCARD] ${p.from}님의 황금 소망 엽서 선물: ${url}`);
+                window.location.href = `sms:?body=${msg}`;
+            }));
+            extras.appendChild(mkChan('v83GiftSnsBtn', '🌐 SNS 공유', () => {
+                const p = buildCurrentGiftPayload();
+                if (!p) return;
+                const url = window.v83BuildGiftUrl(p);
+                if (navigator.share) {
+                    navigator.share({ title: '황금 소망 엽서 선물', text: `${p.from}님이 보낸 소망 엽서 선물입니다.`, url }).catch(() => {});
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).catch(() => {});
+                    const btn = document.getElementById('v83GiftSnsBtn');
+                    if (btn) { btn.textContent = '✅ 링크 복사됨'; setTimeout(() => { btn.textContent = '🌐 SNS 공유'; }, 1800); }
+                }
+            }));
+
+            gBar.appendChild(extras);
+            const warnDiv = document.createElement('div');
+            warnDiv.id = 'v83GiftFilterWarn';
+            gBar.parentNode.insertBefore(warnDiv, gBar.nextSibling);
+
+            giftBtn.addEventListener('click', () => extras.classList.add('is-visible'));
+            if (selfBtn) selfBtn.addEventListener('click', () => extras.classList.remove('is-visible'));
+        }
+
+        // Item 6: Mount 18+ wish inspiration template dropdown (right-aligned)
+        const guideBar = document.getElementById('v80WishGuideBar');
+        const ta = document.getElementById('wishTextarea');
+        if (guideBar && ta && !document.getElementById('v83TemplateSelect')) {
+            const sel = document.createElement('select');
+            sel.id = 'v83TemplateSelect';
+            const def = document.createElement('option');
+            def.value = '';
+            def.textContent = '영감 템플릿 18종 선택...';
+            sel.appendChild(def);
+            V83_TEMPLATES.forEach((tpl, idx) => {
+                const o = document.createElement('option');
+                o.value = String(idx);
+                o.textContent = tpl.label;
+                sel.appendChild(o);
+            });
+            sel.addEventListener('change', () => {
+                const idx = Number(sel.value);
+                if (!Number.isFinite(idx) || !V83_TEMPLATES[idx]) return;
+                const txt = V83_TEMPLATES[idx].text;
+                ta.value = ta.value.trim() ? `${ta.value.trim()}\n${txt}` : txt;
+                ta.dispatchEvent(new Event('input', { bubbles: true }));
+                if (typeof window.v80PlaySound === 'function') window.v80PlaySound('seal');
+                sel.value = '';
+            });
+            guideBar.appendChild(sel);
+        }
+
+        // Item 7: Mount right-aligned revisit time-capsule dropdown (1개월~10년 + 직접 선택)
+        const capBar = document.getElementById('v80TimeCapsuleBar');
+        const dateInp = document.getElementById('v80RevisitDateInput');
+        if (capBar && dateInp && !document.getElementById('v83RevisitSelect')) {
+            const sel = document.createElement('select');
+            sel.id = 'v83RevisitSelect';
+            [
+                ['30', '1개월 후'], ['90', '3개월 후'], ['180', '6개월 후'],
+                ['365', '1년 후'], ['730', '2년 후'], ['1095', '3년 후'],
+                ['1825', '5년 후'], ['3650', '10년 후'], ['custom', '직접 선택']
+            ].forEach(([val, lbl]) => {
+                const o = document.createElement('option');
+                o.value = val;
+                o.textContent = lbl;
+                sel.appendChild(o);
+            });
+            sel.value = '365';
+            sel.addEventListener('change', () => {
+                if (sel.value === 'custom') {
+                    dateInp.focus();
+                    return;
+                }
+                const days = Number(sel.value);
+                const iso = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+                dateInp.value = iso;
+                try { localStorage.setItem('wpu_v80_revisit_date', iso); } catch (_) {}
+            });
+            capBar.appendChild(sel);
+        }
+
+        // Item 7: Mount 💎 성취 (소망 달성!) button inside #v21CertModal
+        const certModal = document.getElementById('v21CertModal');
+        if (certModal && !document.getElementById('v83CertAchieveBtn')) {
+            const dlBtn = certModal.querySelector('button[onclick*="downloadV21CertPng"]');
+            const host = dlBtn ? dlBtn.parentNode : certModal.querySelector('.v21-modal-card');
+            if (host) {
+                const ab = document.createElement('button');
+                ab.type = 'button';
+                ab.id = 'v83CertAchieveBtn';
+                ab.className = 'v83-achieve-btn';
+                ab.textContent = '💎 성취 (소망 달성!)';
+                ab.addEventListener('click', () => window.v83AchieveWish());
+                host.appendChild(ab);
+            }
+        }
+
+        // Live profanity validation on textarea blur/input warning
+        if (ta && !ta.getAttribute('data-v83-filter')) {
+            ta.setAttribute('data-v83-filter', '1');
+            ta.addEventListener('input', () => {
+                const warn = document.getElementById('v83GiftFilterWarn');
+                if (!warn) return;
+                const chk = window.v83CheckCleanWish(ta.value);
+                if (!chk.ok) {
+                    warn.textContent = '⚠️ ' + chk.message;
+                    warn.classList.add('is-visible');
+                } else {
+                    warn.classList.remove('is-visible');
+                }
+            });
+        }
+    }
+
+    function initV83() {
+        wrapCertFrontWithFromTo();
+        mountV83Controls();
+        mountGiftAcceptModalIfPresent();
+        window.__v83Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV83);
+    } else {
+        initV83();
+    }
+})();
+</script>
+
 </body>
 </html>
