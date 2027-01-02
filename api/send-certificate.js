@@ -181,20 +181,35 @@ export default async function handler(req, res) {
 
     const seqSlug = safeSeq.replace(/[^a-zA-Z0-9_-]/g, '') || 'card';
     const attachments = [];
-    if (typeof pngBase64 === 'string' && pngBase64.startsWith('data:image/png;base64,')) {
+    const stripPng = (v) => {
+      if (typeof v !== 'string') return '';
+      const raw = v.replace(/^data:image\/png;base64,/i, '').replace(/\s+/g, '');
+      return raw.length > 256 ? raw : '';
+    };
+    const frontContent = stripPng(pngBase64);
+    const backContent = stripPng(pngBackBase64);
+    if (frontContent) {
       attachments.push({
         filename: `wish-certificate-${seqSlug}-front.png`,
-        content: pngBase64.replace('data:image/png;base64,', '')
+        content: frontContent
       });
     }
-    if (typeof pngBackBase64 === 'string' && pngBackBase64.startsWith('data:image/png;base64,')) {
+    if (backContent) {
       attachments.push({
         filename: `wish-certificate-${seqSlug}-back.png`,
-        content: pngBackBase64.replace('data:image/png;base64,', '')
+        content: backContent
       });
     }
     if (attachments.length > 0) {
       payload.attachments = attachments;
+    }
+    // Include clear front+back attachment status line in email HTML body
+    if (frontContent && backContent) {
+      payload.html = payload.html.replace(
+        `<p style="margin-top:18px; font-size:11px; color:#94a3b8;">${tr.footer}</p>`,
+        `<p style="margin-top:14px; font-size:11.5px; color:#fde68a;">24K Gold Card: Front (wish-certificate-${seqSlug}-front.png) &amp; Back (wish-certificate-${seqSlug}-back.png) attached.</p>
+          <p style="margin-top:10px; font-size:11px; color:#94a3b8;">${tr.footer}</p>`
+      );
     }
 
     const resp = await fetch('https://api.resend.com/emails', {
