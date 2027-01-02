@@ -63,6 +63,21 @@ async function logSupabaseCertSent(email, key, resendId) {
   }
 }
 
+
+export function getPlanetColor(destName = '') {
+  const s = String(destName || '').toLowerCase();
+  if (/달|moon|luna/.test(s)) return { light: '#cbd5e1', dark: '#334155', name: 'Moon' };
+  if (/화성|mars/.test(s)) return { light: '#f87171', dark: '#b91c1c', name: 'Mars' };
+  if (/금성|venus/.test(s)) return { light: '#fbbf24', dark: '#b45309', name: 'Venus' };
+  if (/토성|saturn/.test(s)) return { light: '#fcd34d', dark: '#92400e', name: 'Saturn' };
+  if (/목성|jupiter/.test(s)) return { light: '#fdba74', dark: '#9a3412', name: 'Jupiter' };
+  if (/수성|mercury/.test(s)) return { light: '#e2e8f0', dark: '#475569', name: 'Mercury' };
+  if (/천왕성|uranus/.test(s)) return { light: '#67e8f9', dark: '#0e7490', name: 'Uranus' };
+  if (/해왕성|neptune/.test(s)) return { light: '#60a5fa', dark: '#1d4ed8', name: 'Neptune' };
+  if (/명왕성|pluto/.test(s)) return { light: '#c4b5fd', dark: '#6d28d9', name: 'Pluto' };
+  return { light: '#34d399', dark: '#047857', name: 'Earth' };
+}
+
 export function __resetCertDedupForTest() {
   recentCertSends.clear();
   inFlightCertSends.clear();
@@ -144,6 +159,7 @@ export default async function handler(req, res) {
 
     const safeTitle = String(title || '나의 소망 엽서').slice(0, 120);
     const safeDest = String(destination || '달 · 고요의 바다 기지').slice(0, 120);
+    const planetCol = getPlanetColor(safeDest);
     const safeDate = String(arrivedAt || new Date().toISOString().slice(0, 10)).slice(0, 32);
 
     const EMAIL_I18N = {
@@ -180,7 +196,7 @@ export default async function handler(req, res) {
           <h2 style="margin:8px 0 14px; font-size:20px; color:#fffbeb;">${tr.h2}</h2>
           <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.seq}:</strong> ${safeSeq}</p>
           <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.title}:</strong> ${safeTitle}</p>
-          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.dest}:</strong> ${safeDest}</p>
+          <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.dest}:</strong> <span style="color:${planetCol.light};font-weight:700;">${safeDest}</span></p>
           <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.date}:</strong> ${safeDate}</p>
           ${safeSender ? `<p style="font-size:13px; color:#fde68a; margin:4px 0;"><strong>FROM:</strong> ${safeSender}</p>` : ''}
           ${safeRecipient ? `<p style="font-size:13px; color:#fde68a; margin:4px 0;"><strong>TO:</strong> ${safeRecipient}${safeRelation ? ` (${safeRelation})` : ''}</p>` : ''}
