@@ -1,6 +1,6 @@
 {
   "name": "wish-postcard-universaleon",
-  "version": "91.0.0",
+  "version": "92.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,5 +9,5 @@
   "scripts": {
     "check": "node --check api/create-payment.js && node --check api/ipn.js && node --check api/send-certificate.js"
   },
-  "description": "WISH-POSTCARD UNIVERSALEON v91 - Precision-seated Golden Book engraved text inside open parchment pages (debossed ink blend, zero floating)"
+  "description": "WISH-POSTCARD UNIVERSALEON v92 - Clickable pure-gold www.wishpostcard.com CTA link on #v87PromoModal closing end-card"
 }
