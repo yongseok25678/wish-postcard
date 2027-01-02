@@ -35070,5 +35070,791 @@ body.v61-entered-stage1 #v74PlanetTextureCanvas {
     }
 })();
 </script>
+
+<script id="v75CertFrontFixScript">
+(function() {
+    'use strict';
+
+    // =========================================================================
+    // WISH-POSTCARD UNIVERSALEON v75 — GUARANTEED 24K GOLD FRONT + BACK CARD
+    // Fixes v74 issue where emailed front card could arrive blank/unstyled
+    // while back card always rendered freshly on an offscreen 1586x1000 canvas.
+    // =========================================================================
+    function loadVaultSafe() {
+        try {
+            const raw = localStorage.getItem('wpu_v21_real_vault');
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function drawV75CertificateFront(entry, targetCanvas) {
+        const canvas = targetCanvas || document.getElementById('v21CertCanvas') || document.createElement('canvas');
+        const w = 1586;
+        const h = 1000;
+        const r = 46;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        const e = entry || window.__v74ActiveCertEntry || {};
+
+        function roundRectPath(x, y, rw, rh, rad) {
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + rw, y, x + rw, y + rh, rad);
+            ctx.arcTo(x + rw, y + rh, x, y + rh, rad);
+            ctx.arcTo(x, y + rh, x, y, rad);
+            ctx.arcTo(x, y, x + rw, y, rad);
+            ctx.closePath();
+        }
+
+        function drawDiamond(cx, cy, size, alpha) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+            const tw = size * 0.62;
+            const cw = size;
+            const ty = -size * 0.56;
+            const gy = -size * 0.14;
+            const py = size * 0.86;
+
+            const aura = ctx.createRadialGradient(0, 0, size * 0.08, 0, 0, size * 1.45);
+            aura.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+            aura.addColorStop(0.35, 'rgba(186, 230, 253, 0.42)');
+            aura.addColorStop(0.7, 'rgba(254, 240, 138, 0.15)');
+            aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath(); ctx.arc(0, 0, size * 1.45, 0, Math.PI * 2); ctx.fill();
+
+            const facets = [
+                { pts: [[-tw*0.58, ty], [tw*0.58, ty], [tw*0.42, gy], [-tw*0.42, gy]], c: '#f8fafc' },
+                { pts: [[-tw*0.58, ty], [-tw*0.42, gy], [-cw, gy]], c: '#bae6fd' },
+                { pts: [[tw*0.58, ty], [cw, gy], [tw*0.42, gy]], c: '#e0f2fe' },
+                { pts: [[-tw*0.42, gy], [tw*0.42, gy], [0, py]], c: '#ffffff' },
+                { pts: [[-cw, gy], [-tw*0.42, gy], [0, py]], c: '#7dd3fc' },
+                { pts: [[tw*0.42, gy], [cw, gy], [0, py]], c: '#cbd5e1' }
+            ];
+            facets.forEach((f) => {
+                ctx.beginPath();
+                ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+                for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i][0], f.pts[i][1]);
+                ctx.closePath();
+                ctx.fillStyle = f.c;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = Math.max(1.2, size * 0.025);
+                ctx.stroke();
+            });
+
+            const spLen = size * 0.72;
+            ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+            ctx.lineWidth = Math.max(1.5, size * 0.032);
+            ctx.beginPath();
+            ctx.moveTo(-spLen, ty); ctx.lineTo(spLen, ty);
+            ctx.moveTo(0, ty - spLen * 0.8); ctx.lineTo(0, ty + spLen * 0.8);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        roundRectPath(0, 0, w, h, r);
+        ctx.clip();
+
+        // 1. Exact matching 24K champagne/royal brushed gold metallic surface
+        const goldBg = ctx.createLinearGradient(0, 0, w, h);
+        goldBg.addColorStop(0.00, '#5a3d0a');
+        goldBg.addColorStop(0.16, '#b8892a');
+        goldBg.addColorStop(0.34, '#f5d98a');
+        goldBg.addColorStop(0.50, '#fff4cf');
+        goldBg.addColorStop(0.66, '#d4a23d');
+        goldBg.addColorStop(0.84, '#8e6215');
+        goldBg.addColorStop(1.00, '#472f07');
+        ctx.fillStyle = goldBg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Diagonal luxury specular sheen
+        const sheen = ctx.createLinearGradient(w * 0.12, 0, w * 0.78, h);
+        sheen.addColorStop(0.0, 'rgba(255,255,255,0)');
+        sheen.addColorStop(0.42, 'rgba(255,252,235,0.28)');
+        sheen.addColorStop(0.50, 'rgba(255,255,255,0.42)');
+        sheen.addColorStop(0.58, 'rgba(255,252,235,0.16)');
+        sheen.addColorStop(1.0, 'rgba(0,0,0,0.18)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, w, h);
+
+        // 3. Brushed horizontal metal grain
+        ctx.fillStyle = 'rgba(255,255,255,0.032)';
+        for (let y = 0; y < h; y += 4) {
+            ctx.fillRect(0, y, w, (y % 8 === 0) ? 1.4 : 0.8);
+        }
+
+        // 4. Guilloche engraving wave lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(90, 61, 10, 0.13)';
+        ctx.lineWidth = 1.6;
+        for (let k = -4; k <= 12; k++) {
+            ctx.beginPath();
+            const baseY = 90 + k * 74;
+            for (let x = 0; x <= w; x += 24) {
+                const y = baseY + Math.sin(x * 0.0085 + k * 0.65) * 26 + Math.cos(x * 0.017) * 8;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // 5. Deep obsidian-gold double bezel frame
+        ctx.strokeStyle = '#1f1606';
+        ctx.lineWidth = 16;
+        roundRectPath(26, 26, w - 52, h - 52, 34);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fff3c4';
+        ctx.lineWidth = 3.5;
+        roundRectPath(44, 44, w - 88, h - 88, 26);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(31, 22, 6, 0.6)';
+        ctx.lineWidth = 2;
+        roundRectPath(58, 58, w - 116, h - 116, 20);
+        ctx.stroke();
+
+        // 6. Subtle dark translucent center band for crisp text readability
+        const band = ctx.createLinearGradient(0, 320, 0, 740);
+        band.addColorStop(0, 'rgba(18, 13, 4, 0)');
+        band.addColorStop(0.2, 'rgba(18, 13, 4, 0.34)');
+        band.addColorStop(0.8, 'rgba(18, 13, 4, 0.34)');
+        band.addColorStop(1, 'rgba(18, 13, 4, 0)');
+        ctx.fillStyle = band;
+        ctx.fillRect(60, 320, w - 120, 420);
+
+        // 7. Top luxury headers
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#241704';
+        ctx.font = 'bold 28px Georgia, serif';
+        ctx.fillText('VVIP  ·  SOVEREIGN EDITION', 102, 132);
+        ctx.fillStyle = '#3d2807';
+        ctx.font = '600 22px Georgia, serif';
+        ctx.fillText('WISH-POSTCARD UNIVERSALEON', 102, 168);
+
+        // 8. Top-right metallic crest seal
+        ctx.save();
+        ctx.translate(w - 165, 148);
+        const sealGrad = ctx.createRadialGradient(-18, -18, 12, 0, 0, 68);
+        sealGrad.addColorStop(0, '#fff7d6');
+        sealGrad.addColorStop(0.55, '#d4a23d');
+        sealGrad.addColorStop(1, '#5a3d0a');
+        ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2);
+        ctx.fillStyle = sealGrad; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#241704'; ctx.stroke();
+        ctx.fillStyle = '#1f1606';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 14px Georgia, serif';
+        ctx.fillText('UNIVERSALEON', 0, -4);
+        ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText('VVIP', 0, 18);
+        ctx.restore();
+
+        // 9. Embossed gold EMV chip
+        const cx = 104, cy = 360, cw = 152, ch = 114;
+        const chipGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+        chipGrad.addColorStop(0, '#8a6116');
+        chipGrad.addColorStop(0.35, '#fef3c7');
+        chipGrad.addColorStop(0.7, '#c7952d');
+        chipGrad.addColorStop(1, '#6b470b');
+        roundRectPath(cx, cy, cw, ch, 18);
+        ctx.fillStyle = chipGrad; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#2c1d05'; ctx.stroke();
+        ctx.strokeStyle = 'rgba(44, 29, 5, 0.72)'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + ch * 0.36); ctx.lineTo(cx + cw, cy + ch * 0.36);
+        ctx.moveTo(cx, cy + ch * 0.66); ctx.lineTo(cx + cw, cy + ch * 0.66);
+        ctx.moveTo(cx + cw * 0.34, cy); ctx.lineTo(cx + cw * 0.34, cy + ch);
+        ctx.moveTo(cx + cw * 0.66, cy); ctx.lineTo(cx + cw * 0.66, cy + ch);
+        ctx.stroke();
+
+        // 10. Brilliant-cut faceted diamond centerpiece + 4 corner accents
+        drawDiamond(w - 230, 505, 118, 0.98);
+        drawDiamond(94, 94, 22, 0.92);
+        drawDiamond(w - 94, 94, 22, 0.92);
+        drawDiamond(94, h - 94, 22, 0.92);
+        drawDiamond(w - 94, h - 94, 22, 0.92);
+
+        // 11. Engraved luxury fields
+        const seqRaw = String(e.seqNo || '#001').replace(/[^0-9]/g, '').padStart(5, '0');
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fff3c4';
+        ctx.font = 'bold 48px Georgia, serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+        ctx.fillText(`NO. ${seqRaw}`, 296, 418);
+
+        ctx.font = '600 22px Georgia, serif';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('소망 제목', 296, 488);
+        ctx.font = 'bold 38px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(e.title || '나의 소망').slice(0, 22), 296, 536);
+
+        ctx.font = '600 22px Georgia, serif';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('목적지', 296, 606);
+        ctx.font = 'bold 34px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(e.destName || e.destination || '달 · 고요의 바다 기지').slice(0, 24), 296, 654);
+
+        // 12. Bottom sovereign metadata
+        ctx.shadowBlur = 4;
+        ctx.fillStyle = '#241704';
+        ctx.shadowColor = 'rgba(255,248,214,0.6)';
+        ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText('ARRIVAL DATE', 104, h - 142);
+        ctx.font = 'bold 28px Georgia, serif';
+        ctx.fillText(String(e.arrivedAt || new Date().toISOString().slice(0, 10)).slice(0, 20), 104, h - 104);
+
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 22px Georgia, serif';
+        ctx.fillText('PRIVATE PERSONAL VAULT', w / 2, h - 122);
+        ctx.font = 'bold 26px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+        ctx.fillText('안전히 도착 · 영원히 보관', w / 2, h - 84);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText('EDITION', w - 104, h - 142);
+        ctx.font = 'bold 26px Georgia, serif';
+        ctx.fillText('24K · DIAMOND', w - 104, h - 104);
+
+        ctx.restore();
+        return canvas.toDataURL('image/png');
+    }
+
+    window.v75DrawCertFront = drawV75CertificateFront;
+    window.v75RenderCertFrontPng = function(entry) {
+        return drawV75CertificateFront(entry || window.__v74ActiveCertEntry || {}, document.createElement('canvas'));
+    };
+
+    // Ensure showV21CertForIndex ALWAYS draws BOTH crisp 24K gold front AND back
+    const prevShow = window.showV21CertForIndex;
+    if (typeof prevShow === 'function') {
+        window.showV21CertForIndex = function(idx) {
+            const list = loadVaultSafe();
+            const entry = list[idx] || window.__v74ActiveCertEntry || {};
+            window.__v74ActiveCertEntry = entry;
+            const res = prevShow.apply(this, arguments);
+            const frontCanvas = document.getElementById('v21CertCanvas');
+            if (frontCanvas) drawV75CertificateFront(entry, frontCanvas);
+            const backCanvas = document.getElementById('v74CertBackCanvas');
+            if (backCanvas && typeof window.v74DrawCertBack === 'function') {
+                window.v74DrawCertBack(entry, backCanvas);
+            }
+            return res;
+        };
+    }
+
+    // Ensure front PNG download ALWAYS exports a crisp fresh 24K gold front PNG
+    window.downloadV21CertPng = function() {
+        const entry = window.__v74ActiveCertEntry || {};
+        const frontCanvas = document.getElementById('v21CertCanvas') || document.createElement('canvas');
+        const dataUrl = drawV75CertificateFront(entry, frontCanvas);
+        if (!dataUrl) return;
+        const seqSlug = String(entry.seqNo || '001').replace(/[^a-zA-Z0-9_-]/g, '') || '001';
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `wish-certificate-${seqSlug}-front.png`;
+        a.click();
+    };
+
+    // Wrap fetch('/api/send-certificate') to ALWAYS attach freshly rendered 24K GOLD FRONT + BACK PNGs!
+    const prevFetch = window.fetch;
+    if (typeof prevFetch === 'function' && !window.__v75FetchWrapped) {
+        window.__v75FetchWrapped = true;
+        window.fetch = function(input, init) {
+            try {
+                const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                if (urlStr.includes('/api/send-certificate') && init && typeof init.body === 'string') {
+                    const parsed = JSON.parse(init.body);
+                    if (parsed) {
+                        const entry = Object.assign({}, window.__v74ActiveCertEntry || {}, {
+                            seqNo: parsed.seqNo || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.seqNo) || '#001',
+                            title: parsed.title || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.title) || '나의 소망',
+                            destName: parsed.destination || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.destName) || '달 · 고요의 바다 기지',
+                            arrivedAt: parsed.arrivedAt || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.arrivedAt) || new Date().toISOString().slice(0, 10),
+                            wish: parsed.message || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.wish) || ''
+                        });
+                        // Unconditionally render BOTH front & back fresh on offscreen 1586x1000 canvases
+                        parsed.pngBase64 = drawV75CertificateFront(entry, document.createElement('canvas'));
+                        if (typeof window.v74RenderCertBackPng === 'function') {
+                            parsed.pngBackBase64 = window.v74RenderCertBackPng(entry);
+                        }
+                        parsed.lang = parsed.lang || window.__v74ActiveLang || 'ko';
+                        init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+                    }
+                }
+            } catch (_) {}
+            return prevFetch.call(this, input, init);
+        };
+    }
+
+    window.__v75Ready = true;
+})();
+</script>
+
+<style id="v75GoldenBookReclineCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v75 — RECLINED GOLDEN BOOK ON LECTERN
+ * Scale down the open Golden Book inside the Vault/Golden Book scene
+ * and tilt it back naturally like the original book resting on the lectern.
+ * ===================================================================== */
+#v13ArrivalVaultModal .v13-cinema-screen {
+    perspective: 1200px !important;
+    perspective-origin: 50% 62% !important;
+}
+
+#v13ArrivalVaultModal #v13BookSpread,
+#v13ArrivalVaultModal .v13-book-spread {
+    position: absolute !important;
+    inset: auto !important;
+    left: 50% !important;
+    top: 60% !important;
+    width: 58% !important;
+    height: 48% !important;
+    max-width: 680px !important;
+    max-height: 360px !important;
+    transform: translate(-50%, -50%) perspective(1100px) rotateX(30deg) scale(0.84) !important;
+    transform-origin: center 68% !important;
+    transform-style: preserve-3d !important;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease !important;
+    filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.62)) !important;
+    z-index: 20 !important;
+}
+
+#v13ArrivalVaultModal .v13-book-page {
+    padding: 12px 15px !important;
+    font-size: 12px !important;
+}
+
+#v13ArrivalVaultModal .v13-book-page.left-page {
+    border-radius: 14px 3px 3px 14px / 18px 6px 6px 18px !important;
+    box-shadow:
+        inset -22px 0 28px rgba(92, 46, 12, 0.34),
+        inset 2px 0 8px rgba(255, 242, 195, 0.58),
+        0 14px 26px rgba(0, 0, 0, 0.34) !important;
+}
+
+#v13ArrivalVaultModal .v13-book-page.right-page {
+    border-radius: 3px 14px 14px 3px / 6px 18px 18px 6px !important;
+    box-shadow:
+        inset 22px 0 28px rgba(92, 46, 12, 0.34),
+        inset -2px 0 8px rgba(255, 242, 195, 0.58),
+        0 14px 26px rgba(0, 0, 0, 0.34) !important;
+}
+
+/* Soft subtle reclining shadow directly beneath the book on the lectern */
+#v13ArrivalVaultModal .v13-book-spread::after {
+    content: '' !important;
+    position: absolute !important;
+    left: 6% !important;
+    right: 6% !important;
+    bottom: -16px !important;
+    height: 18px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 72%) !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+}
+
+/* Also gently shrink & recline the floating mini golden book inside the Vault */
+.v39-gv-book {
+    width: 64px !important;
+    height: 84px !important;
+    transform: translate(-50%, -50%) perspective(600px) rotateX(28deg) rotateZ(-6deg) !important;
+    animation: v75BookReclineFloat 4.2s ease-in-out infinite !important;
+}
+@keyframes v75BookReclineFloat {
+    0%, 100% { transform: translate(-50%, -50%) perspective(600px) rotateX(28deg) rotateZ(-6deg) translateY(0px); }
+    50%      { transform: translate(-50%, -50%) perspective(600px) rotateX(28deg) rotateZ(-6deg) translateY(-6px); }
+}
+
+@media (max-width: 640px) {
+    #v13ArrivalVaultModal #v13BookSpread,
+    #v13ArrivalVaultModal .v13-book-spread {
+        width: 78% !important;
+        height: 52% !important;
+        top: 58% !important;
+        transform: translate(-50%, -50%) perspective(900px) rotateX(22deg) scale(0.88) !important;
+    }
+}
+</style>
+
+
+<style id="v75UnifiedEnvelopeCardsCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v75 — EXACT EXISTING v73 SEALED ENVELOPE
+ * Reuses the EXACT v73 sealed postcard envelope SVG silhouette across
+ * ALL cards in the app (Vault gallery, shelves, modals, history, TOC,
+ * wish/preview cards) while keeping all text crisp & readable.
+ * ===================================================================== */
+.v21-vault-card,
+.v18-shelf-card,
+.v39-relic-card,
+.wish-card,
+.postcard-card,
+.v62-mini-card,
+.v13-flying-postcard,
+.v13-shelf-postcard {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 104'%3E%3Cdefs%3E%3ClinearGradient id='paper' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fffdf7'/%3E%3Cstop offset='58%25' stop-color='%23fef3c7'/%3E%3Cstop offset='100%25' stop-color='%23edd39c'/%3E%3C/linearGradient%3E%3ClinearGradient id='flap' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fffef9'/%3E%3Cstop offset='100%25' stop-color='%23f5e0ae'/%3E%3C/linearGradient%3E%3CradialGradient id='wax' cx='35%25' cy='32%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff5b8'/%3E%3Cstop offset='45%25' stop-color='%23f59e0b'/%3E%3Cstop offset='85%25' stop-color='%23b45309'/%3E%3Cstop offset='100%25' stop-color='%2378350f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='156' height='100' rx='6' fill='url(%23paper)' stroke='%23c89222' stroke-width='2.4'/%3E%3C!-- Bottom & side envelope fold seams --%3E%3Cpath d='M4 100 L66 56 M156 100 L94 56' stroke='%23b47a1f' stroke-opacity='0.42' stroke-width='1.4' fill='none'/%3E%3C!-- Triangular folded top envelope flap --%3E%3Cpath d='M4 5 L80 62 L156 5 Z' fill='url(%23flap)' stroke='%23c89222' stroke-opacity='0.78' stroke-width='1.6' stroke-linejoin='round'/%3E%3C!-- Fine gold inner rim highlight --%3E%3Crect x='6' y='6' width='148' height='92' rx='4' fill='none' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='1'/%3E%3C!-- 3D-shaded embossed gold wax seal at flap tip --%3E%3Ccircle cx='80' cy='60' r='16' fill='url(%23wax)' stroke='%23fef08a' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='60' r='11.5' fill='none' stroke='%2378350f' stroke-opacity='0.42' stroke-width='1'/%3E%3Cpath d='M80 52 L82.2 57.8 L88 60 L82.2 62.2 L80 68 L77.8 62.2 L72 60 L77.8 57.8 Z' fill='%23fffbeb' opacity='0.95'/%3E%3C/svg%3E") !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    box-shadow:
+        0 0 18px rgba(253, 224, 71, 0.48),
+        0 8px 20px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Readable dark-brown ink on ivory-gold v73 envelope cards */
+.v21-vault-card,
+.v39-relic-card,
+.wish-card,
+.postcard-card {
+    color: #3a2308 !important;
+    padding: 12px 14px !important;
+    position: relative !important;
+}
+
+/* Keep Golden Book TOC rows & stage/modal containers subtly framed in exact v73 envelope palette */
+#v13LeftPage .v13-toc-row {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 104'%3E%3Cdefs%3E%3ClinearGradient id='paper' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fffdf7'/%3E%3Cstop offset='58%25' stop-color='%23fef3c7'/%3E%3Cstop offset='100%25' stop-color='%23edd39c'/%3E%3C/linearGradient%3E%3ClinearGradient id='flap' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fffef9'/%3E%3Cstop offset='100%25' stop-color='%23f5e0ae'/%3E%3C/linearGradient%3E%3CradialGradient id='wax' cx='35%25' cy='32%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff5b8'/%3E%3Cstop offset='45%25' stop-color='%23f59e0b'/%3E%3Cstop offset='85%25' stop-color='%23b45309'/%3E%3Cstop offset='100%25' stop-color='%2378350f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='156' height='100' rx='6' fill='url(%23paper)' stroke='%23c89222' stroke-width='2.4'/%3E%3C!-- Bottom & side envelope fold seams --%3E%3Cpath d='M4 100 L66 56 M156 100 L94 56' stroke='%23b47a1f' stroke-opacity='0.42' stroke-width='1.4' fill='none'/%3E%3C!-- Triangular folded top envelope flap --%3E%3Cpath d='M4 5 L80 62 L156 5 Z' fill='url(%23flap)' stroke='%23c89222' stroke-opacity='0.78' stroke-width='1.6' stroke-linejoin='round'/%3E%3C!-- Fine gold inner rim highlight --%3E%3Crect x='6' y='6' width='148' height='92' rx='4' fill='none' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='1'/%3E%3C!-- 3D-shaded embossed gold wax seal at flap tip --%3E%3Ccircle cx='80' cy='60' r='16' fill='url(%23wax)' stroke='%23fef08a' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='60' r='11.5' fill='none' stroke='%2378350f' stroke-opacity='0.42' stroke-width='1'/%3E%3Cpath d='M80 52 L82.2 57.8 L88 60 L82.2 62.2 L80 68 L77.8 62.2 L72 60 L77.8 57.8 Z' fill='%23fffbeb' opacity='0.95'/%3E%3C/svg%3E") !important;
+    background-size: 46px 30px !important;
+    background-repeat: no-repeat !important;
+    background-position: 8px center !important;
+    background-color: rgba(255, 249, 228, 0.88) !important;
+    padding-left: 62px !important;
+    border: 1.5px solid #c89222 !important;
+    border-radius: 6px !important;
+    color: #3a2308 !important;
+    margin-bottom: 6px !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important;
+}
+
+#v21CertModal .v21-modal-card,
+#v21VaultModal .v21-modal-card,
+#v21PayModal .v21-modal-card {
+    border: 1.8px solid rgba(200, 146, 34, 0.82) !important;
+    border-radius: 12px !important;
+    box-shadow:
+        0 0 28px rgba(253, 224, 71, 0.24),
+        0 20px 52px rgba(0, 0, 0, 0.58) !important;
+}
+
+#stage-1 .rounded-2xl,
+#stage-2 .rounded-2xl,
+#stage-3 .rounded-2xl,
+#stage-4 .rounded-2xl {
+    border: 1.2px solid rgba(200, 146, 34, 0.56) !important;
+    border-radius: 10px !important;
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.34),
+        inset 0 0 0 1px rgba(255, 251, 235, 0.18) !important;
+}
+</style>
+<script id="v75EnvelopeCertUpgradeScript">
+(function() {
+    'use strict';
+
+    // Exact v73 sealed postcard envelope geometry (triangular top flap + bottom fold seams
+    // + 3D gold wax seal #fff5b8 -> #f59e0b -> #b45309 -> #78350f with crisp #fffbeb 4-point star)
+    function stampV73EnvelopeOnCanvas(canvas, sealY) {
+        if (!canvas || typeof canvas.getContext !== 'function') return '';
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+        const w = canvas.width || 1586;
+        const h = canvas.height || 1000;
+        const apexY = sealY || Math.round(h * 0.22);
+
+        ctx.save();
+        // Clip cleanly inside rounded border
+        ctx.beginPath();
+        const r = 46;
+        ctx.moveTo(r, 0);
+        ctx.arcTo(w, 0, w, h, r);
+        ctx.arcTo(w, h, 0, h, r);
+        ctx.arcTo(0, h, 0, 0, r);
+        ctx.arcTo(0, 0, w, 0, r);
+        ctx.closePath();
+        ctx.clip();
+
+        // 1. Subtle bottom & side diagonal envelope fold seams (exact v73 proportions)
+        ctx.beginPath();
+        ctx.moveTo(40, h - 38);
+        ctx.lineTo(w * 0.4125, h * 0.538);
+        ctx.moveTo(w - 40, h - 38);
+        ctx.lineTo(w * 0.5875, h * 0.538);
+        ctx.strokeStyle = 'rgba(180, 122, 31, 0.36)';
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+
+        // 2. Triangular folded top envelope flap (exact v73 silhouette)
+        ctx.beginPath();
+        ctx.moveTo(40, 38);
+        ctx.lineTo(w / 2, apexY);
+        ctx.lineTo(w - 40, 38);
+        ctx.closePath();
+        const flapGrad = ctx.createLinearGradient(0, 38, 0, apexY);
+        flapGrad.addColorStop(0, 'rgba(255, 254, 249, 0.20)');
+        flapGrad.addColorStop(1, 'rgba(245, 224, 174, 0.14)');
+        ctx.fillStyle = flapGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(200, 146, 34, 0.72)';
+        ctx.lineWidth = 3.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // 3. Exact v73 3D-shaded embossed gold wax seal with crisp #fffbeb 4-point star
+        ctx.save();
+        ctx.translate(w / 2, apexY);
+
+        // Soft drop shadow
+        ctx.beginPath();
+        ctx.arc(0, 4, 42, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(32, 18, 2, 0.35)';
+        ctx.fill();
+
+        const waxGrad = ctx.createRadialGradient(-13, -14, 6, 0, 0, 40);
+        waxGrad.addColorStop(0.00, '#fff5b8');
+        waxGrad.addColorStop(0.45, '#f59e0b');
+        waxGrad.addColorStop(0.85, '#b45309');
+        waxGrad.addColorStop(1.00, '#78350f');
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.fillStyle = waxGrad;
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#fef08a';
+        ctx.stroke();
+
+        // Inner ring
+        ctx.beginPath();
+        ctx.arc(0, 0, 27.5, 0, Math.PI * 2);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.48)';
+        ctx.stroke();
+
+        // Exact v73 4-point star path scaled cleanly
+        ctx.beginPath();
+        ctx.moveTo(0, -19);
+        ctx.lineTo(5.2, -5.2);
+        ctx.lineTo(19, 0);
+        ctx.lineTo(5.2, 5.2);
+        ctx.lineTo(0, 19);
+        ctx.lineTo(-5.2, 5.2);
+        ctx.lineTo(-19, 0);
+        ctx.lineTo(-5.2, -5.2);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 251, 235, 0.96)';
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+        return canvas.toDataURL('image/png');
+    }
+
+    // Apply exact v73 envelope overlay on BOTH Front & Back 24K gold certificates
+    const origFront = window.v75DrawCertFront;
+    if (typeof origFront === 'function' && !window.__v75EnvFrontWrapped) {
+        window.__v75EnvFrontWrapped = true;
+        window.v75DrawCertFront = function(entry, targetCanvas) {
+            const c = targetCanvas || document.getElementById('v21CertCanvas') || document.createElement('canvas');
+            origFront(entry, c);
+            return stampV73EnvelopeOnCanvas(c, 222);
+        };
+        window.v75RenderCertFrontPng = function(entry) {
+            return window.v75DrawCertFront(entry || window.__v74ActiveCertEntry || {}, document.createElement('canvas'));
+        };
+    }
+
+    const origBack = window.v74DrawCertBack;
+    if (typeof origBack === 'function' && !window.__v75EnvBackWrapped) {
+        window.__v75EnvBackWrapped = true;
+        window.v74DrawCertBack = function(entry, targetCanvas) {
+            const c = targetCanvas || document.getElementById('v74CertBackCanvas') || document.createElement('canvas');
+            origBack(entry, c);
+            return stampV73EnvelopeOnCanvas(c, 168);
+        };
+        window.v74RenderCertBackPng = function(entry) {
+            return window.v74DrawCertBack(entry || window.__v74ActiveCertEntry || {}, document.createElement('canvas'));
+        };
+    }
+
+    window.__v75EnvelopeCertReady = true;
+})();
+</script>
+
+<style id="v76ZeroGlassTubeCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v76 — ZERO GLASS TUBES / CASES ANYWHERE
+ * Completely strips ALL glass cylinders, side display cases, dome
+ * clasps, specular glass walls, caps, bases, spots, and GLASS ARCHIVE
+ * labels surrounding cards or the Golden Book across ALL screens.
+ * ===================================================================== */
+
+/* 1. Side display cases (#v62LeftDisplayCase, #v62RightDisplayCase, .v62-side-case) */
+#v62LeftDisplayCase,
+#v62RightDisplayCase,
+.v62-side-case,
+#v62LeftDisplayCase::before,
+#v62LeftDisplayCase::after,
+#v62RightDisplayCase::before,
+#v62RightDisplayCase::after,
+.v62-side-case::before,
+.v62-side-case::after {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* 2. Center museum glass archive box (#v62SealedMuseumCase), corner clasps, and tag */
+#v62SealedMuseumCase,
+#v62SealedMuseumCase::before,
+#v62SealedMuseumCase::after {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#v62SealedMuseumCase .v62-seal-clasp,
+#v62SealedMuseumCase .v62-sealed-tag,
+.v62-seal-clasp,
+.v62-sealed-tag {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* 3. Keep #v62OpenGoldenBook scaled down harmoniously & naturally reclined on the lectern */
+#v62LuxuryLectern {
+    perspective: 1100px !important;
+}
+#v62OpenGoldenBook {
+    transform: perspective(1000px) rotateX(28deg) scale(0.78) !important;
+    transform-origin: center 70% !important;
+    box-shadow: 0 22px 34px rgba(0, 0, 0, 0.58) !important;
+}
+
+/* 4. #v19GlassCase, caps, bases, spotlights, glass vault labels & mini-cases: 100% invisible */
+#v19GlassCase,
+#v18FilmStage #v19GlassCase,
+#v19GlassCase::before,
+#v19GlassCase::after,
+.v19-case-cap,
+.v19-case-base,
+.v19-case-spot,
+#v19GlassCaseLabel,
+.v19-case-plate,
+.v19-mini-case,
+.v19-mini-case::before,
+.v19-mini-case::after {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.v19-case-cap,
+.v19-case-base,
+.v19-case-spot,
+#v19GlassCaseLabel,
+.v19-case-plate,
+.v19-mini-case {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    content: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* 5. Remove any glass sheen / outline boxes around floating sealed postcard envelopes */
+#v62LeftDisplayCase .v62-mini-card,
+#v62RightDisplayCase .v62-mini-card,
+.v62-mini-card {
+    border: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    outline: 0 !important;
+}
+</style>
+<script id="v76ZeroGlassTubeScript">
+(function() {
+    'use strict';
+
+    function stripGlassLabels() {
+        const selectors = [
+            '.v62-seal-clasp',
+            '.v62-sealed-tag',
+            '#v19GlassCaseLabel',
+            '.v19-case-cap',
+            '.v19-case-base',
+            '.v19-case-spot',
+            '.v19-case-plate',
+            '.v19-mini-case'
+        ];
+        selectors.forEach((sel) => {
+            document.querySelectorAll(sel).forEach((el) => {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            });
+        });
+
+        // Strip any remaining literal "GLASS VAULT" / "SEALED GLASS ARCHIVE" badge text nodes
+        document.querySelectorAll('#v62LeftDisplayCase, #v62RightDisplayCase, #v62SealedMuseumCase').forEach((el) => {
+            el.setAttribute('aria-label', '');
+            el.style.setProperty('background', 'transparent', 'important');
+            el.style.setProperty('border', '0', 'important');
+            el.style.setProperty('box-shadow', 'none', 'important');
+            el.style.setProperty('backdrop-filter', 'none', 'important');
+        });
+    }
+
+    function initV76() {
+        stripGlassLabels();
+        if (typeof MutationObserver === 'function' && document.body) {
+            let t = 0;
+            const mo = new MutationObserver(() => {
+                clearTimeout(t);
+                t = setTimeout(stripGlassLabels, 80);
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        window.__v76Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV76);
+    } else {
+        initV76();
+    }
+})();
+</script>
 </body>
 </html>
