@@ -39025,5 +39025,349 @@ button:active:not(:disabled) {
 })();
 </script>
 
+
+<style id="v86MasterCss">
+/* v86: Combined 1-sheet button & crisp Share Hub polish */
+#v86CombinedSaveBtn {
+    padding: 7px 14px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(253, 224, 71, 0.85);
+    background: linear-gradient(135deg, rgba(180, 128, 24, 0.72), rgba(245, 158, 11, 0.65));
+    color: #fffbeb;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+}
+#v86CombinedSaveBtn:hover {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #1f1103;
+}
+</style>
+
+<script id="v86MasterScript">
+(function() {
+    'use strict';
+
+    // -----------------------------------------------------------------
+    // Item 1: Resize & encode canvas as compact crisp JPEG (fixes HTTP 413!)
+    // -----------------------------------------------------------------
+    window.v86CanvasToOptimizedDataUrl = function(srcCanvas, targetW, quality) {
+        if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return '';
+        try {
+            const w = targetW || 1200;
+            const scale = Math.min(1, w / srcCanvas.width);
+            const outW = Math.round(srcCanvas.width * scale);
+            const outH = Math.round(srcCanvas.height * scale);
+            const c = document.createElement('canvas');
+            c.width = outW;
+            c.height = outH;
+            const ctx = c.getContext('2d');
+            if (!ctx) return srcCanvas.toDataURL('image/jpeg', quality || 0.86);
+            ctx.fillStyle = '#090d1a';
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.drawImage(srcCanvas, 0, 0, outW, outH);
+            return c.toDataURL('image/jpeg', quality || 0.86);
+        } catch (_) {
+            try { return srcCanvas.toDataURL('image/jpeg', 0.84); } catch (__) { return ''; }
+        }
+    };
+
+    // -----------------------------------------------------------------
+    // Item 2: Draw crisp FROM : <name> right under WISH-POSTCARD UNIVERSALEON
+    //         in the TOP-LEFT corner of the 24K gold front card (image_47bab1.jpg)
+    // -----------------------------------------------------------------
+    function wrapFrontWithTopLeftFrom() {
+        const prev = window.v75DrawCertFront;
+        if (typeof prev !== 'function' || window.__v86TopLeftFromWrapped) return;
+        window.__v86TopLeftFromWrapped = true;
+        window.v75DrawCertFront = function(entry, targetCanvas) {
+            const c = targetCanvas || document.getElementById('v21CertCanvas') || document.createElement('canvas');
+            const out = prev.call(this, entry, c);
+            try {
+                const ctx = c.getContext('2d');
+                if (ctx) {
+                    const e = entry || window.__v74ActiveCertEntry || {};
+                    const fromName = String(
+                        e.sender ||
+                        document.getElementById('senderInput')?.value ||
+                        (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.sender) ||
+                        'WISH-POSTCARD MEMBER'
+                    ).trim();
+                    const w = c.width || 1586;
+                    const h = c.height || 1000;
+                    const x = Math.round(w * 0.058);
+                    const y = Math.round(h * 0.188);
+                    ctx.save();
+                    ctx.font = '700 ' + Math.round(w * 0.0175) + 'px "Noto Serif KR", Georgia, serif';
+                    ctx.fillStyle = '#3b2406';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowColor = 'rgba(255, 248, 220, 0.72)';
+                    ctx.shadowBlur = 4;
+                    ctx.fillText('FROM : ' + fromName.slice(0, 28), x, y);
+                    ctx.restore();
+                    return c.toDataURL('image/png');
+                }
+            } catch (_) {}
+            return out;
+        };
+    }
+
+    // -----------------------------------------------------------------
+    // Item 3: Render Front (top) + Back (bottom) as 1 luxury combined sheet
+    // -----------------------------------------------------------------
+    window.v86RenderCombinedCertImage = function(entry, format) {
+        try {
+            const e = entry || window.__v74ActiveCertEntry || {};
+            const fc = document.createElement('canvas');
+            fc.width = 1586;
+            fc.height = 1000;
+            if (typeof window.v75DrawCertFront === 'function') window.v75DrawCertFront(e, fc);
+
+            const bc = document.createElement('canvas');
+            bc.width = 1586;
+            bc.height = 1000;
+            if (typeof window.v74DrawCertBack === 'function') window.v74DrawCertBack(e, bc);
+
+            const W = 1200;
+            const cardW = 1080;
+            const cardH = Math.round(cardW * (1000 / 1586)); // ~681
+            const H = 96 + cardH + 74 + cardH + 64; // ~1596
+            const out = document.createElement('canvas');
+            out.width = W;
+            out.height = H;
+            const ctx = out.getContext('2d');
+            if (!ctx) return '';
+
+            // Obsidian-gold backdrop
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#070b18');
+            bg.addColorStop(0.5, '#11162c');
+            bg.addColorStop(1, '#070b18');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // Header caption
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '700 22px "Noto Serif KR", Georgia, serif';
+            ctx.fillText('WISH-POSTCARD UNIVERSALEON · VVIP 24K 앞·뒷면 통합 인증서', W / 2, 46);
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.78)';
+            ctx.font = '600 15px "Noto Serif KR", Georgia, serif';
+            ctx.fillText('FRONT · 공식 인증서', W / 2, 80);
+
+            const x = Math.round((W - cardW) / 2);
+            ctx.drawImage(fc, x, 96, cardW, cardH);
+
+            // Gold hairline divider
+            const divY = 96 + cardH + 26;
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 40, divY);
+            ctx.lineTo(W - x - 40, divY);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.78)';
+            ctx.font = '600 15px "Noto Serif KR", Georgia, serif';
+            ctx.fillText('BACK · 소망 내용', W / 2, divY + 32);
+
+            ctx.drawImage(bc, x, divY + 48, cardW, cardH);
+
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+            ctx.font = '500 13px "Noto Serif KR", Georgia, serif';
+            ctx.fillText('안전히 도착 · 영원히 보관 · www.wishpostcard.com', W / 2, H - 22);
+
+            const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+            return out.toDataURL(mime, format === 'png' ? undefined : 0.86);
+        } catch (_) {
+            return '';
+        }
+    };
+
+    // -----------------------------------------------------------------
+    // Item 1: Wrap fetch('/api/send-certificate') with compact JPEG images
+    //         so total JSON payload stays well under Vercel's 4.5MB limit!
+    // -----------------------------------------------------------------
+    const prevFetch = window.fetch;
+    if (typeof prevFetch === 'function' && !window.__v86FetchOptimized) {
+        window.__v86FetchOptimized = true;
+        window.fetch = function(input, init) {
+            try {
+                const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                if (urlStr.includes('/api/send-certificate') && init && typeof init.body === 'string') {
+                    const parsed = JSON.parse(init.body);
+                    if (parsed) {
+                        const e = Object.assign({}, window.__v74ActiveCertEntry || {}, {
+                            seqNo: parsed.seqNo || '#001',
+                            title: parsed.title || '나의 소망',
+                            destName: parsed.destination || '달 · 고요의 바다 기지',
+                            arrivedAt: parsed.arrivedAt || new Date().toISOString().slice(0, 10),
+                            wish: parsed.message || (window.__v74ActiveCertEntry && window.__v74ActiveCertEntry.wish) || '',
+                            sender: parsed.sender || document.getElementById('senderInput')?.value || '',
+                            recipient: parsed.recipient || document.getElementById('v82RecipientInput')?.value || ''
+                        });
+                        // Compact high-quality JPEGs (typically ~150-240 KB each, total < 0.9 MB)
+                        const fc = document.createElement('canvas');
+                        fc.width = 1586; fc.height = 1000;
+                        if (typeof window.v75DrawCertFront === 'function') window.v75DrawCertFront(e, fc);
+                        const bc = document.createElement('canvas');
+                        bc.width = 1586; bc.height = 1000;
+                        if (typeof window.v74DrawCertBack === 'function') window.v74DrawCertBack(e, bc);
+
+                        parsed.pngBase64 = window.v86CanvasToOptimizedDataUrl(fc, 1200, 0.86);
+                        parsed.pngBackBase64 = window.v86CanvasToOptimizedDataUrl(bc, 1200, 0.86);
+                        parsed.combinedBase64 = window.v86RenderCombinedCertImage(e, 'jpeg');
+                        init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+                    }
+                }
+            } catch (_) {}
+            return prevFetch.call(this, input, init);
+        };
+    }
+
+    // -----------------------------------------------------------------
+    // Reliable cross-browser clipboard copy helper (with execCommand fallback)
+    // -----------------------------------------------------------------
+    window.v86SafeCopy = function(text, okMsg) {
+        const notify = (m) => {
+            if (typeof window.v84ShowToast === 'function') window.v84ShowToast(m);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            return navigator.clipboard.writeText(text).then(() => {
+                notify(okMsg || '✅ 복사되었습니다.');
+                return true;
+            }).catch(() => fallbackExecCopy(text, okMsg, notify));
+        }
+        return Promise.resolve(fallbackExecCopy(text, okMsg, notify));
+    };
+    function fallbackExecCopy(text, okMsg, notify) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            notify(okMsg || '✅ 복사되었습니다.');
+            return true;
+        } catch (_) {
+            notify(okMsg || '✅ 링크가 준비되었습니다.');
+            return false;
+        }
+    }
+
+    function dataUrlToFile(dataUrl, filename) {
+        try {
+            const parts = dataUrl.split(',');
+            const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+            const bin = atob(parts[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return new File([arr], filename, { type: mime });
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function buildShareInfo() {
+        const e = window.__v74ActiveCertEntry || {};
+        const from = e.sender || (document.getElementById('senderInput')?.value || '소중한 사람').trim();
+        const dest = e.destName || '달 · 고요의 바다 기지';
+        const url = (typeof window.v83BuildGiftUrl === 'function')
+            ? window.v83BuildGiftUrl({ from, to: e.recipient || '', title: e.title || '소망 엽서 선물', body: e.wish || e.title || '따뜻한 황금 소망 엽서입니다.', dest, date: e.arrivedAt || new Date().toISOString().slice(0, 10) })
+            : 'https://www.wishpostcard.com/';
+        const text = `[WISH-POSTCARD] ${from}님이 보낸 24K 황금 소망 엽서(${dest})가 도착했습니다! 🎁\n${url}`;
+        return { from, dest, url, text };
+    }
+
+    function mountV86Controls() {
+        // Add 앞·뒷면 한장 저장 button inside #v21CertModal
+        const certModal = document.getElementById('v21CertModal');
+        if (certModal && !document.getElementById('v86CombinedSaveBtn')) {
+            const host = document.getElementById('v83CertAchieveBtn')?.parentNode || certModal.querySelector('.v21-modal-card');
+            if (host) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = 'v86CombinedSaveBtn';
+                btn.textContent = '📄 앞·뒷면 한장 저장';
+                btn.addEventListener('click', () => {
+                    const url = window.v86RenderCombinedCertImage(window.__v74ActiveCertEntry, 'jpeg');
+                    if (!url) return;
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'wish-certificate-front-and-back.jpg';
+                    a.click();
+                    if (typeof window.v84ShowToast === 'function') window.v84ShowToast('📄 앞·뒷면 통합 카드가 저장되었습니다.');
+                });
+                host.appendChild(btn);
+            }
+        }
+
+        // Upgrade Share Hub buttons for rock-solid Kakao / iOS+Android SMS / Web Share with image file
+        const bindOnce = (id, fn) => {
+            const el = document.getElementById(id);
+            if (!el || el.getAttribute('data-v86-upgraded')) return;
+            el.setAttribute('data-v86-upgraded', '1');
+            const clone = el.cloneNode(true);
+            el.parentNode.replaceChild(clone, el);
+            clone.addEventListener('click', fn);
+        };
+        bindOnce('v84HubKakaoBtn', () => {
+            const info = buildShareInfo();
+            window.v86SafeCopy(info.text, '✅ 카카오톡 문구와 짧은 선물 링크가 복사되었습니다.');
+        });
+        bindOnce('v84HubSmsBtn', () => {
+            const info = buildShareInfo();
+            const isIos = /iPad|iPhone|iPod/i.test(navigator.userAgent || '');
+            const sep = isIos ? '&' : '?';
+            window.location.href = `sms:${sep}body=${encodeURIComponent(info.text)}`;
+        });
+        bindOnce('v84HubSnsBtn', async () => {
+            const info = buildShareInfo();
+            const imgUrl = window.v86RenderCombinedCertImage(window.__v74ActiveCertEntry, 'jpeg');
+            const file = imgUrl ? dataUrlToFile(imgUrl, 'wish-certificate-front-and-back.jpg') : null;
+            if (navigator.share) {
+                try {
+                    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: '24K 황금 소망 엽서', text: info.text, files: [file] });
+                        return;
+                    }
+                    await navigator.share({ title: '24K 황금 소망 엽서', text: info.text, url: info.url });
+                    return;
+                } catch (_) {}
+            }
+            window.v86SafeCopy(info.text, '✅ SNS 공유 문구와 링크가 복사되었습니다.');
+        });
+        bindOnce('v84HubGiftLinkBtn', () => {
+            const info = buildShareInfo();
+            window.v86SafeCopy(info.url, '✅ 선물 수락 링크가 복사되었습니다.');
+        });
+    }
+
+    function initV86() {
+        wrapFrontWithTopLeftFrom();
+        mountV86Controls();
+        if (typeof MutationObserver === 'function' && document.body) {
+            let tm = 0;
+            const mo = new MutationObserver(() => {
+                clearTimeout(tm);
+                tm = setTimeout(mountV86Controls, 140);
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        window.__v86Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV86);
+    } else {
+        initV86();
+    }
+})();
+</script>
+
 </body>
 </html>

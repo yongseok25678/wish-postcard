@@ -1,6 +1,6 @@
 {
   "name": "wish-postcard-universaleon",
-  "version": "85.0.0",
+  "version": "86.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,5 +9,5 @@
   "scripts": {
     "check": "node --check api/create-payment.js && node --check api/ipn.js && node --check api/send-certificate.js"
   },
-  "description": "WISH-POSTCARD UNIVERSALEON v85 - Instant first intro phrase (zero empty starfield gap), pre-payment lock, post-payment Share Hub & connected planetary Vault"
+  "description": "WISH-POSTCARD UNIVERSALEON v86 - JPEG payload optimization (fixes HTTP 413), top-left FROM on gold card, combined Front+Back 1-sheet image & enhanced Kakao/SMS/SNS sharing"
 }
