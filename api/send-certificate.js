@@ -1,13 +1,17 @@
-// WISH-POSTCARD UNIVERSALEON v34 — Certificate Email Sender with Duplicate Prevention
+// WISH-POSTCARD UNIVERSALEON v83 — Certificate Email Sender with Content-Aware Idempotency & FROM/TO
+import { createHash } from 'node:crypto';
 const DEDUP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const recentCertSends = new Map();
 const inFlightCertSends = new Set();
 
-function buildDedupKey(email, seqNo, orderId) {
+function buildDedupKey(email, seqNo, orderId, contentSig = '') {
   const e = String(email || '').trim().toLowerCase();
   const s = String(seqNo || '#001').trim().toUpperCase();
   const o = String(orderId || '').trim();
-  return o ? `${e}|${s}|${o}` : `${e}|${s}`;
+  const base = o ? `${e}|${s}|${o}` : `${e}|${s}`;
+  if (!contentSig) return base;
+  const h = createHash('sha256').update(contentSig).digest('hex').slice(0, 16);
+  return `${base}|${h}`;
 }
 
 function pruneExpired(now = Date.now()) {
@@ -79,7 +83,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const { email, seqNo, orderId, title, destination, arrivedAt, pngBase64, pngBackBase64, message, sender, recipient, lang } = body;
+  const { email, seqNo, orderId, title, destination, arrivedAt, pngBase64, pngBackBase64, message, sender, recipient, relation, lang } = body;
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return res.status(400).json({ error: 'Valid email address is required' });
@@ -96,7 +100,8 @@ export default async function handler(req, res) {
   }
 
   const safeSeq = String(seqNo || '#001').slice(0, 24);
-  const dedupKey = buildDedupKey(normalizedEmail, safeSeq, orderId);
+  const contentSig = [title, destination, arrivedAt, message, sender, recipient, relation].map(v => String(v || '').trim()).join('|');
+  const dedupKey = buildDedupKey(normalizedEmail, safeSeq, orderId, contentSig);
   const now = Date.now();
   pruneExpired(now);
 
@@ -162,6 +167,9 @@ export default async function handler(req, res) {
     const langBase = String(lang || 'ko').toLowerCase().split('-')[0];
     const tr = EMAIL_I18N[langBase] || EMAIL_I18N.en;
     const safeMsg = String(message || '').replace(/[<>]/g, '').slice(0, 1200);
+    const safeSender = String(sender || '').replace(/[<>]/g, '').trim().slice(0, 60);
+    const safeRecipient = String(recipient || '').replace(/[<>]/g, '').trim().slice(0, 60);
+    const safeRelation = String(relation || '').replace(/[<>]/g, '').trim().slice(0, 40);
     const payload = {
       from: fromEmail,
       to: [normalizedEmail],
@@ -174,6 +182,8 @@ export default async function handler(req, res) {
           <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.title}:</strong> ${safeTitle}</p>
           <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.dest}:</strong> ${safeDest}</p>
           <p style="font-size:13px; color:#e2e8f0; margin:4px 0;"><strong>${tr.date}:</strong> ${safeDate}</p>
+          ${safeSender ? `<p style="font-size:13px; color:#fde68a; margin:4px 0;"><strong>FROM:</strong> ${safeSender}</p>` : ''}
+          ${safeRecipient ? `<p style="font-size:13px; color:#fde68a; margin:4px 0;"><strong>TO:</strong> ${safeRecipient}${safeRelation ? ` (${safeRelation})` : ''}</p>` : ''}
           ${safeMsg ? `<div style="margin-top:14px; padding:12px 14px; border-radius:10px; background:#0f172a; border:1px solid #fbbf2444; font-size:13px; color:#fffbeb; white-space:pre-wrap; line-height:1.55;"><strong>${tr.msg}:</strong><br/>${safeMsg}</div>` : ''}
           <p style="margin-top:18px; font-size:11px; color:#94a3b8;">${tr.footer}</p>
         </div>`
@@ -217,7 +227,7 @@ export default async function handler(req, res) {
       headers: {
         Authorization: `Bearer ${resendKey}`,
         'Content-Type': 'application/json',
-        'Idempotency-Key': dedupKey.slice(0, 128)
+        'Idempotency-Key': 'wpu-v83-' + createHash('sha256').update(dedupKey).digest('hex').slice(0, 40)
       },
       body: JSON.stringify(payload)
     });
@@ -228,7 +238,8 @@ export default async function handler(req, res) {
       return res.status(502).json({
         sent: false,
         configured: true,
-        error: data.message || 'Email provider rejected request'
+        providerStatus: resp.status,
+        error: data.message || `Email provider rejected request (HTTP ${resp.status})`
       });
     }
 
