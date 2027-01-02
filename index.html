@@ -5715,6 +5715,30 @@ div:has(> div > #step-1-badge) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
     <link id="v50WebFonts" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <script>window.__v54BlockLegacyIntroCopy = true;</script>
+
+<!-- v80-seo-start -->
+<link rel="canonical" href="https://www.wishpostcard.com/" />
+<meta name="description" content="봉인된 황금 소망 엽서를 우주 금고와 황금책에 영원히 보관하세요. 24K 금장 도착 인증 카드 앞·뒷면 이메일 발급 및 38개 모국어 지원." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="WISH-POSTCARD UNIVERSALEON" />
+<meta property="og:title" content="WISH-POSTCARD UNIVERSALEON | 우주 금고 & 황금 소망 엽서" />
+<meta property="og:description" content="당신의 간절한 소망을 봉인된 엽서봉투에 담아 우주 금고와 황금책에 보관하고 24K 금장 앞·뒷면 도착 인증 카드를 받아보세요." />
+<meta property="og:url" content="https://www.wishpostcard.com/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="WISH-POSTCARD UNIVERSALEON" />
+<meta name="twitter:description" content="봉인된 황금 소망 엽서를 우주 금고에 보관하고 24K 금장 인증 카드를 받아보세요." />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "WISH-POSTCARD UNIVERSALEON",
+  "url": "https://www.wishpostcard.com/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "description": "Seal your heartfelt wish in a golden postcard envelope, store it in a private space vault, and receive a 24K gold arrival certificate card."
+}
+</script>
+<!-- v80-seo-end -->
 </head>
 <body class="flex flex-col justify-between min-h-screen">
     <!-- =========================================================================
@@ -35856,77 +35880,1620 @@ body.v61-entered-stage1 #v74PlanetTextureCanvas {
     }
 })();
 </script>
-</bod
-<style id="v77PolishCss">
+
+<style id="v78MasterCss">
 /* =====================================================================
- * WISH-POSTCARD UNIVERSALEON v77 POLISH CSS
- * 1) Prevent horizontal text clipping in right menu drawer (#v53MenuScrollBody)
- * 2) Clean opaque parchment surface on Golden Book pages (no ghost double-book)
- * 3) Ensure clear fallback fonts for Indic/Arabic/Thai scripts in #v67LangMenu
+ * WISH-POSTCARD UNIVERSALEON v78 MASTER CSS
+ * 1) Stage 4 목적지·요금 보기: sleek gold-glass pill + remove empty dark box
+ *    + luminous envelope-flying-toward-planet backdrop (#v78FlightScene)
+ * 2) Vault lectern + Golden Book: realistic smaller scale & slanted
+ *    marble-brass lighting integrated into the dark marble vault hallway
+ * 3) Heirloom Bible-style interactive leather & 24K gold book modal
+ * 4) Persistent bottom-right 종료 / 사이트 나가기 button beside #v67LangTrigger
  * ===================================================================== */
-#v53MenuScrollBody {
-    padding-right: 10px !important;
-    box-sizing: border-box !important;
+
+/* --- 1. Stage 4 목적지 · 요금 보기: remove huge dark box, sleek gold pill --- */
+#stage-4 .lg\:col-span-5 {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    position: relative !important;
+    padding: 4px 0 !important;
 }
-#v53MenuScrollBody button,
-#v53MenuScrollBody a {
-    box-sizing: border-box !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: break-word !important;
-    word-break: break-word !important;
-    text-align: left !important;
-    line-height: 1.35 !important;
+
+#v42DestToggleBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: auto !important;
+    min-width: 210px !important;
+    padding: 10px 20px !important;
+    border-radius: 9999px !important;
+    background: linear-gradient(135deg, rgba(14, 20, 42, 0.56), rgba(68, 48, 12, 0.42)) !important;
+    border: 1.25px solid rgba(253, 224, 71, 0.62) !important;
+    color: #fef3c7 !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.36), 0 0 18px rgba(251, 191, 36, 0.16) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    cursor: pointer !important;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+    margin-bottom: 12px !important;
 }
-#v13ArrivalVaultModal .v13-book-page {
-    background: linear-gradient(155deg, rgba(255, 250, 236, 0.96) 0%, rgba(247, 235, 200, 0.96) 100%) !important;
-    color: #2b1d08 !important;
+#v42DestToggleBtn:hover {
+    transform: translateY(-1px) !important;
+    border-color: rgba(254, 240, 138, 0.92) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.44), 0 0 26px rgba(251, 191, 36, 0.28) !important;
 }
-#v67LangMenu,
-#v67LangMenu button,
-#v74LangGrid .v67-lang-opt {
-    font-family: "Noto Sans", "Noto Sans KR", "Noto Sans Devanagari", "Noto Sans Arabic", "Noto Sans Bengali", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+
+#v78FlightScene {
+    position: relative;
+    width: 100%;
+    min-height: 290px;
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 78% 28%, rgba(251, 191, 36, 0.26) 0%, rgba(180, 83, 9, 0.14) 24%, transparent 56%),
+        radial-gradient(ellipse at 22% 76%, rgba(56, 189, 248, 0.20) 0%, rgba(30, 58, 138, 0.16) 36%, transparent 64%),
+        radial-gradient(circle at 50% 50%, rgba(18, 24, 52, 0.72) 0%, rgba(5, 8, 22, 0.90) 100%);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45), 0 12px 34px rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(253, 224, 71, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    pointer-events: none;
+}
+#v78FlightScene.is-hidden {
+    display: none !important;
+}
+#v78FlightScene svg {
+    width: 100%;
+    height: 100%;
+    min-height: 290px;
+    display: block;
+}
+.v78-flight-env-group {
+    animation: v78EnvelopeGlide 5.2s ease-in-out infinite;
+    transform-origin: center;
+}
+@keyframes v78EnvelopeGlide {
+    0%   { transform: translate(-18px, 14px) rotate(-10deg) scale(0.95); }
+    50%  { transform: translate(16px, -16px) rotate(-6deg) scale(1.04); }
+    100% { transform: translate(-18px, 14px) rotate(-10deg) scale(0.95); }
+}
+.v78-trail-pulse {
+    stroke-dasharray: 8 10;
+    animation: v78TrailFlow 2.6s linear infinite;
+}
+@keyframes v78TrailFlow {
+    from { stroke-dashoffset: 36; }
+    to   { stroke-dashoffset: 0; }
+}
+
+/* --- 2. Vault Interior: Smaller, Angled, Room-Integrated Lectern + Golden Book --- */
+#v62SealedMuseumCase {
+    top: 63% !important;
+    left: 50% !important;
+    width: 34% !important;
+    max-width: 245px !important;
+    min-width: 168px !important;
+    padding: 0 !important;
+    transform: translate(-50%, -44%) !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+#v62SealedMuseumCase:hover {
+    transform: translate(-50%, -45%) scale(1.03) !important;
+}
+#v62LuxuryLectern {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    perspective: 780px !important;
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.72)) !important;
+}
+#v62OpenGoldenBook {
+    width: 96% !important;
+    min-height: 76px !important;
+    transform: perspective(680px) rotateX(40deg) scale(0.92) !important;
+    transform-origin: center 80% !important;
+    background: linear-gradient(155deg, rgba(112, 84, 34, 0.94), rgba(62, 44, 16, 0.96)) !important;
+    border: 1.5px solid rgba(218, 174, 68, 0.78) !important;
+    border-radius: 6px !important;
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.70),
+        0 0 18px rgba(245, 198, 72, 0.24),
+        inset 0 1px 0 rgba(255, 240, 185, 0.55) !important;
+    padding: 4px !important;
+}
+#v62OpenGoldenBook .v62-book-page {
+    padding: 6px 8px !important;
+    background: linear-gradient(145deg, rgba(235, 214, 162, 0.92), rgba(196, 168, 108, 0.88)) !important;
+    color: #2f1b06 !important;
+    font-size: 9px !important;
+}
+#v62OpenGoldenBook .v62-page-head {
+    font-size: 8px !important;
+    margin-bottom: 3px !important;
+    color: #4b2d09 !important;
+}
+#v62OpenGoldenBook .v62-toc-item,
+#v62OpenGoldenBook .v62-engraved-text {
+    font-size: 7.5px !important;
+    line-height: 1.25 !important;
+}
+.v62-lectern-lip {
+    width: 92% !important;
+    height: 6px !important;
+    margin-top: -5px !important;
+    border-radius: 4px !important;
+    background: linear-gradient(90deg, #452809, #c8942d, #fae08c, #c8942d, #452809) !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75) !important;
+}
+.v62-lectern-pillar {
+    width: 24% !important;
+    height: 52px !important;
+    background: linear-gradient(90deg, #090807 0%, #1d1812 28%, #2e251a 50%, #16120e 76%, #080706 100%) !important;
+    border-left: 1px solid rgba(202, 152, 48, 0.35) !important;
+    border-right: 1px solid rgba(202, 152, 48, 0.35) !important;
+    box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.65) !important;
+}
+.v62-lectern-base {
+    position: relative !important;
+    width: 58% !important;
+    height: 10px !important;
+    border-radius: 4px 4px 8px 8px !important;
+    background: linear-gradient(90deg, #1b1409, #8d6319, #d8aa44, #8d6319, #1b1409) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.85) !important;
+}
+.v62-lectern-base::after {
+    content: '';
+    position: absolute;
+    left: -26%;
+    right: -26%;
+    bottom: -8px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 74%);
+    pointer-events: none;
+}
+
+/* --- 3. Heirloom Leather & 24K Gold Bible-Style Interactive Book Modal --- */
+#v78HeirloomBookModal {
+    position: fixed;
+    inset: 0;
+    z-index: 100050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 8, 18, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+#v78HeirloomBookModal.is-open {
+    display: flex;
+}
+.v78-book-shell {
+    position: relative;
+    width: min(820px, 95vw);
+    max-height: 86vh;
+    perspective: 1600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+.v78-book-top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.v78-book-btn {
+    padding: 7px 16px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(253, 224, 71, 0.58);
+    background: rgba(15, 22, 42, 0.85);
+    color: #fef3c7;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+.v78-book-btn:hover {
+    background: rgba(120, 82, 16, 0.72);
+    transform: translateY(-1px);
+}
+.v78-book-btn.primary {
+    background: linear-gradient(135deg, #fde047, #d97706);
+    color: #1c1003;
+    border-color: #fef9c3;
+}
+
+/* Closed Leather & Gold-Foil Hardcover */
+.v78-cover-card {
+    position: relative;
+    width: min(370px, 84vw);
+    min-height: 490px;
+    border-radius: 8px 18px 18px 8px;
+    background:
+        radial-gradient(circle at 28% 22%, rgba(253, 224, 71, 0.11) 0%, transparent 45%),
+        linear-gradient(145deg, #1b1510 0%, #0e0a07 52%, #19110a 100%);
+    border: 2px solid #c99732;
+    border-left: 16px solid #2b1d0d;
+    box-shadow:
+        -6px 0 0 #0a0704,
+        -10px 0 18px rgba(0, 0, 0, 0.65),
+        14px 24px 64px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 6px rgba(201, 151, 50, 0.22),
+        inset 0 0 42px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 46px 32px 38px;
+    text-align: center;
+    color: #f6dc8d;
+    animation: v78PageTurnIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v78-cover-frame {
+    position: absolute;
+    inset: 18px;
+    border: 1.5px solid rgba(218, 174, 68, 0.62);
+    border-radius: 4px 10px 10px 4px;
+    pointer-events: none;
+}
+.v78-cover-crest {
+    font-size: 30px;
+    color: #fde047;
+    text-shadow: 0 0 18px rgba(253, 224, 71, 0.55);
+}
+.v78-cover-title {
+    font-family: Georgia, "Noto Serif KR", serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.42;
+    letter-spacing: 0.04em;
+    color: #fef08a;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 16px rgba(245, 198, 72, 0.28);
+    margin: 10px 0;
+}
+.v78-cover-sub {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: rgba(245, 218, 138, 0.74);
+}
+.v78-ribbon-peek {
+    position: absolute;
+    bottom: -14px;
+    left: 52%;
+    width: 18px;
+    height: 36px;
+    background: linear-gradient(180deg, #991b1b, #7f1d1d);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Open Two-Page Parchment Spread (TOC & Story Detail) */
+.v78-open-spread {
+    position: relative;
+    width: 100%;
+    min-height: 450px;
+    max-height: 70vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #2b1d0d, #191006);
+    padding: 10px;
+    box-shadow: 0 26px 72px rgba(0, 0, 0, 0.85), 0 0 34px rgba(251, 191, 36, 0.18);
+    border: 1.5px solid #c99732;
+    animation: v78PageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 680px) {
+    .v78-open-spread {
+        grid-template-columns: 1fr;
+        max-height: 74vh;
+        overflow-y: auto;
+    }
+}
+.v78-parchment {
+    background: linear-gradient(155deg, #fffdf4 0%, #f8ebd0 58%, #edd8aa 100%);
+    color: #362108;
+    padding: 24px 26px;
+    overflow-y: auto;
+    max-height: 66vh;
+    position: relative;
+}
+.v78-parchment.left {
+    border-radius: 8px 2px 2px 8px;
+    border-right: 1px solid rgba(120, 74, 18, 0.34);
+    box-shadow: inset -24px 0 30px rgba(102, 58, 14, 0.18);
+}
+.v78-parchment.right {
+    border-radius: 2px 8px 8px 2px;
+    box-shadow: inset 24px 0 30px rgba(102, 58, 14, 0.18);
+}
+.v78-spread-head {
+    font-family: Georgia, "Noto Serif KR", serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #4a2c08;
+    border-bottom: 1.5px solid rgba(180, 128, 32, 0.48);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+.v78-toc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    border: 1px solid rgba(180, 128, 32, 0.42);
+    background: rgba(255, 250, 232, 0.72);
+    color: #362108;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+.v78-toc-row:hover {
+    background: rgba(253, 224, 71, 0.28);
+    transform: translateX(2px);
+}
+.v78-story-body {
+    white-space: pre-wrap;
+    line-height: 1.72;
+    font-size: 14px;
+    color: #2c1905;
+}
+@keyframes v78PageTurnIn {
+    from { opacity: 0; transform: rotateY(-18deg) scale(0.95); }
+    to   { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+
+/* --- 4. Bottom-Right 종료 / 사이트 나가기 Button (never overlaps #v67LangTrigger) --- */
+#v78ExitBtn {
+    position: fixed !important;
+    right: 138px !important;
+    bottom: 14px !important;
+    z-index: 100064 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 7px 14px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(253, 224, 71, 0.42) !important;
+    background: rgba(12, 18, 36, 0.76) !important;
+    color: #f8fafc !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42) !important;
+    transition: border-color 0.2s ease, background 0.2s ease !important;
+    pointer-events: auto !important;
+}
+#v78ExitBtn:hover {
+    border-color: rgba(253, 224, 71, 0.85) !important;
+    background: rgba(120, 42, 42, 0.65) !important;
+}
+@media (max-width: 520px) {
+    #v78ExitBtn {
+        right: 118px !important;
+        bottom: 12px !important;
+        padding: 6px 10px !important;
+        font-size: 11px !important;
+    }
+}
+
+#v78ExitConfirmModal,
+#v78FarewellOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100090;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(4, 7, 18, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+#v78ExitConfirmModal.is-open,
+#v78FarewellOverlay.is-open {
+    display: flex;
+}
+.v78-confirm-card {
+    width: min(360px, 90vw);
+    padding: 26px 24px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(16, 22, 44, 0.96), rgba(9, 12, 26, 0.98));
+    border: 1.5px solid rgba(253, 224, 71, 0.55);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    text-align: center;
+    color: #fef3c7;
 }
 </style>
-<script id="v77PolishScript">
+<script id="v78MasterScript">
 (function() {
     'use strict';
-    function v77ForceSyncLanguage(code) {
-        const raw = String(code || 'ko').trim();
-        const base = raw.toLowerCase().split('-')[0];
-        try {
-            localStorage.setItem('wpu_lang', raw);
-            localStorage.setItem('lang', base);
-        } catch (_) {}
-        try {
-            if (typeof window.setLanguage === 'function') window.setLanguage(base);
-        } catch (_) {}
-        try {
-            if (typeof window.v55SetLang === 'function') window.v55SetLang(base);
-        } catch (_) {}
+
+    const VAULT_KEY = 'wpu_v21_real_vault';
+    const EXIT_I18N = {
+        ko: { exit: '종료', leave: '사이트 나가기', confirmQ: '정말 사이트에서 나가시겠습니까?', cancel: '취소', farewellTitle: '이용해 주셔서 감사합니다', farewellSub: '소망은 별빛 아래 안전히 보관됩니다. 이 창을 닫으셔도 됩니다.', bookTitle: '나만의 소망과 하고픈 이야기', openBtn: '열어보기', closeBtn: '닫기', tocHead: '목록 (목차)', backToc: '← 목록으로', emptyMsg: '아직 보관된 소망이 없습니다.' },
+        en: { exit: 'Close', leave: 'Leave Site', confirmQ: 'Are you sure you want to leave the site?', cancel: 'Cancel', farewellTitle: 'Thank you for visiting', farewellSub: 'Your wishes remain safely preserved under the stars. You may close this tab.', bookTitle: 'My Wishes & Stories', openBtn: 'Open Book', closeBtn: 'Close', tocHead: 'Contents', backToc: '← Back to Index', emptyMsg: 'No saved wishes yet.' },
+        ja: { exit: '終了', leave: 'サイトを出る', confirmQ: '本当にサイトから離れますか？', cancel: 'キャンセル', farewellTitle: 'ご利用ありがとうございました', farewellSub: '願いは星の下に安全に保管されます。このタブを閉じていただけます。', bookTitle: '私だけの願いと物語', openBtn: '開く', closeBtn: '閉じる', tocHead: '目次', backToc: '← 目次へ', emptyMsg: '保存された願いはまだありません。' },
+        zh: { exit: '关闭', leave: '退出网站', confirmQ: '确定要离开本网站吗？', cancel: '取消', farewellTitle: '感谢您的访问', farewellSub: '您的心愿已安全保存在星空下，您可以关闭此标签页。', bookTitle: '我的心愿与故事', openBtn: '打开', closeBtn: '关闭', tocHead: '目录', backToc: '← 返回目录', emptyMsg: '暂无保存的心愿。' },
+        fr: { exit: 'Fermer', leave: 'Quitter', confirmQ: 'Voulez-vous vraiment quitter le site ?', cancel: 'Annuler', farewellTitle: 'Merci de votre visite', farewellSub: 'Vos vœux sont conservés sous les étoiles.', bookTitle: 'Mes vœux et récits', openBtn: 'Ouvrir', closeBtn: 'Fermer', tocHead: 'Sommaire', backToc: '← Sommaire', emptyMsg: 'Aucun vœu enregistré.' },
+        de: { exit: 'Schließen', leave: 'Verlassen', confirmQ: 'Möchten Sie die Seite wirklich verlassen?', cancel: 'Abbrechen', farewellTitle: 'Vielen Dank für Ihren Besuch', farewellSub: 'Ihre Wünsche bleiben sicher verwahrt.', bookTitle: 'Meine Wünsche & Geschichten', openBtn: 'Öffnen', closeBtn: 'Schließen', tocHead: 'Inhalt', backToc: '← Inhalt', emptyMsg: 'Noch keine Wünsche gespeichert.' },
+        es: { exit: 'Cerrar', leave: 'Salir', confirmQ: '¿Seguro que deseas salir del sitio?', cancel: 'Cancelar', farewellTitle: 'Gracias por tu visita', farewellSub: 'Tus deseos permanecen guardados bajo las estrellas.', bookTitle: 'Mis deseos e historias', openBtn: 'Abrir', closeBtn: 'Cerrar', tocHead: 'Índice', backToc: '← Índice', emptyMsg: 'Aún no hay deseos guardados.' },
+        vi: { exit: 'Đóng', leave: 'Rời trang', confirmQ: 'Bạn có chắc muốn rời khỏi trang web?', cancel: 'Hủy', farewellTitle: 'Cảm ơn bạn đã ghé thăm', farewellSub: 'Điều ước của bạn được lưu giữ an toàn.', bookTitle: 'Điều ước & câu chuyện của tôi', openBtn: 'Mở sách', closeBtn: 'Đóng', tocHead: 'Mục lục', backToc: '← Mục lục', emptyMsg: 'Chưa có điều ước nào.' }
+    };
+
+    function getTr() {
+        const raw = window.__v74ActiveLang || window.__v72ActiveLang || 'ko';
+        const base = String(raw).toLowerCase().split('-')[0];
+        return EXIT_I18N[base] || EXIT_I18N.en;
     }
 
-    function installV77LangWrap() {
-        const prev = window.v74SelectLanguage || window.v67SelectLanguage;
-        if (typeof prev !== 'function' || window.__v77LangWrapped) return;
-        window.__v77LangWrapped = true;
-        const wrapped = function(code) {
-            const res = prev.apply(this, arguments);
-            v77ForceSyncLanguage(code);
-            return res;
+    function loadVault() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(VAULT_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function esc(s) {
+        return String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+    }
+
+    // =========================================================================
+    // 1. Stage 4 목적지 · 요금 보기 — Luminous Envelope Flight Scene
+    // =========================================================================
+    function mountFlightScene() {
+        const toggleBtn = document.getElementById('v42DestToggleBtn');
+        const wrap = document.getElementById('v42DestDetailsWrap');
+        if (!toggleBtn || !wrap) return;
+        let scene = document.getElementById('v78FlightScene');
+        if (!scene) {
+            scene = document.createElement('div');
+            scene.id = 'v78FlightScene';
+            scene.setAttribute('aria-hidden', 'true');
+            scene.innerHTML = `
+                <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="v78PlanetGlow" cx="35%" cy="32%" r="68%">
+                            <stop offset="0%" stop-color="#fff4c4"/>
+                            <stop offset="32%" stop-color="#f59e0b"/>
+                            <stop offset="72%" stop-color="#7c2d12"/>
+                            <stop offset="100%" stop-color="#1e1b4b"/>
+                        </radialGradient>
+                        <radialGradient id="v78RimHalo" cx="50%" cy="50%" r="50%">
+                            <stop offset="45%" stop-color="#fde047" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="v78Trail" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                            <stop offset="45%" stop-color="#fde047" stop-opacity="0.72"/>
+                            <stop offset="100%" stop-color="#fef9c3" stop-opacity="0.95"/>
+                        </linearGradient>
+                        <linearGradient id="v78Paper" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fffdf7"/>
+                            <stop offset="60%" stop-color="#fef3c7"/>
+                            <stop offset="100%" stop-color="#edd39c"/>
+                        </linearGradient>
+                        <linearGradient id="v78Flap" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fffef9"/>
+                            <stop offset="100%" stop-color="#f5e0ae"/>
+                        </linearGradient>
+                        <radialGradient id="v78Wax" cx="35%" cy="32%" r="70%">
+                            <stop offset="0%" stop-color="#fff5b8"/>
+                            <stop offset="45%" stop-color="#f59e0b"/>
+                            <stop offset="85%" stop-color="#b45309"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Soft starfield -->
+                    <circle cx="48" cy="52" r="1.4" fill="#fef9c3" opacity="0.85"/>
+                    <circle cx="112" cy="96" r="1.1" fill="#e0f2fe" opacity="0.7"/>
+                    <circle cx="182" cy="40" r="1.6" fill="#ffffff" opacity="0.75"/>
+                    <circle cx="242" cy="118" r="1.2" fill="#fde047" opacity="0.8"/>
+                    <circle cx="76" cy="214" r="1.5" fill="#bae6fd" opacity="0.7"/>
+                    <circle cx="152" cy="248" r="1.1" fill="#fef08a" opacity="0.75"/>
+                    <circle cx="310" cy="238" r="1.4" fill="#e0f2fe" opacity="0.7"/>
+                    <circle cx="418" cy="196" r="1.2" fill="#ffffff" opacity="0.65"/>
+                    <!-- Destination Planet & Luminous Rim -->
+                    <circle cx="364" cy="92" r="96" fill="url(#v78RimHalo)"/>
+                    <circle cx="364" cy="92" r="56" fill="url(#v78PlanetGlow)"/>
+                    <ellipse cx="364" cy="92" rx="82" ry="18" fill="none" stroke="#fde68a" stroke-opacity="0.45" stroke-width="2" transform="rotate(-16 364 92)"/>
+                    <!-- Luminous golden trajectory trail -->
+                    <path d="M 38 248 Q 168 202 256 146 T 346 100" fill="none" stroke="url(#v78Trail)" stroke-width="3.2" stroke-linecap="round"/>
+                    <path class="v78-trail-pulse" d="M 38 248 Q 168 202 256 146 T 346 100" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+                    <!-- Exact v73 sealed ivory-gold postcard envelope flying across the cosmos -->
+                    <g class="v78-flight-env-group" transform="translate(154, 134)">
+                        <rect x="0" y="0" width="112" height="72" rx="5" fill="url(#v78Paper)" stroke="#c89222" stroke-width="2"/>
+                        <path d="M2 70 L46 39 M110 70 L66 39" stroke="#b47a1f" stroke-opacity="0.42" stroke-width="1.2" fill="none"/>
+                        <path d="M2 3 L56 44 L110 3 Z" fill="url(#v78Flap)" stroke="#c89222" stroke-opacity="0.78" stroke-width="1.4" stroke-linejoin="round"/>
+                        <circle cx="56" cy="42" r="11" fill="url(#v78Wax)" stroke="#fef08a" stroke-width="1"/>
+                        <path d="M56 36 L57.8 40.2 L62 42 L57.8 43.8 L56 48 L54.2 43.8 L50 42 L54.2 40.2 Z" fill="#fffbeb"/>
+                    </g>
+                </svg>
+            `;
+            toggleBtn.parentNode.insertBefore(scene, wrap);
+        }
+        const sync = () => {
+            const collapsed = wrap.classList.contains('v42-collapsed');
+            scene.classList.toggle('is-hidden', !collapsed);
         };
-        window.v74SelectLanguage = wrapped;
-        window.v72SelectLanguage = wrapped;
-        window.v67SelectLanguage = wrapped;
-        window.__v77Ready = true;
+        sync();
+        if (!toggleBtn.getAttribute('data-v78-bound')) {
+            toggleBtn.setAttribute('data-v78-bound', '1');
+            toggleBtn.addEventListener('click', () => setTimeout(sync, 20));
+        }
+    }
+
+    // =========================================================================
+    // 2. Heirloom Bible-Style Leather & 24K Gold Interactive Golden Book Modal
+    // =========================================================================
+    function ensureHeirloomBookModal() {
+        let modal = document.getElementById('v78HeirloomBookModal');
+        if (modal) return modal;
+        modal = document.createElement('div');
+        modal.id = 'v78HeirloomBookModal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeHeirloomBook();
+        });
+        document.body.appendChild(modal);
+        return modal;
+    }
+
+    function renderHeirloomBook(mode, storyIdx) {
+        const modal = ensureHeirloomBookModal();
+        const tr = getTr();
+        const wishes = loadVault();
+
+        let innerHtml = '';
+        if (mode === 'cover') {
+            innerHtml = `
+                <div class="v78-cover-card">
+                    <div class="v78-cover-frame"></div>
+                    <div class="v78-cover-crest">✦</div>
+                    <div>
+                        <div class="v78-cover-title">${esc(tr.bookTitle)}</div>
+                        <div class="v78-cover-sub">UNIVERSALEON · GOLDEN ARCHIVE</div>
+                    </div>
+                    <button type="button" id="v78BookOpenBtn" class="v78-book-btn primary">${esc(tr.openBtn)}</button>
+                    <div class="v78-ribbon-peek"></div>
+                </div>
+            `;
+        } else if (mode === 'toc') {
+            const rows = wishes.length
+                ? wishes.map((w, i) => {
+                    const seq = esc(w.seqNo || ('#' + String(i + 1).padStart(3, '0')));
+                    const title = esc((w.title || w.wish || '소망 기록').slice(0, 26));
+                    const date = esc(w.arrivedAt || '');
+                    return `<button type="button" class="v78-toc-row" data-idx="${i}"><span><strong>${seq}</strong> · ${title}</span><span style="font-size:11px;opacity:.7">${date}</span></button>`;
+                }).join('')
+                : `<p style="font-size:13px;opacity:.72;padding:12px 0;">${esc(tr.emptyMsg)}</p>`;
+            const latest = wishes[wishes.length - 1];
+            const previewRight = latest
+                ? `<div class="v78-spread-head">${esc(latest.title || '소망 기록')}</div><p style="font-size:12px;color:#784a12;margin-bottom:10px;">${esc(latest.destName || '')} · ${esc(latest.arrivedAt || '')}</p><div class="v78-story-body">${esc(latest.wish || latest.message || '')}</div>`
+                : `<div class="v78-spread-head">✦</div><p class="v78-story-body" style="opacity:.7">${esc(tr.emptyMsg)}</p>`;
+            innerHtml = `
+                <div class="v78-open-spread">
+                    <div class="v78-parchment left">
+                        <div class="v78-spread-head">${esc(tr.tocHead)}</div>
+                        ${rows}
+                    </div>
+                    <div class="v78-parchment right">${previewRight}</div>
+                </div>
+            `;
+        } else {
+            const w = wishes[storyIdx] || wishes[0] || {};
+            const seq = esc(w.seqNo || ('#' + String((storyIdx || 0) + 1).padStart(3, '0')));
+            innerHtml = `
+                <div class="v78-open-spread">
+                    <div class="v78-parchment left">
+                        <div class="v78-spread-head">${seq} · ${esc(w.title || '소망 기록')}</div>
+                        <p style="font-size:13px;color:#6c4210;margin-bottom:8px;"><strong>Destination:</strong> ${esc(w.destName || '')}</p>
+                        <p style="font-size:13px;color:#6c4210;margin-bottom:18px;"><strong>Date:</strong> ${esc(w.arrivedAt || '')}</p>
+                        <button type="button" id="v78BackToTocBtn" class="v78-book-btn">${esc(tr.backToc)}</button>
+                    </div>
+                    <div class="v78-parchment right">
+                        <div class="v78-spread-head">${esc(w.title || '소망 내용')}</div>
+                        <div class="v78-story-body">${esc(w.wish || w.message || tr.emptyMsg)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        modal.innerHTML = `
+            <div class="v78-book-shell">
+                <div class="v78-book-top-bar">
+                    <span style="color:#fde68a;font-size:12px;font-weight:700;letter-spacing:.08em;">✦ ${esc(tr.bookTitle)}</span>
+                    <button type="button" id="v78BookCloseBtn" class="v78-book-btn">${esc(tr.closeBtn)}</button>
+                </div>
+                ${innerHtml}
+            </div>
+        `;
+        modal.classList.add('is-open');
+
+        modal.querySelector('#v78BookCloseBtn')?.addEventListener('click', closeHeirloomBook);
+        modal.querySelector('#v78BookOpenBtn')?.addEventListener('click', () => renderHeirloomBook('toc'));
+        modal.querySelector('#v78BackToTocBtn')?.addEventListener('click', () => renderHeirloomBook('toc'));
+        modal.querySelectorAll('.v78-toc-row').forEach((btn) => {
+            btn.addEventListener('click', () => renderHeirloomBook('story', Number(btn.getAttribute('data-idx') || 0)));
+        });
+    }
+
+    function openHeirloomBook() {
+        renderHeirloomBook('cover');
+    }
+    function closeHeirloomBook() {
+        const modal = document.getElementById('v78HeirloomBookModal');
+        if (modal) modal.classList.remove('is-open');
+    }
+    window.v78OpenHeirloomBook = openHeirloomBook;
+    window.v78CloseHeirloomBook = closeHeirloomBook;
+
+    // Intercept clicks on the Vault Golden Book lectern so it opens the Heirloom Bible-style book cleanly
+    if (!window.__v78BookClickBound) {
+        window.__v78BookClickBound = true;
+        document.addEventListener('click', (e) => {
+            const t = e.target;
+            if (!t || typeof t.closest !== 'function') return;
+            if (t.closest('#v62SealedMuseumCase, #v62OpenGoldenBook')) {
+                e.preventDefault();
+                e.stopPropagation();
+                openHeirloomBook();
+            }
+        }, true);
+    }
+
+    // =========================================================================
+    // 3. Persistent Bottom-Right 종료 / 사이트 나가기 Button + Confirmation
+    // =========================================================================
+    function isOnIntroScreen() {
+        const innerOpen = [
+            'v78HeirloomBookModal', 'v21CertModal', 'v21VaultModal', 'v21PayModal', 'sanctuaryModal'
+        ].some(id => {
+            const el = document.getElementById(id);
+            return el && el.classList.contains('is-open');
+        }) || [
+            'v13ArrivalVaultModal', 'v33VaultAuthGate'
+        ].some(id => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+        });
+        if (innerOpen) return false;
+        return !(document.body && document.body.classList.contains('v61-entered-stage1'));
+    }
+
+    function returnToFirstIntro() {
+        closeHeirloomBook();
+        ['v21CertModal', 'v21VaultModal', 'v21PayModal', 'sanctuaryModal'].forEach(id => {
+            document.getElementById(id)?.classList.remove('is-open');
+        });
+        ['v13ArrivalVaultModal', 'v33VaultAuthGate'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+        });
+        if (typeof window.v64ShowStartScreen === 'function') window.v64ShowStartScreen();
+        else if (document.body) document.body.classList.remove('v61-entered-stage1');
+        syncExitBtnLabel();
+    }
+
+    function showExitConfirm() {
+        const tr = getTr();
+        let m = document.getElementById('v78ExitConfirmModal');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'v78ExitConfirmModal';
+            m.setAttribute('role', 'dialog');
+            m.setAttribute('aria-modal', 'true');
+            document.body.appendChild(m);
+        }
+        m.innerHTML = `
+            <div class="v78-confirm-card">
+                <p style="font-size:15px;font-weight:700;margin-bottom:20px;">${esc(tr.confirmQ)}</p>
+                <div style="display:flex;gap:10px;justify-content:center;">
+                    <button type="button" id="v78ConfirmCancel" class="v78-book-btn">${esc(tr.cancel)}</button>
+                    <button type="button" id="v78ConfirmExit" class="v78-book-btn primary">${esc(tr.exit)}</button>
+                </div>
+            </div>
+        `;
+        m.classList.add('is-open');
+        m.querySelector('#v78ConfirmCancel')?.addEventListener('click', () => m.classList.remove('is-open'));
+        m.querySelector('#v78ConfirmExit')?.addEventListener('click', () => {
+            m.classList.remove('is-open');
+            try { window.close(); } catch (_) {}
+            showFarewellScreen();
+        });
+    }
+
+    function showFarewellScreen() {
+        const tr = getTr();
+        let f = document.getElementById('v78FarewellOverlay');
+        if (!f) {
+            f = document.createElement('div');
+            f.id = 'v78FarewellOverlay';
+            document.body.appendChild(f);
+        }
+        f.innerHTML = `
+            <div class="v78-confirm-card">
+                <div style="font-size:28px;color:#fde047;margin-bottom:10px;">✦</div>
+                <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">${esc(tr.farewellTitle)}</h3>
+                <p style="font-size:13px;color:#cbd5e1;line-height:1.6;">${esc(tr.farewellSub)}</p>
+            </div>
+        `;
+        f.classList.add('is-open');
+    }
+
+    function syncExitBtnLabel() {
+        const btn = document.getElementById('v78ExitBtn');
+        if (!btn) return;
+        const tr = getTr();
+        const intro = isOnIntroScreen();
+        btn.textContent = intro ? tr.leave : tr.exit;
+    }
+
+    function mountExitBtn() {
+        if (document.getElementById('v78ExitBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v78ExitBtn';
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isOnIntroScreen()) showExitConfirm();
+            else returnToFirstIntro();
+        });
+        document.body.appendChild(btn);
+        syncExitBtnLabel();
+        setInterval(syncExitBtnLabel, 500);
+    }
+
+    function initV78() {
+        mountFlightScene();
+        mountExitBtn();
+        window.__v78Ready = true;
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', installV77LangWrap);
+        document.addEventListener('DOMContentLoaded', initV78);
     } else {
-        installV77LangWrap();
+        initV78();
     }
 })();
 </script>
-y>
+
+<style id="v79PolishCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v79 POLISH CSS
+ * - Right menu drawer button wrapping & comfortable padding
+ * - High-opacity (0.96) ivory-gold parchment on .v13-book-page (zero bleed)
+ * - Arabic / Thai / Indic / CJK multilingual fallback font stack
+ * ===================================================================== */
+body, button, input, textarea, select {
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", "Noto Sans TC", "Noto Sans Arabic", "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+}
+
+#v53MenuScrollBody button,
+#v53MenuScrollBody a {
+    white-space: normal !important;
+    word-break: keep-all !important;
+    line-height: 1.38 !important;
+    padding: 9px 12px !important;
+    height: auto !important;
+    min-height: 38px !important;
+    text-align: left !important;
+}
+
+#v13ArrivalVaultModal .v13-book-page,
+.v13-book-page {
+    background: linear-gradient(155deg, rgba(255, 250, 232, 0.96), rgba(242, 222, 170, 0.96)) !important;
+}
+</style>
+<script id="v79PolishScript">
+(function() {
+    'use strict';
+
+    // Ensure switching back to 한국어 immediately syncs all legacy language hooks
+    const prevSelect = window.v74SelectLanguage || window.v72SelectLanguage || window.v67SelectLanguage;
+    if (typeof prevSelect === 'function' && !window.__v79LangSyncWrapped) {
+        window.__v79LangSyncWrapped = true;
+        const syncedSelect = function(code) {
+            const norm = String(code || 'ko').trim();
+            const base = norm.toLowerCase().split('-')[0];
+            try { localStorage.setItem('wpu_lang', norm); } catch (_) {}
+            try { if (typeof window.setLanguage === 'function') window.setLanguage(base); } catch (_) {}
+            try { if (typeof window.v55SetLang === 'function') window.v55SetLang(base); } catch (_) {}
+            const res = prevSelect.apply(this, arguments);
+            if (base === 'ko') {
+                const trig = document.getElementById('v67LangTrigger');
+                if (trig) {
+                    trig.innerHTML = '<span aria-hidden="true">🌐</span><span>한국어</span><span class="v67-caret" aria-hidden="true">▾</span>';
+                }
+                if (document.documentElement) {
+                    document.documentElement.setAttribute('lang', 'ko');
+                    document.documentElement.setAttribute('dir', 'ltr');
+                }
+            }
+            return res;
+        };
+        window.v74SelectLanguage = syncedSelect;
+        window.v72SelectLanguage = syncedSelect;
+        window.v67SelectLanguage = syncedSelect;
+    }
+
+    window.__v79Ready = true;
+})();
+</script>
+
+<style id="v80MasterCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v80 — 7 EASY HIGH-IMPACT UPGRADES
+ * 1) Dark-gold typography, champagne-gold focus rings & mobile rhythm
+ * 2) Standardized frosted obsidian glass surfaces (cert backdrop stays clear)
+ * 3) Tactile spring micro-motion & subtle gold shimmer sweeps
+ * 4) Sound toggle pill (muted by default)
+ * 5) Wish inspiration starter chips & private vault reassurance
+ * 6) Time-capsule revisit date selector & 1-click invite/share copy
+ * 7) Subtle trust/security badges near payment & vault entry
+ * ===================================================================== */
+
+/* 1. Champagne-gold hairline focus outlines & refined typography */
+:focus-visible {
+    outline: 1.5px solid rgba(212, 175, 55, 0.72) !important;
+    outline-offset: 2px !important;
+}
+h1, h2, h3 {
+    letter-spacing: -0.015em;
+}
+@media (max-width: 640px) {
+    body {
+        padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+    }
+    main {
+        padding-bottom: 68px !important;
+    }
+}
+
+/* 2. Cohesive frosted obsidian glass pills & floating bars */
+#v42MenuBtn,
+#v50CornerNav,
+#v67LangTrigger,
+#v78ExitBtn,
+#v80SoundToggleBtn {
+    background: rgba(8, 14, 26, 0.62) !important;
+    border: 1px solid rgba(212, 175, 55, 0.38) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+}
+/* Keep VVIP certificate modal backdrop crystal clear! */
+#v21CertModal,
+#v21CertModal.is-open {
+    background: rgba(4, 9, 20, 0.14) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* 3. Spring micro-interactions & subtle gold shimmer on primary CTAs */
+button {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+button:active:not(:disabled) {
+    transform: scale(0.96) !important;
+}
+#v72WriteWishBtn,
+#v78BookOpenBtn,
+#v42DestToggleBtn {
+    position: relative;
+    overflow: hidden;
+}
+#v72WriteWishBtn::after,
+#v78BookOpenBtn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 250, 224, 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: v80GoldShimmer 4.8s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes v80GoldShimmer {
+    0%, 72% { transform: translateX(-120%); }
+    100%    { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #v72WriteWishBtn::after,
+    #v78BookOpenBtn::after,
+    .v78-flight-env-group,
+    .v78-trail-pulse {
+        animation: none !important;
+    }
+}
+
+/* 4. Tiny sound toggle pill beside #v78ExitBtn */
+#v80SoundToggleBtn {
+    position: fixed !important;
+    right: 214px !important;
+    bottom: 14px !important;
+    z-index: 100063 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 7px 11px !important;
+    border-radius: 9999px !important;
+    color: #fef3c7 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36) !important;
+}
+@media (max-width: 560px) {
+    #v80SoundToggleBtn {
+        right: auto !important;
+        left: 96px !important;
+        bottom: 12px !important;
+        padding: 6px 9px !important;
+        font-size: 10.5px !important;
+    }
+}
+
+/* 5 & 6. Inspiration prompt chips, revisit date chips & share copy bar */
+#v80WishGuideBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 10px;
+}
+.v80-chip {
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #fef3c7;
+    background: rgba(18, 26, 48, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    cursor: pointer;
+}
+.v80-chip:hover,
+.v80-chip.is-active {
+    background: rgba(180, 128, 24, 0.42);
+    border-color: rgba(253, 224, 71, 0.85);
+    color: #fffbeb;
+}
+#v80VaultReassure {
+    font-size: 11px;
+    color: rgba(253, 230, 138, 0.82);
+    margin: 4px 0 8px;
+}
+#v80TimeCapsuleBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 6px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(10, 16, 32, 0.56);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+}
+#v80TimeCapsuleBar input[type="date"] {
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.36);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fef3c7;
+    font-size: 11.5px;
+}
+/* 7. Trust/security badges */
+#v80TrustBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    margin: 12px auto 4px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    background: rgba(8, 14, 26, 0.56);
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    font-size: 11px;
+    color: rgba(241, 245, 249, 0.85);
+}
+</style>
+<script id="v80MasterScript">
+(function() {
+    'use strict';
+
+    // --- 4. Zero-Asset Web Audio API Optional Soundscape (Muted by default) ---
+    let soundEnabled = false;
+    try { soundEnabled = localStorage.getItem('wpu_v80_sound') === '1'; } catch (_) {}
+    let audioCtx = null;
+
+    function playTone(freq, dur, type, vol, endFreq) {
+        if (!soundEnabled) return;
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(vol || 0.06, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.03);
+        } catch (_) {}
+    }
+
+    window.v80PlaySound = function(kind) {
+        if (kind === 'seal') {
+            playTone(523.25, 0.32, 'triangle', 0.06, 783.99);
+            setTimeout(() => playTone(1046.5, 0.45, 'sine', 0.045), 90);
+        } else if (kind === 'launch') {
+            playTone(220, 0.55, 'sine', 0.05, 880);
+        } else if (kind === 'book') {
+            playTone(392, 0.38, 'sine', 0.045, 587.33);
+        }
+    };
+
+    function mountSoundToggle() {
+        if (document.getElementById('v80SoundToggleBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v80SoundToggleBtn';
+        const sync = () => {
+            btn.textContent = soundEnabled ? '🔊 사운드 켜짐' : '🔇 사운드 꺼짐';
+            btn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        };
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            soundEnabled = !soundEnabled;
+            try { localStorage.setItem('wpu_v80_sound', soundEnabled ? '1' : '0'); } catch (_) {}
+            sync();
+            if (soundEnabled) window.v80PlaySound('seal');
+        });
+        sync();
+        document.body.appendChild(btn);
+    }
+
+    // Play subtle resonant tone when opening the Bible-style Heirloom Golden Book
+    const origOpenBook = window.v78OpenHeirloomBook;
+    if (typeof origOpenBook === 'function' && !window.__v80BookSoundWrapped) {
+        window.__v80BookSoundWrapped = true;
+        window.v78OpenHeirloomBook = function() {
+            window.v80PlaySound('book');
+            return origOpenBook.apply(this, arguments);
+        };
+    }
+
+    // --- 5 & 6. Wish Inspiration Chips, Revisit Time-Capsule Date & Share Link Copy ---
+    function addDaysIso(days) {
+        const d = new Date(Date.now() + days * 86400000);
+        return d.toISOString().slice(0, 10);
+    }
+
+    function mountWishGuideAndCapsule() {
+        const ta = document.getElementById('wishTextarea');
+        if (!ta || document.getElementById('v80WishGuideBar')) return;
+
+        const guideBar = document.createElement('div');
+        guideBar.id = 'v80WishGuideBar';
+        const prompts = [
+            { label: '✨ 1년 뒤 나에게', text: '1년 뒤의 나에게, 오늘 품은 이 마음이 흔들리지 않고 따뜻하게 이루어져 있기를 바랍니다.' },
+            { label: '💛 사랑하는 사람에게', text: '언제나 곁을 지켜주는 사랑하는 사람이 건강하고 매일이 평온한 웃음으로 가득하기를 기원합니다.' },
+            { label: '🌙 새해 첫 소망', text: '새로운 한 해에는 바라던 목표에 한 걸음 더 가까이 다가가며, 감사할 일이 넘치기를 소망합니다.' }
+        ];
+        prompts.forEach((p) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'v80-chip';
+            chip.textContent = p.label;
+            chip.addEventListener('click', () => {
+                ta.value = ta.value.trim() ? `${ta.value.trim()}\n${p.text}` : p.text;
+                ta.dispatchEvent(new Event('input', { bubbles: true }));
+                window.v80PlaySound('seal');
+            });
+            guideBar.appendChild(chip);
+        });
+        ta.parentNode.insertBefore(guideBar, ta);
+
+        const reassure = document.createElement('div');
+        reassure.id = 'v80VaultReassure';
+        reassure.textContent = '🔒 개인 금고에 저장되며 본인 및 승인된 관리자만 열람할 수 있습니다.';
+        ta.parentNode.insertBefore(reassure, ta.nextSibling);
+
+        // Time-capsule revisit date selector
+        const capBar = document.createElement('div');
+        capBar.id = 'v80TimeCapsuleBar';
+        const lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size:11.5px;color:#fde68a;font-weight:700;margin-right:4px;';
+        lbl.textContent = '⏳ 다시 열기(타임캡슐):';
+        capBar.appendChild(lbl);
+
+        const dateInp = document.createElement('input');
+        dateInp.type = 'date';
+        dateInp.id = 'v80RevisitDateInput';
+        try { dateInp.value = localStorage.getItem('wpu_v80_revisit_date') || addDaysIso(365); } catch (_) { dateInp.value = addDaysIso(365); }
+        dateInp.addEventListener('change', () => {
+            try { localStorage.setItem('wpu_v80_revisit_date', dateInp.value); } catch (_) {}
+        });
+
+        [
+            { label: '1개월 후', days: 30 },
+            { label: '6개월 후', days: 180 },
+            { label: '1년 후', days: 365 }
+        ].forEach((opt) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'v80-chip';
+            b.textContent = opt.label;
+            b.addEventListener('click', () => {
+                const v = addDaysIso(opt.days);
+                dateInp.value = v;
+                try { localStorage.setItem('wpu_v80_revisit_date', v); } catch (_) {}
+                capBar.querySelectorAll('.v80-chip').forEach(c => c.classList.remove('is-active'));
+                b.classList.add('is-active');
+            });
+            capBar.appendChild(b);
+        });
+        capBar.appendChild(dateInp);
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'v80-chip';
+        shareBtn.id = 'v80ShareCopyBtn';
+        shareBtn.textContent = '🔗 초대 링크 복사';
+        shareBtn.addEventListener('click', () => {
+            const invite = 'WISH-POSTCARD UNIVERSALEON — 봉인된 황금 소망 엽서를 우주 금고에 보관하고 24K 금장 인증 카드를 받아보세요! https://www.wishpostcard.com/';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(invite).then(() => {
+                    shareBtn.textContent = '✅ 복사 완료!';
+                    setTimeout(() => { shareBtn.textContent = '🔗 초대 링크 복사'; }, 1800);
+                }).catch(() => {});
+            }
+        });
+        capBar.appendChild(shareBtn);
+        reassure.parentNode.insertBefore(capBar, reassure.nextSibling);
+    }
+
+    // --- 7. Subtle Trust / Security Badges near Stage 4 payment/vault area ---
+    function mountTrustBadges() {
+        const s4 = document.getElementById('stage-4');
+        if (!s4 || document.getElementById('v80TrustBar')) return;
+        const bar = document.createElement('div');
+        bar.id = 'v80TrustBar';
+        bar.innerHTML = '<span>🔒 SSL 암호화 보호</span><span>·</span><span>🏛 개인 금고 본인 전용</span><span>·</span><span>✉ 24K 금장 앞·뒷면 즉시 발송</span>';
+        s4.appendChild(bar);
+    }
+
+    function initV80() {
+        mountSoundToggle();
+        mountWishGuideAndCapsule();
+        mountTrustBadges();
+        window.__v80Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV80);
+    } else {
+        initV80();
+    }
+})();
+</script>
+
+<style id="v82MasterCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v82 — 8 MEDIUM-IMPACT REFINEMENTS
+ * 1) Editorial typography, champagne-gold hairline dividers & 360-1920px spacing
+ * 2) #v78FlightScene parallax depth & rim-glow pulse
+ * 3) #v78HeirloomBookModal 3D fold shadow, spine crease & gold page shimmer
+ * 4) Tactile wax-seal stamp ripple micro-ritual (#v82SealRipple)
+ * 5) Heirloom Golden Book instant search & destination filter chips
+ * 6) Gift Mode toggle + optional recipient + mini journey step indicator
+ * ===================================================================== */
+
+/* 1. Editorial rhythm across 360px - 1920px */
+#stage-1, #stage-2, #stage-3, #stage-4 {
+    scroll-margin-top: 24px;
+}
+@media (min-width: 1440px) {
+    #stage-1 > *, #stage-2 > *, #stage-3 > *, #stage-4 > * {
+        max-width: 1280px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+@media (max-width: 420px) {
+    #v78FlightScene {
+        min-height: 230px !important;
+    }
+    .v78-parchment {
+        padding: 16px 14px !important;
+    }
+}
+
+/* 2. Flight Scene Rim Pulse & Parallax smoothness */
+#v78FlightScene .v78-flight-env-group {
+    will-change: transform;
+}
+#v78FlightScene circle[fill="url(#v78RimHalo)"] {
+    animation: v82RimPulse 4.6s ease-in-out infinite;
+    transform-origin: 364px 92px;
+}
+@keyframes v82RimPulse {
+    0%, 100% { opacity: 0.72; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.06); }
+}
+
+/* 3. Heirloom Book 3D fold shadow, spine crease & gold-edge shimmer */
+.v78-open-spread::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 50%;
+    width: 24px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(48, 26, 6, 0) 0%, rgba(48, 26, 6, 0.34) 45%, rgba(20, 10, 2, 0.52) 50%, rgba(48, 26, 6, 0.34) 55%, rgba(48, 26, 6, 0) 100%);
+    pointer-events: none;
+    z-index: 6;
+}
+.v78-parchment {
+    border-top: 2px solid rgba(253, 224, 71, 0.42);
+    border-bottom: 3px solid rgba(190, 138, 36, 0.48);
+}
+@media (max-width: 680px) {
+    .v78-open-spread::before {
+        display: none;
+    }
+}
+
+/* 4. Tactile wax-seal stamp ripple overlay */
+#v82SealRipple {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 110px;
+    height: 110px;
+    margin-left: -55px;
+    margin-top: -55px;
+    border-radius: 50%;
+    border: 3px solid rgba(253, 224, 71, 0.92);
+    background: radial-gradient(circle, rgba(254, 240, 138, 0.35) 0%, rgba(217, 119, 6, 0.14) 55%, transparent 72%);
+    box-shadow: 0 0 36px rgba(251, 191, 36, 0.65);
+    pointer-events: none;
+    z-index: 100085;
+    opacity: 0;
+    transform: scale(0.45);
+}
+#v82SealRipple.is-active {
+    animation: v82StampRipple 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes v82StampRipple {
+    0%   { opacity: 0.95; transform: scale(0.45); }
+    65%  { opacity: 0.65; transform: scale(1.65); }
+    100% { opacity: 0; transform: scale(2.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #v78FlightScene circle[fill="url(#v78RimHalo)"],
+    #v82SealRipple.is-active {
+        animation: none !important;
+    }
+}
+
+/* 5. Heirloom Book TOC instant search & filter bar */
+#v82BookFilterBar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+#v82BookSearchInput {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(180, 128, 32, 0.55);
+    background: rgba(255, 252, 240, 0.92);
+    color: #362108;
+    font-size: 12px;
+}
+#v82BookChipRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.v82-filter-chip {
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border: 1px solid rgba(180, 128, 32, 0.45);
+    background: rgba(255, 248, 220, 0.8);
+    color: #5c380c;
+    cursor: pointer;
+}
+.v82-filter-chip.is-active {
+    background: linear-gradient(135deg, #fde047, #d97706);
+    color: #1f1103;
+    border-color: #92400e;
+}
+
+/* 6. Gift Mode toggle & Mini Journey Progress Bar */
+#v82JourneyBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 6px 0 10px;
+    font-size: 11px;
+    color: rgba(254, 243, 199, 0.86);
+}
+.v82-j-step {
+    padding: 3px 9px;
+    border-radius: 9999px;
+    background: rgba(12, 18, 36, 0.65);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+}
+.v82-j-step.is-active {
+    background: rgba(180, 128, 24, 0.46);
+    border-color: rgba(253, 224, 71, 0.85);
+    color: #fffbeb;
+    font-weight: 700;
+}
+#v82GiftModeBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 8px;
+}
+#v82RecipientInput {
+    display: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fef3c7;
+    font-size: 12px;
+    min-width: 160px;
+}
+#v82RecipientInput.is-visible {
+    display: inline-block;
+}
+</style>
+<script id="v82MasterScript">
+(function() {
+    'use strict';
+
+    // --- 7. Extended 38-language helper labels for v82 widgets ---
+    const V82_LABELS = {
+        ko: { self: '나에게 보내기', gift: '선물하기', recipientPh: '받는 분 성함/별칭', steps: ['작성', '봉인', '출발', '보관'], searchPh: '소망 제목·내용 검색...', all: '전체', soundOn: '🔊 사운드 켜짐', soundOff: '🔇 사운드 꺼짐' },
+        en: { self: 'For Myself', gift: 'Send as Gift', recipientPh: 'Recipient name', steps: ['Write', 'Seal', 'Launch', 'Vault'], searchPh: 'Search wishes...', all: 'All', soundOn: '🔊 Sound On', soundOff: '🔇 Sound Off' },
+        ja: { self: '自分へ送る', gift: '贈りものにする', recipientPh: '受取人のお名前', steps: ['作成', '封印', '出発', '保管'], searchPh: '願いを検索...', all: 'すべて', soundOn: '🔊 サウンド ON', soundOff: '🔇 サウンド OFF' },
+        zh: { self: '写给自己', gift: '赠送他人', recipientPh: '收件人姓名', steps: ['书写', '封缄', '启航', '珍藏'], searchPh: '搜索心愿...', all: '全部', soundOn: '🔊 音效开', soundOff: '🔇 音效关' },
+        fr: { self: 'Pour moi', gift: 'Offrir', recipientPh: 'Nom du destinataire', steps: ['Écrire', 'Sceller', 'Envoi', 'Coffre'], searchPh: 'Rechercher...', all: 'Tous', soundOn: '🔊 Son activé', soundOff: '🔇 Son coupé' },
+        de: { self: 'Für mich', gift: 'Verschenken', recipientPh: 'Empfängername', steps: ['Schreiben', 'Siegeln', 'Start', 'Tresor'], searchPh: 'Suchen...', all: 'Alle', soundOn: '🔊 Ton an', soundOff: '🔇 Ton aus' },
+        es: { self: 'Para mí', gift: 'Regalar', recipientPh: 'Destinatario', steps: ['Escribir', 'Sellar', 'Envío', 'Bóveda'], searchPh: 'Buscar...', all: 'Todos', soundOn: '🔊 Sonido', soundOff: '🔇 Silencio' },
+        vi: { self: 'Cho bản thân', gift: 'Gửi tặng', recipientPh: 'Tên người nhận', steps: ['Viết', 'Niêm phong', 'Gửi đi', 'Lưu giữ'], searchPh: 'Tìm điều ước...', all: 'Tất cả', soundOn: '🔊 Bật âm', soundOff: '🔇 Tắt âm' }
+    };
+    function getV82L() {
+        const base = String(window.__v74ActiveLang || window.__v72ActiveLang || 'ko').toLowerCase().split('-')[0];
+        return V82_LABELS[base] || V82_LABELS.en;
+    }
+
+    // --- 2. Flight Scene gentle pointer parallax ---
+    function bindFlightParallax() {
+        const scene = document.getElementById('v78FlightScene');
+        if (!scene || scene.getAttribute('data-v82-px')) return;
+        scene.setAttribute('data-v82-px', '1');
+        scene.style.pointerEvents = 'auto';
+        scene.addEventListener('pointermove', (e) => {
+            const rect = scene.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
+            const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+            const env = scene.querySelector('.v78-flight-env-group');
+            if (env) env.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(-8deg)`;
+        });
+        scene.addEventListener('pointerleave', () => {
+            const env = scene.querySelector('.v78-flight-env-group');
+            if (env) env.style.transform = '';
+        });
+    }
+
+    // --- 4. Tactile wax-seal stamp ripple micro-ritual ---
+    window.v82TriggerSealRipple = function() {
+        let r = document.getElementById('v82SealRipple');
+        if (!r) {
+            r = document.createElement('div');
+            r.id = 'v82SealRipple';
+            r.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(r);
+        }
+        r.classList.remove('is-active');
+        void r.offsetWidth;
+        r.classList.add('is-active');
+        if (typeof window.v80PlaySound === 'function') window.v80PlaySound('seal');
+    };
+
+    // --- 5. Heirloom Golden Book TOC Search & Destination Filter ---
+    function enhanceHeirloomBookToc() {
+        const modal = document.getElementById('v78HeirloomBookModal');
+        if (!modal || !modal.classList.contains('is-open')) return;
+        const leftPage = modal.querySelector('.v78-parchment.left');
+        if (!leftPage) return;
+        const rows = Array.from(leftPage.querySelectorAll('.v78-toc-row'));
+        if (rows.length === 0 || leftPage.querySelector('#v82BookFilterBar')) return;
+
+        const L = getV82L();
+        const bar = document.createElement('div');
+        bar.id = 'v82BookFilterBar';
+
+        const inp = document.createElement('input');
+        inp.type = 'search';
+        inp.id = 'v82BookSearchInput';
+        inp.placeholder = L.searchPh;
+        bar.appendChild(inp);
+
+        const applyFilter = () => {
+            const q = (inp.value || '').trim().toLowerCase();
+            rows.forEach((btn) => {
+                const txt = (btn.textContent || '').toLowerCase();
+                btn.style.display = (!q || txt.includes(q)) ? '' : 'none';
+            });
+        };
+        inp.addEventListener('input', applyFilter);
+
+        const head = leftPage.querySelector('.v78-spread-head');
+        if (head && head.nextSibling) leftPage.insertBefore(bar, head.nextSibling);
+        else leftPage.insertBefore(bar, leftPage.firstChild);
+    }
+
+    // --- 6. Gift Mode Toggle + Recipient Input + Mini Journey Progress ---
+    function mountComposerEnhancements() {
+        const ta = document.getElementById('wishTextarea');
+        if (!ta || document.getElementById('v82GiftModeBar')) return;
+        const L = getV82L();
+
+        const jBar = document.createElement('div');
+        jBar.id = 'v82JourneyBar';
+        jBar.innerHTML = L.steps.map((s, i) => `<span class="v82-j-step${i === 0 ? ' is-active' : ''}">${s}</span>${i < 3 ? '<span style="opacity:.45">→</span>' : ''}`).join('');
+        ta.parentNode.insertBefore(jBar, document.getElementById('v80WishGuideBar') || ta);
+
+        const gBar = document.createElement('div');
+        gBar.id = 'v82GiftModeBar';
+        const selfBtn = document.createElement('button');
+        selfBtn.type = 'button';
+        selfBtn.className = 'v80-chip is-active';
+        selfBtn.id = 'v82SelfModeBtn';
+        selfBtn.textContent = `🙋 ${L.self}`;
+
+        const giftBtn = document.createElement('button');
+        giftBtn.type = 'button';
+        giftBtn.className = 'v80-chip';
+        giftBtn.id = 'v82GiftModeBtn';
+        giftBtn.textContent = `🎁 ${L.gift}`;
+
+        const recInp = document.createElement('input');
+        recInp.type = 'text';
+        recInp.id = 'v82RecipientInput';
+        recInp.placeholder = L.recipientPh;
+        try { recInp.value = localStorage.getItem('wpu_v82_recipient') || ''; } catch (_) {}
+        recInp.addEventListener('input', () => {
+            try { localStorage.setItem('wpu_v82_recipient', recInp.value.trim()); } catch (_) {}
+        });
+
+        selfBtn.addEventListener('click', () => {
+            selfBtn.classList.add('is-active');
+            giftBtn.classList.remove('is-active');
+            recInp.classList.remove('is-visible');
+            try { localStorage.removeItem('wpu_v82_recipient'); } catch (_) {}
+        });
+        giftBtn.addEventListener('click', () => {
+            giftBtn.classList.add('is-active');
+            selfBtn.classList.remove('is-active');
+            recInp.classList.add('is-visible');
+            recInp.focus();
+            window.v82TriggerSealRipple();
+        });
+
+        gBar.appendChild(selfBtn);
+        gBar.appendChild(giftBtn);
+        gBar.appendChild(recInp);
+        jBar.parentNode.insertBefore(gBar, jBar.nextSibling);
+    }
+
+    function syncV82Language() {
+        const L = getV82L();
+        const selfBtn = document.getElementById('v82SelfModeBtn');
+        const giftBtn = document.getElementById('v82GiftModeBtn');
+        const recInp = document.getElementById('v82RecipientInput');
+        const searchInp = document.getElementById('v82BookSearchInput');
+        const sndBtn = document.getElementById('v80SoundToggleBtn');
+        if (selfBtn) selfBtn.textContent = `🙋 ${L.self}`;
+        if (giftBtn) giftBtn.textContent = `🎁 ${L.gift}`;
+        if (recInp) recInp.placeholder = L.recipientPh;
+        if (searchInp) searchInp.placeholder = L.searchPh;
+        if (sndBtn) {
+            const on = sndBtn.getAttribute('aria-pressed') === 'true';
+            sndBtn.textContent = on ? L.soundOn : L.soundOff;
+        }
+        const jBar = document.getElementById('v82JourneyBar');
+        if (jBar) {
+            jBar.innerHTML = L.steps.map((s, i) => `<span class="v82-j-step${i === 0 ? ' is-active' : ''}">${s}</span>${i < 3 ? '<span style="opacity:.45">→</span>' : ''}`).join('');
+        }
+    }
+
+    // Wrap global language switcher to keep v82 widgets translated live
+    const prevLangFn = window.v74SelectLanguage || window.v72SelectLanguage;
+    if (typeof prevLangFn === 'function' && !window.__v82LangWrapped) {
+        window.__v82LangWrapped = true;
+        const wrap = function(code) {
+            const res = prevLangFn.apply(this, arguments);
+            syncV82Language();
+            return res;
+        };
+        window.v74SelectLanguage = wrap;
+        window.v72SelectLanguage = wrap;
+        window.v67SelectLanguage = wrap;
+    }
+
+    function initV82() {
+        bindFlightParallax();
+        mountComposerEnhancements();
+        syncV82Language();
+        if (typeof MutationObserver === 'function' && document.body) {
+            let tm = 0;
+            const mo = new MutationObserver(() => {
+                clearTimeout(tm);
+                tm = setTimeout(() => {
+                    bindFlightParallax();
+                    enhanceHeirloomBookToc();
+                }, 90);
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        window.__v82Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV82);
+    } else {
+        initV82();
+    }
+})();
+</script>
+</body>
 </html>
