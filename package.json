@@ -1,6 +1,6 @@
 {
   "name": "wish-postcard-universaleon",
-  "version": "83.0.0",
+  "version": "85.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,5 +9,5 @@
   "scripts": {
     "check": "node --check api/create-payment.js && node --check api/ipn.js && node --check api/send-certificate.js"
   },
-  "description": "WISH-POSTCARD UNIVERSALEON v83 - Idempotency email fix, 32+ themes, 12+ multilingual fonts, gift acceptance flow (?gift=), profanity filter, 18+ templates & 3D diamond achievement"
+  "description": "WISH-POSTCARD UNIVERSALEON v85 - Instant first intro phrase (zero empty starfield gap), pre-payment lock, post-payment Share Hub & connected planetary Vault"
 }

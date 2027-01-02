@@ -2688,7 +2688,7 @@ div:has(> div > #step-1-badge) {
             background:
                 radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.14) 0%, rgba(14, 116, 144, 0.10) 34%, rgba(2, 6, 23, 0.96) 72%),
                 linear-gradient(180deg, #02040d 0%, #050a1e 50%, #02040c 100%);
-            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+            transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.72s ease;
             overflow: hidden;
         }
         #v16IntroOverlay.v16-hidden {
@@ -16487,7 +16487,7 @@ div:has(> div > #step-1-badge) {
         // Auto-detects browser/country language (6 languages) + manual touch switch
         // =========================================================================
         const V16_INTRO_LANG_KEY = 'wpu_v16_lang';
-        const V16_INTRO_BEAT_MS = 1800;
+        const V16_INTRO_BEAT_MS = 1700; // v85: comfortable cinematic reading pace
 
         const V16_INTRO_COPY = {
             ko: {
@@ -19084,7 +19084,14 @@ div:has(> div > #step-1-badge) {
                 destId: planet.id,
                 destName: planet.nameKo || planet.nameEn,
                 arrivedAt: new Date().toISOString().slice(0, 10),
-                fulfilled: false
+                fulfilled: false,
+                paid: true,
+                unlockedForShare: true,
+                sender: (document.getElementById('senderInput')?.value || '').trim(),
+                recipient: (document.getElementById('v82RecipientInput')?.value || document.getElementById('recipientInput')?.value || '').trim(),
+                relation: (document.getElementById('v83GiftRelationSelect')?.value === 'custom'
+                    ? (document.getElementById('v83GiftRelationCustom')?.value || '')
+                    : (document.getElementById('v83GiftRelationSelect')?.value || '')).trim()
             };
             list.push(entry);
             saveRealVault(list);
@@ -25892,7 +25899,7 @@ body.v48-vault-locked #v48ExteriorDoorWrap,
     word-break: keep-all !important;
     overflow-wrap: break-word !important;
     text-shadow: 0 2px 14px rgba(2, 6, 23, 0.92), 0 0 16px rgba(253, 224, 71, 0.28) !important;
-    transition: opacity 1.0s ease, transform 1.0s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
     opacity: 0;
     transform: translateY(6px);
     margin: 0 !important;
@@ -38283,6 +38290,737 @@ button:active:not(:disabled) {
         document.addEventListener('DOMContentLoaded', initV83);
     } else {
         initV83();
+    }
+})();
+</script>
+
+
+<style id="v84MasterCss">
+/* =====================================================================
+ * WISH-POSTCARD UNIVERSALEON v84
+ * 1) Pre-payment share/copy lock + spacious composer textarea
+ * 2) Post-Payment / VVIP Arrival Sharing Hub
+ * 3) Crisp ~0.6s entry (no long empty starfield wait)
+ * 4) Connected Planetary Vault & Golden Book (?gift= sequential chain)
+ * ===================================================================== */
+
+/* Hide composer share/copy buttons prior to payment */
+#v83GiftKakaoBtn,
+#v83GiftSmsBtn,
+#v83GiftSnsBtn,
+#v80ShareCopyBtn {
+    display: none !important;
+}
+
+/* Give wish textarea generous, airy writing space (fixes image_28b38d.png squeeze) */
+#wishTextarea {
+    min-height: 170px !important;
+    line-height: 1.72 !important;
+    padding: 12px 14px !important;
+}
+#v83GiftExtrasRow {
+    padding: 6px 8px !important;
+    margin-top: 4px !important;
+    gap: 6px !important;
+}
+#v80WishGuideBar {
+    margin: 6px 0 8px !important;
+}
+
+/* Sleek pre-payment locked indicator badge */
+#v84PrepayLockBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 6px;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(253, 230, 138, 0.90);
+    background: rgba(12, 18, 36, 0.68);
+    border: 1px dashed rgba(212, 175, 55, 0.45);
+}
+
+/* Floating polite toast */
+#v84Toast {
+    position: fixed;
+    left: 50%;
+    bottom: 78px;
+    transform: translateX(-50%) translateY(14px);
+    z-index: 100220;
+    padding: 9px 18px;
+    border-radius: 9999px;
+    background: rgba(10, 16, 32, 0.95);
+    border: 1px solid rgba(253, 224, 71, 0.68);
+    color: #fef3c7;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#v84Toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Post-Payment / VVIP Arrival Sharing Hub */
+#v84PostPayShareHub {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: linear-gradient(155deg, rgba(16, 24, 46, 0.88), rgba(10, 14, 28, 0.92));
+    border: 1px solid rgba(253, 224, 71, 0.42);
+    text-align: center;
+}
+#v84PostPayShareHub .v84-hub-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fde68a;
+    margin-bottom: 8px;
+    letter-spacing: 0.4px;
+}
+#v84PostPayShareHub .v84-hub-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+.v84-hub-btn {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    background: rgba(30, 41, 68, 0.86);
+    color: #fffbeb;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+.v84-hub-btn:hover {
+    background: rgba(180, 128, 24, 0.46);
+    border-color: rgba(253, 224, 71, 0.92);
+}
+
+/* Connected Planetary Vault status badge */
+#v84LinkedVaultBadge,
+#v84BookVaultBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e0f2fe;
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.36), rgba(180, 128, 24, 0.28));
+    border: 1px solid rgba(125, 211, 252, 0.48);
+    margin: 4px auto 8px;
+}
+.v84-gift-entry-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #2b1803;
+    margin-right: 5px;
+}
+</style>
+
+<script id="v84MasterScript">
+(function() {
+    'use strict';
+
+    const VAULT_KEY = 'wpu_v21_real_vault';
+    const LINKED_VAULT_KEY = 'wpu_v84_linked_vault';
+
+    function showToast(msg) {
+        let t = document.getElementById('v84Toast');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'v84Toast';
+            document.body.appendChild(t);
+        }
+        t.textContent = msg;
+        t.classList.add('is-visible');
+        clearTimeout(t.__tm);
+        t.__tm = setTimeout(() => t.classList.remove('is-visible'), 2200);
+    }
+    window.v84ShowToast = showToast;
+
+    function loadVault() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(VAULT_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+            return [];
+        }
+    }
+    function saveVault(arr) {
+        try { localStorage.setItem(VAULT_KEY, JSON.stringify(arr)); } catch (_) {}
+    }
+    function loadLinkedVault() {
+        try { return JSON.parse(localStorage.getItem(LINKED_VAULT_KEY) || 'null'); } catch (_) { return null; }
+    }
+    function saveLinkedVault(obj) {
+        try { localStorage.setItem(LINKED_VAULT_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+
+    // -----------------------------------------------------------------
+    // Item 1: Pre-payment lock helper & copy guard on composer
+    // -----------------------------------------------------------------
+    window.v84IsUnlockedForShare = function(entry) {
+        if (!entry) return false;
+        return Boolean(entry.paid || entry.unlockedForShare || entry.isGift);
+    };
+
+    function mountPrepayLock() {
+        const ta = document.getElementById('wishTextarea');
+        const capBar = document.getElementById('v80TimeCapsuleBar');
+        if (ta && !ta.getAttribute('data-v84-copyguard')) {
+            ta.setAttribute('data-v84-copyguard', '1');
+            ta.addEventListener('copy', (e) => {
+                // Allow typing, editing, selecting; only guard copying unsent draft before payment
+                e.preventDefault();
+                showToast('🔒 결제 완료 후 전송·공유·복사가 열립니다.');
+            });
+        }
+        if (capBar && !document.getElementById('v84PrepayLockBadge')) {
+            const badge = document.createElement('div');
+            badge.id = 'v84PrepayLockBadge';
+            badge.textContent = '🔒 결제 완료 후 카카오톡 · 문자 · SNS 전송 및 복사가 열립니다';
+            capBar.parentNode.insertBefore(badge, capBar.nextSibling);
+        }
+    }
+
+    // -----------------------------------------------------------------
+    // Item 1: Post-Payment / VVIP Arrival Sharing Hub inside #v21CertModal
+    // -----------------------------------------------------------------
+    function getActiveEntry() {
+        if (window.__v74ActiveCertEntry) return window.__v74ActiveCertEntry;
+        const list = loadVault();
+        return list.length ? list[list.length - 1] : null;
+    }
+
+    function buildEntryGiftPayload(entry) {
+        const e = entry || {};
+        return {
+            from: e.sender || (document.getElementById('senderInput')?.value || '소중한 사람').trim(),
+            to: e.recipient || (document.getElementById('v82RecipientInput')?.value || '').trim(),
+            relation: e.relation || '',
+            title: e.title || '소망 엽서 선물',
+            body: e.wish || e.title || '당신에게 전하는 황금 소망 엽서입니다.',
+            dest: e.destName || '달 · 고요의 바다 기지',
+            date: e.arrivedAt || new Date().toISOString().slice(0, 10),
+            serialNo: e.seqNo || '#001'
+        };
+    }
+
+    function copyText(str, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(str).then(() => showToast(okMsg)).catch(() => showToast(okMsg));
+        } else {
+            showToast(okMsg);
+        }
+    }
+
+    function syncLinkedVaultBadges() {
+        const lv = loadLinkedVault();
+        const list = loadVault();
+        const planet = (lv && lv.planet) || (list.length ? list[list.length - 1].destName : '') || '달 · 고요의 바다 기지';
+        const txt = `🪐 연동된 금고 · ${planet} · 연속 기록 ${list.length}건`;
+
+        const certBadge = document.getElementById('v84LinkedVaultBadge');
+        if (certBadge) certBadge.textContent = txt;
+
+        const bookModal = document.getElementById('v78HeirloomBookModal');
+        if (bookModal) {
+            let bb = document.getElementById('v84BookVaultBadge');
+            const head = bookModal.querySelector('.v78-spread-head');
+            if (!bb && head && head.parentNode) {
+                bb = document.createElement('div');
+                bb.id = 'v84BookVaultBadge';
+                head.parentNode.insertBefore(bb, head.nextSibling);
+            }
+            if (bb) bb.textContent = txt;
+        }
+    }
+
+    function mountPostPayShareHub() {
+        const certModal = document.getElementById('v21CertModal');
+        if (!certModal || document.getElementById('v84PostPayShareHub')) return;
+        const card = certModal.querySelector('.v21-modal-card') || certModal;
+
+        const lvBadge = document.createElement('div');
+        lvBadge.id = 'v84LinkedVaultBadge';
+        lvBadge.textContent = '🪐 연동된 금고 · 달 · 고요의 바다 기지';
+        card.appendChild(lvBadge);
+
+        const hub = document.createElement('div');
+        hub.id = 'v84PostPayShareHub';
+        hub.innerHTML = `
+            <div class="v84-hub-title">✨ 결제·보관 완료 전용 공유 허브</div>
+            <div class="v84-hub-grid">
+                <button type="button" id="v84HubKakaoBtn" class="v84-hub-btn">💬 카카오톡 전송/복사</button>
+                <button type="button" id="v84HubSmsBtn" class="v84-hub-btn">📱 문자(SMS) 보내기</button>
+                <button type="button" id="v84HubSnsBtn" class="v84-hub-btn">🌐 SNS 공유</button>
+                <button type="button" id="v84HubGiftLinkBtn" class="v84-hub-btn">🎁 선물 수락 링크 복사</button>
+            </div>
+        `;
+        card.appendChild(hub);
+
+        const getUrl = () => {
+            const p = buildEntryGiftPayload(getActiveEntry());
+            return (typeof window.v83BuildGiftUrl === 'function')
+                ? window.v83BuildGiftUrl(p)
+                : 'https://www.wishpostcard.com/';
+        };
+
+        hub.querySelector('#v84HubKakaoBtn').addEventListener('click', () => {
+            const p = buildEntryGiftPayload(getActiveEntry());
+            const url = getUrl();
+            copyText(`[WISH-POSTCARD] ${p.from}님이 보낸 황금 소망 엽서 선물(${p.dest})이 도착했습니다! 🎁\n${url}`, '✅ 카카오톡 문구와 선물 링크가 복사되었습니다.');
+        });
+        hub.querySelector('#v84HubSmsBtn').addEventListener('click', () => {
+            const p = buildEntryGiftPayload(getActiveEntry());
+            const url = getUrl();
+            window.location.href = `sms:?body=${encodeURIComponent(`[WISH-POSTCARD] ${p.from}님의 황금 소망 엽서 선물: ${url}`)}`;
+        });
+        hub.querySelector('#v84HubSnsBtn').addEventListener('click', () => {
+            const p = buildEntryGiftPayload(getActiveEntry());
+            const url = getUrl();
+            if (navigator.share) {
+                navigator.share({ title: '황금 소망 엽서 선물', text: `${p.from}님이 보낸 소망 엽서 선물입니다.`, url }).catch(() => {});
+            } else {
+                copyText(url, '✅ SNS 공유 링크가 복사되었습니다.');
+            }
+        });
+        hub.querySelector('#v84HubGiftLinkBtn').addEventListener('click', () => {
+            copyText(getUrl(), '✅ 선물 수락 링크(?gift=...)가 복사되었습니다.');
+        });
+        syncLinkedVaultBadges();
+    }
+
+    // -----------------------------------------------------------------
+    // Item 3: Recipient ?gift= Acceptance -> Auto-create Connected Planetary Vault
+    //         and append entry #1 into Golden Book for sequential continuation (#2, #3...)
+    // -----------------------------------------------------------------
+    window.v84AcceptGiftIntoVault = function(giftData) {
+        if (!giftData || !giftData.body) return null;
+        const planet = String(giftData.dest || '달 · 고요의 바다 기지').trim();
+        const giftKey = `${giftData.from || ''}|${giftData.to || ''}|${giftData.date || ''}|${String(giftData.body).slice(0, 32)}`;
+        const linkedVaultId = 'vault-' + (typeof btoa === 'function' ? btoa(unescape(encodeURIComponent(giftKey))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) : 'linked');
+
+        const linkedMeta = {
+            linkedVaultId,
+            planet,
+            from: giftData.from || '소중한 사람',
+            to: giftData.to || '',
+            relation: giftData.relation || '',
+            giftedAt: giftData.date || new Date().toISOString().slice(0, 10),
+            serialNo: giftData.serialNo || '#001'
+        };
+        saveLinkedVault(linkedMeta);
+
+        const list = loadVault();
+        const exists = list.some(e => e && e.linkedVaultId === linkedVaultId);
+        let savedEntry = null;
+        if (!exists) {
+            const nextSeq = '#' + String(list.length + 1).padStart(3, '0');
+            savedEntry = {
+                seqNo: nextSeq,
+                title: giftData.title || String(giftData.body).slice(0, 24),
+                wish: giftData.body,
+                destId: 0,
+                destName: planet,
+                arrivedAt: giftData.date || new Date().toISOString().slice(0, 10),
+                fulfilled: false,
+                paid: true,
+                unlockedForShare: true,
+                isGift: true,
+                linkedVaultId,
+                sender: giftData.from || '소중한 사람',
+                recipient: giftData.to || '',
+                relation: giftData.relation || ''
+            };
+            list.push(savedEntry);
+            saveVault(list);
+        } else {
+            savedEntry = list.find(e => e && e.linkedVaultId === linkedVaultId);
+        }
+        window.__v74ActiveCertEntry = savedEntry;
+        syncLinkedVaultBadges();
+        showToast(`🪐 ${planet} 금고가 연동되어 황금책 ${savedEntry.seqNo}번으로 보관되었습니다!`);
+        return { linkedMeta, entry: savedEntry, totalEntries: list.length };
+    };
+
+    function bindGiftAcceptButton() {
+        const acceptBtn = document.getElementById('v83AcceptGiftBtn');
+        if (!acceptBtn || acceptBtn.getAttribute('data-v84-bound')) return;
+        acceptBtn.setAttribute('data-v84-bound', '1');
+        acceptBtn.addEventListener('click', () => {
+            try {
+                const token = new URLSearchParams(window.location.search || '').get('gift') || '';
+                if (token && typeof window.v83DecodeGiftToken === 'function') {
+                    const data = window.v83DecodeGiftToken(token);
+                    if (data) window.v84AcceptGiftIntoVault(data);
+                }
+            } catch (_) {}
+        });
+    }
+
+    function initV84() {
+        mountPrepayLock();
+        mountPostPayShareHub();
+        bindGiftAcceptButton();
+        syncLinkedVaultBadges();
+        if (typeof MutationObserver === 'function' && document.body) {
+            let tm = 0;
+            const mo = new MutationObserver(() => {
+                clearTimeout(tm);
+                tm = setTimeout(() => {
+                    bindGiftAcceptButton();
+                    syncLinkedVaultBadges();
+                }, 120);
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        window.__v84Ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV84);
+    } else {
+        initV84();
+    }
+})();
+</script>
+
+
+<style id="v85InstantFirstPhraseCss">
+/* v85: Ensure the first short intro phrase & planet glow render immediately with zero empty starfield gap */
+#v55PhraseBox:not(.is-out) {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+</style>
+<script id="v85InstantFirstPhraseScript">
+(function() {
+    'use strict';
+    function showFirstPhraseNow() {
+        try {
+            const box = document.getElementById('v55PhraseBox');
+            if (box && !String(box.textContent || '').trim() && typeof window.v55PlayLine === 'function') {
+                window.v55PlayLine(0);
+            } else if (box && !box.classList.contains('is-out')) {
+                box.classList.add('is-in');
+                box.style.opacity = '1';
+                box.style.transform = 'translateY(0)';
+            }
+        } catch (_) {}
+        window.__v85Ready = true;
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showFirstPhraseNow);
+    } else {
+        showFirstPhraseNow();
+    }
+    // Single micro-tick fallback to catch any late DOM mount immediately (<= 50ms)
+    setTimeout(showFirstPhraseNow, 50);
+})();
+</script>
+
+
+<style id="v85GrowthFeaturesCss">
+/* v85 Growth Pack: Short Gift Code, Golden Book Filter Chips & Reply, D-Day Remind Toggle */
+#v85BookFilterChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+}
+.v85-chip {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border: 1px solid rgba(180, 128, 32, 0.45);
+    background: rgba(255, 248, 220, 0.85);
+    color: #5c380c;
+    cursor: pointer;
+}
+.v85-chip.is-active {
+    background: linear-gradient(135deg, #fde047, #d97706);
+    color: #1f1103;
+    border-color: #92400e;
+}
+.v85-reply-btn {
+    margin-top: 10px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(200, 146, 34, 0.72);
+    background: linear-gradient(135deg, #fef3c7, #f59e0b);
+    color: #2b1803;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+}
+#v85DdayWrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(212, 175, 55, 0.25);
+    font-size: 11px;
+    color: #fef3c7;
+}
+#v85DdayEmailInput {
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background: rgba(15, 23, 42, 0.90);
+    color: #fef3c7;
+    font-size: 11px;
+    min-width: 175px;
+}
+#v85DdayNote {
+    font-size: 10px;
+    color: rgba(203, 213, 225, 0.78);
+    width: 100%;
+}
+</style>
+
+<script id="v85GrowthFeaturesScript">
+(function() {
+    'use strict';
+
+    const SHORT_GIFT_KEY = 'wpu_v85_short_gifts';
+    const DDAY_KEY = 'wpu_v85_dday_notify';
+    const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    function genShortCode(len) {
+        let out = '';
+        for (let i = 0; i < (len || 6); i++) {
+            out += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+        }
+        return out;
+    }
+    function loadShortMap() {
+        try { return JSON.parse(localStorage.getItem(SHORT_GIFT_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function saveShortMap(m) {
+        try { localStorage.setItem(SHORT_GIFT_KEY, JSON.stringify(m)); } catch (_) {}
+    }
+
+    // 1. Short gift link generator (?g=AB12CD) with localStorage persistence + ?gift= fallback
+    window.v85CreateShortGiftLink = function(payload) {
+        const map = loadShortMap();
+        let code = genShortCode(6);
+        let guard = 0;
+        while (map[code] && guard++ < 12) code = genShortCode(6);
+        map[code] = Object.assign({}, payload || {}, { code, createdAt: new Date().toISOString() });
+        saveShortMap(map);
+        const base = (typeof location !== 'undefined' && location.origin && location.origin !== 'null')
+            ? `${location.origin}${location.pathname}`
+            : 'https://www.wishpostcard.com/';
+        return { code, shortUrl: `${base}?g=${code}` };
+    };
+    window.v85ResolveShortGift = function(code) {
+        const map = loadShortMap();
+        return map[String(code || '').toUpperCase().trim()] || null;
+    };
+
+    // Upgrade v83BuildGiftUrl so shared links use the sleek short ?g=CODE format when available
+    const origBuildGift = window.v83BuildGiftUrl;
+    if (typeof origBuildGift === 'function' && !window.__v85ShortWrapped) {
+        window.__v85ShortWrapped = true;
+        window.v83BuildGiftUrl = function(payload) {
+            try {
+                const { shortUrl } = window.v85CreateShortGiftLink(payload);
+                return shortUrl;
+            } catch (_) {
+                return origBuildGift.apply(this, arguments);
+            }
+        };
+    }
+
+    // Resolve incoming ?g=CODE link into the Gift Acceptance modal & connected Vault
+    function resolveIncomingShortCode() {
+        try {
+            const gCode = new URLSearchParams(window.location.search || '').get('g') || '';
+            if (!gCode) return;
+            const data = window.v85ResolveShortGift(gCode);
+            if (data && typeof window.v84AcceptGiftIntoVault === 'function') {
+                window.v84AcceptGiftIntoVault(data);
+            }
+        } catch (_) {}
+    }
+
+    // 2. Reply to a received gift wish -> opens composer pre-filled with original FROM as TO
+    window.v85ReplyToGift = function(entry) {
+        const e = entry || window.__v74ActiveCertEntry || {};
+        const targetName = String(e.sender || '소중한 사람').trim();
+        const modal = document.getElementById('v78HeirloomBookModal');
+        if (modal) modal.classList.remove('is-open');
+        const giftBtn = document.getElementById('v82GiftModeBtn');
+        if (giftBtn) giftBtn.click();
+        const rec1 = document.getElementById('v82RecipientInput');
+        const rec2 = document.getElementById('recipientInput');
+        if (rec1) rec1.value = targetName;
+        if (rec2) rec2.value = targetName;
+        try { localStorage.setItem('wpu_v82_recipient', targetName); } catch (_) {}
+        const composerBtn = document.querySelector('button[onclick*="showStage(2)"], button[onclick*="v21StepNav"]');
+        if (composerBtn && typeof composerBtn.click === 'function') {
+            try { composerBtn.click(); } catch (_) {}
+        }
+        const ta = document.getElementById('wishTextarea');
+        if (ta) {
+            if (!ta.value.trim()) {
+                ta.value = `${targetName}님, 따뜻한 황금 소망 엽서 정말 감사합니다. `;
+            }
+            ta.focus();
+        }
+        if (typeof window.v84ShowToast === 'function') {
+            window.v84ShowToast(`💌 ${targetName}님께 답장 소망 작성을 시작합니다.`);
+        }
+    };
+
+    // 2b. Mount Golden Book filter chips (전체 / 내 소망 / 선물받은 소망 / 다이아 성취)
+    function enhanceBookFilters() {
+        const modal = document.getElementById('v78HeirloomBookModal');
+        if (!modal) return;
+        const fBar = modal.querySelector('#v82BookFilterBar');
+        if (fBar && !fBar.querySelector('#v85BookFilterChips')) {
+            const wrap = document.createElement('div');
+            wrap.id = 'v85BookFilterChips';
+            const defs = [
+                ['all', '전체'],
+                ['own', '내 소망'],
+                ['gift', '선물받은 소망'],
+                ['diamond', '다이아 성취']
+            ];
+            let active = 'all';
+            const apply = () => {
+                let vault = [];
+                try { vault = JSON.parse(localStorage.getItem('wpu_v21_real_vault') || '[]') || []; } catch (_) {}
+                let ach = {};
+                try { ach = JSON.parse(localStorage.getItem('wpu_v83_achieved') || '{}') || {}; } catch (_) {}
+                const rows = Array.from(modal.querySelectorAll('.v78-toc-row'));
+                rows.forEach((btn, idx) => {
+                    const item = vault[idx] || {};
+                    const isGift = !!item.isGift;
+                    const isDia = !!ach[item.seqNo || ''];
+                    let show = true;
+                    if (active === 'gift') show = isGift;
+                    else if (active === 'own') show = !isGift;
+                    else if (active === 'diamond') show = isDia;
+                    btn.style.display = show ? '' : 'none';
+                });
+            };
+            defs.forEach(([key, label]) => {
+                const c = document.createElement('button');
+                c.type = 'button';
+                c.className = 'v85-chip' + (key === 'all' ? ' is-active' : '');
+                c.textContent = key === 'gift' ? `🎁 ${label}` : (key === 'diamond' ? `💎 ${label}` : label);
+                c.addEventListener('click', () => {
+                    active = key;
+                    wrap.querySelectorAll('.v85-chip').forEach(x => x.classList.remove('is-active'));
+                    c.classList.add('is-active');
+                    apply();
+                });
+                wrap.appendChild(c);
+            });
+            fBar.appendChild(wrap);
+        }
+
+        // Add Reply button on right page for gifted wishes
+        const rightPage = modal.querySelector('.v78-parchment.right');
+        if (rightPage && !rightPage.querySelector('.v85-reply-btn')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'v85-reply-btn';
+            btn.textContent = '💌 답장 소망 보내기';
+            btn.addEventListener('click', () => window.v85ReplyToGift());
+            rightPage.appendChild(btn);
+        }
+    }
+
+    // 3. Mount D-Day Email Reminder toggle + input inside #v80TimeCapsuleBar
+    function mountDdayNotify() {
+        const capBar = document.getElementById('v80TimeCapsuleBar');
+        if (!capBar || document.getElementById('v85DdayWrap')) return;
+        let saved = { enabled: false, email: '' };
+        try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(DDAY_KEY) || '{}')); } catch (_) {}
+
+        const wrap = document.createElement('div');
+        wrap.id = 'v85DdayWrap';
+
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'v85DdayNotifyToggle';
+        chk.checked = !!saved.enabled;
+
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'v85DdayNotifyToggle');
+        lbl.style.fontWeight = '700';
+        lbl.style.color = '#fde68a';
+        lbl.textContent = 'D-Day 이메일 알림 예약';
+
+        const inp = document.createElement('input');
+        inp.type = 'email';
+        inp.id = 'v85DdayEmailInput';
+        inp.placeholder = '알림 받을 이메일 입력 (선택)';
+        inp.value = saved.email || '';
+
+        const note = document.createElement('div');
+        note.id = 'v85DdayNote';
+        note.textContent = '※ 예약 정보는 현재 브라우저에 저장됩니다. 자동 발송 서버 스케줄러 연동 후 D-Day 메일이 실제 발송됩니다.';
+
+        const persist = () => {
+            try {
+                localStorage.setItem(DDAY_KEY, JSON.stringify({
+                    enabled: !!chk.checked,
+                    email: String(inp.value || '').trim(),
+                    revisitDate: (document.getElementById('v80RevisitDateInput')?.value || '')
+                }));
+            } catch (_) {}
+        };
+        chk.addEventListener('change', persist);
+        inp.addEventListener('input', persist);
+
+        wrap.appendChild(chk);
+        wrap.appendChild(lbl);
+        wrap.appendChild(inp);
+        wrap.appendChild(note);
+        capBar.appendChild(wrap);
+    }
+
+    function initV85Growth() {
+        resolveIncomingShortCode();
+        mountDdayNotify();
+        enhanceBookFilters();
+        if (typeof MutationObserver === 'function' && document.body) {
+            let tm = 0;
+            const mo = new MutationObserver(() => {
+                clearTimeout(tm);
+                tm = setTimeout(enhanceBookFilters, 130);
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        window.__v85GrowthReady = true;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV85Growth);
+    } else {
+        initV85Growth();
     }
 })();
 </script>
